@@ -93,7 +93,8 @@ class Session:
                     "XDG_CONFIG_HOME": str(tmp_path), "HOME": str(tmp_path),
                     "ASAN_OPTIONS": "detect_leaks=1",
                     "LSAN_OPTIONS": f"suppressions={SUPPRESSIONS}:print_suppressions=0", "UBSAN_OPTIONS": "print_stacktrace=1"}
-        self.env.pop("XAUTHORITY", None)
+        for name in ("XAUTHORITY", "SESSION_MANAGER"):  # of the session in use
+            self.env.pop(name, None)
         if auth:
             self.env["XAUTHORITY"] = os.environ["XAUTHORITY"] = auth
         self.log = open(self.log_path, "wb")

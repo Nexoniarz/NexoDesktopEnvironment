@@ -42,8 +42,8 @@ def test_server_is_announced(wm):
 
 
 def test_notice_only_on_xorg(wm):
-    """The notice has a warning-coloured light in the top right corner."""
-    area = (SCREEN[0] - 440, 16, 30, 40)
+    """The notice has a warning-coloured light in the bottom right corner."""
+    area = (SCREEN[0] - 440, SCREEN[1] - 200, 30, 180)
     if "X.Org" not in vendor(wm):
         wm.window()
         assert not colour_visible(wm, WARNING_COLOR, *area)
@@ -52,7 +52,7 @@ def test_notice_only_on_xorg(wm):
     wm.window(size=SCREEN)
     wm.settled()
     assert colour_visible(wm, WARNING_COLOR, *area), "a window must not cover it"
-    wm.click(SCREEN[0] - 100, 50)
+    wm.click(SCREEN[0] - 100, SCREEN[1] - 50)
     wm.eventually(lambda: not colour_visible(wm, WARNING_COLOR, *area), "the notice closed")
 
 
