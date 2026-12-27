@@ -14,6 +14,7 @@
 #include "file_work.hpp"
 #include "keyboard_layouts.hpp"
 #include "system_info.hpp"
+#include "themes.hpp"
 #include "weather.hpp"
 #include "mime.hpp"
 
@@ -59,6 +60,9 @@ void test_addresses(const fs::path &dir) {
   CHECK(free_name(dir / "names", "a.txt") == "a 3.txt");
   CHECK(free_name(dir / "names", "b.txt") == "b.txt");
   CHECK(free_name(dir / "names", ".hidden") == ".hidden 2");
+  std::string made = "a.txt";
+  CHECK(make_file(dir / "names", made) == 0 && made == "a 3.txt" && fs::is_empty(dir / "names" / made));
+  CHECK(make_file(dir / "missing", made) == ENOENT);
   // As long as names can be: the note about it needs more.
   std::string longest;
   while (longest.size() < 254) longest += "ż";
@@ -81,6 +85,7 @@ void test_types(const fs::path &dir) {
   CHECK(types.type_of("/none/a.b.tar.gz") == "application/x-tar-gz");
   CHECK(types.type_of("/none/a.gz") == "application/gzip");
   CHECK(types.type_of("/none/Makefile") == "text/x-makefile");
+  CHECK(types.type_by_name("/none/a.gz") == "application/gzip");
   CHECK(types.type_of("/none/thing") == "application/octet-stream");
   CHECK(types.type_of(dir) == "inode/directory");
   write(dir / "plain", "text");
@@ -354,6 +359,22 @@ void test_system() {
   CHECK(!read_system().kernel.empty());
 }
 
+void test_themes(const fs::path &dir) {
+  const fs::path themes = dir / "themes";
+  const std::vector<fs::path> files{"B/gtk-3.0/gtk.css", "A/gtk-2.0/gtkrc", "NDE-x/gtk-3.0/gtk.css", "Wm/xfwm4/themerc"};
+  for (const fs::path &file : files) {
+    fs::create_directories((themes / file).parent_path());
+    std::ofstream(themes / file) << "x";
+  }
+  std::ofstream(themes / "A/index.theme") << "[Icon Theme]\nDirectories=16\n";
+  std::ofstream(themes / "B/index.theme") << "[Icon Theme]\nName=Cursors\n";
+  std::ofstream(themes / "Wm/index.theme") << "[Icon Theme]\nHidden=true\nDirectories=16\n";
+  const std::vector<fs::path> where{themes, dir / "none"};
+  const std::vector<std::string> with_gtk = gtk_themes(where), with_icons = icon_themes(where);
+  CHECK(with_gtk.size() == 2 && with_gtk[0] == "A" && with_gtk[1] == "B");
+  CHECK(with_icons.size() == 1 && with_icons[0] == "A");
+}
+
 }  // namespace
 
 int main() {
@@ -368,6 +389,7 @@ int main() {
   test_app_for_type(name);
   test_autostart(name);
   test_file_work(name);
+  test_themes(name);
   test_entries(name);
   test_layouts();
   test_terminal(name);

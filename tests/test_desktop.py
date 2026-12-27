@@ -221,6 +221,20 @@ def test_trash_rename_and_new_folder(desk):
     assert [f.name for f in desk.folder.iterdir()] == ["Music"]
 
 
+def test_terminal(desk):
+    """The one the user has chosen, and not just any."""
+    for name in ("one", "two"):
+        (desk.tmp_path / "share/applications" / f"{name}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={name}\nCategories=TerminalEmulator;\n"
+            f"Exec=sh -c \"echo {name} \\$PWD >> {desk.tmp_path}/started\"\n", encoding="utf-8")
+    (desk.tmp_path / "xdg-terminals.list").write_text("two.desktop\n", encoding="utf-8")
+    desk.start_desktop()
+    desk.click(600, 300, number=3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + 40, y + 2 * 32 + 16)  # the third line
+    wait_for(lambda: started(desk) == [f"two {desk.folder}"], "in the folder of the desktop")
+
+
 def test_untrusted_program(desk):
     entry = desk.folder / "invoice.desktop"
     entry.write_text("[Desktop Entry]\nType=Application\nName=invoice.pdf\nIcon=mine\n"

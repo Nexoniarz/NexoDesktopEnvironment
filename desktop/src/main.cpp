@@ -22,6 +22,7 @@
 #include "lines.hpp"
 #include "picture_chooser.hpp"
 #include "places.hpp"
+#include "launch.hpp"
 #include "quit_signals.hpp"
 #include "run_app.hpp"
 #include "screen.hpp"
@@ -89,12 +90,13 @@ class Desktop {
                         .rename = [this](const Entry &entry, const std::string &name) {
                           rename(entry, name);
                         },
-                        .make_folder = {},
+                        .make_folder = {}, .open_terminal = {},
                         .open_folder = {}, .open_settings = {},
                         .choose_picture = [this] { choose_picture(); }};
       if (folder_) {
         host.open_folder = [this] { open_file(*folder_); };
         host.make_folder = [this] { add_folder(); };
+        host.open_terminal = [this] { open_terminal(); };
       }
       load_apps();
       if (apps_.get(kSettingsProgram)) host.open_settings = [this] { open_settings(); };
@@ -190,6 +192,14 @@ class Desktop {
     const int error = make_folder(*folder_, name);
     report(error, name);
     if (error == 0 && !screens_.empty()) screens_.front()->ask_name(*folder_ / name);
+  }
+
+  // The one the user has chosen in the settings, whichever that is.
+  void open_terminal() {
+    load_apps();
+    const App *terminal = terminal_app(apps_);
+    if (!terminal) return n_alert("%s", _("There is no terminal."));
+    if (const int error = launch(terminal->command, folder_->string())) report(error, printable(terminal->name));
   }
 
   void trash(const Entry &entry) {

@@ -164,6 +164,15 @@ int rename_file(const fs::path &file, const std::string &name) {
   return rename(file.c_str(), target.c_str()) == 0 ? 0 : errno;
 }
 
+int make_file(const fs::path &parent, std::string &name) {
+  name = free_name(parent, name);
+  if (name.empty()) return EEXIST;
+  constexpr mode_t kUsual = 0666;  // less what the user's umask takes
+  const int fd = open((parent / name).c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, kUsual);
+  if (fd < 0) return errno;
+  return close(fd) == 0 ? 0 : errno;
+}
+
 int make_folder(const fs::path &parent, std::string &name) {
   for (int number = 1; number < kMostTries; ++number) {
     constexpr mode_t kUsual = 0777;  // less what the user's umask takes

@@ -17,6 +17,7 @@ namespace {
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
 constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
+constexpr std::uint32_t kLongestTheme = 255;  // it is the name of a folder
 constexpr std::uint32_t kNoChange = 100;  // the speed that the mouse has by itself
 constexpr std::uint32_t kRepeatDelay = 400;  // milliseconds
 constexpr std::uint32_t kRepeatRate = 30;    // a second
@@ -69,6 +70,10 @@ Store::Store(std::filesystem::path file)
                 {"Accent", "accent", std::string("blue"), 0, 0,
                  {"mono", "blue", "signal", "green", "violet", "rose"}},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
+                {"Scheme", "scheme", std::string("relief"), 0, 0, {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}},
+                {"IconTheme", "icon-theme", std::string(), 0, kLongestTheme},
+                {"GtkTheme", "gtk-theme", std::string(), 0, kLongestTheme},
+                {"QtColours", "qt-colours", true},
                 {"TaskbarFloats", "taskbar-floats", true},
                 {"TaskbarEdge", "taskbar-edge", std::string("bottom"), 0, 0, {"bottom", "top", "left", "right"}},
                 {"TaskbarSmall", "taskbar-small", false},

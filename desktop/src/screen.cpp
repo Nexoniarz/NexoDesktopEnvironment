@@ -346,6 +346,7 @@ void Screen::show_menu() {
   if (host_.open_folder)
     menu.add(_("Open the desktop folder"), host_.open_folder, symbol("folder"));
   if (host_.make_folder) menu.add(_("New folder"), host_.make_folder, symbol("folder-new"));
+  if (host_.open_terminal) menu.add(_("Open a terminal here"), host_.open_terminal, symbol("utilities-terminal"));
   if (!places_.empty())
     menu.add(_("Arrange the icons"), [this] {
       places_.forget();

@@ -73,7 +73,10 @@ bool SettingsClient::handle(DBusMessage *message) {
 }
 
 void SettingsClient::report() {
-  if (available()) use_look(text(kTheme), text(kAccent), text(kCorners));
+  if (available()) {
+    use_look(text(kTheme), text(kAccent), text(kCorners));
+    use_style(text(kScheme), text(kIconTheme));
+  }
   changed_();
 }
 

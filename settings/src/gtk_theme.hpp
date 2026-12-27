@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// ReliefUI, as themes of GTK 2, 3 and 4.
+#pragma once
+
+#include <filesystem>
+#include <string>
+
+namespace nde {
+
+// Of the look in use. The name says which, so programs notice another one.
+std::string gtk_theme_name(const std::string &theme, const std::string &accent, const std::string &corners);
+
+// Writes it to this folder of themes, and removes the ones we made before.
+bool write_gtk_theme(const std::filesystem::path &themes, const std::string &name);
+
+// The colours alone, for programs with libadwaita, which know no themes.
+std::string adwaita_colours();
+
+}  // namespace nde

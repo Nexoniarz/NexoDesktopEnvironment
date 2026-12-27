@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class N_Box;
@@ -22,6 +23,8 @@ class SideList : public N_Group {
  public:
   SideList(int x, int y, int w, int h, std::function<void(int)> chosen);
 
+  // A press with the right button on a place; coordinates of the window.
+  void on_menu(std::function<void(int place, int x, int y)> menu) { menu_ = std::move(menu); }
   void add_place(const std::string &name, const std::vector<std::string> &icons);  // the first there is
   void add_heading(const std::string &text);
   void choose(int place);  // -1 for none of them
@@ -37,6 +40,7 @@ class SideList : public N_Group {
   void fit_lines();
 
   std::function<void(int)> chosen_;
+  std::function<void(int, int, int)> menu_;
   N_Scroll *list_;
   std::vector<Place *> places_;
   std::vector<N_Box *> headings_;

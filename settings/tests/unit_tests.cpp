@@ -4,10 +4,14 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <optional>
 #include <string>
 
+#include "borrowed.hpp"
 #include "store.hpp"
 #include "warmth.hpp"
+#include "xsettings.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;
@@ -22,6 +26,63 @@ void check(bool ok, const char *what, int line) {
   ++failures;
 }
 #define CHECK(x) check((x), #x, __LINE__)
+
+std::string read(const fs::path &file) {
+  std::ifstream in(file);
+  return {std::istreambuf_iterator<char>(in), {}};
+}
+
+void test_ini() {
+  const std::string text = "; mine\n[A]\nx = 1\ny=2\n\n[B][C]\nx=3";
+  CHECK(ini_value(text, "A", "x") == "1" && ini_value(text, "B][C", "x") == "3");
+  CHECK(!ini_value(text, "A", "z") && !ini_value(text, "B", "x") && !ini_value("", "A", "x"));
+  CHECK(with_ini_value(text, "A", "x", "9") == "; mine\n[A]\nx=9\ny=2\n\n[B][C]\nx=3");
+  CHECK(with_ini_value(text, "A", "z", "9") == "; mine\n[A]\nx = 1\ny=2\nz=9\n\n[B][C]\nx=3");
+  CHECK(with_ini_value(text, "B][C", "z", "9") == text + "\nz=9\n");
+  CHECK(with_ini_value(text, "D", "z", "9") == text + "\n\n[D]\nz=9\n");
+  CHECK(with_ini_value(text, "A", "y", std::nullopt) == "; mine\n[A]\nx = 1\n\n[B][C]\nx=3");
+  const std::string lines = "[A]\nx=1\n";
+  CHECK(with_ini_value(with_ini_value(lines, "D", "z", "9"), "D", "z", std::nullopt) == lines);
+  CHECK(with_ini_value(with_ini_value("", "D", "z", "9"), "D", "z", std::nullopt).empty());
+}
+
+void test_borrowed(const fs::path &folder) {
+  const std::string mine = "[General]\nColorScheme=Mine\nfont=A\tB\n\n[Other]\nx=1\n";
+  std::ofstream(folder / "kdeglobals") << mine;
+  fs::permissions(folder / "kdeglobals", fs::perms::owner_read | fs::perms::owner_write);
+  const fs::path journal = folder / "nexo" / "journal";
+  Borrowed borrowed(folder, journal);
+  const auto line = [](const char *key, const char *value) { return Borrowed::Line{"kdeglobals", "General", key, value}; };
+  const Borrowed::Line made{"qt5ct/qt5ct.conf", "Appearance", "custom_palette", "true"};
+  CHECK(borrowed.hold({line("ColorScheme", "NDE"), line("font", "C"), {"kdeglobals", "Icons", "Theme", "T"}, made}));
+  CHECK(read(folder / "kdeglobals") == "[General]\nColorScheme=NDE\nfont=C\n\n[Other]\nx=1\n\n[Icons]\nTheme=T\n");
+  CHECK(read(folder / made.file) == "[Appearance]\ncustom_palette=true\n");
+  CHECK((fs::status(folder / "kdeglobals").permissions() & fs::perms::others_read) == fs::perms::none);
+  // Another program that does it again, as after a crash, and with less.
+  Borrowed next(folder, journal);
+  CHECK(next.hold({line("ColorScheme", "NDE-2"), line("font", "C")}));
+  CHECK(read(folder / "kdeglobals") == "[General]\nColorScheme=NDE-2\nfont=C\n\n[Other]\nx=1\n");
+  CHECK(!fs::exists(folder / made.file));
+  CHECK(next.give_back() && read(folder / "kdeglobals") == mine && !fs::exists(journal));
+  // What the user has changed meanwhile stays.
+  CHECK(next.hold({line("ColorScheme", "NDE"), line("font", "C")}));
+  std::ofstream(folder / "kdeglobals") << "[General]\nColorScheme=New\nfont=C\n";
+  CHECK(next.give_back() && read(folder / "kdeglobals") == "[General]\nColorScheme=New\nfont=A\tB\n");
+  // Links aren't ours, and a journal can't lead elsewhere.
+  fs::create_symlink(folder / "kdeglobals", folder / "link");
+  const std::vector<Borrowed::Line> through_link{{"link", "General", "ColorScheme", "NDE"}};
+  CHECK(next.hold(through_link) && fs::is_symlink(folder / "link"));
+  CHECK(read(folder / "kdeglobals").find("New") != std::string::npos);
+  std::ofstream(journal) << "../kdeglobals\tGeneral\tfont\tA\t-\t\nnonsense\n";
+  CHECK(next.give_back() && !fs::exists(journal));
+}
+
+void test_xsettings() {
+  const std::string text = xsettings_text({{"Net/ThemeName", "abc"}}, 7);
+  constexpr std::size_t kHeader = 12, kName = 4 + 16, kSerial = 4, kValue = 4 + 4;  // with their fillers
+  CHECK(text.size() == kHeader + kName + kSerial + kValue);
+  CHECK(text.substr(kHeader + 4, 13) == "Net/ThemeName" && text.substr(text.size() - 4) == std::string("abc\0", 4));
+}
 
 void test_store(const fs::path &file) {
   using Result = Store::Result;
@@ -92,6 +153,10 @@ int main() {
   const fs::path dir = name;
   test_store(dir / "nexo/settings.conf");
   test_warmth();
+  test_ini();
+  fs::create_directories(dir / "borrowed");
+  test_borrowed(dir / "borrowed");
+  test_xsettings();
   fs::remove_all(dir);
   std::puts(failures ? "unit tests FAILED" : "all unit tests passed");
   return failures ? 1 : 0;

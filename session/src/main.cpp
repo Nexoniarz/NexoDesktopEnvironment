@@ -66,13 +66,15 @@ void set_environment() {
   setenv("XDG_SESSION_DESKTOP", "nde", kKeep);
   setenv("XDG_SESSION_TYPE", "x11", kReplace);
   unsetenv("WAYLAND_DISPLAY");  // toolkits would rather go there
+  setenv("QT_QPA_PLATFORMTHEME", "qt5ct", kKeep);  // of Qt 5 and 6; nexo-settingsd sets the colours
   setenv("NEXO_SESSION_PID", std::to_string(getpid()).c_str(), kReplace);
 }
 
 // Programs the bus or systemd starts need to know the display as well.
 void tell_bus() {
   const int error = nde::launch({"dbus-update-activation-environment", "--systemd", "DISPLAY",
-                                 "XAUTHORITY", "XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE"}, {});
+                                 "XAUTHORITY", "XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE",
+                                 "QT_QPA_PLATFORMTHEME"}, {});
   if (error)
     std::fprintf(stderr, "nexo-session: cannot tell the bus about the display: %s\n",
                  std::strerror(error));

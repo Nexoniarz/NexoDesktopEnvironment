@@ -150,6 +150,13 @@ void SideList::go(int place) {
 int SideList::handle(int event) {
   if (event == NTK_FOCUS) return 1;
   if (event == NTK_UNFOCUS) return 1;
+  if (event == NTK_PUSH && Ntk::event_button() == NTK_RIGHT_MOUSE && menu_) {
+    for (std::size_t i = 0; i < places_.size(); ++i)
+      if (Ntk::event_inside(places_[i]) && Ntk::event_inside(list_)) {
+        menu_(static_cast<int>(i), Ntk::event_x(), Ntk::event_y());
+        return 1;
+      }
+  }
   if (event == NTK_PUSH) take_focus();
   if (event == NTK_KEYBOARD && Ntk::focus() == this) {
     switch (Ntk::event_key()) {

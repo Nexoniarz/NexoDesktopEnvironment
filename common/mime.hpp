@@ -19,6 +19,8 @@ class MimeTypes {
 
   // "text/x-python", "inode/directory"; something is always found.
   std::string type_of(const std::filesystem::path &file) const;
+  // The same by the name alone, for files that are slow to open.
+  std::string type_by_name(const std::filesystem::path &file) const;
   // Names for its icon, best first.
   std::vector<std::string> icons_of(const std::string &type) const;
   // For people: "plain text document", in the language of a locale such as

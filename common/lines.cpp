@@ -29,6 +29,9 @@ bool write_file(const std::filesystem::path &file, const std::string &text) {
   out << text;
   out.close();
   if (!out) return false;
+  // As private as it was.
+  const std::filesystem::file_status old = std::filesystem::status(file, error);
+  if (std::filesystem::exists(old)) std::filesystem::permissions(part, old.permissions(), error);
   std::filesystem::rename(part, file, error);
   return !error;
 }

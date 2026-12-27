@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "look.hpp"
 
+#include <NTK/N_Icon.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Theme.H>
 #include <NTK/N_Window.H>
@@ -81,6 +82,37 @@ void use_look(const std::string &theme, const std::string &accent, const std::st
   rounder.radius(RELIEF_RADIUS_KEY, it->key);
   rounder.radius(RELIEF_RADIUS_PLANE, it->plane);
   N_Theme::use(&rounder);
+}
+
+void use_style(const std::string &scheme, const std::string &icons) {
+  static std::string scheme_in_use = "relief", icons_in_use;
+  if (!std::getenv("NTK_ICON_THEME") && icons != icons_in_use) {
+    icons_in_use = icons;
+    N_Icon::theme(icons.empty() ? nullptr : icons.c_str());
+    Ntk::redraw();
+  }
+  const bool other = !scheme.empty() && scheme != scheme_in_use;
+  if (other) {
+    scheme_in_use = scheme;
+    Ntk::scheme(scheme.c_str());
+  }
+  if (scheme_in_use == "relief") return;
+  // The older ways have light colours of their own; here they get those of the theme.
+  using Set = void (*)(uchar, uchar, uchar);
+  static std::array<N_Color, 4> colours_in_use{};
+  const std::array<N_Color, 4> wanted{N_Relief::rgb(RELIEF_GROUND), N_Relief::rgb(RELIEF_WELL), N_Relief::rgb(RELIEF_TEXT),
+                                      N_Relief::rgb(RELIEF_ACCENT)};
+  if (!other && wanted == colours_in_use) return;
+  colours_in_use = wanted;
+  const std::array<Set, 3> set{Ntk::background, Ntk::background2, Ntk::foreground};
+  for (std::size_t i = 0; i < set.size(); ++i) {
+    uchar r = 0, g = 0, b = 0;
+    Ntk::get_color(wanted.at(i), r, g, b);
+    set.at(i)(r, g, b);
+  }
+  Ntk::set_color(NTK_SELECTION_COLOR, wanted[3]);
+  Ntk::reload_scheme();  // some have a pattern, made of the colour of the ground
+  Ntk::redraw();
 }
 
 void round_window(N_Window &window, int radius, Height height) {

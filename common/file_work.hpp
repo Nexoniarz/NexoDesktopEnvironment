@@ -32,5 +32,6 @@ std::string free_name(const std::filesystem::path &folder, const std::string &na
 
 // With a number after the name when it is taken; `name` is then the one it got.
 int make_folder(const std::filesystem::path &parent, std::string &name);
+int make_file(const std::filesystem::path &parent, std::string &name);  // an empty one
 
 }  // namespace nde

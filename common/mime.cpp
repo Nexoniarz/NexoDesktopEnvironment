@@ -115,6 +115,11 @@ std::string MimeTypes::type_of(const fs::path &file) const {
                                                               : "application/octet-stream";
 }
 
+std::string MimeTypes::type_by_name(const fs::path &file) const {
+  const std::string type = by_name(lower(file.filename().string()));
+  return type.empty() ? "application/octet-stream" : type;
+}
+
 std::vector<std::string> MimeTypes::icons_of(const std::string &type) const {
   if (type == "inode/directory") return {"folder"};
   std::vector<std::string> out{type};

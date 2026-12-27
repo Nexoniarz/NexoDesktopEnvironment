@@ -131,6 +131,19 @@ The switches `MouseAcceleration`, `MouseNaturalScrolling`, `MouseLeftHanded`, `T
 `TouchpadNaturalScrolling` work with libinput's driver. What nobody has changed is left as the X
 server has it, and devices that are plugged in later get the same.
 
+Programs of others get the look of the desktop as well:
+
+- GTK 2, 3 and 4: a theme made of ReliefUI's colours and corners in `~/.themes`, told through
+  XSETTINGS, so running programs change too. GTK 2 gets the colours only. Programs with libadwaita
+  get the colours when they start, through `~/.config/gtk-4.0/gtk.css`, if the user has none.
+- Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs. `nexo-session` sets
+  `QT_QPA_PLATFORMTHEME=qt5ct` if it isn't set; without one of these plugins Qt doesn't follow.
+
+`GtkTheme`, `QtColours` and `IconTheme` choose something else. The lines in the files of qt5ct, qt6ct
+and KDE are only borrowed: `~/.config/nexo/borrowed-lines` has what was there before, and it goes
+back when the session ends, or with the next session after a crash. What the user has changed
+meanwhile stays, and files that are links aren't touched.
+
 It is started when it is needed. The file is `~/.config/nexo/settings.conf`.
 
 ## Build

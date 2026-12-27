@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:59+0100\n"
+"POT-Creation-Date: 2026-12-27 23:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: settings/src/main.cpp:39
+#: settings/src/main.cpp:41
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -50,36 +50,40 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settings/src/main.cpp:46
+#: settings/src/main.cpp:48
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:174
+#: desktop/src/main.cpp:176
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
-#: desktop/src/main.cpp:175
+#: desktop/src/main.cpp:177
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr ""
 
-#: desktop/src/main.cpp:176
+#: desktop/src/main.cpp:178
 #, c-format
 msgid "There is a file named %s already."
 msgstr ""
 
-#: desktop/src/main.cpp:177
+#: desktop/src/main.cpp:179
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:189 desktop/src/screen.cpp:348
+#: desktop/src/main.cpp:191 desktop/src/screen.cpp:348
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:263
+#: desktop/src/main.cpp:201
+msgid "There is no terminal."
+msgstr ""
+
+#: desktop/src/main.cpp:273
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -88,7 +92,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:270
+#: desktop/src/main.cpp:280
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -109,51 +113,55 @@ msgstr ""
 msgid "Open the desktop folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:350
+#: desktop/src/screen.cpp:349
+msgid "Open a terminal here"
+msgstr ""
+
+#: desktop/src/screen.cpp:351
 msgid "Arrange the icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:355
+#: desktop/src/screen.cpp:356
 msgid "Show icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:358
+#: desktop/src/screen.cpp:359
 msgid "Picture as the background…"
 msgstr ""
 
-#: desktop/src/screen.cpp:360
+#: desktop/src/screen.cpp:361
 msgid "Fit of the picture"
 msgstr ""
 
-#: desktop/src/screen.cpp:361
+#: desktop/src/screen.cpp:362
 msgid "Fill the screen"
 msgstr ""
 
-#: desktop/src/screen.cpp:362
+#: desktop/src/screen.cpp:363
 msgid "Show all of it"
 msgstr ""
 
-#: desktop/src/screen.cpp:363
+#: desktop/src/screen.cpp:364
 msgid "In the middle"
 msgstr ""
 
-#: desktop/src/screen.cpp:364
+#: desktop/src/screen.cpp:365
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:365
+#: desktop/src/screen.cpp:366
 msgid "Tiles"
 msgstr ""
 
-#: desktop/src/screen.cpp:371
+#: desktop/src/screen.cpp:372
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:376 taskbar/src/quick_panel.cpp:354
+#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:354
 msgid "All settings"
 msgstr ""
 
-#: session/src/main.cpp:144
+#: session/src/main.cpp:146
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -162,16 +170,16 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: session/src/main.cpp:151
+#: session/src/main.cpp:153
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr ""
 
-#: session/src/main.cpp:157
+#: session/src/main.cpp:159
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr ""
 
-#: session/src/main.cpp:161
+#: session/src/main.cpp:163
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr ""
 

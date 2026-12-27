@@ -15,6 +15,9 @@ namespace nde {
 // NTK_RELIEF_THEME stays, so one program can be tried in another.
 void use_look(const std::string &theme, const std::string &accent, const std::string &corners);
 
+// How NTK draws keys and fields, and the icons; an empty name is the usual one.
+void use_style(const std::string &scheme, const std::string &icons);
+
 // How high a window without a title bar stands above what is behind it.
 enum class Height { Flat = 0, Panel = 1, Window = 2 };
 

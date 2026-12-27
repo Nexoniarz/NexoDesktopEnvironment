@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""The look of the desktop for programs with GTK and Qt, and how it goes again."""
+
+import struct
+
+import pytest
+from conftest import Desktop, wait_for
+from Xlib import X
+
+KDE = "[General]\nColorScheme=Mine\nfixed=Mono,10\n\n[Colors:View]\nBackgroundNormal=1,2,3\n"
+
+
+@pytest.fixture
+def desk(tmp_path):
+    (tmp_path / "kdeglobals").write_text(KDE, encoding="utf-8")
+    d = Desktop(tmp_path)
+    d.daemon = d.start_settings()
+    yield d
+    d.close()
+
+
+def xsettings(d):
+    """What GTK programs read, as the specification describes it."""
+    owner = d.dpy.get_selection_owner(d.dpy.intern_atom("_XSETTINGS_S0"))
+    if owner == X.NONE:
+        return None
+    atom = d.dpy.intern_atom("_XSETTINGS_SETTINGS")
+    data = bytes(owner.get_full_property(atom, X.AnyPropertyType).value)
+    order = "<" if data[0] == 0 else ">"
+    count, at, out = struct.unpack_from(order + "I", data, 8)[0], 12, {}
+    for _ in range(count):
+        kind, length = struct.unpack_from(order + "BxH", data, at)
+        assert kind == 1, "a text"
+        name = data[at + 4:at + 4 + length].decode()
+        at += 4 + (length + 3) // 4 * 4 + 4
+        length = struct.unpack_from(order + "I", data, at)[0]
+        out[name] = data[at + 4:at + 4 + length].decode()
+        at += 4 + (length + 3) // 4 * 4
+    assert at == len(data)
+    return out
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def test_follow_the_look(desk):
+    wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "NDE-light-blue-round"}, "the theme for GTK")
+    themes = desk.tmp_path / ".themes"
+    for file in ("gtk-2.0/gtkrc", "gtk-3.0/gtk.css", "gtk-4.0/gtk.css", "index.theme"):
+        assert (themes / "NDE-light-blue-round" / file).is_file()
+    wait_for(lambda: "ColorScheme=NDE-light-blue\n" in read(desk.tmp_path / "kdeglobals"), "KDE's programs")
+    desk.setting("Theme", ("s", "dark"))
+    wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
+    assert [t.name for t in themes.iterdir()] == ["NDE-dark-blue-round-dark"], "only the one in use"
+    css = read(themes / "NDE-dark-blue-round-dark/gtk-3.0/gtk.css")
+    assert "gtk-contained-dark.css" in css and "KEYpx" not in css
+    for version in "56":
+        conf = read(desk.tmp_path / f"qt{version}ct/qt{version}ct.conf")
+        palette = desk.tmp_path / "nexo/qt-NDE-dark-blue.conf"
+        assert f"color_scheme_path={palette}\n" in conf and palette.is_file()
+    kde = read(desk.tmp_path / "kdeglobals")
+    assert "BackgroundNormal=1,2,3" not in kde and "fixed=Mono,10\n" in kde
+
+
+def test_choices(desk):
+    desk.setting("GtkTheme", ("s", "Their Theme"))
+    desk.setting("IconTheme", ("s", "Icons"))
+    wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "Their Theme", "Net/IconThemeName": "Icons"}, "others")
+    assert not (desk.tmp_path / "gtk-4.0/gtk.css").exists(), "no colours over another theme"
+    assert "[Icons]\nTheme=Icons\n" in read(desk.tmp_path / "kdeglobals")
+    desk.setting("GtkTheme", ("s", "-"))
+    desk.setting("IconTheme", ("s", ""))
+    desk.setting("QtColours", ("b", False))
+    wait_for(lambda: xsettings(desk) == {}, "all as the user has it")
+    wait_for(lambda: read(desk.tmp_path / "kdeglobals") == KDE, "KDE's too")
+    assert not (desk.tmp_path / "qt6ct/qt6ct.conf").exists()
+
+
+def test_all_is_back_at_the_end(desk):
+    assert (desk.tmp_path / "gtk-4.0/gtk.css").exists(), "the colours for libadwaita"
+    desk.daemon.terminate()
+    assert desk.daemon.wait(5) == 0
+    assert read(desk.tmp_path / "kdeglobals") == KDE
+    assert not (desk.tmp_path / "qt5ct/qt5ct.conf").exists()
+    assert not (desk.tmp_path / "gtk-4.0/gtk.css").exists()
+    assert xsettings(desk) is None
+
+
+def test_all_is_back_after_a_crash(desk):
+    desk.daemon.kill()
+    desk.daemon.wait(5)
+    assert read(desk.tmp_path / "kdeglobals") != KDE
+    desk.daemon = desk.start_settings()
+    desk.daemon.terminate()
+    assert desk.daemon.wait(5) == 0
+    assert read(desk.tmp_path / "kdeglobals") == KDE
+
+
+def test_all_is_back_when_the_server_goes(desk):
+    next(p for p in desk.processes if "-displayfd" in p.args).kill()
+    desk.daemon.wait(5)
+    assert read(desk.tmp_path / "kdeglobals") == KDE
+
+
+def test_the_users_own_colours_stay(tmp_path):
+    own = tmp_path / "gtk-4.0/gtk.css"
+    own.parent.mkdir()
+    own.write_text("/* mine */", encoding="utf-8")
+    d = Desktop(tmp_path)
+    try:
+        daemon = d.start_settings()
+        wait_for(lambda: xsettings(d), "it is in effect")
+        daemon.terminate()
+        daemon.wait(5)
+        assert read(own) == "/* mine */"
+    finally:
+        d.close()
+
+
+def test_another_manager_stays(tmp_path):
+    d = Desktop(tmp_path)
+    try:
+        window = d.root.create_window(-1, -1, 1, 1, 0, X.CopyFromParent)
+        atom = d.dpy.intern_atom("_XSETTINGS_S0")
+        window.set_selection_owner(atom, X.CurrentTime)
+        d.dpy.sync()
+        d.start_settings()
+        d.setting("Theme", ("s", "dark"))
+        assert d.dpy.get_selection_owner(atom) == window
+    finally:
+        d.close()
