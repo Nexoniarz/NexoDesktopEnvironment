@@ -30,7 +30,8 @@ class SettingsClient {
   bool available() const { return !values_.empty(); }
   bool on(const char *name) const { return get<bool>(values_, name); }
   std::string text(const char *name) const { return get<std::string>(values_, name); }
-  void set(const char *name, const Value &value);  // a bool or a string
+  int number(const char *name) const { return static_cast<int>(get<std::int64_t>(values_, name)); }
+  void set(const char *name, const Value &value);  // a bool, a string, or a number from 0 on
 
  private:
   bool handle(DBusMessage *message);

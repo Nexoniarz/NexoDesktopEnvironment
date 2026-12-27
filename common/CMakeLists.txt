@@ -20,8 +20,14 @@ add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_sign
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk Intl::Intl)
 
 # What they show in the same way.
-add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp)
+add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
+  wallpaper.cpp picture_chooser.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
+
+# Networks, Bluetooth and sound.
+pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+add_library(nde_devices STATIC network.cpp bluetooth.cpp sound.cpp device_lists.cpp)
+target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)

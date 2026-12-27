@@ -31,7 +31,8 @@ if(XGETTEXT AND MSGMERGE)
       notifications/src/main.cpp notifications/src/popup.cpp
       settings/src/main.cpp desktop/src/main.cpp desktop/src/screen.cpp session/src/main.cpp
       taskbar/src/main.cpp taskbar/src/bar.cpp common/menus.cpp
-      taskbar/src/start_screen.cpp common/style_picker.cpp taskbar/src/power.cpp
+      taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/device_lists.cpp
+      taskbar/src/power.cpp
       taskbar/src/quick_panel.cpp taskbar/src/tray.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)

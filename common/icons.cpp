@@ -62,4 +62,10 @@ Hue icon_hue(const std::string &name, const std::string &id) {
   return it->second == Hue::Plain ? hue_for_name(id) : it->second;
 }
 
+N_Image *first_icon(std::initializer_list<const char *> names, int size, unsigned colour) {
+  for (const char *name : names)
+    if (N_Image *icon = N_Icon::get(name, size, colour)) return icon;
+  return nullptr;
+}
+
 }  // namespace nde

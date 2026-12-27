@@ -6,8 +6,6 @@
 #include <NTK/N_Button.H>
 #include <NTK/N_Icon.H>
 #include <NTK/N_Relief.H>
-#include <NTK/N_Scroll.H>
-#include <NTK/N_Secret_Input.H>
 #include <NTK/N_Slider.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
@@ -33,16 +31,9 @@ constexpr int kInner = kWidth - 2 * kEdge;
 constexpr int kKey = 40, kHeading = 32;
 constexpr int kToggleWidth = (kInner - kGap) / 2, kToggleHeight = 84;
 constexpr int kMoreWidth = 36;           // the part of a toggle that opens its page
-constexpr int kRowHeight = 56, kIcon = 22;
+constexpr int kIcon = 22;
 constexpr double kFrame = 1.0 / 60;
 constexpr int kSlideFrom = 120;          // pixels it moves in when it opens
-
-// The colour is for symbolic icons; 0 is that of text.
-N_Image *first_icon(std::initializer_list<const char *> names, int size, N_Color colour = 0) {
-  for (const char *name : names)
-    if (N_Image *icon = N_Icon::get(name, size, colour)) return icon;
-  return nullptr;
-}
 
 // On or off, with what it is about.
 class Toggle : public N_Button {
@@ -102,91 +93,12 @@ N_Button *quiet_key(int x, int y, int w, int h, const std::string &text, N_Image
 
 }  // namespace
 
-// A network or a device in a list.
-struct QuickPanel::Row {
-  std::string name, state;
-  std::string icon;
-  bool lit = false;
-  std::function<void()> press;
-  bool asks = false;  // for a password, below it
-};
-
-namespace {
-
-class RowKey : public N_Button {
- public:
-  RowKey(int x, int y, int w, std::string name, std::string state, N_Image *icon, bool lit)
-      : N_Button(x, y, w, kRowHeight - 4), name_(std::move(name)), state_(std::move(state)),
-        icon_(icon), lit_(lit) {
-    N_Relief::style(this, RELIEF_STYLE_QUIET);
-    copy_tooltip(name_.c_str());
-  }
-
- protected:
-  void draw() override {
-    n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_KEY));
-    N_Button::draw();
-    const int sink = value() ? 2 : 0;
-    if (icon_) icon_->draw(x() + 12, y() + (h() - icon_->h()) / 2 + sink);
-    constexpr N_Align kLeft = NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP;
-    const int left = x() + 12 + kIcon + 14, room = x() + w() - left - 10;
-    const int size = N_Relief::type(RELIEF_TYPE_LABEL).size;
-    n_font(lit_ ? NTK_HELVETICA_BOLD : NTK_HELVETICA, size);
-    n_color(N_Relief::color(RELIEF_TEXT));
-    n_draw(shortened(name_, room).c_str(), left, y() + 7 + sink, room, 18, kLeft, nullptr, 0);
-    n_font(NTK_HELVETICA, size - 1);
-    n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
-    n_draw(shortened(state_, room).c_str(), left, y() + 26 + sink, room, 18, kLeft, nullptr, 0);
-  }
-
- private:
-  const std::string name_, state_;
-  N_Image *icon_;
-  const bool lit_;
-};
-
-const char *strength_icon(int percent) {
-  // The steps that NetworkManager's own programs have.
-  if (percent > 80) return "network-wireless-signal-excellent-symbolic";
-  if (percent > 55) return "network-wireless-signal-good-symbolic";
-  if (percent > 30) return "network-wireless-signal-ok-symbolic";
-  if (percent > 5) return "network-wireless-signal-weak-symbolic";
-  return "network-wireless-signal-none-symbolic";
-}
-
-}  // namespace
-
-std::string network_icon(const Network &network) {
-  switch (network.link()) {
-    case Network::Link::Wired: return "network-wired-symbolic";
-    case Network::Link::Wifi: return strength_icon(network.strength());
-    case Network::Link::Connecting: return "network-wireless-acquiring-symbolic";
-    case Network::Link::Off: break;
-  }
-  if (network.has_wifi())
-    return network.wifi_on() ? "network-wireless-offline-symbolic" : "network-wireless-disabled-symbolic";
-  return "network-wired-disconnected-symbolic";
-}
-
-std::string sound_icon(const Sound::State &sound) {
-  if (sound.muted || sound.percent == 0) return "audio-volume-muted-symbolic";
-  if (sound.percent <= 33) return "audio-volume-low-symbolic";
-  if (sound.percent <= 66) return "audio-volume-medium-symbolic";
-  return "audio-volume-high-symbolic";
-}
-
-std::string network_text(const Network &network) {
-  switch (network.link()) {
-    case Network::Link::Wired: return _("Connected by cable");
-    case Network::Link::Wifi: return printable(network.wifi_name());
-    case Network::Link::Connecting: return _("Connecting…");
-    case Network::Link::Off: break;
-  }
-  return _("Not connected");
-}
-
 QuickPanel::QuickPanel(Sources &sources, Host host)
-    : N_Popover(kWidth, 600), sources_(sources), host_(std::move(host)) {
+    : N_Popover(kWidth, 600), sources_(sources), host_(std::move(host)),
+      networks_(sources.network, [this] { fill(); },
+                [this] {
+                  if (host_.open_settings) host_.open_settings("network");
+                }) {
   copy_label(_("Quick settings"));
   end();
   resizable(nullptr);
@@ -201,7 +113,7 @@ void QuickPanel::toggle(N_Widget &anchor) {
   Ntk::screen_work_area(x, y, width, height, screen);
   size(kWidth, height);
   page_ = Page::Main;
-  asking_.clear();
+  networks_.stop_asking();
   scrolled_ = 0;
   sources_.brightness.refresh();
   fill();
@@ -231,14 +143,14 @@ void QuickPanel::slide() {
 
 void QuickPanel::hide() {
   Ntk::remove_timeout(on_slide, this);
-  asking_.clear();
+  networks_.stop_asking();
   N_Popover::hide();
 }
 
 void QuickPanel::refresh() {
   if (!shown()) return;
   // Not under the user's fingers: a held slider, or a password half typed.
-  if (Ntk::pushed() || !asking_.empty()) {
+  if (Ntk::pushed() || networks_.asking()) {
     fill_later_ = true;
     return;
   }
@@ -247,12 +159,12 @@ void QuickPanel::refresh() {
 
 int QuickPanel::handle(int event) {
   if (event == NTK_KEYBOARD && Ntk::event_key() == NTK_Escape && page_ != Page::Main) {
-    asking_.clear();
+    networks_.stop_asking();
     show_page(Page::Main);
     return 1;
   }
   const int used = N_Popover::handle(event);
-  if (event == NTK_RELEASE && fill_later_ && asking_.empty() && shown()) fill();
+  if (event == NTK_RELEASE && fill_later_ && !networks_.asking() && shown()) fill();
   return used;
 }
 
@@ -266,9 +178,7 @@ void QuickPanel::show_page(Page page) {
 void QuickPanel::fill() {
   fill_later_ = false;
   const int focus = Ntk::focus() && Ntk::focus()->parent() == this ? find(Ntk::focus()) : -1;
-  if (children() > 0)
-    if (const auto *scroll = dynamic_cast<N_Scroll *>(child(children() - 1)))
-      scrolled_ = scroll->yposition();
+  if (children() > 0) scrolled_ = list_position(*this);
   // Later: one of them may have called us.
   while (children() > 0) {
     N_Widget *old = child(children() - 1);
@@ -284,7 +194,7 @@ void QuickPanel::fill() {
   }
   end();
   N_Group::current(before);
-  if (asking_.empty() && focus >= 0 && focus < children()) child(focus)->take_focus();
+  if (!networks_.asking() && focus >= 0 && focus < children()) child(focus)->take_focus();
   redraw();
 }
 
@@ -422,7 +332,7 @@ int QuickPanel::add_title(const std::string &text) {
   back->copy_tooltip(_("Back"));
   back->labelsize(24);
   back->on([this] {
-    asking_.clear();
+    networks_.stop_asking();
     show_page(Page::Main);
   });
   auto *title = new N_Box(kEdge + kKey, kEdge, kInner - kKey, kKey);
@@ -434,110 +344,17 @@ int QuickPanel::add_title(const std::string &text) {
 }
 
 void QuickPanel::fill_networks() {
-  const Network &network = sources_.network;
   const int top = add_title(_("Wi-Fi"));
-  std::vector<Row> rows;
-  for (const WifiNetwork &n : network.networks()) {
-    Row row{.name = printable(n.name), .state = {}, .icon = strength_icon(n.strength), .lit = n.in_use,
-            .press = [this, n] { press_network(n); }, .asks = asking_ == n.name};
-    if (n.in_use)
-      row.state = network.link() == Network::Link::Connecting ? _("Connecting…") : _("Connected");
-    else if (network.failed() == n.name) row.state = _("Couldn't connect");
-    else if (!n.saved.empty()) row.state = _("Saved");
-    else if (n.security == Security::Open) row.state = _("Open: others can listen");
-    else if (n.security == Security::Other) row.state = _("Needs more than a password");
-    else row.state = _("Secured");
-    rows.push_back(std::move(row));
-  }
-  if (rows.empty()) {
-    auto *nothing = new N_Box(kEdge, top, kInner, kRowHeight);
-    nothing->copy_label(network.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"));
-    nothing->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
-  }
   add_footer();
-  add_rows(top, rows);
+  add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap, networks_.rows(),
+           sources_.network.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"), scrolled_);
 }
 
 void QuickPanel::fill_devices() {
   const int top = add_title(_("Bluetooth"));
-  std::vector<Row> rows;
-  for (const BluetoothDevice &d : sources_.bluetooth.devices()) {
-    Row row{.name = printable(d.name), .state = d.connected ? _("Connected") : _("Not connected"),
-            .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon, .lit = d.connected,
-            .press = [this, d] { sources_.bluetooth.connect(d.path, !d.connected); }, .asks = false};
-    // TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
-    if (d.battery >= 0) row.state += " · " + format(_("Battery %d%%"), d.battery);
-    if (sources_.bluetooth.failed() == d.path && !d.connected) row.state = _("Couldn't connect");
-    rows.push_back(std::move(row));
-  }
-  if (rows.empty()) {
-    auto *nothing = new N_Box(kEdge, top, kInner, kRowHeight);
-    nothing->copy_label(_("No paired devices"));
-    nothing->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
-  }
   add_footer();
-  add_rows(top, rows);
-}
-
-void QuickPanel::add_rows(int top, const std::vector<Row> &rows) {
-  constexpr int kBar = 12;
-  auto *scroll = new N_Scroll(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap);
-  scroll->type(N_Scroll::VERTICAL);
-  scroll->box(NTK_FLAT_BOX);
-  scroll->color(N_Relief::color(RELIEF_KEY));
-  scroll->scrollbar_size(kBar);
-  const int width = kInner + 16 - kBar - 4;
-  int y = top;
-  N_Secret_Input *password = nullptr;
-  for (const Row &row : rows) {
-    auto *key = new RowKey(scroll->x(), y, width, row.name, row.state,
-                           first_icon({row.icon.c_str(), "network-wireless-symbolic"}, kIcon), row.lit);
-    key->on(row.press);
-    y += kRowHeight;
-    if (!row.asks) continue;
-    constexpr int kJoinWidth = 96;
-    password = new N_Secret_Input(scroll->x() + 12, y, width - kJoinWidth - 12 - kGap, kKey);
-    password->copy_tooltip(_("Password"));
-    password->maximum_size(64);  // WPA's most: 63 letters, or 64 digits of a key
-    auto *join = new N_Button(scroll->x() + width - kJoinWidth, y, kJoinWidth, kKey);
-    N_Relief::style(join, RELIEF_STYLE_PRIMARY);
-    join->copy_label(_("Connect"));
-    const auto go = [this, password] {
-      constexpr int kLeast = 8;  // WPA's fewest; WPA3 would take less, but nobody does
-      if (password->size() < kLeast) {
-        password->insert_position(password->size());  // to go on, as Enter selects it all
-        return;
-      }
-      const std::string typed = password->value();
-      const std::string name = std::exchange(asking_, {});
-      for (const WifiNetwork &n : sources_.network.networks())
-        if (n.name == name) sources_.network.join(n, typed);
-      fill();
-    };
-    join->on(go);
-    password->when(NTK_WHEN_ENTER_KEY_ALWAYS);
-    password->on(go);
-    y += kKey + kGap;
-  }
-  scroll->end();
-  const int most = std::max(y - top - scroll->h(), 0);
-  scroll->scroll_to(0, std::clamp(scrolled_, 0, most));
-  if (password) password->take_focus();
-}
-
-void QuickPanel::press_network(const WifiNetwork &network) {
-  if (network.in_use) return sources_.network.leave();
-  const bool failed = sources_.network.failed() == network.name;
-  if (network.security == Security::Other && network.saved.empty()) {
-    if (host_.open_settings) host_.open_settings("network");
-    return;
-  }
-  if (network.security == Security::Password && (network.saved.empty() || failed)) {
-    asking_ = asking_ == network.name ? std::string() : network.name;
-    return fill();
-  }
-  asking_.clear();
-  sources_.network.join(network, {});
+  add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap,
+           device_rows(sources_.bluetooth), _("No paired devices"), scrolled_);
 }
 
 }  // namespace nde

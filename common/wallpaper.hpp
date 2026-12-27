@@ -28,12 +28,13 @@ class Wallpaper {
   Wallpaper &operator=(const Wallpaper &) = delete;
 
   // Before the window is drawn: here a picture file is read.
-  void prepare(const WallpaperStyle &style, int w, int h);
-  void draw(int w, int h) const;
+  // `scale` makes it as a screen would look that is shown smaller.
+  void prepare(const WallpaperStyle &style, int w, int h, double scale = 1);
+  void draw(int x, int y, int w, int h) const;
   bool has_picture() const { return has_picture_; }  // and not the pattern in its place
 
  private:
-  bool draw_picture(const WallpaperStyle &style, int w, int h) const;
+  bool draw_picture(const WallpaperStyle &style, int w, int h, double scale) const;
 
   N_Offscreen drawn_{};
   bool has_picture_ = false;

@@ -10,11 +10,9 @@
 #include <functional>
 #include <string>
 
-#include "bluetooth.hpp"
 #include "brightness.hpp"
-#include "network.hpp"
+#include "device_lists.hpp"
 #include "settings_client.hpp"
-#include "sound.hpp"
 
 namespace nde {
 
@@ -31,11 +29,6 @@ struct Sources {
   Brightness brightness;
   SettingsClient settings;
 };
-
-// The names of icons for what is the case now.
-std::string network_icon(const Network &network);
-std::string sound_icon(const Sound::State &sound);
-std::string network_text(const Network &network);
 
 class QuickPanel : public N_Popover {
  public:
@@ -55,7 +48,6 @@ class QuickPanel : public N_Popover {
 
  private:
   enum class Page { Main, Networks, Devices };
-  struct Row;
 
   void fill();
   void fill_main();
@@ -64,16 +56,14 @@ class QuickPanel : public N_Popover {
   void show_page(Page page);
   int add_title(const std::string &text);  // with the way back; returns what is below
   void add_sliders(int bottom);
-  void add_rows(int top, const std::vector<Row> &rows);
   void add_footer();
-  void press_network(const WifiNetwork &network);
   void slide();
   static void on_slide(void *self);
 
   Sources &sources_;
   Host host_;
   Page page_ = Page::Main;
-  std::string asking_;     // the network whose password is being typed
+  NetworkRows networks_;
   int scrolled_ = 0;
   int target_x_ = 0;
   bool fill_later_ = false;

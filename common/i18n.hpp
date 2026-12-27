@@ -6,4 +6,8 @@
 
 #include <libintl.h>
 
-#define _(text) gettext(text)
+// Programs outside of this repository have a domain of their own for theirs.
+#ifndef NDE_TEXT_DOMAIN
+#define NDE_TEXT_DOMAIN "nde"
+#endif
+#define _(text) dgettext(NDE_TEXT_DOMAIN, text)

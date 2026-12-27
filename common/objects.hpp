@@ -30,7 +30,7 @@ T get(const Properties &properties, const std::string &name, T otherwise = {}) {
   return value ? *value : otherwise;
 }
 
-// org.freedesktop.DBus.Properties.Set, for a bool or a string
+// org.freedesktop.DBus.Properties.Set, for a bool, a string or a uint32
 Message set_property(const std::string &service, const std::string &path, const char *interface,
                      const char *name, const Value &value);
 

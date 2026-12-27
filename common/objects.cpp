@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "objects.hpp"
 
+#include <limits>
 #include <NTK/Ntk.H>
 
 #include <cstring>
@@ -81,18 +82,25 @@ Message set_property(const std::string &service, const std::string &path, const 
                      const char *name, const Value &value) {
   const bool *on = std::get_if<bool>(&value);
   const auto *text = std::get_if<std::string>(&value);
+  const auto *number = std::get_if<std::int64_t>(&value);
+  if (!on && !text && !number) return nullptr;
+  if (number && (*number < 0 || *number > std::numeric_limits<dbus_uint32_t>::max())) return nullptr;
   // libdbus ends the process over text that isn't UTF-8.
-  if (!on && (!text || !dbus_validate_utf8(text->c_str(), nullptr))) return nullptr;
+  if (text && !dbus_validate_utf8(text->c_str(), nullptr)) return nullptr;
   Message m = method_call(service, path, kProperties, "Set");
   if (!m) return m;
   DBusMessageIter it, variant;
   dbus_message_iter_init_append(m.get(), &it);
   dbus_message_iter_append_basic(&it, DBUS_TYPE_STRING, &interface);
   dbus_message_iter_append_basic(&it, DBUS_TYPE_STRING, &name);
-  dbus_message_iter_open_container(&it, DBUS_TYPE_VARIANT, on ? "b" : "s", &variant);
+  dbus_message_iter_open_container(&it, DBUS_TYPE_VARIANT, on ? "b" : number ? "u" : "s",
+                                   &variant);
   if (on) {
     const dbus_bool_t v = *on;
     dbus_message_iter_append_basic(&variant, DBUS_TYPE_BOOLEAN, &v);
+  } else if (number) {
+    const auto v = static_cast<dbus_uint32_t>(*number);
+    dbus_message_iter_append_basic(&variant, DBUS_TYPE_UINT32, &v);
   } else {
     const char *v = text->c_str();
     dbus_message_iter_append_basic(&variant, DBUS_TYPE_STRING, &v);

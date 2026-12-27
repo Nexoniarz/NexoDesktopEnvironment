@@ -22,6 +22,7 @@ constexpr int kInner = kColumns * kPictureWidth + (kColumns - 1) * kGap;
 constexpr int kSwatch = (kInner - (kSwatches - 1) * kGap) / kSwatches;
 constexpr int kRows = (static_cast<int>(kPatterns.size()) + kColumns - 1) / kColumns;
 constexpr int kPicturesHeight = kRows * (kPictureHeight + kGap);
+static_assert(kStyleWidth == kInner && kStyleHeight == 2 * kLine + kPicturesHeight + kGap + kSwatch);
 
 std::string pattern_label(Pattern pattern) {
   switch (pattern) {
@@ -66,8 +67,8 @@ class Choice : public N_Button {
   std::function<void(int, int, int, int)> paint_;
 };
 
-void add_heading(const std::string &text, int y) {
-  auto *heading = new N_Box(kEdge, y, kInner, kLine);
+void add_heading(const std::string &text, int x, int y) {
+  auto *heading = new N_Box(x, y, kInner, kLine);
   heading->copy_label(text.c_str());
   heading->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
   heading->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
@@ -89,46 +90,51 @@ std::string hue_label(Hue hue) {
   return {};
 }
 
-StylePicker::StylePicker(Pattern &chosen_pattern, Hue &chosen_hue, std::function<void()> changed)
-    : N_Popover(kInner + 2 * kEdge, 2 * kEdge + 2 * kLine + kPicturesHeight + kGap + kSwatch),
-      pattern_(chosen_pattern), hue_(chosen_hue), changed_(std::move(changed)) {
-  int y = kEdge;
-  add_heading(_("Pattern"), y);
+void add_style_choices(int x, int y, Pattern &chosen_pattern, Hue &chosen_hue,
+                       const std::function<void()> &changed) {
+  Pattern *const its_pattern = &chosen_pattern;
+  Hue *const its_hue = &chosen_hue;
+  add_heading(_("Pattern"), x, y);
   y += kLine;
   for (int i = 0; i < static_cast<int>(kPatterns.size()); ++i) {
     const Pattern pattern = kPatterns[static_cast<std::size_t>(i)].first;
     auto *choice = new Choice(
-        kEdge + i % kColumns * (kPictureWidth + kGap), y + i / kColumns * (kPictureHeight + kGap),
+        x + i % kColumns * (kPictureWidth + kGap), y + i / kColumns * (kPictureHeight + kGap),
         kPictureWidth, kPictureHeight, pattern_label(pattern),
-        [this, pattern] { return pattern_ == pattern; },
-        [this, pattern](int px, int py, int pw, int ph) {
-          draw_pattern(pattern, hue_, px, py, pw, ph);
+        [its_pattern, pattern] { return *its_pattern == pattern; },
+        [its_hue, pattern](int px, int py, int pw, int ph) {
+          draw_pattern(pattern, *its_hue, px, py, pw, ph);
         });
-    choice->on([this, pattern] {
-      pattern_ = pattern;
-      redraw();
-      changed_();
+    choice->on([choice, its_pattern, pattern, changed] {
+      *its_pattern = pattern;
+      choice->parent()->redraw();
+      changed();
     });
   }
   y += kPicturesHeight + kGap;
-  add_heading(_("Colour"), y);
+  add_heading(_("Colour"), x, y);
   y += kLine;
   for (int i = 0; i < kSwatches; ++i) {
     const Hue hue = kHues[static_cast<std::size_t>(i)].hue;
     auto *choice = new Choice(
-        kEdge + i * (kSwatch + kGap), y, kSwatch, kSwatch, hue_label(hue),
-        [this, hue] { return hue_ == hue; },
+        x + i * (kSwatch + kGap), y, kSwatch, kSwatch, hue_label(hue),
+        [its_hue, hue] { return *its_hue == hue; },
         [hue](int px, int py, int pw, int ph) {
           n_rectf(px, py, pw, ph,
                   hue == Hue::Plain ? N_Relief::color(RELIEF_GROUND)
                                    : static_cast<N_Color>(info(hue).rgb << 8));
         });
-    choice->on([this, hue] {
-      hue_ = hue;
-      redraw();
-      changed_();
+    choice->on([choice, its_hue, hue, changed] {
+      *its_hue = hue;
+      choice->parent()->redraw();
+      changed();
     });
   }
+}
+
+StylePicker::StylePicker(Pattern &pattern, Hue &hue, std::function<void()> changed)
+    : N_Popover(kStyleWidth + 2 * kEdge, kStyleHeight + 2 * kEdge) {
+  add_style_choices(kEdge, kEdge, pattern, hue, changed);
   end();
 }
 

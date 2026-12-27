@@ -24,7 +24,7 @@ Wallpaper::~Wallpaper() {
   if (drawn_) n_delete_offscreen(drawn_);
 }
 
-void Wallpaper::prepare(const WallpaperStyle &style, int w, int h) {
+void Wallpaper::prepare(const WallpaperStyle &style, int w, int h, double scale) {
   if (drawn_) n_delete_offscreen(drawn_);
   drawn_ = {};
   has_picture_ = false;
@@ -32,16 +32,16 @@ void Wallpaper::prepare(const WallpaperStyle &style, int w, int h) {
   drawn_ = n_create_offscreen(w, h);
   if (!drawn_) return;
   n_begin_offscreen(drawn_);
-  has_picture_ = !style.picture.empty() && draw_picture(style, w, h);
+  has_picture_ = !style.picture.empty() && draw_picture(style, w, h, scale);
   if (!has_picture_) draw_pattern(style.pattern, style.hue, 0, 0, w, h);
   n_end_offscreen();
 }
 
-bool Wallpaper::draw_picture(const WallpaperStyle &style, int w, int h) const {
+bool Wallpaper::draw_picture(const WallpaperStyle &style, int w, int h, double scale) const {
   // Released afterwards, so that a changed file is read again.
   const std::unique_ptr<N_Shared_Image, ReleaseImage> image(N_Shared_Image::get(style.picture.c_str()));
   if (!image || image->fail() || image->w() <= 0 || image->h() <= 0) {
-    std::fprintf(stderr, "nexo-desktop: cannot read the picture %s\n", style.picture.c_str());
+    std::fprintf(stderr, "nde: cannot read the picture %s\n", style.picture.c_str());
     return false;
   }
   n_rectf(0, 0, w, h, ground_colour(style.hue));  // around a small one, and behind a transparent one
@@ -53,22 +53,24 @@ bool Wallpaper::draw_picture(const WallpaperStyle &style, int w, int h) const {
     image->draw((w - pw) / 2, (h - ph) / 2);
   };
   if (style.fit == "tile") {
+    if (scale != 1)
+      image->scale(std::max(static_cast<int>(iw * scale), 1), std::max(static_cast<int>(ih * scale), 1), 0, 1);
     for (int y = 0; y < h; y += image->h())
       for (int x = 0; x < w; x += image->w()) image->draw(x, y);
   } else if (style.fit == "center") {
-    put(1, 1);
+    put(scale, scale);
   } else if (style.fit == "stretch") {
     put(w / iw, h / ih);
   } else {
-    const double scale = style.fit == "fit" ? std::min(w / iw, h / ih) : std::max(w / iw, h / ih);
-    put(scale, scale);
+    const double both = style.fit == "fit" ? std::min(w / iw, h / ih) : std::max(w / iw, h / ih);
+    put(both, both);
   }
   return true;
 }
 
-void Wallpaper::draw(int w, int h) const {
-  if (drawn_) n_copy_offscreen(0, 0, w, h, drawn_, 0, 0);
-  else n_rectf(0, 0, w, h, N_Relief::rgb(RELIEF_GROUND));
+void Wallpaper::draw(int x, int y, int w, int h) const {
+  if (drawn_) n_copy_offscreen(x, y, w, h, drawn_, 0, 0);
+  else n_rectf(x, y, w, h, N_Relief::rgb(RELIEF_GROUND));
 }
 
 }  // namespace nde

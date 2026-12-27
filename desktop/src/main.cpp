@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
-#include <NTK/N_File_Chooser.H>
 #include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
@@ -22,6 +21,7 @@
 #include "i18n.hpp"
 #include "launch.hpp"
 #include "lines.hpp"
+#include "picture_chooser.hpp"
 #include "places.hpp"
 #include "quit_signals.hpp"
 #include "screen.hpp"
@@ -221,14 +221,8 @@ class Desktop {
   }
 
   void choose_picture() {
-    // TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-    const char *file = n_file_chooser(_("Picture as the background"),
-                                      _("Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"),
-                                      style_.picture.empty() ? nullptr : style_.picture.c_str());
-    if (!file || !running) return;
-    std::error_code error;
-    const fs::path path = fs::absolute(file, error);
-    if (!error) settings_.set(kWallpaper, path.string());
+    const std::string file = nde::choose_picture(style_.picture);
+    if (!file.empty() && running) settings_.set(kWallpaper, file);
   }
 
   static void on_start(void *self) { static_cast<Desktop *>(self)->make_screens(); }

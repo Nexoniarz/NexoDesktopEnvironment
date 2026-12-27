@@ -15,15 +15,14 @@ namespace nde {
 
 std::string hue_label(Hue hue);  // for people, in their language
 
+// The patterns and colours to choose from, in the current group. They change
+// the two and call `changed` each time; both have to outlive the group.
+constexpr int kStyleWidth = 440, kStyleHeight = 264;
+void add_style_choices(int x, int y, Pattern &pattern, Hue &hue, const std::function<void()> &changed);
+
 class StylePicker : public N_Popover {
  public:
-  // Changes them, and calls `changed` each time.
   StylePicker(Pattern &pattern, Hue &hue, std::function<void()> changed);
-
- private:
-  Pattern &pattern_;
-  Hue &hue_;
-  std::function<void()> changed_;
 };
 
 }  // namespace nde

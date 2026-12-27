@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:38+0100\n"
+"POT-Creation-Date: 2026-12-27 17:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -94,16 +94,7 @@ msgstr ""
 msgid "New folder"
 msgstr ""
 
-#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: desktop/src/main.cpp:225
-msgid "Picture as the background"
-msgstr ""
-
-#: desktop/src/main.cpp:226
-msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
-msgstr ""
-
-#: desktop/src/main.cpp:284
+#: desktop/src/main.cpp:278
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -112,7 +103,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:291
+#: desktop/src/main.cpp:285
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -173,7 +164,7 @@ msgstr ""
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:374 taskbar/src/quick_panel.cpp:403
+#: desktop/src/screen.cpp:374 taskbar/src/quick_panel.cpp:313
 msgid "All settings"
 msgstr ""
 
@@ -213,11 +204,11 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr ""
 
-#: taskbar/src/bar.cpp:105 taskbar/src/quick_panel.cpp:190
+#: taskbar/src/bar.cpp:105 taskbar/src/quick_panel.cpp:102
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar.cpp:116 taskbar/src/quick_panel.cpp:391
+#: taskbar/src/bar.cpp:116 taskbar/src/quick_panel.cpp:301
 msgid "Sound (muted)"
 msgstr ""
 
@@ -328,7 +319,7 @@ msgstr ""
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:208 taskbar/src/quick_panel.cpp:410
+#: taskbar/src/start_screen.cpp:208 taskbar/src/quick_panel.cpp:320
 msgid "Power"
 msgstr ""
 
@@ -384,7 +375,7 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:535 common/style_picker.cpp:114
+#: taskbar/src/start_screen.cpp:535 common/style_picker.cpp:115
 msgid "Colour"
 msgstr ""
 
@@ -392,72 +383,131 @@ msgstr ""
 msgid "Like its icon"
 msgstr ""
 
-#: common/style_picker.cpp:28
+#: common/style_picker.cpp:29
 msgid "Plain"
 msgstr ""
 
-#: common/style_picker.cpp:29
+#: common/style_picker.cpp:30
 msgid "Waves"
 msgstr ""
 
-#: common/style_picker.cpp:30
+#: common/style_picker.cpp:31
 msgid "Ribbons"
 msgstr ""
 
-#: common/style_picker.cpp:31
+#: common/style_picker.cpp:32
 msgid "Rings"
 msgstr ""
 
-#: common/style_picker.cpp:32
+#: common/style_picker.cpp:33
 msgid "Triangles"
 msgstr ""
 
-#: common/style_picker.cpp:33
+#: common/style_picker.cpp:34
 msgid "Hexagons"
 msgstr ""
 
-#: common/style_picker.cpp:34
+#: common/style_picker.cpp:35
 msgid "Flowers"
 msgstr ""
 
-#: common/style_picker.cpp:35
+#: common/style_picker.cpp:36
 msgid "Confetti"
 msgstr ""
 
-#: common/style_picker.cpp:80
+#: common/style_picker.cpp:81
 msgid "No colour"
 msgstr ""
 
-#: common/style_picker.cpp:81
+#: common/style_picker.cpp:82
 msgid "Blue"
 msgstr ""
 
-#: common/style_picker.cpp:82
+#: common/style_picker.cpp:83
 msgid "Green"
 msgstr ""
 
-#: common/style_picker.cpp:83
+#: common/style_picker.cpp:84
 msgid "Amber"
 msgstr ""
 
-#: common/style_picker.cpp:84
+#: common/style_picker.cpp:85
 msgid "Orange"
 msgstr ""
 
-#: common/style_picker.cpp:85
+#: common/style_picker.cpp:86
 msgid "Red"
 msgstr ""
 
-#: common/style_picker.cpp:86
+#: common/style_picker.cpp:87
 msgid "Rose"
 msgstr ""
 
-#: common/style_picker.cpp:87
+#: common/style_picker.cpp:88
 msgid "Violet"
 msgstr ""
 
-#: common/style_picker.cpp:96
+#: common/style_picker.cpp:97
 msgid "Pattern"
+msgstr ""
+
+#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
+#: common/picture_chooser.cpp:16
+msgid "Picture as the background"
+msgstr ""
+
+#: common/picture_chooser.cpp:17
+msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
+msgstr ""
+
+#: common/device_lists.cpp:89
+msgid "Connected by cable"
+msgstr ""
+
+#: common/device_lists.cpp:91 common/device_lists.cpp:105
+msgid "Connecting…"
+msgstr ""
+
+#: common/device_lists.cpp:94 common/device_lists.cpp:141
+msgid "Not connected"
+msgstr ""
+
+#: common/device_lists.cpp:105 common/device_lists.cpp:141
+msgid "Connected"
+msgstr ""
+
+#: common/device_lists.cpp:106 common/device_lists.cpp:146
+msgid "Couldn't connect"
+msgstr ""
+
+#: common/device_lists.cpp:107
+msgid "Saved"
+msgstr ""
+
+#: common/device_lists.cpp:108
+msgid "Open: others can listen"
+msgstr ""
+
+#: common/device_lists.cpp:109
+msgid "Needs more than a password"
+msgstr ""
+
+#: common/device_lists.cpp:110
+msgid "Secured"
+msgstr ""
+
+#. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
+#: common/device_lists.cpp:145
+#, c-format
+msgid "Battery %d%%"
+msgstr ""
+
+#: common/device_lists.cpp:158
+msgid "Password"
+msgstr ""
+
+#: common/device_lists.cpp:162
+msgid "Connect"
 msgstr ""
 
 #: taskbar/src/power.cpp:29
@@ -496,111 +546,61 @@ msgstr ""
 msgid "The system refused to do that."
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:180
-msgid "Connected by cable"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:182 taskbar/src/quick_panel.cpp:444
-msgid "Connecting…"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:185 taskbar/src/quick_panel.cpp:465
-msgid "Not connected"
-msgstr ""
-
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:301
+#: taskbar/src/quick_panel.cpp:211
 msgid "%A, %B %e"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:313
+#: taskbar/src/quick_panel.cpp:223
 msgid "On"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:313
+#: taskbar/src/quick_panel.cpp:223
 msgid "Off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:319 taskbar/src/quick_panel.cpp:438
+#: taskbar/src/quick_panel.cpp:229 taskbar/src/quick_panel.cpp:347
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:319
+#: taskbar/src/quick_panel.cpp:229
 msgid "Network"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:338 taskbar/src/quick_panel.cpp:462
+#: taskbar/src/quick_panel.cpp:248 taskbar/src/quick_panel.cpp:354
 msgid "Bluetooth"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:354
+#: taskbar/src/quick_panel.cpp:264
 msgid "Night light"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:356
+#: taskbar/src/quick_panel.cpp:266
 msgid "Do not disturb"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:391
+#: taskbar/src/quick_panel.cpp:301
 msgid "Sound"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:395
+#: taskbar/src/quick_panel.cpp:305
 msgid "Brightness"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:420 taskbar/src/quick_panel.cpp:422
+#: taskbar/src/quick_panel.cpp:330 taskbar/src/quick_panel.cpp:332
 msgid "Back"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:444 taskbar/src/quick_panel.cpp:465
-msgid "Connected"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:445 taskbar/src/quick_panel.cpp:470
-msgid "Couldn't connect"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:446
-msgid "Saved"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:447
-msgid "Open: others can listen"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:448
-msgid "Needs more than a password"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:449
-msgid "Secured"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:454
+#: taskbar/src/quick_panel.cpp:350
 msgid "Looking for networks…"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:454
+#: taskbar/src/quick_panel.cpp:350
 msgid "Wi-Fi is off"
 msgstr ""
 
-#. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
-#: taskbar/src/quick_panel.cpp:469
-#, c-format
-msgid "Battery %d%%"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:475
+#: taskbar/src/quick_panel.cpp:357
 msgid "No paired devices"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:500
-msgid "Password"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:504
-msgid "Connect"
 msgstr ""
 
 #: taskbar/src/tray.cpp:159

@@ -121,7 +121,7 @@ int Screen::entry_at(int x, int y) const {
 
 void Screen::draw() {
   if (name_ && (damage() & ~NTK_DAMAGE_CHILD) == 0) return update_child(*name_);
-  wallpaper_.draw(w(), h());
+  wallpaper_.draw(0, 0, w(), h());
   for (std::size_t i = 0; i < slots_.size(); ++i) {
     const bool selected = static_cast<int>(i) == selected_;
     if (!slots_[i] || (selected && dragging_)) continue;
