@@ -65,6 +65,9 @@ class Desktop:
         wait_for((tmp_path / "bus").exists, "the bus")
 
         self.dpy = display.Display(self.display)
+        # python-xlib registers RandR's errors without their base, in place of the core
+        # ones: a BadValue would then end in an AttributeError.
+        self.dpy.display.error_classes.update(error.xerror_class)
         self.dpy.set_error_handler(lambda *_: None)
         self.root = self.dpy.screen().root
         (tmp_path / "nexo").mkdir(exist_ok=True)

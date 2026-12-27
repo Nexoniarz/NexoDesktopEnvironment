@@ -2,9 +2,6 @@
 // Copyright 2026 Nexoniarz
 #include "bar.hpp"
 
-#include <NTK/N_Calendar.H>
-#include <NTK/N_Popover.H>
-#include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
@@ -34,12 +31,10 @@ namespace nde {
 
 namespace {
 
-constexpr int kHeight = 48, kSmallHeight = 36;
 constexpr int kPad = 4;
-constexpr int kButton = 48, kSmallButton = 36, kMinButton = 24;
+constexpr int kMinButton = 24;
 constexpr int kBetween = 4;
 constexpr int kIcon = 24, kSmallIcon = 18;
-constexpr int kDragStart = 8;        // pixels until a press is a drag
 constexpr int kDesktopWidth = 12;
 constexpr int kClockPad = 12;
 constexpr double kMaxTick = 10;  // seconds: after a suspend the clock is soon right again
@@ -64,24 +59,6 @@ bool twelve_hours() {
          format.find("%p") != std::string_view::npos;
 }
 
-// Four tiles, as on the start screen it is for.
-class StartButton : public N_Button {
- public:
-  using N_Button::N_Button;
-
- protected:
-  void draw() override {
-    N_Button::draw();
-    constexpr int kTile = 8, kGap = 3, kRound = 2, kAll = 2 * kTile + kGap;
-    const int left = x() + (w() - kAll) / 2, top = y() + (h() - kAll) / 2;
-    n_color(N_Relief::color(Ntk::belowmouse() == this ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
-    for (const int row : {0, 1})
-      for (const int column : {0, 1})
-        n_rounded_rectf(left + column * (kTile + kGap), top + row * (kTile + kGap), kTile, kTile,
-                        kRound);
-  }
-};
-
 // NTK takes the keyboard with the time of its last event. The key went to
 // NexoWM, and with an older time the server refuses.
 void take_time(xcb_timestamp_t time) {
@@ -93,218 +70,8 @@ constexpr const char *kSettingsProgram = "org.nexodesktop.Settings.desktop";
 
 }  // namespace
 
-// The network and the sound as they are, and the way to the quick settings.
-class StatusButton : public N_Button {
- public:
-  explicit StatusButton(std::function<Sources *()> sources)
-      : N_Button(0, 0, 10, kHeight), sources_(std::move(sources)) {
-    refresh();
-  }
-
-  void refresh() {
-    icons_.clear();
-    std::string tip = _("Quick settings");
-    if (const Sources *s = sources_()) {
-      const auto add = [this](const std::string &name) {
-        if (N_Image *icon = find_icon(name, kStatusIcon)) icons_.push_back({icon, {}});
-      };
-      const auto add_first = [this](const std::vector<const char *> &names, unsigned colour, std::string text) {
-        for (const char *name : names)
-          if (N_Image *icon = first_icon({name}, kStatusIcon, colour)) {
-            icons_.push_back({icon, std::move(text)});
-            return;
-          }
-      };
-      constexpr std::size_t kMostBatteries = 2;  // all of them are in the panel
-      const std::vector<Battery> batteries = s->batteries.all();
-      for (std::size_t i = 0; i < batteries.size(); ++i) {
-        const Battery &b = batteries[i];
-        if (i < kMostBatteries)
-          add_first(battery_icons(b), b.low ? N_Relief::color(RELIEF_DANGER) : 0, std::to_string(b.percent) + "%");
-        tip += "\n" + battery_name(b) + ": " + battery_text(b);
-      }
-      if (const auto &users = s->camera.users(); !users.empty()) {
-        add_first({"camera-web-symbolic", "camera-video-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
-        tip += "\n" + format(_("Uses the camera: %s"), names(users));
-      }
-      if (const Sound::Microphone mic = s->sound.state().microphone; !mic.users.empty()) {
-        if (mic.muted) add_first({"microphone-disabled-symbolic", "microphone-sensitivity-muted-symbolic"}, 0, {});
-        else add_first({"audio-input-microphone-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
-        tip += "\n" + format(_("Uses the microphone: %s"), names(mic.users));
-      }
-      if (s->bluetooth.available() && s->bluetooth.on())
-        add_first({"bluetooth-active-symbolic", "bluetooth-symbolic"}, 0, {});
-      if (s->network.available()) {
-        add(network_icon(s->network));
-        tip += "\n" + network_text(s->network);
-      }
-      if (const Sound::State sound = s->sound.state(); sound.available) {
-        add(sound_icon(sound));
-        tip += "\n" + (sound.muted ? std::string(_("Sound (muted)"))
-                                   : format(_("Sound: %d%%"), sound.percent));
-      }
-    }
-    if (icons_.empty())
-      if (N_Image *icon = find_icon("emblem-system-symbolic", kStatusIcon)) icons_.push_back({icon, {}});
-    copy_tooltip(tip.c_str());
-  }
-
-  int wanted_width() const {
-    int width = kSpace;
-    for (const Sign &sign : icons_) width += kStatusIcon + kSpace + text_width(sign.text);
-    return std::max(width, kStatusIcon + 2 * kSpace);
-  }
-
-  int handle(int event) override {
-    if (event == NTK_MOUSEWHEEL)
-      if (Sources *s = sources_()) {
-        constexpr int kStep = 5;
-        s->sound.set_percent(s->sound.state().percent - Ntk::event_dy() * kStep);
-        return 1;
-      }
-    return N_Button::handle(event);
-  }
-
- protected:
-  void draw() override {
-    N_Button::draw();
-    int at = x() + kSpace;
-    const int sink = value() ? 1 : 0;
-    for (const Sign &sign : icons_) {
-      sign.icon->draw(at, y() + (h() - sign.icon->h()) / 2 + sink);
-      at += kStatusIcon;
-      if (const int width = text_width(sign.text); width > 0) {
-        n_color(N_Relief::color(RELIEF_TEXT));
-        n_draw(sign.text.c_str(), at + kTextGap, y() + sink, width, h(), NTK_ALIGN_LEFT, nullptr, 0);
-        at += width;
-      }
-      at += kSpace;
-    }
-  }
-
- private:
-  static constexpr int kStatusIcon = 18, kSpace = 8, kTextGap = 4;
-  struct Sign {
-    N_Image *icon;     // kept by find_icon()
-    std::string text;  // beside it
-  };
-
-  static int text_width(const std::string &text) {
-    if (text.empty()) return 0;
-    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
-    return kTextGap + static_cast<int>(std::ceil(n_width(text.c_str())));
-  }
-  static std::string names(const std::vector<std::string> &users) {
-    std::string out;
-    for (const std::string &user : users) out += (out.empty() ? "" : ", ") + printable(user);
-    return out;
-  }
-
-  std::function<Sources *()> sources_;
-  std::vector<Sign> icons_;
-};
-
-// One program: pinned, running, or both.
-class TaskButton : public N_Button {
- public:
-  explicit TaskButton(std::string id) : N_Button(0, 0, kButton, kHeight), key(std::move(id)) {
-    visible_focus(0);
-    N_Relief::style(this, RELIEF_STYLE_QUIET);
-  }
-
-  void set(const App *app, std::vector<Task> tasks, xcb_window_t active, Tasks &source,
-           int icon_size) {
-    windows = std::move(tasks);
-    app_id = app ? app->id : std::string();
-    title = app ? app->name : windows.empty() ? key : windows.front().title;
-    if (windows.size() == 1 && !windows[0].title.empty()) copy_tooltip(windows[0].title.c_str());
-    else copy_tooltip(title.c_str());
-    is_active = std::ranges::find(windows, active, &Task::window) != windows.end();
-    attention = !is_active && std::ranges::any_of(windows, &Task::attention);
-    // What runs is a key that stands up; the one in use is pressed.
-    N_Relief::style(this, windows.empty() ? RELIEF_STYLE_QUIET : RELIEF_STYLE_KEY);
-    value(is_active);
-    if (!image() || icon_size != size_) {
-      size_ = icon_size;
-      image(nullptr);
-      load_icon(app, source);
-    }
-    redraw();
-  }
-
-  const std::string key;
-  std::string app_id;  // empty: no .desktop file tells about it
-  std::string title;
-  std::vector<Task> windows;
-  bool is_active = false, attention = false;
-  bool pinned = false;
-
-  int handle(int event) override {
-    switch (event) {
-      case NTK_PUSH:
-        pushed_at_ = Ntk::event_x();
-        dragged_ = false;
-        break;
-      case NTK_DRAG:
-        if (!pinned || !Ntk::event_button1()) break;
-        if (!dragged_ && std::abs(Ntk::event_x() - pushed_at_) < kDragStart) break;
-        dragged_ = true;
-        if (auto *bar = dynamic_cast<Bar *>(window())) bar->drag(*this, Ntk::event_x());
-        return 1;
-      case NTK_RELEASE:
-        if (!dragged_) break;
-        dragged_ = false;
-        value(is_active);  // it was moved, not pressed
-        if (auto *bar = dynamic_cast<Bar *>(window())) bar->save_settings();
-        return 1;
-      default: break;
-    }
-    return N_Button::handle(event);
-  }
-
- protected:
-  void draw() override {
-    N_Button::draw();
-    if (windows.empty()) return;
-    // The lights: a long one for the program in use, else one for each window.
-    constexpr int kLight = 4, kLong = 16, kGap = 3, kMaxLights = 3, kFromBottom = 4;
-    const int top = y() + h() - kFromBottom - kLight;
-    n_color(N_Relief::color(attention   ? RELIEF_WARNING
-                            : is_active ? RELIEF_ACCENT
-                                        : RELIEF_TEXT_MUTED));
-    if (is_active) {
-      n_rounded_rectf(x() + (w() - kLong) / 2, top, kLong, kLight, kLight / 2);
-      return;
-    }
-    const int count = std::min(static_cast<int>(windows.size()), kMaxLights);
-    int left = x() + (w() - count * kLight - (count - 1) * kGap) / 2;
-    for (int i = 0; i < count; ++i, left += kLight + kGap) n_pie(left, top, kLight, kLight, 0, 360);
-  }
-
- private:
-  void load_icon(const App *app, Tasks &source) {
-    if (app) image(find_icon(app->icon, size_));
-    if (!image() && !windows.empty()) {
-      const IconPixels icon = source.icon(windows.front().window, size_);
-      if (!icon.pixels.empty()) {
-        const N_RGB_Image borrowed(icon.pixels.data(), icon.width, icon.height, 4);
-        picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
-        picture_->scale(size_, size_, 1, 1);
-        image(picture_.get());
-      }
-    }
-    if (!image()) image(generic_icon(size_));
-    if (!image()) copy_label(title.substr(0, 1).c_str());
-  }
-
-  std::unique_ptr<N_RGB_Image> picture_;
-  int size_ = 0;
-  int pushed_at_ = 0;
-  bool dragged_ = false;
-};
-
 Bar::Bar(std::function<void()> quit)
-    : N_Shell_Window(800, kHeight),
+    : N_Shell_Window(800, BarPlace::kThick),
       settings_(config_file("taskbar.conf")),
       tasks_([this] { update(); }, std::move(quit),
              [this] {
@@ -314,11 +81,10 @@ Bar::Bar(std::function<void()> quit)
              [this] {
                take_time(tasks_.asked_at());
                open_quick();
-             }) {
+             }),
+      weather_([this] { weather_changed(); }) {
   copy_label(_("Taskbar"));
   layer(TOP);
-  edges(EDGE_BOTTOM | EDGE_LEFT | EDGE_RIGHT);
-  reserve(kHeight);
   keyboard(KEYBOARD_NEVER);
   screen(0);
   color(N_Relief::color(RELIEF_PLANE));
@@ -327,7 +93,7 @@ Bar::Bar(std::function<void()> quit)
     b->visible_focus(0);
     N_Relief::style(b, RELIEF_STYLE_QUIET);
   };
-  start_ = new StartButton(0, 0, kButton, kHeight);
+  start_ = new StartButton(0, 0, 10, 10);
   prepare(start_);
   start_->copy_tooltip(_("Start"));
   start_->on([this] {
@@ -341,11 +107,15 @@ Bar::Bar(std::function<void()> quit)
   status_ = new StatusButton([this] { return sources_.get(); });
   prepare(status_);
   status_->on([this] { open_quick(); });
-  clock_ = new N_Button(0, 0, 10, kHeight);
+  weather_button_ = new WeatherButton;
+  prepare(weather_button_);
+  weather_button_->on([this] { open_weather(); });
+  weather_button_->hide();
+  clock_ = new N_Button(0, 0, 10, 10);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
   clock_->on([this] { open_calendar(); });
-  desktop_ = new N_Button(0, 0, kDesktopWidth, kHeight);
+  desktop_ = new N_Button(0, 0, 10, 10);
   prepare(desktop_);
   desktop_->copy_tooltip(_("Show the desktop"));
   desktop_->on([this] { tasks_.toggle_desktop(); });
@@ -365,7 +135,7 @@ Bar::Bar(std::function<void()> quit)
           }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); });
   media_keys_ = std::make_unique<MediaKeys>(*sources_);
-  if (settings_.small) set_small(true);
+  take_place();
   on_tick(this);
   update();
   the_bar = this;
@@ -376,6 +146,9 @@ Bar::~Bar() {
   the_bar = nullptr;
   Ntk::remove_handler(on_event);
   Ntk::remove_timeout(on_tick, this);
+  Ntk::remove_timeout(on_slide, this);
+  Ntk::remove_timeout(on_watch, this);
+  Ntk::remove_timeout(on_settled, this);
 }
 
 void Bar::open() {
@@ -388,6 +161,7 @@ int Bar::on_event(int event) {
   // Another resolution or another monitor: take the place anew.
   if (event == NTK_SCREEN_CONFIGURATION_CHANGED && the_bar) {
     the_bar->screen(0);
+    the_bar->take_place();
     the_bar->start_screen_->screen(0);
   }
   return 0;
@@ -450,9 +224,11 @@ void Bar::update() {
       button = new TaskButton(entry.key);
       end();
       button->on([this, button] { press(*button); });
+      button->dragged = [this, button] { drag(*button); };
+      button->dropped = [this] { save_settings(); };
     }
     button->set(entry.app, std::move(entry.tasks), tasks_.active(), tasks_,
-                settings_.small ? kSmallIcon : kIcon);
+                place_.small ? kSmallIcon : kIcon, place_.edge);
     button->pinned = settings_.contains(entry.key);
     buttons_.push_back(button);
   }
@@ -462,39 +238,51 @@ void Bar::update() {
   }
   arrange();
   redraw();
+  windows_moved();
 }
 
 void Bar::arrange() {
   if (!desktop_) return;  // still being made
-  const int full = settings_.small ? kSmallButton : kButton;
-  const int height = h() - 2 * kPad;
+  const bool standing = place_.vertical();
+  const int full = place_.thickness(), across = place_.shift() + kPad, thick = full - 2 * kPad;
   constexpr int kRoundEnd = 6;  // more room beside round corners
-  const int edge = floating_ ? kRoundEnd : 0;
-  start_->resize(kPad + edge, kPad, full, height);
-  int right = w() - kDesktopWidth - 2 - edge;
-  desktop_->resize(right, kPad, kDesktopWidth, height);
-  n_font(clock_->labelfont(), clock_->labelsize());
-  int width = 0, text_height = 0;
-  n_measure(clock_->label() ? clock_->label() : "", width, text_height, 0);
-  width += 2 * kClockPad;
-  right -= width + kBetween;
-  clock_->resize(right, kPad, width, height);
-  right -= status_->wanted_width() + kBetween;
-  status_->resize(right, kPad, status_->wanted_width(), height);
-  right -= tray_->wanted_width() + kBetween;
-  tray_->arrange(right, kPad, height);
-  programs_end_ = right;
+  const int edge = place_.floating ? kRoundEnd : 0;
+  const auto put = [&](N_Widget *w, int along, int length) {
+    if (standing) w->resize(across, along, thick, length);
+    else w->resize(along, across, length, thick);
+  };
+  put(start_, kPad + edge, full);
 
-  int left = kPad + edge + full + kBetween;
+  // From the end of the bar on.
+  int end = (standing ? h() : w()) - kDesktopWidth - 2 - edge;
+  put(desktop_, end, kDesktopWidth);
+  clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size - (standing ? place_.small ? 3 : 2 : 0));
+  n_font(clock_->labelfont(), clock_->labelsize());
+  int width = 0, height = 0;
+  n_measure(clock_->label() ? clock_->label() : "", width, height, 0);
+  const int clock = standing ? height + kClockPad : width + 2 * kClockPad;
+  end -= clock + kBetween;
+  put(clock_, end, clock);
+  for (SignsButton *signs : {static_cast<SignsButton *>(status_), static_cast<SignsButton *>(weather_button_)}) {
+    if (!signs->visible()) continue;
+    signs->vertical(standing);
+    const int length = signs->wanted_length();
+    end -= length + kBetween;
+    put(signs, end, length);
+  }
+  end -= tray_->wanted_length() + kBetween;
+  tray_->arrange(end, across, thick, standing);
+
+  int at = kPad + edge + full + kBetween;
   const auto count = static_cast<int>(buttons_.size());
   if (count == 0) return;
-  const int button = std::clamp((right - left) / count - kBetween, kMinButton, full);
+  const int button = std::clamp((end - at) / count - kBetween, kMinButton, full);
   for (TaskButton *b : buttons_) {
     // Those that don't fit even when narrow; a real screen has room for over 40.
-    if (left + button > right) b->hide();
+    if (at + button > end) b->hide();
     else b->show();
-    b->resize(left, kPad, button, height);
-    left += button + kBetween;
+    put(b, at, button);
+    at += button + kBetween;
   }
 }
 
@@ -506,12 +294,18 @@ void Bar::resize(int x, int y, int w, int h) {
 
 void Bar::draw() {
   N_Shell_Window::draw();
-  if (floating_) return;  // its shadow sets it apart
+  if (place_.floating) return;  // its shadow sets it apart
   n_color(N_Relief::color(RELIEF_LINE));
-  n_xyline(0, 0, w() - 1);
+  switch (place_.edge) {  // the side of the windows
+    case Side::Bottom: n_xyline(0, 0, w() - 1); break;
+    case Side::Top: n_xyline(0, h() - 1, w() - 1); break;
+    case Side::Left: n_yxline(w() - 1, 0, h() - 1); break;
+    case Side::Right: n_yxline(0, 0, h() - 1); break;
+  }
 }
 
 int Bar::handle(int event) {
+  if ((event == NTK_ENTER || event == NTK_MOVE) && goal_ > 0) come();
   if (N_Shell_Window::handle(event)) return 1;
   // Beside the buttons.
   if (event == NTK_PUSH) return 1;
@@ -522,40 +316,39 @@ int Bar::handle(int event) {
   return 0;
 }
 
-void Bar::set_small(bool small) {
-  settings_.small = small;
-  take_place();
-  update_later_ = true;
-  tick();
+void Bar::follow_settings() {
+  const SettingsClient &settings = sources_->settings;
+  if (!settings.available()) return;  // then it stays as it is
+  set_place({.edge = side_by_name(settings.text(kTaskbarEdge)),
+             .small = settings.on(kTaskbarSmall),
+             .floating = settings.on(kTaskbarFloats)});
+  set_hiding(hiding_by_name(settings.text(kTaskbarHiding)));
+  weather_.place(settings.text(kWeatherPlace));
 }
 
-void Bar::set_floating(bool floating) {
-  if (std::exchange(floating_, floating) == floating) return take_shape();  // the corners may be new
+void Bar::set_place(BarPlace place) {
+  place.out = place_.out;
+  if (place == place_) return take_shape();  // the corners may be new
+  place.out = place_.out == 0 ? 0 : place.hidden();
+  goal_ = place.out;
+  place_ = place;
   take_place();
+  update_later_ = true;  // the icons may have another size
+  time_.clear();
+  tick();
+  if (!menu_open_ && std::exchange(update_later_, false)) update();
   arrange();
   redraw();
 }
 
-void Bar::take_place() {
-  constexpr int kRoom = 8;
-  const int height = settings_.small ? kSmallHeight : kHeight;
-  size(w(), height);
-  if (floating_) gap(kRoom, 0, kRoom, kRoom);
-  else gap(0);
-  reserve(height);
-}
-
-void Bar::take_shape() {
-  round_window(*this, floating_ ? N_Relief::radius(RELIEF_RADIUS_PLANE) : 0,
-               floating_ ? Height::Panel : Height::Flat);
-}
-
-void Bar::drag(TaskButton &button, int x) {
+void Bar::drag(TaskButton &button) {
   // Among the pinned ones, which come first.
   const auto pinned = static_cast<int>(std::ranges::count_if(buttons_, &TaskButton::pinned));
   if (pinned < 2) return;
-  const int from = buttons_.front()->x(), step = button.w() + kBetween;
-  const int to = std::clamp((x - from) / step, 0, pinned - 1);
+  const TaskButton &first = *buttons_.front();
+  const int way = place_.vertical() ? Ntk::event_y() - first.y() : Ntk::event_x() - first.x();
+  const int step = (place_.vertical() ? button.h() : button.w()) + kBetween;
+  const int to = std::clamp(way / step, 0, pinned - 1);
   const auto at = std::ranges::find(buttons_, &button);
   if (at == buttons_.end() || at - buttons_.begin() == to) return;
   // In the settings there may be programs that aren't installed now, so the
@@ -666,7 +459,8 @@ void Bar::open_quick() {
     quick_->closed.connect([this] { pass_click(status_); });
   }
   if (!quick_->shown() && Ntk::grab()) return;  // a menu is open
-  quick_->toggle(*status_);
+  come();
+  quick_->toggle(*status_, place_.rest(screen_rect(), work_area()), place_.edge);
 }
 
 // The settings program is told which page: --page=network, bluetooth...
@@ -681,9 +475,9 @@ void Bar::open_settings_program(const std::string &page) {
 void Bar::sources_changed() {
   if (sources_) battery_alert_.look(sources_->batteries.all());
   if (!sources_) return;  // the first ones are still being made
-  const SettingsClient &settings = sources_->settings;
-  set_floating(settings.available() && settings.on(kTaskbarFloats));
+  follow_settings();
   status_->refresh();
+  weather_changed();
   arrange();
   redraw();
   if (quick_) quick_->refresh();
@@ -696,7 +490,7 @@ void Bar::pass_click(const N_Widget *anchor) {
   if (Ntk::event() != NTK_PUSH || Ntk::grab()) return;
   const int x = Ntk::event_x_root() - x_root(), y = Ntk::event_y_root() - y_root();
   if (x < 0 || y < 0 || x >= w() || y >= h()) return;
-  if (x >= anchor->x() && x < anchor->x() + anchor->w()) return;
+  if (Rect{anchor->x(), anchor->y(), anchor->w(), anchor->h()}.contains(x, y)) return;
   Ntk::e_x = x;
   Ntk::e_y = y;
   Ntk::handle(NTK_PUSH, this);
@@ -716,7 +510,42 @@ void Bar::open_calendar() {
   if (localtime_r(&now, &local))
     if (auto *days = dynamic_cast<N_Calendar *>(calendar_->child(0)))
       days->show_month(local.tm_year + 1900, local.tm_mon + 1);
-  calendar_->popup(clock_);
+  open_beside(*calendar_, *clock_);
+}
+
+// NTK opens popovers below or above a widget; beside a bar that stands is ours.
+void Bar::open_beside(N_Popover &window, N_Widget &part) {
+  come();
+  const Rect at{part.x() + x_root(), part.y() + y_root(), part.w(), part.h()};
+  const Rect r = place_.beside(at, window.w(), window.h(), screen_rect(), work_area());
+  window.popup(&part);
+  window.position(r.x, r.y);
+}
+
+void Bar::open_weather() {
+  if (!weather_view_) {
+    std::function<void()> settings;
+    if (apps_.get(kSettingsProgram)) settings = [this] { open_settings_program("weather"); };
+    N_Group::current(nullptr);
+    weather_view_ = std::make_unique<WeatherView>(weather_, std::move(settings));
+    weather_view_->closed.connect([this] { pass_click(weather_button_); });
+  }
+  if (weather_view_->shown()) return weather_view_->close();
+  weather_view_->refresh(sources_->settings.on(kWeatherFahrenheit));
+  open_beside(*weather_view_, *weather_button_);
+}
+
+void Bar::weather_changed() {
+  if (!sources_) return;
+  const bool fahrenheit = sources_->settings.on(kWeatherFahrenheit);
+  if (weather_button_->refresh(weather_, fahrenheit)) weather_button_->show();
+  else weather_button_->hide();
+  if (weather_view_ && weather_view_->shown()) {
+    if (weather_.place()) weather_view_->refresh(fahrenheit);
+    else weather_view_->close();
+  }
+  arrange();
+  redraw();
 }
 
 void Bar::open_settings() {
@@ -738,25 +567,42 @@ void Bar::open_settings() {
              find_icon(monitor->icon, kMenuIcon));
     menu.divider();
   }
-  menu.add_check(_("Small buttons"), settings_.small, [this] {
-    set_small(!settings_.small);
-    save_settings();
-  });
-  if (sources_->settings.available())
-    menu.add_check(_("Floating taskbar"), floating_,
-                   [this] { sources_->settings.set(kTaskbarFloats, !floating_); });
+  if (sources_->settings.available()) add_place_settings(menu);
   if (apps_.get(kSettingsProgram)) {
     menu.divider();
-    menu.add(_("Personalize…"), [this] { open_settings_program("appearance"); });
+    menu.add(_("Taskbar settings…"), [this] { open_settings_program("taskbar"); });
   }
-  show_menu_at(menu, Ntk::event_x());  // where the pointer is
+  show_menu_at(menu, place_.vertical() ? Ntk::event_y() : Ntk::event_x());  // where the pointer is
 }
 
-void Bar::show_menu(Menu &menu, const N_Widget &at) { show_menu_at(menu, at.x()); }
+void Bar::add_place_settings(Menu &menu) {
+  const auto choices = [&](const std::string &name, const char *setting, const std::string &now,
+                           std::initializer_list<std::pair<const char *, const char *>> list) {
+    menu.begin(name, nullptr);
+    for (const auto &[value, text] : list)
+      menu.add_check(text, now == value, [this, setting, value = std::string(value)] {
+        sources_->settings.set(setting, value);
+      });
+    menu.end();
+  };
+  const SettingsClient &settings = sources_->settings;
+  choices(_("Place on the screen"), kTaskbarEdge, settings.text(kTaskbarEdge),
+          {{"bottom", _("Bottom")}, {"top", _("Top")}, {"left", _("Left")}, {"right", _("Right")}});
+  choices(_("Hiding"), kTaskbarHiding, settings.text(kTaskbarHiding),
+          {{"never", _("Always shown")}, {"smart", _("Hide when a window needs the room")},
+           {"always", _("Hide when not in use")}});
+  menu.add_check(_("Small taskbar"), place_.small,
+                 [this] { sources_->settings.set(kTaskbarSmall, !place_.small); });
+  menu.add_check(_("Floating taskbar"), place_.floating,
+                 [this] { sources_->settings.set(kTaskbarFloats, !place_.floating); });
+}
 
-void Bar::show_menu_at(Menu &menu, int x) {
+void Bar::show_menu(Menu &menu, const N_Widget &at) { show_menu_at(menu, place_.vertical() ? at.y() : at.x()); }
+
+void Bar::show_menu_at(Menu &menu, int along) {
   menu_open_ = true;
-  menu.show(x, h());
+  if (place_.vertical()) menu.show_at(place_.edge == Side::Left ? w() : 0, along, 1, 1);
+  else menu.show(along, h());
   menu_open_ = false;
   if (std::exchange(update_later_, false)) update();
 }
@@ -791,9 +637,17 @@ void Bar::tick() {
   std::tm local{};
   tzset();  // the user may have travelled
   if (!localtime_r(&now, &local)) return;
-  const std::string text =
-      format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local) +
-      (settings_.small ? "" : "\n" + format_time("%x", local));
+  weather_.look(now);
+  std::string text;
+  if (place_.vertical()) {
+    // TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
+    // xgettext:no-c-format
+    const char *date = _("%b %e");
+    text = format_time(twelve_hours() ? "%I:%M\n%p" : "%H:%M", local) + "\n" + format_time(date, local);
+  } else {
+    text = format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local) +
+           (place_.small ? "" : "\n" + format_time("%x", local));
+  }
   if (text == time_) return;
   time_ = text;
   if (quick_) quick_->refresh();

@@ -35,7 +35,7 @@ class Menu {
   void begin(const std::string &text, N_Image *icon);  // a submenu
   void end();
 
-  // Shows it above a bar of this height, until the user has chosen.
+  // Shows it above or below a bar of this height, until the user has chosen.
   void show(int x, int bar_height);
   // The same below or above a widget.
   void show_at(const N_Widget &at);

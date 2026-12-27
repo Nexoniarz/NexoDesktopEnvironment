@@ -137,7 +137,7 @@ void Tray::update() {
   changed_();
 }
 
-int Tray::wanted_width() const {
+int Tray::wanted_length() const {
   const auto passive = static_cast<int>(
       std::ranges::count_if(buttons_, [](const TrayButton *b) { return b->item->passive; }));
   const int total = embedded_.count() + static_cast<int>(buttons_.size());
@@ -146,16 +146,21 @@ int Tray::wanted_width() const {
   return count * kCell + (total > calm ? kMore : 0);
 }
 
-void Tray::arrange(int left, int top, int height) {
-  resize(left, top, wanted_width(), height);
+void Tray::arrange(int along, int across, int thick, bool vertical) {
+  vertical_ = vertical;
+  const auto put = [&](N_Widget &w, int at, int length) {
+    if (vertical) w.resize(across, at, thick, length);
+    else w.resize(at, across, length, thick);
+  };
+  put(*this, along, wanted_length());
   const auto passive = static_cast<int>(
       std::ranges::count_if(buttons_, [](const TrayButton *b) { return b->item->passive; }));
   const int total = embedded_.count() + static_cast<int>(buttons_.size());
   hidden_ = total - std::min(total - passive, kMaxShown);
-  int at = left;
+  int at = along;
   if (hidden_ > 0) {
-    more_->resize(at, top, kMore, height);
-    more_->copy_label(all_ ? "›" : "‹");
+    put(*more_, at, kMore);
+    more_->copy_label(vertical ? all_ ? "▾" : "▴" : all_ ? "›" : "‹");
     more_->copy_tooltip(all_ ? _("Hide icons") : _("Show hidden icons"));
     more_->show();
     at += kMore;
@@ -168,8 +173,8 @@ void Tray::arrange(int left, int top, int height) {
   const auto pixels = [scale](int v) { return static_cast<int>(std::lround(v * scale)); };
   for (int i = 0; i < embedded_.count(); ++i) {
     const bool seen = room-- > 0;
-    embedded_.place(i, pixels(at + (kCell - kIcon) / 2), pixels(top + (height - kIcon) / 2),
-                    seen ? pixels(kIcon) : 0);
+    const int first = pixels(at + (kCell - kIcon) / 2), second = pixels(across + (thick - kIcon) / 2);
+    embedded_.place(i, vertical ? second : first, vertical ? first : second, seen ? pixels(kIcon) : 0);
     if (seen) at += kCell;
   }
   for (TrayButton *b : buttons_) {
@@ -179,7 +184,7 @@ void Tray::arrange(int left, int top, int height) {
       continue;
     }
     --room;
-    b->resize(at, top, kCell, height);
+    put(*b, at, kCell);
     b->show();
     at += kCell;
   }
@@ -241,7 +246,9 @@ void Tray::show_menu(void *data) {
       };
   add(entries);
   self->menu_open_ = true;
-  menu.show((*it)->x(), self->window()->h());
+  // Beside the bar, or above or below it.
+  if (self->vertical_) menu.show_at(self->window()->x_root() > 0 ? 0 : self->window()->w(), (*it)->y(), 1, 1);
+  else menu.show((*it)->x(), self->window()->h());
   self->menu_open_ = false;
   if (std::exchange(self->update_later_, false)) self->update();
 }

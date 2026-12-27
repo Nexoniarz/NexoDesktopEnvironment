@@ -11,6 +11,7 @@
 
 #include "apps.hpp"
 #include "launch.hpp"
+#include "place.hpp"
 #include "settings.hpp"
 
 using namespace nde;
@@ -116,7 +117,6 @@ void test_settings(const fs::path &dir) {
   TaskbarSettings bar(file);
   CHECK(!bar.load());
   bar.pinned = {"a.desktop", "b.desktop"};
-  bar.small = true;
   bar.toggle("a.desktop");
   bar.toggle("c.desktop");
   bar.toggle("d.desktop");
@@ -125,7 +125,7 @@ void test_settings(const fs::path &dir) {
   bar.move("unknown", 0);
   CHECK(bar.save());
   TaskbarSettings again(file);
-  CHECK(again.load() && again.small);
+  CHECK(again.load());
   CHECK(again.pinned == Words({"d.desktop", "c.desktop", "b.desktop"}));
   write(file, "pinned=x\npinned=x\njunk\npinned=\n");
   CHECK(again.load() && again.pinned == Words({"x"}));
@@ -195,6 +195,37 @@ void test_places() {
   CHECK(place_tiles({}, 4).empty());
 }
 
+void test_bar_places() {
+  const Rect screen{100, 50, 1000, 600};  // one of several
+  for (const Side side : {Side::Bottom, Side::Top, Side::Left, Side::Right})
+    for (const bool small : {false, true})
+      for (const bool floating : {false, true}) {
+        BarPlace p{.edge = side, .small = small, .floating = floating};
+        const Rect whole = p.whole(screen), rest = p.rest(screen, screen);
+        CHECK(!whole.overlaps(rest));
+        CHECK(whole.w * whole.h + rest.w * rest.h == screen.w * screen.h);
+        Rect last = p.rect(screen);
+        for (p.out = 0; p.out <= p.hidden(); ++p.out) {  // it slides without leaving the screen
+          const Rect r = p.rect(screen);
+          CHECK(r.x >= screen.x && r.y >= screen.y && r.x + r.w <= screen.x + screen.w &&
+                r.y + r.h <= screen.y + screen.h);
+          CHECK(p.shift() <= 0);
+          last = r;
+        }
+        CHECK((p.vertical() ? last.w : last.h) == BarPlace::kStrip);
+        CHECK((p.vertical() ? last.h == screen.h : last.w == screen.w));  // found in the corners too
+        // What opens beside it covers neither the bar nor anything outside of the screen.
+        for (const int at : {100, 600, 1080}) {
+          const Rect part{at, 70, 40, 40}, beside = p.beside(part, 300, 200, screen, screen);
+          CHECK(!beside.overlaps(whole) && beside.overlaps(rest));
+          CHECK(beside.x >= screen.x && beside.x + beside.w <= screen.x + screen.w &&
+                beside.y >= screen.y && beside.y + beside.h <= screen.y + screen.h);
+        }
+      }
+  CHECK(side_by_name("left") == Side::Left && side_by_name("x") == Side::Bottom);
+  CHECK(hiding_by_name("smart") == Hiding::Smart && hiding_by_name("") == Hiding::Off);
+}
+
 void test_launch(const fs::path &dir) {
   CHECK(launch({"/no/such/program"}, "") == ENOENT);
   CHECK(launch({}, "") == EINVAL);
@@ -216,6 +247,7 @@ int main() {
   test_apps(dir / "apps");
   test_settings(dir);
   test_places();
+  test_bar_places();
   test_colours();
   test_launch(dir);
   fs::remove_all(dir);

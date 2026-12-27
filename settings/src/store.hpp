@@ -19,9 +19,10 @@ class Store {
     std::string name;            // on D-Bus
     std::string key;             // in the file
     Value value;
-    std::uint32_t least = 0, most = 0;  // of a number
-    std::vector<std::string> choices{};   // of a text; without any it is the path of a file
-    std::string letters{};  // of a text; none: it is the path of a file
+    std::uint32_t least = 0, most = 0;  // of a number; of a text: any, up to `most` bytes
+    // What a text may be. Without any of these three it is the path of a file.
+    std::vector<std::string> choices{};
+    std::string letters{};
   };
   enum class Result { Changed, Same, Unknown, Wrong, NotSaved };
 

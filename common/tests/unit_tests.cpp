@@ -13,6 +13,7 @@
 #include "entries.hpp"
 #include "file_work.hpp"
 #include "keyboard_layouts.hpp"
+#include "weather.hpp"
 #include "mime.hpp"
 
 using namespace nde;
@@ -261,6 +262,46 @@ void test_displays() {
   CHECK(all[0].x == 0 && all[0].y == 0);
 }
 
+void test_weather_places() {
+  const WeatherPlace village{49.913522, 20.563938, "Łopuszna Dolna", "powiat bocheński"};
+  const std::string text = to_text(village);
+  CHECK(text == "49.91;20.56;Łopuszna Dolna;powiat bocheński");
+  const auto again = place_from_text(text);
+  CHECK(again && again->name == village.name && again->region == village.region && to_text(*again) == text);
+  for (const char *wrong : {"", "1;2", "1;2;", "91;2;x", "1;181;x", "nan;2;x", "1,5;2;x", "x;y;z", ";;;", "1e999;1;x"})
+    CHECK(!place_from_text(wrong));
+  CHECK(to_text({1, 2, "a;b\nc", ""}) == "1.00;2.00;abc;");
+  const auto typed = place_from_coordinates(" -50.0614 , 19.9372");
+  CHECK(typed && typed->latitude == -50.0614 && typed->name == "-50.06, 19.94");
+  CHECK(!place_from_coordinates("Kraków, Polska") && !place_from_coordinates("95, 10"));
+  CHECK(places_url("Kąty & x=1", "de").ends_with("q=K%C4%85ty%20%26%20x%3D1&layer=city&layer=locality&layer=district&lang=de"));
+  CHECK(!places_url("a", "pl").ends_with("lang=pl"));  // it would be refused
+
+  const auto found = parse_places(R"({"features":[
+    {"geometry":{"coordinates":[19.5,49.6]},"properties":{"name":"Zawoja","county":"powiat suski","country":"Polska"}},
+    {"geometry":{"coordinates":[19.5,49.6]},"properties":{"name":"Zawoja","county":"powiat suski","country":"Polska"}},
+    {"geometry":{"coordinates":["a"]},"properties":{"name":7}}, 5, {}, {"geometry":[],"properties":{}},
+    {"geometry":{"coordinates":[500,1]},"properties":{"name":"Nowhere"}}]})");
+  CHECK(found && found->size() == 1 && found->at(0).region == "powiat suski, Polska" && found->at(0).latitude == 49.6);
+  for (const char *wrong : {"", "[]", "{", "{\"features\":5}", "null"}) CHECK(!parse_places(wrong));
+}
+
+void test_forecast() {
+  const auto f = parse_forecast(R"({"utc_offset_seconds":3600,
+    "current":{"time":1798405200,"temperature_2m":-2.6,"weather_code":71,"is_day":0,"wind_speed_10m":16.1},
+    "hourly":{"time":[1,2,3],"temperature_2m":[1,null],"weather_code":"no","is_day":[1,0,1]},
+    "daily":{"time":[1],"temperature_2m_max":[1e300],"temperature_2m_min":[-4]}})");
+  CHECK(f && !f->now.day && f->now.code == 71 && f->feels == -2.6 && f->utc_offset == 3600);
+  CHECK(f && f->hours.size() == 3 && f->hours[1].temperature == 0 && !f->hours[1].day);
+  CHECK(f && f->days.size() == 1 && f->days[0].high == 0 && f->days[0].low == -4);
+  for (const char *wrong : {"", "{}", "[1]", "{\"current\":{}}", "{\"current\":{\"temperature_2m\":\"1\"}}"})
+    CHECK(!parse_forecast(wrong));
+  CHECK(temperature_text(-2.6, false) == "-3°" && temperature_text(-2.6, true) == "27°" &&
+        temperature_text(-0.2, false) == "0°");
+  CHECK(wind_text(16.1, false) == "16 km/h" && wind_text(16.1, true) == "10 mph");
+  for (int code = -1; code <= 100; ++code) CHECK(!weather_text(code).empty() && !weather_icons(code, false).empty());
+}
+
 }  // namespace
 
 int main() {
@@ -278,6 +319,8 @@ int main() {
   test_layouts();
   test_terminal(name);
   test_displays();
+  test_weather_places();
+  test_forecast();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

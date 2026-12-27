@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:23+0100\n"
+"POT-Creation-Date: 2026-12-27 22:19+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -57,12 +57,12 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:772
+#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:618
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:779
+#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:625
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
@@ -171,7 +171,7 @@ msgstr "Kafelki"
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:376 taskbar/src/quick_panel.cpp:356
+#: desktop/src/screen.cpp:376 taskbar/src/quick_panel.cpp:354
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
@@ -221,140 +221,295 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr "nexo-taskbar: nieznana opcja \"%s\"\n"
 
-#: taskbar/src/bar.cpp:106 taskbar/src/quick_panel.cpp:104
-msgid "Quick settings"
-msgstr "Szybkie ustawienia"
-
-#: taskbar/src/bar.cpp:128
-#, c-format
-msgid "Uses the camera: %s"
-msgstr "Kamery używa: %s"
-
-#: taskbar/src/bar.cpp:133
-#, c-format
-msgid "Uses the microphone: %s"
-msgstr "Mikrofonu używa: %s"
-
-#: taskbar/src/bar.cpp:143 taskbar/src/quick_panel.cpp:313
-msgid "Sound (muted)"
-msgstr "Dźwięk (wyciszony)"
-
-#: taskbar/src/bar.cpp:144
-#, c-format
-msgid "Sound: %d%%"
-msgstr "Dźwięk: %d%%"
-
-#: taskbar/src/bar.cpp:318
+#: taskbar/src/bar.cpp:86
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: taskbar/src/bar.cpp:332 taskbar/src/start_screen.cpp:195
+#: taskbar/src/bar.cpp:98 taskbar/src/start_screen.cpp:195
 #: taskbar/src/start_screen.cpp:360
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:350 taskbar/src/bar.cpp:649 taskbar/src/bar.cpp:734
+#: taskbar/src/bar.cpp:120 taskbar/src/bar.cpp:442 taskbar/src/bar.cpp:563
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
-#: taskbar/src/bar.cpp:602
+#: taskbar/src/bar.cpp:395
 msgid "Remove from the taskbar"
 msgstr "Usuń z paska zadań"
 
-#: taskbar/src/bar.cpp:602
+#: taskbar/src/bar.cpp:395
 msgid "Keep on the taskbar"
 msgstr "Zachowaj na pasku zadań"
 
-#: taskbar/src/bar.cpp:617
+#: taskbar/src/bar.cpp:410
 msgid "Close the window"
 msgstr "Zamknij okno"
 
-#: taskbar/src/bar.cpp:617
+#: taskbar/src/bar.cpp:410
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:729
+#: taskbar/src/bar.cpp:558
 msgid "Cascade windows"
 msgstr "Ułóż okna kaskadowo"
 
-#: taskbar/src/bar.cpp:731
+#: taskbar/src/bar.cpp:560
 msgid "Stack windows"
 msgstr "Ułóż okna jedno pod drugim"
 
-#: taskbar/src/bar.cpp:732
+#: taskbar/src/bar.cpp:561
 msgid "Windows side by side"
 msgstr "Ułóż okna obok siebie"
 
-#: taskbar/src/bar.cpp:741
-msgid "Small buttons"
-msgstr "Małe przyciski"
+#: taskbar/src/bar.cpp:573
+msgid "Taskbar settings…"
+msgstr "Ustawienia paska zadań…"
 
-#: taskbar/src/bar.cpp:746
+#: taskbar/src/bar.cpp:589
+msgid "Place on the screen"
+msgstr "Miejsce na ekranie"
+
+#: taskbar/src/bar.cpp:590
+msgid "Bottom"
+msgstr "Dół"
+
+#: taskbar/src/bar.cpp:590
+msgid "Top"
+msgstr "Góra"
+
+#: taskbar/src/bar.cpp:590
+msgid "Left"
+msgstr "Lewa strona"
+
+#: taskbar/src/bar.cpp:590
+msgid "Right"
+msgstr "Prawa strona"
+
+#: taskbar/src/bar.cpp:591
+msgid "Hiding"
+msgstr "Ukrywanie"
+
+#: taskbar/src/bar.cpp:592
+msgid "Always shown"
+msgstr "Zawsze widoczny"
+
+#: taskbar/src/bar.cpp:592
+msgid "Hide when a window needs the room"
+msgstr "Ukrywaj, gdy okno potrzebuje miejsca"
+
+#: taskbar/src/bar.cpp:593
+msgid "Hide when not in use"
+msgstr "Ukrywaj, gdy nieużywany"
+
+#: taskbar/src/bar.cpp:594
+msgid "Small taskbar"
+msgstr "Mały pasek zadań"
+
+#: taskbar/src/bar.cpp:596
 msgid "Floating taskbar"
 msgstr "Pływający pasek zadań"
 
-#: taskbar/src/bar.cpp:750
-msgid "Personalize…"
-msgstr "Personalizuj…"
+#. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
+#: taskbar/src/bar.cpp:645
+#, no-c-format
+msgid "%b %e"
+msgstr "%e %b"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:802
+#: taskbar/src/bar.cpp:656
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
-#: common/menus.cpp:94
+#: taskbar/src/bar_buttons.cpp:84 taskbar/src/quick_panel.cpp:104
+msgid "Quick settings"
+msgstr "Szybkie ustawienia"
+
+#: taskbar/src/bar_buttons.cpp:106
+#, c-format
+msgid "Uses the camera: %s"
+msgstr "Kamery używa: %s"
+
+#: taskbar/src/bar_buttons.cpp:111
+#, c-format
+msgid "Uses the microphone: %s"
+msgstr "Mikrofonu używa: %s"
+
+#: taskbar/src/bar_buttons.cpp:121 taskbar/src/quick_panel.cpp:311
+msgid "Sound (muted)"
+msgstr "Dźwięk (wyciszony)"
+
+#: taskbar/src/bar_buttons.cpp:122
+#, c-format
+msgid "Sound: %d%%"
+msgstr "Dźwięk: %d%%"
+
+#: common/menus.cpp:112 taskbar/src/weather_view.cpp:212
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: common/menus.cpp:95
+#: common/menus.cpp:113
 msgid "Games"
 msgstr "Gry"
 
-#: common/menus.cpp:96
+#: common/menus.cpp:114
 msgid "Development"
 msgstr "Programowanie"
 
-#: common/menus.cpp:97
+#: common/menus.cpp:115
 msgid "Education"
 msgstr "Edukacja"
 
-#: common/menus.cpp:98
+#: common/menus.cpp:116
 msgid "Science"
 msgstr "Nauka"
 
-#: common/menus.cpp:99
+#: common/menus.cpp:117
 msgid "Office"
 msgstr "Biuro"
 
-#: common/menus.cpp:100
+#: common/menus.cpp:118
 msgid "Graphics"
 msgstr "Grafika"
 
-#: common/menus.cpp:101
+#: common/menus.cpp:119
 msgid "Sound and Video"
 msgstr "Dźwięk i wideo"
 
-#: common/menus.cpp:102
+#: common/menus.cpp:120
 msgid "Internet"
 msgstr "Internet"
 
-#: common/menus.cpp:103
+#: common/menus.cpp:121
 msgid "System"
 msgstr "System"
 
-#: common/menus.cpp:104
+#: common/menus.cpp:122
 msgid "Accessories"
 msgstr "Akcesoria"
 
-#: common/menus.cpp:108
+#: common/menus.cpp:126
 msgid "Other"
 msgstr "Inne"
+
+#: taskbar/src/weather_view.cpp:139
+msgid "Waiting for the forecast…"
+msgstr "Czekam na prognozę…"
+
+#: taskbar/src/weather_view.cpp:158
+#, c-format
+msgid "Feels like %s"
+msgstr "Odczuwalna %s"
+
+#: taskbar/src/weather_view.cpp:159
+#, c-format
+msgid "Wind %s"
+msgstr "Wiatr %s"
+
+#: taskbar/src/weather_view.cpp:160
+#, c-format
+msgid "Humidity %s"
+msgstr "Wilgotność %s"
+
+#: taskbar/src/weather_view.cpp:172
+msgid "Now"
+msgstr "Teraz"
+
+#: taskbar/src/weather_view.cpp:190
+msgid "Today"
+msgstr "Dzisiaj"
+
+#: taskbar/src/weather_view.cpp:200
+msgid "Weather"
+msgstr "Pogoda"
+
+#: common/weather.cpp:231
+msgid "Clear sky"
+msgstr "Bezchmurnie"
+
+#: common/weather.cpp:232
+msgid "Mostly clear"
+msgstr "Przeważnie bezchmurnie"
+
+#: common/weather.cpp:233
+msgid "Partly cloudy"
+msgstr "Częściowe zachmurzenie"
+
+#: common/weather.cpp:234
+msgid "Overcast"
+msgstr "Pochmurno"
+
+#: common/weather.cpp:235
+msgid "Fog"
+msgstr "Mgła"
+
+#: common/weather.cpp:236
+msgid "Drizzle"
+msgstr "Mżawka"
+
+#: common/weather.cpp:237
+msgid "Freezing rain"
+msgstr "Marznący deszcz"
+
+#: common/weather.cpp:238
+msgid "Light rain"
+msgstr "Słaby deszcz"
+
+#: common/weather.cpp:239
+msgid "Rain"
+msgstr "Deszcz"
+
+#: common/weather.cpp:240
+msgid "Heavy rain"
+msgstr "Ulewa"
+
+#: common/weather.cpp:241
+msgid "Light snow"
+msgstr "Słaby śnieg"
+
+#: common/weather.cpp:242
+msgid "Snow"
+msgstr "Śnieg"
+
+#: common/weather.cpp:243
+msgid "Heavy snow"
+msgstr "Intensywny śnieg"
+
+#: common/weather.cpp:244
+msgid "Showers"
+msgstr "Przelotny deszcz"
+
+#: common/weather.cpp:245
+msgid "Snow showers"
+msgstr "Przelotny śnieg"
+
+#: common/weather.cpp:246
+msgid "Thunderstorm"
+msgstr "Burza"
+
+#: common/weather.cpp:247
+msgid "Thunderstorm with hail"
+msgstr "Burza z gradem"
+
+#: common/weather.cpp:248
+msgid "Unknown weather"
+msgstr "Nieznana pogoda"
+
+#: common/weather.cpp:274
+#, c-format
+msgid "%d mph"
+msgstr "%d mil/h"
+
+#: common/weather.cpp:274
+#, c-format
+msgid "%d km/h"
+msgstr "%d km/h"
 
 #: taskbar/src/start_screen.cpp:210
 msgid "Search programs"
 msgstr "Szukaj programów"
 
-#: taskbar/src/start_screen.cpp:222 taskbar/src/quick_panel.cpp:363
+#: taskbar/src/start_screen.cpp:222 taskbar/src/quick_panel.cpp:361
 msgid "Power"
 msgstr "Zasilanie"
 
@@ -582,75 +737,75 @@ msgid "The system refused to do that."
 msgstr "System odmówił wykonania tego."
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:221
+#: taskbar/src/quick_panel.cpp:219
 msgid "%A, %B %e"
 msgstr "%A, %e %B"
 
-#: taskbar/src/quick_panel.cpp:233
+#: taskbar/src/quick_panel.cpp:231
 msgid "On"
 msgstr "Włączone"
 
-#: taskbar/src/quick_panel.cpp:233
+#: taskbar/src/quick_panel.cpp:231
 msgid "Off"
 msgstr "Wyłączone"
 
-#: taskbar/src/quick_panel.cpp:239 taskbar/src/quick_panel.cpp:391
+#: taskbar/src/quick_panel.cpp:237 taskbar/src/quick_panel.cpp:389
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: taskbar/src/quick_panel.cpp:239
+#: taskbar/src/quick_panel.cpp:237
 msgid "Network"
 msgstr "Sieć"
 
-#: taskbar/src/quick_panel.cpp:258 taskbar/src/quick_panel.cpp:399
+#: taskbar/src/quick_panel.cpp:256 taskbar/src/quick_panel.cpp:397
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: taskbar/src/quick_panel.cpp:274
+#: taskbar/src/quick_panel.cpp:272
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: taskbar/src/quick_panel.cpp:276
+#: taskbar/src/quick_panel.cpp:274
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: taskbar/src/quick_panel.cpp:313
+#: taskbar/src/quick_panel.cpp:311
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: taskbar/src/quick_panel.cpp:317
+#: taskbar/src/quick_panel.cpp:315
 msgid "Microphone (muted)"
 msgstr "Mikrofon (wyciszony)"
 
-#: taskbar/src/quick_panel.cpp:317
+#: taskbar/src/quick_panel.cpp:315
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: taskbar/src/quick_panel.cpp:326
+#: taskbar/src/quick_panel.cpp:324
 msgid "Brightness"
 msgstr "Jasność"
 
-#: taskbar/src/quick_panel.cpp:373 taskbar/src/quick_panel.cpp:375
+#: taskbar/src/quick_panel.cpp:371 taskbar/src/quick_panel.cpp:373
 msgid "Back"
 msgstr "Wstecz"
 
-#: taskbar/src/quick_panel.cpp:394
+#: taskbar/src/quick_panel.cpp:392
 msgid "Looking for networks…"
 msgstr "Szukanie sieci…"
 
-#: taskbar/src/quick_panel.cpp:394
+#: taskbar/src/quick_panel.cpp:392
 msgid "Wi-Fi is off"
 msgstr "Wi-Fi jest wyłączone"
 
-#: taskbar/src/quick_panel.cpp:402
+#: taskbar/src/quick_panel.cpp:400
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 
-#: taskbar/src/tray.cpp:159
+#: taskbar/src/tray.cpp:164
 msgid "Hide icons"
 msgstr "Ukryj ikony"
 
-#: taskbar/src/tray.cpp:159
+#: taskbar/src/tray.cpp:164
 msgid "Show hidden icons"
 msgstr "Pokaż ukryte ikony"
 
@@ -721,3 +876,9 @@ msgstr "%d%%, ładuje się"
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"
+
+#~ msgid "Small buttons"
+#~ msgstr "Małe przyciski"
+
+#~ msgid "Personalize…"
+#~ msgstr "Personalizuj…"

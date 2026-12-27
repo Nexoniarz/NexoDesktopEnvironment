@@ -30,7 +30,8 @@ if(XGETTEXT AND MSGMERGE)
       --package-name=nde --copyright-holder=Nexoniarz -o po/nde.pot
       notifications/src/main.cpp notifications/src/popup.cpp
       settings/src/main.cpp desktop/src/main.cpp desktop/src/screen.cpp session/src/main.cpp
-      taskbar/src/main.cpp taskbar/src/bar.cpp common/menus.cpp
+      taskbar/src/main.cpp taskbar/src/bar.cpp taskbar/src/bar_buttons.cpp common/menus.cpp
+      taskbar/src/weather_view.cpp common/weather.cpp
       taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/device_lists.cpp
       taskbar/src/power.cpp
       taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp taskbar/src/battery_alert.cpp common/batteries.cpp

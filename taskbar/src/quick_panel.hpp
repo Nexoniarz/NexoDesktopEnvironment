@@ -14,6 +14,7 @@
 #include "brightness.hpp"
 #include "camera.hpp"
 #include "device_lists.hpp"
+#include "place.hpp"
 #include "settings_client.hpp"
 
 namespace nde {
@@ -46,7 +47,8 @@ class QuickPanel : public N_Popover {
   QuickPanel(Sources &sources, Host host);
   ~QuickPanel() override;
 
-  void toggle(N_Widget &anchor);
+  // `area` is what the bar at this edge of the screen leaves free.
+  void toggle(N_Widget &anchor, const Rect &area, Side edge);
   void refresh();  // a source has changed, or the clock
   int handle(int event) override;
   void hide() override;
@@ -64,6 +66,7 @@ class QuickPanel : public N_Popover {
   int add_batteries(int y);
   void fit(int height);    // as high as that, if there is room
   void add_footer();
+  int top() const { return at_top_ ? area_.y : area_.y + area_.h - h(); }
   void slide();
   static void on_slide(void *self);
 
@@ -73,7 +76,9 @@ class QuickPanel : public N_Popover {
   NetworkRows networks_;
   int scrolled_ = 0;
   int target_x_ = 0;
-  int bottom_ = 0, room_ = 0;  // where it stands, and how high it can be
+  Rect area_;              // where it can be
+  bool at_top_ = false;    // it hangs from there, or else stands on the bottom
+  bool from_left_ = false;  // or from the right
   bool fill_later_ = false;
 };
 

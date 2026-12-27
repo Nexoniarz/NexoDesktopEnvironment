@@ -25,8 +25,9 @@ class Tray : public N_Group {
   ~Tray() override;
 
   void open(xcb_window_t bar);  // the bar is on the screen
-  int wanted_width() const;
-  void arrange(int x, int y, int h);
+  int wanted_length() const;  // along the bar
+  // `along` is where it begins on the bar, `across` and `thick` are the bar's.
+  void arrange(int along, int across, int thick, bool vertical);
   bool menu_open() const { return menu_open_; }
 
  private:
@@ -40,6 +41,7 @@ class Tray : public N_Group {
   std::unique_ptr<TrayItems> items_;  // none without a session bus
   std::vector<TrayButton *> buttons_;
   N_Button *more_ = nullptr;
+  bool vertical_ = false;
   int hidden_ = 0;         // icons there is no room for, or with nothing to tell
   bool all_ = false;       // the user wants to see those too
   bool menu_open_ = false;

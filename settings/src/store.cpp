@@ -16,6 +16,7 @@ namespace {
 // In kelvin: from candle light to daylight, which changes nothing.
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
+constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
 constexpr std::uint32_t kNoChange = 100;  // the speed that the mouse has by itself
 constexpr std::uint32_t kRepeatDelay = 400;  // milliseconds
 constexpr std::uint32_t kRepeatRate = 30;    // a second
@@ -69,6 +70,11 @@ Store::Store(std::filesystem::path file)
                  {"mono", "blue", "signal", "green", "violet", "rose"}},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
                 {"TaskbarFloats", "taskbar-floats", true},
+                {"TaskbarEdge", "taskbar-edge", std::string("bottom"), 0, 0, {"bottom", "top", "left", "right"}},
+                {"TaskbarSmall", "taskbar-small", false},
+                {"TaskbarHiding", "taskbar-hiding", std::string("never"), 0, 0, {"never", "smart", "always"}},
+                {"WeatherPlace", "weather-place", std::string(), 0, kLongestPlace},
+                {"WeatherFahrenheit", "weather-fahrenheit", false},
                 {"Displays", "displays", std::string(), 0, 0, {}, kNameLetters + "=@+;"},
                 {"MouseSpeed", "mouse-speed", kNoChange, 0, 2 * kNoChange},
                 {"MouseAcceleration", "mouse-acceleration", true},
@@ -145,6 +151,7 @@ bool Store::allowed(const Setting &setting, const Value &value) {
     constexpr std::size_t kLongest = 4096;  // PATH_MAX nearly everywhere
     if (!setting.letters.empty())
       return text->size() < kLongest && text->find_first_not_of(setting.letters) == std::string::npos;
+    if (setting.most > 0) return text->size() <= setting.most && is_clean_utf8(*text);
     return text->empty() || (text->front() == '/' && text->size() < kLongest && is_clean_utf8(*text));
   }
   return true;

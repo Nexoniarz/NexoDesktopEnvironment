@@ -24,15 +24,13 @@ constexpr std::array<std::pair<std::string_view, TileSize>, 4> kSizes{
 bool TaskbarSettings::load() {
   pinned.clear();
   return read_lines(file_, [this](std::string_view name, const std::string &value) {
-    if (name == "small") small = value == "yes";
     if (name == "pinned" && !value.empty() && !contains(value) && pinned.size() < kMaxEntries)
       pinned.push_back(value);
   });
 }
 
 bool TaskbarSettings::save() const {
-  std::string text = "# The taskbar: small buttons, and the programs kept on it from left to right.\n";
-  text += small ? "small=yes\n" : "small=no\n";
+  std::string text = "# The programs that are kept on the taskbar, from its start on.\n";
   for (const std::string &id : pinned) text += "pinned=" + id + "\n";
   return write_file(file_, text);
 }

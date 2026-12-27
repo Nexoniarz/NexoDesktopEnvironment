@@ -55,6 +55,11 @@ class Tasks {
   };
   void arrange(Arrangement arrangement, const Area &area) const;
 
+  // Whether windows that are seen reach into `area`, in pixels too. `changed`
+  // also comes when they move or are shown, if that has been asked for.
+  bool any_within(const Area &area);
+  void follow_places(bool on);
+
   // When the key was pressed that asked for the start screen or the quick settings.
   xcb_timestamp_t asked_at() const { return asked_at_; }
 
@@ -67,6 +72,7 @@ class Tasks {
   void handle(const xcb_property_notify_event_t &event);
   void read_list();
   void read(Task &task);
+  void listen(xcb_window_t w) const;
   void announce();
 
   X11 x_;
@@ -81,6 +87,7 @@ class Tasks {
   xcb_timestamp_t asked_at_ = XCB_CURRENT_TIME;
   std::function<void()> changed_, lost_, start_, quick_;
   bool announced_ = false;
+  bool follows_places_ = false;
 };
 
 }  // namespace nde

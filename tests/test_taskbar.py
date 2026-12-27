@@ -280,7 +280,7 @@ def test_first_start_pins_the_users_programs(tmp_path):
     try:
         d.start_taskbar()
         lines = (tmp_path / "nexo/taskbar.conf").read_text(encoding="utf-8").splitlines()
-        assert lines[2:] == [f"pinned={n}.desktop" for n in ("files", "web", "term")]
+        assert lines[1:] == [f"pinned={n}.desktop" for n in ("files", "web", "term")]
     finally:
         d.close()
 
@@ -308,11 +308,14 @@ def test_drag_moves_a_pinned_program(bar):
     assert started(bar, "one") == 0, "a drag is no click"
 
 
-def test_small_buttons_and_window_arrangement(bar):
+def test_small_taskbar_and_window_arrangement(bar):
+    bar.start_settings()
+    bar.setting("TaskbarFloats", ("b", False))
+    wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == TOP, "the bar at the edge")
     a, b = bar.window("aa"), bar.window("bb")
     empty = SCREEN[0] // 2, MIDDLE
     bar.click(*empty, number=3)
-    choose(bar, 2, 5)  # cascade, stack, side by side, desktop, small
+    choose(bar, 2, 8)  # cascade, stack, side by side, desktop, place, hiding, small, floating
 
     def rect(w):
         frame = bar.prop(w, "_NET_FRAME_EXTENTS")
@@ -323,9 +326,9 @@ def test_small_buttons_and_window_arrangement(bar):
     wait_for(lambda: sorted([rect(a), rect(b)]) == [(0, 0, half, TOP), (half, 0, half, TOP)],
              "the windows side by side")
     bar.click(*empty, number=3)
-    choose(bar, 4, 5)
+    choose(bar, 6, 8)
     wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == SCREEN[1] - 36, "a lower bar")
-    assert "small=yes" in (bar.tmp_path / "nexo/taskbar.conf").read_text(encoding="utf-8")
+    assert bar.setting("TaskbarSmall") is True
 
 
 def test_calendar(bar):

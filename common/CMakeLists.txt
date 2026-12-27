@@ -34,6 +34,12 @@ add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker
   wallpaper.cpp picture_chooser.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
+# The weather, and finding a place for it.
+pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
+find_package(nlohmann_json REQUIRED)
+add_library(nde_weather STATIC weather.cpp download.cpp)
+target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nlohmann_json::nlohmann_json)
+
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp sound.cpp device_lists.cpp
@@ -42,6 +48,6 @@ target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays)
+  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays nde_weather)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()

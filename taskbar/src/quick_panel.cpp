@@ -108,29 +108,27 @@ QuickPanel::QuickPanel(Sources &sources, Host host)
 
 QuickPanel::~QuickPanel() { Ntk::remove_timeout(on_slide, this); }
 
-void QuickPanel::toggle(N_Widget &anchor) {
+void QuickPanel::toggle(N_Widget &anchor, const Rect &area, Side edge) {
   if (shown()) return close();
-  int x = 0, y = 0, width = 0, height = 0;
-  const int screen = anchor.top_window()->screen_num();
-  Ntk::screen_work_area(x, y, width, height, screen);
-  room_ = height - 2 * kMargin;
-  bottom_ = y + height - kMargin;
+  area_ = {area.x + kMargin, area.y + kMargin, area.w - 2 * kMargin, area.h - 2 * kMargin};
+  at_top_ = edge == Side::Top;
+  from_left_ = edge == Side::Left;
   page_ = Page::Main;
   networks_.stop_asking();
   scrolled_ = 0;
   sources_.brightness.refresh();
   fill();
   popup(&anchor);
-  target_x_ = x + width - kWidth - kMargin;
-  // On a monitor to the right it would be seen while it is outside.
-  int right_x = 0, right_y = 0, right_w = 0, right_h = 0;
-  bool neighbour = false;
+  target_x_ = from_left_ ? area_.x : area_.x + area_.w - kWidth;
+  // On a monitor beside this one it would be seen while it is outside, and over
+  // a bar at that edge.
+  bool still = N_Relief::reduced_motion() || edge == Side::Left || edge == Side::Right;
   for (int i = 0; i < Ntk::screen_count(); ++i) {
-    Ntk::screen_xywh(right_x, right_y, right_w, right_h, i);
-    neighbour = neighbour || right_x >= x + width;
+    Rect other;
+    Ntk::screen_xywh(other.x, other.y, other.w, other.h, i);
+    still = still || other.x >= area_.x + area_.w;
   }
-  const bool still = neighbour || N_Relief::reduced_motion();
-  position(target_x_ + (still ? 0 : kSlideFrom), bottom_ - h());
+  position(target_x_ + (still ? 0 : kSlideFrom), top());
   if (!still) Ntk::add_timeout(kFrame, on_slide, this);
 }
 
@@ -202,9 +200,9 @@ void QuickPanel::fill() {
 }
 
 void QuickPanel::fit(int height) {
-  height = std::min(height, room_);
+  height = std::min(height, area_.h);
   if (height == h()) return;
-  if (shown()) resize(x(), bottom_ - height, kWidth, height);
+  if (shown()) resize(x(), at_top_ ? area_.y : area_.y + area_.h - height, kWidth, height);
   else size(kWidth, height);
 }
 

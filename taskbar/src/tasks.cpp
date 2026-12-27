@@ -5,6 +5,7 @@
 #include <NTK/Ntk.H>
 
 #include <algorithm>
+#include <utility>
 #include <cstdlib>
 
 namespace nde {
@@ -88,6 +89,8 @@ void Tasks::drain() {
     const int type = event->response_type & 0x7F;
     if (type == XCB_PROPERTY_NOTIFY)
       handle(*reinterpret_cast<const xcb_property_notify_event_t *>(event.get()));
+    else if (type == XCB_CONFIGURE_NOTIFY || type == XCB_MAP_NOTIFY || type == XCB_UNMAP_NOTIFY)
+      announce();
     else if (type == XCB_CLIENT_MESSAGE &&
              reinterpret_cast<const xcb_client_message_event_t *>(event.get())->type == a_.start) {
       constexpr std::uint32_t kQuickSettings = 1;  // as NexoWM's actions.cpp has it
@@ -103,6 +106,7 @@ void Tasks::drain() {
 void Tasks::handle(const xcb_property_notify_event_t &event) {
   if (event.window == x_.root()) {
     if (event.atom == a_.client_list || event.atom == a_.active) read_list();
+    if (follows_places_ && (event.atom == a_.current_workspace || event.atom == a_.showing)) announce();
     return;
   }
   const auto it = std::ranges::find(tasks_, event.window, &Task::window);
@@ -122,8 +126,7 @@ void Tasks::read_list() {
   std::erase_if(tasks_, [&](const Task &t) { return !contains(list, t.window); });
   for (const xcb_window_t w : list) {
     if (std::ranges::find(tasks_, w, &Task::window) != tasks_.end()) continue;
-    const std::uint32_t mask = XCB_EVENT_MASK_PROPERTY_CHANGE;
-    xcb_change_window_attributes(x_.conn(), w, XCB_CW_EVENT_MASK, &mask);
+    listen(w);
     Task task;
     task.window = w;
     read(task);
@@ -147,6 +150,49 @@ void Tasks::read(Task &task) {
   const X11::Class wm_class = x_.class_of(w);
   task.names = {x_.text(w, a_.desktop_file), wm_class.name, x_.text(w, a_.gtk_id),
                 wm_class.instance};
+}
+
+void Tasks::listen(xcb_window_t w) const {
+  // Window managers tell a window with such an event too when only its frame moves.
+  const std::uint32_t mask =
+      XCB_EVENT_MASK_PROPERTY_CHANGE | (follows_places_ ? std::uint32_t{XCB_EVENT_MASK_STRUCTURE_NOTIFY} : 0U);
+  xcb_change_window_attributes(x_.conn(), w, XCB_CW_EVENT_MASK, &mask);
+}
+
+void Tasks::follow_places(bool on) {
+  if (on == follows_places_) return;
+  follows_places_ = on;
+  for (const Task &task : tasks_) listen(task.window);
+  xcb_flush(x_.conn());
+}
+
+bool Tasks::any_within(const Area &area) {
+  struct Questions {
+    xcb_get_window_attributes_cookie_t attributes;
+    xcb_get_geometry_cookie_t geometry;
+    xcb_translate_coordinates_cookie_t place;
+  };
+  xcb_connection_t *c = x_.conn();
+  std::vector<std::pair<xcb_window_t, Questions>> asked;  // all at once, then the answers
+  for (const Task &task : tasks_)
+    if (!task.skip && !task.hidden)
+      asked.push_back({task.window, {xcb_get_window_attributes(c, task.window), xcb_get_geometry(c, task.window),
+                                     xcb_translate_coordinates(c, task.window, x_.root(), 0, 0)}});
+  bool found = false;
+  for (const auto &[w, q] : asked) {
+    const Reply<xcb_get_window_attributes_reply_t> seen{xcb_get_window_attributes_reply(c, q.attributes, nullptr)};
+    const Reply<xcb_get_geometry_reply_t> size{xcb_get_geometry_reply(c, q.geometry, nullptr)};
+    const Reply<xcb_translate_coordinates_reply_t> at{xcb_translate_coordinates_reply(c, q.place, nullptr)};
+    // Viewable is also what no minimized window is, nor one of another workspace.
+    if (found || !seen || !size || !at || seen->map_state != XCB_MAP_STATE_VIEWABLE) continue;
+    auto frame = x_.values(w, a_.extents, XCB_ATOM_CARDINAL, 4);  // left, right, top, bottom
+    if (frame.size() != 4) frame = {0, 0, 0, 0};
+    const auto edge = [&frame](std::size_t i) { return static_cast<int>(std::min(frame[i], 1000U)); };
+    found = at->dst_x - edge(0) < area.x + area.w && at->dst_x + size->width + edge(1) > area.x &&
+            at->dst_y - edge(2) < area.y + area.h && at->dst_y + size->height + edge(3) > area.y;
+  }
+  drain();
+  return found;
 }
 
 void Tasks::announce() {

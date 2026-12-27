@@ -21,7 +21,7 @@ the top right corner.
 
 ## nexo-taskbar
 
-The bar at the bottom of the screen.
+The bar at an edge of the screen.
 
 - Start, or the Super key alone, opens the start screen. A right click on it has the desktop,
   sleep, restart, shut down and the programs in menus.
@@ -30,8 +30,16 @@ The bar at the bottom of the screen.
 - A click starts, shows or minimizes; the middle key starts another one; the right one opens
   a menu with the program's own actions, and to pin, unpin and close. Pinned ones are dragged
   into another order.
-- A right click on an empty place arranges the windows (cascade, stacked, side by side) and
-  makes the buttons small. A click on the clock opens a calendar.
+- A right click on an empty place arranges the windows (cascade, stacked, side by side) and has
+  the settings of the bar. A click on the clock opens a calendar.
+- It is at the bottom, the top, the left or the right, normal or small. It is always shown, hides
+  when a window needs the room, or hides whenever it isn't in use. What is left then is a line of
+  two pixels that brings it back; so do the quick settings and windows that want attention.
+- The weather, once a place is chosen in the settings program: the degrees on the bar, and with a
+  click the next hours and the week. Forecasts are from [Open-Meteo](https://open-meteo.com)
+  (CC BY 4.0). Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
+  through [Photon](https://photon.komoot.io), which knows villages and hamlets too. Without a place
+  nothing is asked; with one, only its coordinates are sent, rounded to about a kilometre.
 - The tray takes both kinds of icons: StatusNotifierItem with its menus, and the older ones that
   are windows (XEMBED). Icons that ask not to be seen wait behind the arrow.
 - The narrow key at the right edge shows the desktop.
@@ -109,6 +117,11 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperPattern`      | `s`  | `plain`, `waves`, `ribbons`, `rings`, …        |
 | `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |
 | `DesktopIcons`          | `b`  | Files are shown on the desktop                 |
+| `TaskbarEdge`           | `s`  | `bottom`, `top`, `left`, `right`               |
+| `TaskbarHiding`         | `s`  | `never`, `smart`, `always`                     |
+| `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |
+| `WeatherPlace`          | `s`  | `49.75;19.97;Name;Region`; empty: no weather   |
+| `WeatherFahrenheit`     | `b`  | Degrees Fahrenheit and miles                   |
 | `Displays`              | `s`  | Where the monitors stand and their resolutions |
 | `MouseSpeed`            | `u`  | 0 to 200; 100 is the speed of the mouse itself |
 | `KeyboardLayout`        | `s`  | Such as `pl`; empty: what the X server has     |

@@ -6,6 +6,8 @@
 #pragma once
 
 #include <NTK/N_Button.H>
+#include <NTK/N_Calendar.H>
+#include <NTK/N_Popover.H>
 #include <NTK/N_Shell_Window.H>
 
 #include <functional>
@@ -15,19 +17,18 @@
 
 #include "battery_alert.hpp"
 #include "apps.hpp"
+#include "bar_buttons.hpp"
 #include "media_keys.hpp"
+#include "place.hpp"
 #include "power.hpp"
 #include "settings.hpp"
 #include "start_screen.hpp"
 #include "quick_panel.hpp"
 #include "tasks.hpp"
-
-class N_Popover;
+#include "weather_view.hpp"
 
 namespace nde {
 
-class TaskButton;
-class StatusButton;
 class Tray;
 class Menu;
 
@@ -41,9 +42,6 @@ class Bar : public N_Shell_Window {
   void resize(int x, int y, int w, int h) override;
   int handle(int event) override;
 
-  // Where a pinned button is dragged to.
-  void drag(TaskButton &button, int x);
-  void save_settings() const;
 
  protected:
   void draw() override;
@@ -53,15 +51,38 @@ class Bar : public N_Shell_Window {
   void choose_first_pins();
   void update();
   void arrange();
-  void set_small(bool small);
-  void set_floating(bool floating);
+  // Where a pinned button is dragged to.
+  void drag(TaskButton &button);
+  void save_settings() const;
+  void follow_settings();
+  void set_place(BarPlace place);
   void take_place();
   void take_shape();
+  Rect screen_rect() const;
+  Rect work_area() const;
+  void open_beside(N_Popover &window, N_Widget &part);
+  void add_place_settings(Menu &menu);
+
+  // Hiding: see bar_hiding.cpp.
+  void set_hiding(Hiding hiding);
+  bool pointer_is_here() const;
+  bool has_to_stay() const;
+  void watch();
+  void come();
+  void slide_to(int goal);
+  void look_for_windows();
+  void windows_moved();
+  static void on_slide(void *self);
+  static void on_watch(void *self);
+  static void on_settled(void *self);
+
   void pass_click(const N_Widget *anchor);
   void open_start();
   void open_start_menu();
   void open_calendar();
   void open_quick();
+  void open_weather();
+  void weather_changed();
   void open_settings_program(const std::string &page);
   void sources_changed();
   void open_settings();
@@ -70,7 +91,7 @@ class Bar : public N_Shell_Window {
   void open_context(TaskButton &button);
   void add_actions(const App &app, Menu &menu);
   void show_menu(Menu &menu, const N_Widget &at);
-  void show_menu_at(Menu &menu, int x);
+  void show_menu_at(Menu &menu, int along);
   void start(const App &app, const std::vector<std::string> &command);
   void start_id(const std::string &id);
   void tick();
@@ -84,13 +105,20 @@ class Bar : public N_Shell_Window {
   std::unique_ptr<StartScreen> start_screen_;
   std::unique_ptr<N_Popover> calendar_;
   std::unique_ptr<QuickPanel> quick_;
+  WeatherSource weather_;
+  std::unique_ptr<WeatherView> weather_view_;
   N_Button *start_ = nullptr, *clock_ = nullptr, *desktop_ = nullptr;
   StatusButton *status_ = nullptr;
+  WeatherButton *weather_button_ = nullptr;
   Tray *tray_ = nullptr;
   std::vector<TaskButton *> buttons_;
   std::string time_;
   int programs_end_ = 0;      // where the buttons have to stop
-  bool floating_ = false;     // round, with room around it
+  BarPlace place_;
+  Hiding hiding_ = Hiding::Off;
+  bool covered_ = false;      // by a window, or it would be; only looked at for Smart
+  int goal_ = 0;              // where place_.out slides to
+  int lingers_ = 0;
   bool menu_open_ = false;    // the buttons stay as they are while it is
   bool update_later_ = false;
   std::unique_ptr<Sources> sources_;  // they call the others

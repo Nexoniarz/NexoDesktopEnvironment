@@ -25,7 +25,6 @@ class TaskbarSettings {
   void move(const std::string &id, std::size_t to);
 
   std::vector<std::string> pinned;  // IDs, from left to right
-  bool small = false;               // small buttons
 
  private:
   std::filesystem::path file_;
