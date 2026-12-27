@@ -55,6 +55,7 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   static void on_source(pa_context *context, const pa_source_info *info, int last, void *self);
   static void on_listener(pa_context *, const pa_source_output_info *info, int last, void *self);
   static void on_program(pa_context *, const pa_sink_input_info *info, int last, void *self);
+  static void on_card(pa_context *, const pa_card_info *info, int last, void *self);
   static void on_retry(pa_mainloop_api *api, pa_time_event *event, const timeval *, void *self);
 };
 
@@ -133,7 +134,7 @@ void Sound::Link::on_state(pa_context *context, void *self) {
   if (now == PA_CONTEXT_READY) {
     constexpr auto kWhat = static_cast<pa_subscription_mask_t>(
         PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SOURCE |
-        PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT | PA_SUBSCRIPTION_MASK_SINK_INPUT);
+        PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT | PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_CARD);
     done(pa_context_subscribe(context, kWhat, nullptr, nullptr));
     of(self)->ask();
   } else if (!PA_CONTEXT_IS_GOOD(now)) {
@@ -198,6 +199,12 @@ void Sound::Link::on_sink(pa_context *context, const pa_sink_info *info, int las
   link->volume = info->volume;
   link->gathered.muted = info->mute != 0;
   link->gathered.percent = percent_of(info->volume);
+  for (std::uint32_t i = 0; info->ports && i < info->n_ports; ++i) {
+    const pa_sink_port_info *port = info->ports[i];
+    if (port->available == PA_PORT_AVAILABLE_NO && port != info->active_port) continue;
+    if (port == info->active_port) link->gathered.port = static_cast<int>(link->gathered.ports.size());
+    link->gathered.ports.push_back({text_or(port->name, nullptr), text_or(port->description, port->name)});
+  }
 }
 
 void Sound::Link::on_source(pa_context *context, const pa_source_info *info, int last, void *self) {
@@ -236,9 +243,30 @@ void Sound::Link::on_listener(pa_context *context, const pa_source_output_info *
   link->users.emplace_back(name ? name : "?");
 }
 
-void Sound::Link::on_program(pa_context *, const pa_sink_input_info *info, int last, void *self) {
+void Sound::Link::on_card(pa_context *, const pa_card_info *info, int last, void *self) {
   Link *const link = of(self);
   if (last != 0 || !info) return link->finish();
+  constexpr std::size_t kMost = 30;
+  if (link->gathered.cards.size() >= kMost || !info->profiles2) return;
+  Card card{text_or(info->name, nullptr),
+            text_or(pa_proplist_gets(info->proplist, PA_PROP_DEVICE_DESCRIPTION), info->name), {}, -1};
+  for (std::uint32_t i = 0; i < info->n_profiles; ++i) {
+    const pa_card_profile_info2 *profile = info->profiles2[i];
+    if (!profile) break;
+    const bool current = profile == info->active_profile2;
+    if (profile->available == 0 && !current) continue;  // nothing is plugged in there
+    if (current) card.current = static_cast<int>(card.profiles.size());
+    card.profiles.push_back({text_or(profile->name, nullptr), text_or(profile->description, profile->name)});
+  }
+  link->gathered.cards.push_back(std::move(card));
+}
+
+void Sound::Link::on_program(pa_context *context, const pa_sink_input_info *info, int last, void *self) {
+  Link *const link = of(self);
+  if (last != 0 || !info) {
+    link->go_on(pa_context_get_card_info_list(context, on_card, self));
+    return;
+  }
   if (!info->has_volume || !info->volume_writable) return;
   constexpr std::size_t kMost = 30;
   if (link->gathered.programs.size() >= kMost) return;
@@ -323,6 +351,20 @@ void Sound::use_input(const std::string &id) {
   if (!link_->loop) return;
   pa_threaded_mainloop_lock(link_->loop);
   Link::done(pa_context_set_default_source(link_->context, id.c_str(), nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::use_port(const std::string &id) {
+  if (!link_->loop) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_set_sink_port_by_name(link_->context, link_->sink.c_str(), id.c_str(), nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::use_profile(const std::string &card, const std::string &profile) {
+  if (!link_->loop) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_set_card_profile_by_name(link_->context, card.c_str(), profile.c_str(), nullptr, nullptr));
   pa_threaded_mainloop_unlock(link_->loop);
 }
 

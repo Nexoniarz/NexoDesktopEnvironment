@@ -11,6 +11,7 @@
 #include <NTK/n_draw.H>
 
 #include <algorithm>
+#include <iterator>
 #include <ctime>
 #include <memory>
 #include <utility>
@@ -98,9 +99,10 @@ N_Button *quiet_key(int x, int y, int w, int h, const std::string &text, N_Image
 QuickPanel::QuickPanel(Sources &sources, Host host)
     : N_Popover(kWidth, 600), sources_(sources), host_(std::move(host)),
       networks_(sources.network, [this] { fill(); },
-                [this] {
+                [this](const WifiNetwork &) {
                   if (host_.open_settings) host_.open_settings("network");
-                }) {
+                }),
+      vpns_(sources.network, [this] { fill(); }) {
   copy_label(_("Quick settings"));
   end();
   resizable(nullptr);
@@ -114,7 +116,7 @@ void QuickPanel::toggle(N_Widget &anchor, const Rect &area, Side edge) {
   at_top_ = edge == Side::Top;
   from_left_ = edge == Side::Left;
   page_ = Page::Main;
-  networks_.stop_asking();
+  stop_asking();
   scrolled_ = 0;
   sources_.brightness.refresh();
   fill();
@@ -144,14 +146,21 @@ void QuickPanel::slide() {
 
 void QuickPanel::hide() {
   Ntk::remove_timeout(on_slide, this);
-  networks_.stop_asking();
+  stop_asking();
   N_Popover::hide();
+}
+
+bool QuickPanel::asking() const { return networks_.asking() || vpns_.asking(); }
+
+void QuickPanel::stop_asking() {
+  networks_.stop_asking();
+  vpns_.stop_asking();
 }
 
 void QuickPanel::refresh() {
   if (!shown()) return;
   // Not under the user's fingers: a held slider, or a password half typed.
-  if (Ntk::pushed() || networks_.asking()) {
+  if (Ntk::pushed() || asking()) {
     fill_later_ = true;
     return;
   }
@@ -160,12 +169,12 @@ void QuickPanel::refresh() {
 
 int QuickPanel::handle(int event) {
   if (event == NTK_KEYBOARD && Ntk::event_key() == NTK_Escape && page_ != Page::Main) {
-    networks_.stop_asking();
+    stop_asking();
     show_page(Page::Main);
     return 1;
   }
   const int used = N_Popover::handle(event);
-  if (event == NTK_RELEASE && fill_later_ && !networks_.asking() && shown()) fill();
+  if (event == NTK_RELEASE && fill_later_ && !asking() && shown()) fill();
   return used;
 }
 
@@ -195,7 +204,7 @@ void QuickPanel::fill() {
   }
   end();
   N_Group::current(before);
-  if (!networks_.asking() && focus >= 0 && focus < children()) child(focus)->take_focus();
+  if (!asking() && focus >= 0 && focus < children()) child(focus)->take_focus();
   redraw();
 }
 
@@ -373,7 +382,7 @@ int QuickPanel::add_title(const std::string &text) {
   back->copy_tooltip(_("Back"));
   back->labelsize(24);
   back->on([this] {
-    networks_.stop_asking();
+    stop_asking();
     show_page(Page::Main);
   });
   auto *title = new N_Box(kEdge + kKey, kEdge, kInner - kKey, kKey);
@@ -388,7 +397,9 @@ void QuickPanel::fill_networks() {
   fit(kListHeight);
   const int top = add_title(_("Wi-Fi"));
   add_footer();
-  add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap, networks_.rows(),
+  std::vector<ListRow> rows = networks_.rows();
+  std::ranges::move(vpns_.rows(), std::back_inserter(rows));
+  add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap, rows,
            sources_.network.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"), scrolled_);
 }
 

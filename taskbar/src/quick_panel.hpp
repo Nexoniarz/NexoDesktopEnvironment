@@ -74,6 +74,9 @@ class QuickPanel : public N_Popover {
   Host host_;
   Page page_ = Page::Main;
   NetworkRows networks_;
+  VpnRows vpns_;
+  bool asking() const;  // for a password that is being typed
+  void stop_asking();
   int scrolled_ = 0;
   int target_x_ = 0;
   Rect area_;              // where it can be

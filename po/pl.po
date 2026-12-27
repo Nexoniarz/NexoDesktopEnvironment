@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:14+0100\n"
+"POT-Creation-Date: 2026-12-28 00:45+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -164,7 +164,7 @@ msgstr "Kafelki"
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:354
+#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:363
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
@@ -324,7 +324,7 @@ msgstr "%e %b"
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
-#: taskbar/src/bar_buttons.cpp:84 taskbar/src/quick_panel.cpp:104
+#: taskbar/src/bar_buttons.cpp:84 taskbar/src/quick_panel.cpp:106
 msgid "Quick settings"
 msgstr "Szybkie ustawienia"
 
@@ -338,7 +338,7 @@ msgstr "Kamery używa: %s"
 msgid "Uses the microphone: %s"
 msgstr "Mikrofonu używa: %s"
 
-#: taskbar/src/bar_buttons.cpp:121 taskbar/src/quick_panel.cpp:311
+#: taskbar/src/bar_buttons.cpp:121 taskbar/src/quick_panel.cpp:320
 msgid "Sound (muted)"
 msgstr "Dźwięk (wyciszony)"
 
@@ -512,7 +512,7 @@ msgstr "%d km/h"
 msgid "Search programs"
 msgstr "Szukaj programów"
 
-#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:361
+#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
 msgid "Power"
 msgstr "Zasilanie"
 
@@ -658,18 +658,22 @@ msgid "Connected by cable"
 msgstr "Połączono kablem"
 
 #: common/device_lists.cpp:106 common/device_lists.cpp:120
+#: common/device_lists.cpp:162
 msgid "Connecting…"
 msgstr "Łączenie…"
 
-#: common/device_lists.cpp:109 common/device_lists.cpp:157
+#: common/device_lists.cpp:109 common/device_lists.cpp:158
+#: common/device_lists.cpp:217
 msgid "Not connected"
 msgstr "Brak połączenia"
 
-#: common/device_lists.cpp:120 common/device_lists.cpp:157
+#: common/device_lists.cpp:120 common/device_lists.cpp:160
+#: common/device_lists.cpp:217
 msgid "Connected"
 msgstr "Połączono"
 
-#: common/device_lists.cpp:121 common/device_lists.cpp:162
+#: common/device_lists.cpp:121 common/device_lists.cpp:163
+#: common/device_lists.cpp:222
 msgid "Couldn't connect"
 msgstr "Nie udało się połączyć"
 
@@ -690,24 +694,24 @@ msgid "Secured"
 msgstr "Zabezpieczona"
 
 #. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
-#: common/device_lists.cpp:161
+#: common/device_lists.cpp:221
 #, c-format
 msgid "Battery %d%%"
 msgstr "Bateria %d%%"
 
-#: common/device_lists.cpp:175
+#: common/device_lists.cpp:235
 msgid "Password"
 msgstr "Hasło"
 
-#: common/device_lists.cpp:179
+#: common/device_lists.cpp:239
 msgid "Connect"
 msgstr "Połącz"
 
-#: common/device_lists.cpp:225
+#: common/device_lists.cpp:284
 msgid "Forget"
 msgstr "Zapomnij"
 
-#: taskbar/src/power.cpp:29
+#: taskbar/src/power.cpp:29 common/form.cpp:47
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -749,67 +753,67 @@ msgid "There is no program that opens %s."
 msgstr "Nie ma programu, który otwiera %s."
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:219
+#: taskbar/src/quick_panel.cpp:228
 msgid "%A, %B %e"
 msgstr "%A, %e %B"
 
-#: taskbar/src/quick_panel.cpp:231
+#: taskbar/src/quick_panel.cpp:240
 msgid "On"
 msgstr "Włączone"
 
-#: taskbar/src/quick_panel.cpp:231
+#: taskbar/src/quick_panel.cpp:240
 msgid "Off"
 msgstr "Wyłączone"
 
-#: taskbar/src/quick_panel.cpp:237 taskbar/src/quick_panel.cpp:389
+#: taskbar/src/quick_panel.cpp:246 taskbar/src/quick_panel.cpp:398
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: taskbar/src/quick_panel.cpp:237
+#: taskbar/src/quick_panel.cpp:246
 msgid "Network"
 msgstr "Sieć"
 
-#: taskbar/src/quick_panel.cpp:256 taskbar/src/quick_panel.cpp:397
+#: taskbar/src/quick_panel.cpp:265 taskbar/src/quick_panel.cpp:408
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: taskbar/src/quick_panel.cpp:272
+#: taskbar/src/quick_panel.cpp:281
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: taskbar/src/quick_panel.cpp:274
+#: taskbar/src/quick_panel.cpp:283
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: taskbar/src/quick_panel.cpp:311
+#: taskbar/src/quick_panel.cpp:320
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: taskbar/src/quick_panel.cpp:315
+#: taskbar/src/quick_panel.cpp:324
 msgid "Microphone (muted)"
 msgstr "Mikrofon (wyciszony)"
 
-#: taskbar/src/quick_panel.cpp:315
+#: taskbar/src/quick_panel.cpp:324
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: taskbar/src/quick_panel.cpp:324
+#: taskbar/src/quick_panel.cpp:333
 msgid "Brightness"
 msgstr "Jasność"
 
-#: taskbar/src/quick_panel.cpp:371 taskbar/src/quick_panel.cpp:373
+#: taskbar/src/quick_panel.cpp:380 taskbar/src/quick_panel.cpp:382
 msgid "Back"
 msgstr "Wstecz"
 
-#: taskbar/src/quick_panel.cpp:392
+#: taskbar/src/quick_panel.cpp:403
 msgid "Looking for networks…"
 msgstr "Szukanie sieci…"
 
-#: taskbar/src/quick_panel.cpp:392
+#: taskbar/src/quick_panel.cpp:403
 msgid "Wi-Fi is off"
 msgstr "Wi-Fi jest wyłączone"
 
-#: taskbar/src/quick_panel.cpp:400
+#: taskbar/src/quick_panel.cpp:411
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 

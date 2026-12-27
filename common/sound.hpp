@@ -26,6 +26,17 @@ class Sound {
     bool in_use = false;   // the one that programs get when they don't choose
     bool operator==(const Device &) const = default;
   };
+  struct Choice {
+    std::string id, name;
+    bool operator==(const Choice &) const = default;
+  };
+  // What a sound card can be: a headset for calls or for music, stereo or surround.
+  struct Card {
+    std::string id, name;
+    std::vector<Choice> profiles;
+    int current = -1;
+    bool operator==(const Card &) const = default;
+  };
   struct Program {  // one that plays something, or has it paused
     std::uint32_t id = 0;
     std::string name, icon;
@@ -40,6 +51,9 @@ class Sound {
     Microphone microphone{};
     std::vector<Device> outputs{}, inputs{};
     std::vector<Program> programs{};
+    std::vector<Choice> ports{};  // of the output in use, such as speakers and headphones
+    int port = -1;                // the one of them that plays
+    std::vector<Card> cards{};
     bool operator==(const State &) const = default;
   };
 
@@ -55,6 +69,8 @@ class Sound {
   void set_microphone_muted(bool muted);
   void use_output(const std::string &id);
   void use_input(const std::string &id);
+  void use_port(const std::string &id);  // of the output in use
+  void use_profile(const std::string &card, const std::string &profile);
   void set_program_percent(std::uint32_t id, int percent);
   void set_program_muted(std::uint32_t id, bool muted);
 

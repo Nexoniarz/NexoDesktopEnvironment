@@ -134,8 +134,10 @@ server has it, and devices that are plugged in later get the same.
 Programs of others get the look of the desktop as well:
 
 - GTK 2, 3 and 4: a theme made of ReliefUI's colours and corners in `~/.themes`, told through
-  XSETTINGS, so running programs change too. GTK 2 gets the colours only. Programs with libadwaita
-  get the colours when they start, through `~/.config/gtk-4.0/gtk.css`, if the user has none.
+  XSETTINGS, so running programs change too. GTK 2 draws it with its engine "pixmap", which comes
+  with it. Programs with libadwaita get the colours when they start, through
+  `~/.config/gtk-4.0/gtk.css`. If the user has such a file, for GTK 3 or 4, ours are added at its end
+  and taken out when the session ends.
 - Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs. `nexo-session` sets
   `QT_QPA_PLATFORMTHEME=qt5ct` if it isn't set; without one of these plugins Qt doesn't follow.
 

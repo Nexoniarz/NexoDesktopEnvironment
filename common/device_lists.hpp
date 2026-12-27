@@ -6,10 +6,12 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "bluetooth.hpp"
+#include "command.hpp"
 #include "network.hpp"
 #include "sound.hpp"
 
@@ -29,6 +31,7 @@ struct ListRow {
   std::function<void()> press;
   std::function<void(const std::string &)> password;  // set: asks for one, below it
   std::function<void()> forget = nullptr;  // set: there is a key for that at its end
+  int least = 8;  // letters of the password; WPA's fewest, as nobody has fewer with WPA3
 };
 
 // `can_forget` in the settings: then devices and networks can be forgotten there.
@@ -39,7 +42,7 @@ class NetworkRows {
  public:
   // `changed` when the rows are others; `more` for a network that needs more
   // than a password, if there is something for it.
-  NetworkRows(Network &network, std::function<void()> changed, std::function<void()> more)
+  NetworkRows(Network &network, std::function<void()> changed, std::function<void(const WifiNetwork &)> more)
       : network_(network), changed_(std::move(changed)), more_(std::move(more)) {}
 
   std::vector<ListRow> rows(bool can_forget = false);
@@ -51,8 +54,29 @@ class NetworkRows {
   void join(const std::string &name, const std::string &password);
 
   Network &network_;
-  std::function<void()> changed_, more_;
+  std::function<void()> changed_;
+  std::function<void(const WifiNetwork &)> more_;
   std::string asking_;  // the network whose password is being typed
+};
+
+// The list of VPNs. NetworkManager's own program starts them, as it asks what
+// the kind of VPN wants to know.
+class VpnRows {
+ public:
+  VpnRows(Network &network, std::function<void()> changed) : network_(network), changed_(std::move(changed)) {}
+
+  std::vector<ListRow> rows(bool can_forget = false);
+  bool asking() const { return !question_.empty(); }
+  void stop_asking();
+
+ private:
+  void start(const Vpn &vpn);
+
+  Network &network_;
+  std::function<void()> changed_;
+  std::string in_question_, failed_;  // the UUID of the one that is being started, and that didn't
+  std::string question_;              // what it wants to know
+  std::unique_ptr<Command> starting_;
 };
 
 // Adds the rows to the current group; `nothing` is shown when there are none.

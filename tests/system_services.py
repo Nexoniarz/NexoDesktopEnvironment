@@ -81,8 +81,9 @@ PSK, SAE, EAP = 0x100, 0x400, 0x200
 
 class NetworkManager(Service):
     def __init__(self, address, points=(("Home", 80, PSK), ("Cafe", 60, 0), ("Office", 40, EAP)),
-                 saved=("Home",), cable=False):
+                 saved=("Home",), cable=False, vpns=()):
         self.saved = {f"{NM_PATH}/Settings/{i}": name for i, name in enumerate(saved)}
+        self.vpns = {f"{NM_PATH}/Settings/{100 + i}": name for i, name in enumerate(vpns)}
         objects = {
             NM_PATH: {NM: {"WirelessEnabled": ("b", True), "PrimaryConnection": ("o", "/"),
                            "ActivatingConnection": ("o", "/")}},
@@ -95,8 +96,11 @@ class NetworkManager(Service):
         if cable:
             objects[CABLE] = {
                 f"{NM}.Device": {"State": ("u", 100), "DeviceType": ("u", 1), "Interface": ("s", "test0"),
-                                 "HwAddress": ("s", "02:00:00:00:00:01"), "Ip4Config": ("o", IP4)},
+                                 "HwAddress": ("s", "02:00:00:00:00:01"), "Ip4Config": ("o", IP4),
+                                 "ActiveConnection": ("o", f"{NM_PATH}/ActiveConnection/2")},
                 f"{NM}.Device.Wired": {"Carrier": ("b", True), "Speed": ("u", 2500)}}
+            objects[f"{NM_PATH}/ActiveConnection/2"] = {f"{NM}.Connection.Active": {
+                "State": ("u", 2), "Type": ("s", "802-3-ethernet"), "Uuid": ("s", "cable-uuid")}}
             objects[IP4] = {f"{NM}.IP4Config": {
                 "AddressData": ("aa{sv}", [{"address": ("s", "192.0.2.7"), "prefix": ("u", 24)}]),
                 "NameserverData": ("aa{sv}", [{"address": ("s", "192.0.2.1")}]),
@@ -106,7 +110,7 @@ class NetworkManager(Service):
             objects[self.point(i)] = {f"{NM}.AccessPoint": {
                 "Ssid": ("ay", ssid), "Strength": ("y", strength), "Flags": ("u", 1 if keys else 0),
                 "WpaFlags": ("u", 0), "RsnFlags": ("u", keys)}}
-        for path in self.saved:
+        for path in (*self.saved, *self.vpns):
             objects[path] = {f"{NM}.Settings.Connection": {"Unsaved": ("b", False)}}
         super().__init__(address, NM, objects)
 
@@ -115,6 +119,9 @@ class NetworkManager(Service):
         return f"{NM_PATH}/AccessPoint/{number}"
 
     def answer(self, message, name, path):
+        if name == "GetSettings" and path in self.vpns:
+            return new_method_return(message, "a{sa{sv}}", ({"connection": {
+                "id": ("s", self.vpns[path]), "uuid": ("s", self.vpns[path] + "-uuid"), "type": ("s", "wireguard")}},))
         if name == "GetSettings":
             ssid = self.saved[path].encode()
             return new_method_return(message, "a{sa{sv}}", ({
@@ -131,6 +138,14 @@ class NetworkManager(Service):
         self.change(WIFI, f"{NM}.Device.Wireless", ActiveAccessPoint=("o", self.point(number)))
         self.change(WIFI, f"{NM}.Device", State=("u", 100))
         self.change(NM_PATH, NM, PrimaryConnection=("o", NM_PATH + "/ActiveConnection/1"))
+
+    def vpn_started(self, number, on=True):
+        active = f"{NM_PATH}/ActiveConnection/{100 + number}"
+        self.objects.setdefault(active, {f"{NM}.Connection.Active": {
+            "Type": ("s", "wireguard"), "Connection": ("o", f"{NM_PATH}/Settings/{100 + number}")}})
+        self.objects[active][f"{NM}.Connection.Active"]["State"] = ("u", 2 if on else 4)
+        self.bus.send(new_signal(DBusAddress("/org/freedesktop", interface="org.freedesktop.DBus.ObjectManager"),
+                                 "InterfacesAdded", "oa{sa{sv}}", (active, self.objects[active])))
 
     def failed(self):
         self.change(WIFI, f"{NM}.Device", State=("u", 120))

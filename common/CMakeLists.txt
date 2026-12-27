@@ -32,7 +32,7 @@ target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::n
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp picture_chooser.cpp side_list.cpp facts.cpp run_app.cpp
-  tabs.cpp options_window.cpp)
+  tabs.cpp options_window.cpp form.cpp command.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
 # What computer and system this is; without the toolkit.

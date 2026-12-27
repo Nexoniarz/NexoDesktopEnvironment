@@ -133,7 +133,7 @@ void NetworkRows::press(const WifiNetwork &network) {
   if (network.in_use) return network_.leave();
   const bool failed = network_.failed() == network.name;
   if (network.security == Security::Other && network.saved.empty()) {
-    if (more_) more_();
+    if (more_) more_(network);
     return;
   }
   if (network.security == Security::Password && (network.saved.empty() || failed)) {
@@ -148,6 +148,66 @@ void NetworkRows::join(const std::string &name, const std::string &password) {
   asking_.clear();
   for (const WifiNetwork &n : network_.networks())
     if (n.name == name) network_.join(n, password);
+  changed_();
+}
+
+std::vector<ListRow> VpnRows::rows(bool can_forget) {
+  std::vector<ListRow> out;
+  for (const Vpn &v : network_.vpns()) {
+    const bool starting = starting_ && in_question_ == v.uuid;
+    ListRow row{.name = printable(v.name), .state = _("Not connected"), .icon = "network-vpn-symbolic", .lit = v.on,
+                .press = [this, v] { start(v); }, .password = {}};
+    if (v.on) row.state = _("Connected");
+    else if (starting && !question_.empty()) row.state = printable(question_);
+    else if (starting || v.connecting) row.state = _("Connecting…");
+    else if (failed_ == v.uuid) row.state = _("Couldn't connect");
+    if (starting && !question_.empty()) {
+      row.least = 1;
+      row.password = [this](const std::string &typed) {
+        question_.clear();
+        starting_->answer(typed);
+        changed_();
+      };
+    }
+    if (can_forget) row.forget = [this, v] { network_.forget(v); };
+    out.push_back(std::move(row));
+  }
+  return out;
+}
+
+void VpnRows::stop_asking() {
+  if (question_.empty()) return;
+  question_.clear();
+  starting_.reset();
+}
+
+void VpnRows::start(const Vpn &vpn) {
+  const bool again = starting_ && in_question_ == vpn.uuid;
+  question_.clear();
+  starting_.reset();
+  failed_.clear();
+  if (vpn.on || vpn.connecting) network_.stop(vpn);
+  if (vpn.on || again) return changed_();
+  in_question_ = vpn.uuid;
+  constexpr double kPatience = 180;  // somebody may look for a password
+  starting_ = std::make_unique<Command>(
+      std::vector<std::string>{"nmcli", "--ask", "--wait", "60", "connection", "up", "uuid", vpn.uuid},
+      [this](std::string &heard) {
+        // A question ends its line with a colon: "Password (vpn.secrets.password): "
+        const std::size_t end = heard.find_last_not_of(' ');
+        if (end == std::string::npos || heard[end] != ':') return;
+        const std::size_t line = heard.find_last_of('\n', end);
+        question_ = heard.substr(line == std::string::npos ? 0 : line + 1, end - (line == std::string::npos ? 0 : line + 1));
+        heard.clear();
+        changed_();
+      },
+      [this, uuid = vpn.uuid](const Command::Result &result) {
+        if (!result.worked) failed_ = uuid;
+        question_.clear();
+        starting_.reset();
+        changed_();
+      },
+      kPatience);
   changed_();
 }
 
@@ -169,17 +229,16 @@ std::vector<ListRow> device_rows(Bluetooth &bluetooth, bool can_forget) {
 namespace {
 
 // Below its network; returns the field.
-N_Secret_Input *add_password(int x, int y, int w, const std::function<void(const std::string &)> &use) {
+N_Secret_Input *add_password(int x, int y, int w, int least, const std::function<void(const std::string &)> &use) {
   constexpr int kJoinWidth = 96, kIndent = 12;
   auto *password = new N_Secret_Input(x + kIndent, y, w - kJoinWidth - kIndent - kGap, kField);
   password->copy_tooltip(_("Password"));
-  password->maximum_size(64);  // WPA's most: 63 letters, or 64 digits of a key
+  password->maximum_size(256);  // WPA has 63 letters or 64 digits at most; others may have more
   auto *join = new N_Button(x + w - kJoinWidth, y, kJoinWidth, kField);
   N_Relief::style(join, RELIEF_STYLE_PRIMARY);
   join->copy_label(_("Connect"));
-  const auto go = [password, use] {
-    constexpr int kLeast = 8;  // WPA's fewest; WPA3 would take less, but nobody does
-    if (password->size() < kLeast) {
+  const auto go = [password, least, use] {
+    if (password->size() < least) {
       password->insert_position(password->size());  // to go on, as Enter selects it all
       return;
     }
@@ -230,7 +289,7 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
     key->on(row.press);
     below += kRowHeight;
     if (!row.password) continue;
-    password = add_password(x, below, width, row.password);
+    password = add_password(x, below, width, row.least, row.password);
     below += kField + kGap;
   }
   scroll->end();

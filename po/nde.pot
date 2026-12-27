@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:14+0100\n"
+"POT-Creation-Date: 2026-12-28 00:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:354
+#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:363
 msgid "All settings"
 msgstr ""
 
@@ -307,7 +307,7 @@ msgstr ""
 msgid "%A, %B %e, %Y"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:84 taskbar/src/quick_panel.cpp:104
+#: taskbar/src/bar_buttons.cpp:84 taskbar/src/quick_panel.cpp:106
 msgid "Quick settings"
 msgstr ""
 
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:121 taskbar/src/quick_panel.cpp:311
+#: taskbar/src/bar_buttons.cpp:121 taskbar/src/quick_panel.cpp:320
 msgid "Sound (muted)"
 msgstr ""
 
@@ -495,7 +495,7 @@ msgstr ""
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:361
+#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
 msgid "Power"
 msgstr ""
 
@@ -641,18 +641,22 @@ msgid "Connected by cable"
 msgstr ""
 
 #: common/device_lists.cpp:106 common/device_lists.cpp:120
+#: common/device_lists.cpp:162
 msgid "Connecting…"
 msgstr ""
 
-#: common/device_lists.cpp:109 common/device_lists.cpp:157
+#: common/device_lists.cpp:109 common/device_lists.cpp:158
+#: common/device_lists.cpp:217
 msgid "Not connected"
 msgstr ""
 
-#: common/device_lists.cpp:120 common/device_lists.cpp:157
+#: common/device_lists.cpp:120 common/device_lists.cpp:160
+#: common/device_lists.cpp:217
 msgid "Connected"
 msgstr ""
 
-#: common/device_lists.cpp:121 common/device_lists.cpp:162
+#: common/device_lists.cpp:121 common/device_lists.cpp:163
+#: common/device_lists.cpp:222
 msgid "Couldn't connect"
 msgstr ""
 
@@ -673,24 +677,24 @@ msgid "Secured"
 msgstr ""
 
 #. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
-#: common/device_lists.cpp:161
+#: common/device_lists.cpp:221
 #, c-format
 msgid "Battery %d%%"
 msgstr ""
 
-#: common/device_lists.cpp:175
+#: common/device_lists.cpp:235
 msgid "Password"
 msgstr ""
 
-#: common/device_lists.cpp:179
+#: common/device_lists.cpp:239
 msgid "Connect"
 msgstr ""
 
-#: common/device_lists.cpp:225
+#: common/device_lists.cpp:284
 msgid "Forget"
 msgstr ""
 
-#: taskbar/src/power.cpp:29
+#: taskbar/src/power.cpp:29 common/form.cpp:47
 msgid "Cancel"
 msgstr ""
 
@@ -732,67 +736,67 @@ msgid "There is no program that opens %s."
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:219
+#: taskbar/src/quick_panel.cpp:228
 msgid "%A, %B %e"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:231
+#: taskbar/src/quick_panel.cpp:240
 msgid "On"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:231
+#: taskbar/src/quick_panel.cpp:240
 msgid "Off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:237 taskbar/src/quick_panel.cpp:389
+#: taskbar/src/quick_panel.cpp:246 taskbar/src/quick_panel.cpp:398
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:237
+#: taskbar/src/quick_panel.cpp:246
 msgid "Network"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:256 taskbar/src/quick_panel.cpp:397
+#: taskbar/src/quick_panel.cpp:265 taskbar/src/quick_panel.cpp:408
 msgid "Bluetooth"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:272
+#: taskbar/src/quick_panel.cpp:281
 msgid "Night light"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:274
+#: taskbar/src/quick_panel.cpp:283
 msgid "Do not disturb"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:311
+#: taskbar/src/quick_panel.cpp:320
 msgid "Sound"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:315
+#: taskbar/src/quick_panel.cpp:324
 msgid "Microphone (muted)"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:315
+#: taskbar/src/quick_panel.cpp:324
 msgid "Microphone"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:324
+#: taskbar/src/quick_panel.cpp:333
 msgid "Brightness"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:371 taskbar/src/quick_panel.cpp:373
+#: taskbar/src/quick_panel.cpp:380 taskbar/src/quick_panel.cpp:382
 msgid "Back"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:392
+#: taskbar/src/quick_panel.cpp:403
 msgid "Looking for networks…"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:392
+#: taskbar/src/quick_panel.cpp:403
 msgid "Wi-Fi is off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:400
+#: taskbar/src/quick_panel.cpp:411
 msgid "No paired devices"
 msgstr ""
 

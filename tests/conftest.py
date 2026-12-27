@@ -241,7 +241,10 @@ class Desktop:
         self.dpy.sync()
 
     def type_key(self, name, shift=False):
-        code = self.dpy.keysym_to_keycode(XK.string_to_keysym(name))
+        # The sign itself has the keysym of its number, up to ÿ.
+        keysym = ord(name) if len(name) == 1 else XK.string_to_keysym(name)
+        code, level = next(iter(self.dpy.keysym_to_keycodes(keysym)), (0, 0))
+        shift = shift or (len(name) == 1 and not name.isalpha() and level == 1)
         held = [self.dpy.keysym_to_keycode(XK.XK_Shift_L)] if shift else []
         for key in [*held, code]:
             xtest.fake_input(self.dpy, X.KeyPress, key)
