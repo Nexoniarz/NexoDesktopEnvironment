@@ -183,53 +183,8 @@ N_Input *SettingsWindow::add_field(Typing &typing, int width, std::function<void
   return field;
 }
 
-namespace {
-
-// A card with a line for each; the names on the left, what they are on the right.
-class FactsCard : public N_Widget {
- public:
-  static constexpr int kRow = 34, kPad = 6;
-
-  FactsCard(int x, int y, int w, Facts facts)
-      : N_Widget(x, y, w, static_cast<int>(facts.size()) * kRow + 2 * kPad), facts_(std::move(facts)) {}
-
- protected:
-  void draw() override {
-    constexpr int kInset = 16;
-    n_rectf(x(), y(), w(), h(), parent()->color());
-    N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE), N_Relief::color(RELIEF_KEY));
-    const int name_width = w() * 2 / 5 - kInset, value_x = x() + w() * 2 / 5;
-    const int room = x() + w() - kInset - value_x;
-    int at = y() + kPad;
-    for (const auto &[name, value] : facts_) {
-      if (at > y() + kPad) {
-        n_color(N_Relief::color(RELIEF_LINE));
-        n_xyline(x() + kInset, at, x() + w() - kInset);
-      }
-      n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
-      n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
-      n_draw(nde::shortened(name, name_width).c_str(), x() + kInset, at, name_width, kRow,
-             NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
-      n_color(N_Relief::color(RELIEF_TEXT));
-      n_draw(nde::shortened(value, room).c_str(), value_x, at, room, kRow, NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE,
-             nullptr, 0);
-      at += kRow;
-    }
-  }
-
- private:
-  const Facts facts_;
-};
-
-}  // namespace
-
 void SettingsWindow::add_facts(const Facts &facts) {
-  Facts known;
-  for (const auto &[name, value] : facts)
-    if (!value.empty()) known.emplace_back(name, nde::printable(value));
-  if (known.empty()) return;
-  auto *card = new FactsCard(left(), y_, room(), std::move(known));
-  y_ += card->h() + kGap;
+  if (const int height = nde::add_facts(left(), y_, room(), facts)) y_ += height + kGap;
 }
 
 bool SettingsWindow::has_settings() {

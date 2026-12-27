@@ -20,9 +20,11 @@
 #include "camera.hpp"
 #include "device_lists.hpp"
 #include "displays.hpp"
+#include "facts.hpp"
 #include "download.hpp"
 #include "pairing.hpp"
 #include "settings_client.hpp"
+#include "side_list.hpp"
 #include "system_info.hpp"
 #include "wallpaper.hpp"
 #include "weather.hpp"
@@ -33,10 +35,7 @@ class N_Scroll;
 
 namespace nexo {
 
-class Places;
-
-// Names and what they are, such as "Memory" and "16 GiB"; without empty ones.
-using Facts = std::vector<std::pair<std::string, std::string>>;
+using nde::Facts;
 
 enum class Page {
   Appearance, Background, Taskbar, Weather, Windows, Notifications,
@@ -167,7 +166,7 @@ class SettingsWindow : public N_Double_Window {
 
   nde::Apps apps_;  // loaded for the pages that need them
 
-  Places *places_;
+  nde::SideList *places_;
   N_Scroll *page_group_;
   int y_ = 0;  // where the next part goes
   int list_scrolled_ = 0;

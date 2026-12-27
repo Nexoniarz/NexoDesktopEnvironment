@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:34+0100\n"
+"POT-Creation-Date: 2026-12-27 22:40+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,215 +22,225 @@ msgid ""
 "               network, bluetooth, default-apps, startup or about\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
-msgstr "Użycie: nexo-settings [OPCJA]\nUstawienia Nexo Desktop Environment.\n\n  --page=STRONA  otwórz stronę: appearance, background, taskbar, weather, windows,\n               notifications, displays, night-light, sound, mouse, keyboard, devices,\n               network, bluetooth, default-apps, startup lub about\n  --version      pokaż wersję i zakończ\n  --help         pokaż tę pomoc i zakończ\n"
+msgstr ""
+"Użycie: nexo-settings [OPCJA]\n"
+"Ustawienia Nexo Desktop Environment.\n"
+"\n"
+"  --page=STRONA  otwórz stronę: appearance, background, taskbar, weather, "
+"windows,\n"
+"               notifications, displays, night-light, sound, mouse, keyboard, "
+"devices,\n"
+"               network, bluetooth, default-apps, startup lub about\n"
+"  --version      pokaż wersję i zakończ\n"
+"  --help         pokaż tę pomoc i zakończ\n"
 
 #: src/main.cpp:57
 #, c-format
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr "nexo-settings: nieznana opcja \"%s\"\n"
 
-#: src/window.cpp:61
+#: src/window.cpp:60
 msgid "Personal"
 msgstr "Osobiste"
 
-#: src/window.cpp:62 src/about_page.cpp:187
+#: src/window.cpp:61 src/about_page.cpp:187
 msgid "Hardware"
 msgstr "Sprzęt"
 
-#: src/window.cpp:63 src/about_page.cpp:149
+#: src/window.cpp:62 src/about_page.cpp:149
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:70 src/pages.cpp:265
+#: src/window.cpp:69 src/pages.cpp:220
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/window.cpp:71 src/pages.cpp:328
+#: src/window.cpp:70 src/pages.cpp:283
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:72 src/taskbar_pages.cpp:49
+#: src/window.cpp:71 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:73 src/taskbar_pages.cpp:108 src/about_page.cpp:202
+#: src/window.cpp:72 src/taskbar_pages.cpp:108 src/about_page.cpp:202
 msgid "Weather"
 msgstr "Pogoda"
 
-#: src/window.cpp:74 src/system_pages.cpp:90
+#: src/window.cpp:73 src/system_pages.cpp:90
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:75 src/pages.cpp:394
+#: src/window.cpp:74 src/pages.cpp:349
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:76 src/hardware_pages.cpp:82
+#: src/window.cpp:75 src/hardware_pages.cpp:82
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:77 src/pages.cpp:379 src/pages.cpp:382
+#: src/window.cpp:76 src/pages.cpp:334 src/pages.cpp:337
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:78 src/device_pages.cpp:146 src/about_page.cpp:201
+#: src/window.cpp:77 src/device_pages.cpp:146 src/about_page.cpp:201
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:79 src/hardware_pages.cpp:230
+#: src/window.cpp:78 src/hardware_pages.cpp:230
 msgid "Mouse and touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/window.cpp:80 src/hardware_pages.cpp:245
+#: src/window.cpp:79 src/hardware_pages.cpp:245
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/window.cpp:81 src/hardware_pages.cpp:272
+#: src/window.cpp:80 src/hardware_pages.cpp:272
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:82 src/device_pages.cpp:45
+#: src/window.cpp:81 src/device_pages.cpp:45
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:83 src/device_pages.cpp:80 src/device_pages.cpp:82
+#: src/window.cpp:82 src/device_pages.cpp:80 src/device_pages.cpp:82
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:84 src/system_pages.cpp:111
+#: src/window.cpp:83 src/system_pages.cpp:111
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:85 src/system_pages.cpp:157
+#: src/window.cpp:84 src/system_pages.cpp:157
 msgid "Startup"
 msgstr "Autostart"
 
-#: src/window.cpp:86
+#: src/window.cpp:85
 msgid "About"
 msgstr "O systemie"
 
-#: src/window.cpp:110
+#: src/window.cpp:109
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/pages.cpp:237
+#: src/pages.cpp:192
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:270
+#: src/pages.cpp:225
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/pages.cpp:276
+#: src/pages.cpp:231
 msgid "Light"
 msgstr "Jasny"
 
-#: src/pages.cpp:277
+#: src/pages.cpp:232
 msgid "Dark"
 msgstr "Ciemny"
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/pages.cpp:279
+#: src/pages.cpp:234
 msgid "Black"
 msgstr "Czarny"
 
-#: src/pages.cpp:293
+#: src/pages.cpp:248
 msgid "Accent colour"
 msgstr "Kolor akcentu"
 
-#: src/pages.cpp:299
+#: src/pages.cpp:254
 msgid "Plain"
 msgstr "Bez koloru"
 
-#: src/pages.cpp:299
+#: src/pages.cpp:254
 msgid "Blue"
 msgstr "Niebieski"
 
-#: src/pages.cpp:300
+#: src/pages.cpp:255
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: src/pages.cpp:300
+#: src/pages.cpp:255
 msgid "Green"
 msgstr "Zielony"
 
-#: src/pages.cpp:301
+#: src/pages.cpp:256
 msgid "Violet"
 msgstr "Fioletowy"
 
-#: src/pages.cpp:301
+#: src/pages.cpp:256
 msgid "Rose"
 msgstr "Różowy"
 
-#: src/pages.cpp:314
+#: src/pages.cpp:269
 msgid "Corners"
 msgstr "Rogi"
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/pages.cpp:318
+#: src/pages.cpp:273
 msgid "Square"
 msgstr "Proste"
 
-#: src/pages.cpp:318
+#: src/pages.cpp:273
 msgid "Soft"
 msgstr "Miękkie"
 
-#: src/pages.cpp:318
+#: src/pages.cpp:273
 msgid "Round"
 msgstr "Okrągłe"
 
-#: src/pages.cpp:343
+#: src/pages.cpp:298
 msgid "Choose a picture…"
 msgstr "Wybierz obraz…"
 
-#: src/pages.cpp:351
+#: src/pages.cpp:306
 msgid "Without a picture"
 msgstr "Bez obrazu"
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/pages.cpp:359
+#: src/pages.cpp:314
 msgid "Fill"
 msgstr "Wypełnij"
 
-#: src/pages.cpp:359
+#: src/pages.cpp:314
 msgid "Show all"
 msgstr "Cały"
 
-#: src/pages.cpp:359
+#: src/pages.cpp:314
 msgid "Middle"
 msgstr "Środek"
 
-#: src/pages.cpp:359
+#: src/pages.cpp:314
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: src/pages.cpp:359
+#: src/pages.cpp:314
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: src/pages.cpp:375
+#: src/pages.cpp:330
 msgid "Show files on the desktop"
 msgstr "Pokazuj pliki na pulpicie"
 
-#: src/pages.cpp:381
+#: src/pages.cpp:336
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:384
+#: src/pages.cpp:339
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:387
+#: src/pages.cpp:342
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:396
+#: src/pages.cpp:351
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:397
+#: src/pages.cpp:352
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
@@ -719,7 +729,9 @@ msgstr "Zawsze ukryty"
 msgid ""
 "Smart: it hides only while a window needs its place. A hidden taskbar comes "
 "back when the pointer goes to its edge of the screen."
-msgstr "Inteligentne: pasek chowa się tylko wtedy, gdy okno potrzebuje jego miejsca. Ukryty wraca, gdy wskaźnik dojdzie do jego krawędzi ekranu."
+msgstr ""
+"Inteligentne: pasek chowa się tylko wtedy, gdy okno potrzebuje jego miejsca. "
+"Ukryty wraca, gdy wskaźnik dojdzie do jego krawędzi ekranu."
 
 #: src/taskbar_pages.cpp:81
 msgid "Small taskbar"
@@ -742,7 +754,9 @@ msgstr "Bez pogody"
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
-msgstr "Wybierz miejsce, a pasek zadań pokaże jego pogodę. Do tego czasu nic nie jest pobierane z internetu."
+msgstr ""
+"Wybierz miejsce, a pasek zadań pokaże jego pogodę. Do tego czasu nic nie "
+"jest pobierane z internetu."
 
 #: src/taskbar_pages.cpp:120
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
@@ -773,7 +787,9 @@ msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "
 "place."
-msgstr "Prognozy: Open-Meteo.com. Miejsca: © autorzy OpenStreetMap, przez Photon. Dostają to, czego szukasz, i zaokrąglone współrzędne miejsca."
+msgstr ""
+"Prognozy: Open-Meteo.com. Miejsca: © autorzy OpenStreetMap, przez Photon. "
+"Dostają to, czego szukasz, i zaokrąglone współrzędne miejsca."
 
 #: src/about_page.cpp:79
 msgid "Desktop"
@@ -918,13 +934,17 @@ msgstr "Miejsca (ODbL), przez Photon"
 msgid ""
 "Copyright 2026 Nexoniarz. The desktop is free software under the Apache "
 "License, Version 2.0."
-msgstr "Copyright 2026 Nexoniarz. Pulpit jest wolnym oprogramowaniem na licencji Apache, wersja 2.0."
+msgstr ""
+"Copyright 2026 Nexoniarz. Pulpit jest wolnym oprogramowaniem na licencji "
+"Apache, wersja 2.0."
 
 #: src/about_page.cpp:211
 msgid ""
 "You may use, change and share it, also for money, as long as the license and "
 "the notices stay with it. It comes without any warranty."
-msgstr "Możesz go używać, zmieniać i rozdawać, także za pieniądze, jeśli zostanie przy nim licencja i noty. Nie ma żadnej gwarancji."
+msgstr ""
+"Możesz go używać, zmieniać i rozdawać, także za pieniądze, jeśli zostanie "
+"przy nim licencja i noty. Nie ma żadnej gwarancji."
 
 #: src/about_page.cpp:213
 msgid "The parts that others made have their own licenses."

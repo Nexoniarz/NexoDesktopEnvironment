@@ -46,7 +46,7 @@ endif()
 include(CTest)
 add_subdirectory(${NDE_DIR}/common nde-common)
 
-add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/places.cpp
+add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp
   src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/taskbar_pages.cpp
   src/about_page.cpp src/display_map.cpp)
 target_link_libraries(nexo-settings PRIVATE nde_devices nde_displays nde_programs nde_weather nde_system)

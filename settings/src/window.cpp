@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "i18n.hpp"
-#include "places.hpp"
 
 namespace nexo {
 
@@ -109,7 +108,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       program_(std::move(program)) {
   copy_label(_("Settings"));
   xclass("nexo-settings");
-  places_ = new Places(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
+  places_ = new nde::SideList(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
                        [this](int chosen) { show_page(pages()[static_cast<std::size_t>(chosen)].page); });
   const Section *section = nullptr;
   for (const PageInfo &info : pages()) {

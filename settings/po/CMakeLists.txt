@@ -28,7 +28,7 @@ if(XGETTEXT AND MSGMERGE)
   add_custom_target(update-translations
     COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexo-settings --copyright-holder=Nexoniarz -o po/nexo-settings.pot
-      src/main.cpp src/window.cpp src/pages.cpp src/places.cpp
+      src/main.cpp src/window.cpp src/pages.cpp
       src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/taskbar_pages.cpp
       src/about_page.cpp src/display_map.cpp
     ${merge_commands}
