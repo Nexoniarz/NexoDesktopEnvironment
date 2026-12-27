@@ -13,7 +13,7 @@ One window with a page for each of these:
 | `mouse`         | Speed, acceleration, direction of the wheel, buttons; touchpads      |
 | `keyboard`      | Layout, and how a held key repeats                                   |
 | `devices`       | Batteries (UPower), and who uses the microphone and the camera       |
-| `default-apps`  | The programs for links and types of files (`mimeapps.list`)          |
+| `default-apps`  | The programs for links and types of files, and the terminal             |
 | `startup`       | What starts with the desktop (`autostart`)                           |
 | `network`       | Wi-Fi: on and off, networks and their passwords (NetworkManager)     |
 | `bluetooth`     | Bluetooth: on and off, paired devices (BlueZ)                        |

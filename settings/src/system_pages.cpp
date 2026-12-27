@@ -133,6 +133,23 @@ void SettingsWindow::fill_default_apps() {
                refresh();
              });
   }
+
+  std::vector<const nde::App *> terminals;
+  for (const auto &[id, app] : apps_.all())
+    if (app.listed && app.for_us && std::ranges::find(app.categories, "TerminalEmulator") != app.categories.end())
+      terminals.push_back(&app);
+  if (terminals.empty()) return;
+  terminals = by_name(std::move(terminals));
+  std::vector<std::string> ids;
+  for (const nde::App *app : terminals) ids.push_back(app->id);
+  const auto at = std::ranges::find(terminals, nde::terminal_app(apps_));
+  add_menu(_("Terminal"), names_of(terminals),
+           at == terminals.end() ? -1 : static_cast<int>(at - terminals.begin()), [this, ids](int i) {
+             if (i < 0 || static_cast<std::size_t>(i) >= ids.size()) return;
+             if (!nde::set_terminal_app(ids[static_cast<std::size_t>(i)]))
+               std::fputs("nexo-settings: cannot save xdg-terminals.list\n", stderr);
+             refresh();
+           });
 }
 
 void SettingsWindow::fill_startup() {

@@ -2,12 +2,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:21+0100\n"
+"POT-Creation-Date: 2026-12-27 21:06+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
+"|| n%100>=20) ? 1 : 2);\n"
 
 #: src/main.cpp:43
 msgid ""
@@ -24,8 +25,10 @@ msgstr ""
 "Ustawienia Nexo Desktop Environment.\n"
 "\n"
 "  --page=STRONA  otwórz stronę: appearance, background, windows,\n"
-"                 notifications, displays, night-light, sound, mouse, keyboard,\n"
-"                 devices, network, bluetooth, default-apps, startup albo about\n"
+"                 notifications, displays, night-light, sound, mouse, "
+"keyboard,\n"
+"                 devices, network, bluetooth, default-apps, startup albo "
+"about\n"
 "  --version      pokaż wersję i zakończ\n"
 "  --help         pokaż tę pomoc i zakończ\n"
 
@@ -54,7 +57,7 @@ msgstr "Wygląd"
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:70 src/system_pages.cpp:84
+#: src/window.cpp:70 src/system_pages.cpp:88
 msgid "Windows"
 msgstr "Okna"
 
@@ -94,11 +97,11 @@ msgstr "Sieć"
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:80 src/system_pages.cpp:106
+#: src/window.cpp:80 src/system_pages.cpp:110
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:81 src/system_pages.cpp:135
+#: src/window.cpp:81 src/system_pages.cpp:156
 msgid "Startup"
 msgstr "Autostart"
 
@@ -486,86 +489,92 @@ msgstr "Nie ma kamery."
 #: src/hardware_pages.cpp:308
 msgid ""
 "Whether a program looks at the screen can't be told: X11 has no record of it."
-msgstr "Nie da się stwierdzić, czy jakiś program podgląda ekran: X11 tego nie zapisuje."
+msgstr ""
+"Nie da się stwierdzić, czy jakiś program podgląda ekran: X11 tego nie "
+"zapisuje."
 
-#: src/system_pages.cpp:56
+#: src/system_pages.cpp:60
 msgid "Web"
 msgstr "Internet"
 
-#: src/system_pages.cpp:57
+#: src/system_pages.cpp:61
 msgid "E-mail"
 msgstr "Poczta"
 
-#: src/system_pages.cpp:58
+#: src/system_pages.cpp:62
 msgid "Folders"
 msgstr "Foldery"
 
-#: src/system_pages.cpp:59
+#: src/system_pages.cpp:63
 msgid "Texts"
 msgstr "Teksty"
 
-#: src/system_pages.cpp:60
+#: src/system_pages.cpp:64
 msgid "Documents"
 msgstr "Dokumenty"
 
-#: src/system_pages.cpp:61
+#: src/system_pages.cpp:65
 msgid "Pictures"
 msgstr "Obrazy"
 
-#: src/system_pages.cpp:62
+#: src/system_pages.cpp:66
 msgid "Music"
 msgstr "Muzyka"
 
-#: src/system_pages.cpp:63
+#: src/system_pages.cpp:67
 msgid "Films"
 msgstr "Filmy"
 
-#: src/system_pages.cpp:64
+#: src/system_pages.cpp:68
 msgid "Archives"
 msgstr "Archiwa"
 
-#: src/system_pages.cpp:87
+#: src/system_pages.cpp:91
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr "Te ustawienia są dla NexoWM, a działa inny menedżer okien."
 
-#: src/system_pages.cpp:88
+#: src/system_pages.cpp:92
 msgid "The keyboard goes to"
 msgstr "Klawiatura trafia do"
 
-#: src/system_pages.cpp:90
+#: src/system_pages.cpp:94
 msgid "The window that is clicked"
 msgstr "Klikniętego okna"
 
-#: src/system_pages.cpp:91
+#: src/system_pages.cpp:95
 msgid "The window under the pointer"
 msgstr "Okna pod wskaźnikiem"
 
-#: src/system_pages.cpp:96
+#: src/system_pages.cpp:100
 msgid "Workspaces"
 msgstr "Obszary robocze"
 
-#: src/system_pages.cpp:99
+#: src/system_pages.cpp:103
 msgid "Windows stick to edges that are this near"
 msgstr "Okna przyklejają się do krawędzi z odległości"
 
 #. TRANSLATORS: pixels
-#: src/system_pages.cpp:101
+#: src/system_pages.cpp:105
 #, c-format
 msgid "%d px"
 msgstr "%d px"
 
-#: src/system_pages.cpp:107
+#: src/system_pages.cpp:111
 msgid "What opens links and files."
 msgstr "Co otwiera odnośniki i pliki."
 
-#: src/system_pages.cpp:136
+#: src/system_pages.cpp:146
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/system_pages.cpp:157
 msgid "What starts together with the desktop."
 msgstr "Co uruchamia się razem z pulpitem."
 
-#: src/system_pages.cpp:146
+#: src/system_pages.cpp:167
 msgid "Add a program"
 msgstr "Dodaj program"
 
-#: src/system_pages.cpp:157
+#: src/system_pages.cpp:178
 msgid "Nothing yet."
 msgstr "Na razie nic."

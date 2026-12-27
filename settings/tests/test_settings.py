@@ -316,10 +316,17 @@ def test_programs(desk):
     folder.mkdir(parents=True)
     for name in ("Anna", "Berta"):
         (folder / f"{name}.desktop").write_text(PROGRAM.format(name), encoding="utf-8")
+    for name in ("Sigma", "Tilda"):
+        (folder / f"{name}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={name}\nExec=sh\nCategories=TerminalEmulator;\n", encoding="utf-8")
     open_page(desk, "default-apps")
     pick(desk, TOP + 34 + 18, 1)
     wait_for(lambda: "text/plain=Berta.desktop;" in
              (desk.tmp_path / "mimeapps.list").read_text(encoding="utf-8"), "the other editor")
+    rest(desk)
+    pick(desk, TOP + 34 + 48 + 18, 1)
+    chosen = desk.tmp_path / "xdg-terminals.list"
+    wait_for(lambda: chosen.exists() and chosen.read_text(encoding="utf-8") == "Tilda.desktop\n", "the terminal")
     desk.program.terminate()
     desk.program.wait(TIMEOUT)
     wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")

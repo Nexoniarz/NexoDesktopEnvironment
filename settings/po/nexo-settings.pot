@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:21+0100\n"
+"POT-Creation-Date: 2026-12-27 21:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -55,7 +55,7 @@ msgstr ""
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:70 src/system_pages.cpp:84
+#: src/window.cpp:70 src/system_pages.cpp:88
 msgid "Windows"
 msgstr ""
 
@@ -95,11 +95,11 @@ msgstr ""
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:80 src/system_pages.cpp:106
+#: src/window.cpp:80 src/system_pages.cpp:110
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:81 src/system_pages.cpp:135
+#: src/window.cpp:81 src/system_pages.cpp:156
 msgid "Startup"
 msgstr ""
 
@@ -486,84 +486,88 @@ msgid ""
 "Whether a program looks at the screen can't be told: X11 has no record of it."
 msgstr ""
 
-#: src/system_pages.cpp:56
+#: src/system_pages.cpp:60
 msgid "Web"
 msgstr ""
 
-#: src/system_pages.cpp:57
+#: src/system_pages.cpp:61
 msgid "E-mail"
 msgstr ""
 
-#: src/system_pages.cpp:58
+#: src/system_pages.cpp:62
 msgid "Folders"
 msgstr ""
 
-#: src/system_pages.cpp:59
+#: src/system_pages.cpp:63
 msgid "Texts"
 msgstr ""
 
-#: src/system_pages.cpp:60
+#: src/system_pages.cpp:64
 msgid "Documents"
 msgstr ""
 
-#: src/system_pages.cpp:61
+#: src/system_pages.cpp:65
 msgid "Pictures"
 msgstr ""
 
-#: src/system_pages.cpp:62
+#: src/system_pages.cpp:66
 msgid "Music"
 msgstr ""
 
-#: src/system_pages.cpp:63
+#: src/system_pages.cpp:67
 msgid "Films"
 msgstr ""
 
-#: src/system_pages.cpp:64
+#: src/system_pages.cpp:68
 msgid "Archives"
 msgstr ""
 
-#: src/system_pages.cpp:87
+#: src/system_pages.cpp:91
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr ""
 
-#: src/system_pages.cpp:88
+#: src/system_pages.cpp:92
 msgid "The keyboard goes to"
 msgstr ""
 
-#: src/system_pages.cpp:90
+#: src/system_pages.cpp:94
 msgid "The window that is clicked"
 msgstr ""
 
-#: src/system_pages.cpp:91
+#: src/system_pages.cpp:95
 msgid "The window under the pointer"
 msgstr ""
 
-#: src/system_pages.cpp:96
+#: src/system_pages.cpp:100
 msgid "Workspaces"
 msgstr ""
 
-#: src/system_pages.cpp:99
+#: src/system_pages.cpp:103
 msgid "Windows stick to edges that are this near"
 msgstr ""
 
 #. TRANSLATORS: pixels
-#: src/system_pages.cpp:101
+#: src/system_pages.cpp:105
 #, c-format
 msgid "%d px"
 msgstr ""
 
-#: src/system_pages.cpp:107
+#: src/system_pages.cpp:111
 msgid "What opens links and files."
 msgstr ""
 
-#: src/system_pages.cpp:136
-msgid "What starts together with the desktop."
-msgstr ""
-
 #: src/system_pages.cpp:146
-msgid "Add a program"
+msgid "Terminal"
 msgstr ""
 
 #: src/system_pages.cpp:157
+msgid "What starts together with the desktop."
+msgstr ""
+
+#: src/system_pages.cpp:167
+msgid "Add a program"
+msgstr ""
+
+#: src/system_pages.cpp:178
 msgid "Nothing yet."
 msgstr ""
