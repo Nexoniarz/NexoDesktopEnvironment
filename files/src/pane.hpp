@@ -49,7 +49,7 @@ struct Pane {
   std::uint64_t free = 0;
   bool tried = false;    // to connect the server that is shown
   std::string trouble;   // why the network can't be shown
-  std::unique_ptr<Command> listing;
+  std::unique_ptr<nde::Command> listing;
   std::vector<Item> computers;  // that were found besides, in the whole network
   bool is_looking = false;      // for them
 };

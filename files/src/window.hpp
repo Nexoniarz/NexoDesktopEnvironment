@@ -155,7 +155,7 @@ class FilesWindow : public N_Double_Window {
   std::vector<std::unique_ptr<Pane>> gone_;  // until nothing of them can be running
   std::string busy_with_;  // the drive we are connecting
   std::unique_ptr<Connection> connection_;
-  std::unique_ptr<Command> leaving_;
+  std::unique_ptr<nde::Command> leaving_;
   std::vector<SidePlace> side_places_;
   bool jobs_shown_ = false;
   std::shared_ptr<int> alive_ = std::make_shared<int>(0);  // for answers that come later

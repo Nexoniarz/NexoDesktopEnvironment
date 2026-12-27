@@ -30,7 +30,7 @@ std::string last_line(const std::string &text) {
 }
 
 // "gio: smb://nas/x: Connection refused" without what the user knows already.
-std::string reason(const Command::Result &result, const std::string &address) {
+std::string reason(const nde::Command::Result &result, const std::string &address) {
   std::string text = last_line(result.errors);
   const std::string start = "gio: " + address + ": ";
   if (text.starts_with(start)) text.erase(0, start.size());
@@ -46,7 +46,7 @@ Connection::Connection(std::string address, Questions questions,
 }
 
 void Connection::ask_where(bool connected) {
-  command_ = std::make_unique<Command>(gio({"info", address_}), nullptr, [this, connected](const Command::Result &r) {
+  command_ = std::make_unique<nde::Command>(gio({"info", address_}), nullptr, [this, connected](const nde::Command::Result &r) {
     constexpr std::string_view kStart = "local path: ";
     const auto at = r.output.find(kStart);
     if (at != std::string::npos) {
@@ -59,8 +59,8 @@ void Connection::ask_where(bool connected) {
 }
 
 void Connection::connect() {
-  command_ = std::make_unique<Command>(gio({"mount", address_}), [this](std::string &text) { hear(text); },
-                                       [this](const Command::Result &r) {
+  command_ = std::make_unique<nde::Command>(gio({"mount", address_}), [this](std::string &text) { hear(text); },
+                                       [this](const nde::Command::Result &r) {
                                          if (given_up_) return end({}, {});
                                          if (r.worked || r.errors.find("already mounted") != std::string::npos)
                                            return ask_where(true);
@@ -116,20 +116,20 @@ void Connection::end(const fs::path &folder, const std::string &error) {
   if (done) done(folder, error);
 }
 
-std::unique_ptr<Command> list_network(const std::string &address,
+std::unique_ptr<nde::Command> list_network(const std::string &address,
                                       std::function<void(const std::vector<NetworkDrive> &, const std::string &)> done) {
   constexpr double kPatience = 20;  // seconds: some servers answer late, others never
-  return std::make_unique<Command>(
+  return std::make_unique<nde::Command>(
       gio({"list", "-u", "-a", "standard::display-name,standard::target-uri", address}), nullptr,
-      [done = std::move(done), address](const Command::Result &r) {
+      [done = std::move(done), address](const nde::Command::Result &r) {
         done(read_listing(r.output), r.worked ? std::string() : reason(r, address));
       },
       kPatience);
 }
 
-std::unique_ptr<Command> disconnect(const fs::path &folder, std::function<void(const std::string &)> done) {
-  return std::make_unique<Command>(gio({"mount", "-u", folder.string()}), nullptr,
-                                   [done = std::move(done), folder](const Command::Result &r) {
+std::unique_ptr<nde::Command> disconnect(const fs::path &folder, std::function<void(const std::string &)> done) {
+  return std::make_unique<nde::Command>(gio({"mount", "-u", folder.string()}), nullptr,
+                                   [done = std::move(done), folder](const nde::Command::Result &r) {
                                      done(r.worked ? std::string() : reason(r, folder.string()));
                                    });
 }

@@ -51,15 +51,15 @@ class Connection {
   std::optional<Login> login_;
   Login last_;
   bool asked_ = false, given_up_ = false;
-  std::unique_ptr<Command> command_;
+  std::unique_ptr<nde::Command> command_;
 };
 
 // What is in the network, or which shares a server has.
-std::unique_ptr<Command> list_network(
+std::unique_ptr<nde::Command> list_network(
     const std::string &address,
     std::function<void(const std::vector<NetworkDrive> &found, const std::string &error)> done);
 
-std::unique_ptr<Command> disconnect(const std::filesystem::path &folder,
+std::unique_ptr<nde::Command> disconnect(const std::filesystem::path &folder,
                                     std::function<void(const std::string &error)> done);
 
 bool has_network();                                  // whether gvfs is there

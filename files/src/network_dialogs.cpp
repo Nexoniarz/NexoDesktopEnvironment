@@ -2,97 +2,24 @@
 // Copyright 2026 Nexoniarz
 #include "network_dialogs.hpp"
 
-#include <NTK/N_Box.H>
-#include <NTK/N_Button.H>
 #include <NTK/N_Choice.H>
-#include <NTK/N_Double_Window.H>
 #include <NTK/N_Input.H>
-#include <NTK/N_Relief.H>
-#include <NTK/N_Return_Button.H>
 #include <NTK/N_Secret_Input.H>
-#include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 
 #include <array>
 #include <string_view>
 
+#include "form.hpp"
 #include "i18n.hpp"
 #include "text.hpp"
 
 namespace nexo {
 
-namespace {
-
-constexpr int kWidth = 480, kEdge = 20, kName = 130, kLine = 36, kGap = 10, kKeyWidth = 120;
-
-// A window with lines of fields, and two keys. It is open while run() lasts.
-class Form : public N_Double_Window {
- public:
-  explicit Form(const char *title) : N_Double_Window(kWidth, 100) {
-    copy_label(title);
-    xclass("nexo-files");
-    set_modal();
-    callback([](N_Widget *form, void *) { form->hide(); });
-  }
-
-  void add_text(const std::string &text) {
-    add_line(kLine, text, NTK_HELVETICA_BOLD);
-  }
-  void add_hint(const std::string &text) { hint_ = add_line(kLine, text, NTK_HELVETICA); }
-  void hint(const std::string &text) { hint_->copy_label(text.c_str()); }
-
-  template <class Field>
-  Field *add(const char *name) {
-    auto *box = new N_Box(kEdge, below_, kName, kLine);
-    box->copy_label(name);
-    box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
-    auto *field = new Field(kEdge + kName, below_, kWidth - 2 * kEdge - kName, kLine);
-    below_ += kLine + kGap;
-    return field;
-  }
-
-  // Whether the user has pressed `accept`, with `good` having nothing against it.
-  bool run(const char *accept, const std::function<bool()> &good) {
-    below_ += kGap;
-    auto *yes = new N_Return_Button(kWidth - kEdge - kKeyWidth, below_, kKeyWidth, kLine);
-    yes->copy_label(accept);
-    yes->on([this, good] {
-      if (!good()) return;
-      accepted_ = true;
-      hide();
-    });
-    auto *no = new N_Button(kWidth - kEdge - 2 * kKeyWidth - kGap, below_, kKeyWidth, kLine);
-    no->copy_label(_("Cancel"));
-    no->on([this] { hide(); });
-    end();
-    size(kWidth, below_ + kLine + kEdge);
-    size_range(w(), h(), w(), h());
-    show();
-    while (shown()) Ntk::wait();
-    return accepted_;
-  }
-
- private:
-  N_Box *add_line(int height, const std::string &text, N_Font font) {
-    auto *box = new N_Box(kEdge, below_, kWidth - 2 * kEdge, height);
-    box->copy_label(text.c_str());
-    box->labelfont(font);
-    box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
-    below_ += height + kGap;
-    return box;
-  }
-
-  int below_ = kEdge;
-  bool accepted_ = false;
-  N_Box *hint_ = nullptr;
-};
-
-}  // namespace
-
 std::optional<NetworkDrive> ask_network_drive() {
   constexpr std::array<std::string_view, 6> kKinds{"smb", "sftp", "davs", "dav", "ftp", "nfs"};
   N_Group::current(nullptr);
-  Form form(_("Add a network drive"));
+  nde::Form form(_("Add a network drive"), "nexo-files");
   auto *kind = form.add<N_Choice>(_("Kind"));
   for (const char *one : {static_cast<const char *>(_("Windows or NAS (SMB)")), "SSH (SFTP)", "WebDAV (HTTPS)", "WebDAV (HTTP)", "FTP", "NFS"})
     kind->add(one);
@@ -122,7 +49,7 @@ Questions network_questions(const std::string &name) {
   Questions out;
   out.login = [name](const Questions::Wanted &wanted, const Login &before) -> std::optional<Login> {
     N_Group::current(nullptr);
-    Form form(_("Connect"));
+    nde::Form form(_("Connect"), "nexo-files");
     form.add_text(nde::printable(name));
     if (wanted.again) form.add_hint(_("That was wrong. Try again."));
     N_Input *user = nullptr, *domain = nullptr;
