@@ -89,6 +89,7 @@ Wm::Wm(X11 &x, std::string config_path, bool replace)
   if (xcb_cursor_context_new(x_, x_.screen(), &cursor_context_) < 0) cursor_context_ = nullptr;
   reload();
   announce();
+  watch_super();
   set_cursor(x_.root(), kNoEdge);
   manage_existing();
   focus_best();

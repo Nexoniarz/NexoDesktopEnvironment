@@ -16,7 +16,7 @@ include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
 pkg_check_modules(X REQUIRED IMPORTED_TARGET
-  xcb xcb-randr xcb-shape xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
+  xcb-xinput xcb xcb-randr xcb-shape xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
 
 add_library(nexowm_options INTERFACE)
 target_compile_options(nexowm_options INTERFACE

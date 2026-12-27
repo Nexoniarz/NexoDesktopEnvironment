@@ -23,6 +23,7 @@ xorg-warning = yes
 #   close kill minimize maximize fullscreen above sticky raise lower
 #   tile-left tile-right tile-up tile-down
 #   switch-windows switch-windows-back show-desktop
+#   start (the start screen; "Super" is that key alone)
 #   workspace-N workspace-next workspace-previous move-to-workspace-N
 #   exec:COMMAND reload quit none
 Super+Return = exec:xterm

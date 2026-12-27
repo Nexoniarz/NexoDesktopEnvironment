@@ -6,6 +6,7 @@
 #pragma once
 
 #include <xcb/xcb.h>
+#include <xcb/xinput.h>
 
 #include <array>
 #include <cstdint>
@@ -50,7 +51,7 @@ using Event = Reply<xcb_generic_event_t>;
   X(_NET_WM_WINDOW_TYPE_UTILITY) X(_NET_WM_WINDOW_TYPE_SPLASH) \
   X(_NET_WM_WINDOW_TYPE_DIALOG) X(_NET_WM_WINDOW_TYPE_NOTIFICATION) \
   X(_NET_WM_WINDOW_TYPE_NORMAL) \
-  X(_NEXOWM_SERVER) X(_NEXOWM_SANDBOX) X(_NEXOWM_TIMESTAMP)
+  X(_NEXOWM_SERVER) X(_NEXOWM_SANDBOX) X(_NEXOWM_TIMESTAMP) X(_NEXO_START)
 
 struct Atoms {
 #define NEXOWM_DECLARE(name) xcb_atom_t name = XCB_ATOM_NONE;

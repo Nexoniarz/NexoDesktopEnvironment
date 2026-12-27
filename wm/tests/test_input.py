@@ -183,3 +183,29 @@ def test_corners_are_round(wm):
     for corner in ((x, y), (x + width - 1, y), (x, y + height - 1), (x + width - 1, y + height - 1)):
         wm.move_pointer(*corner)
         assert wm.root.query_pointer().child != wm.frame(w), f"square at {corner}"
+
+
+def test_super_alone_opens_start(wm):
+    """Held with another key or a click it is a modifier, and nothing else."""
+    w = wm.window(at=(200, 200))
+    owner = wm.root.create_window(0, 0, 1, 1, 0, X.CopyFromParent)
+    owner.set_selection_owner(wm.atom("_NEXO_START"), X.CurrentTime)
+    wm.dpy.sync()
+
+    def asked():
+        count = 0
+        wm.dpy.sync()
+        while wm.dpy.pending_events():
+            event = wm.dpy.next_event()
+            count += event.type == X.ClientMessage and event.client_type == wm.atom("_NEXO_START")
+        return count
+    wm.keys("Super_L+x")
+    wm.key("Super_L", True)
+    wm.click(300, 300)
+    wm.key("Super_L", False)
+    wm.settled()  # the click was also the start of a move
+    wm.keys("Super_L+F")
+    wm.eventually(lambda: "_NET_WM_STATE_FULLSCREEN" in wm.states(w), "fullscreen")
+    assert asked() == 0
+    wm.keys("Super_L")
+    wm.eventually(lambda: asked() == 1, "the start screen")

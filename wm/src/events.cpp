@@ -54,6 +54,7 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
     case XCB_MOTION_NOTIFY: return on_motion(as<xcb_motion_notify_event_t>(event));
     case XCB_KEY_PRESS: return on_key_press(as<xcb_key_press_event_t>(event));
     case XCB_KEY_RELEASE: return on_key_release(as<xcb_key_release_event_t>(event));
+    case XCB_GE_GENERIC: return on_raw_input(as<xcb_ge_generic_event_t>(event));
     case XCB_MAP_REQUEST: return on_map_request(as<xcb_map_request_event_t>(event));
     case XCB_UNMAP_NOTIFY: return on_unmap(as<xcb_unmap_notify_event_t>(event));
     case XCB_CONFIGURE_REQUEST:
@@ -276,6 +277,40 @@ void Wm::on_key_press(const xcb_key_press_event_t &e) {
   if (!binding || drag_) return;
   if (step != 0) return begin_switch(*binding, step);
   run_action(std::string(binding->action));  // a copy: "reload" replaces the bindings
+}
+
+// Raw events tell about keys whoever gets them. A grab of Super would take
+// the combinations with it from all other programs.
+void Wm::watch_super() {
+  if (!x_.has_extension(&xcb_input_id)) return;
+  constexpr std::uint16_t kMajor = 2, kMinor = 2;
+  const Reply<xcb_input_xi_query_version_reply_t> version(xcb_input_xi_query_version_reply(
+      x_, xcb_input_xi_query_version(x_, kMajor, kMinor), nullptr));
+  if (!version || version->major_version < kMajor) return;
+  struct {
+    xcb_input_event_mask_t head;
+    std::uint32_t mask;
+  } request{{XCB_INPUT_DEVICE_ALL_MASTER, 1},
+            XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS | XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE |
+                XCB_INPUT_XI_EVENT_MASK_RAW_BUTTON_PRESS};
+  xcb_input_xi_select_events(x_, x_.root(), 1, &request.head);
+  input_opcode_ = xcb_get_extension_data(x_, &xcb_input_id)->major_opcode;
+}
+
+void Wm::on_raw_input(const xcb_ge_generic_event_t &event) {
+  if (input_opcode_ == 0 || event.extension != input_opcode_) return;
+  // Key and button events have the same layout.
+  const std::uint32_t code = reinterpret_cast<const xcb_input_raw_key_press_event_t &>(event).detail;
+  if (event.event_type == XCB_INPUT_RAW_KEY_RELEASE) {
+    if (std::exchange(super_down_, 0) != code || code == 0 || drag_ || switch_) return;
+    const auto it = config_.keys.find(kSuperAlone);
+    if (it != config_.keys.end()) run_action(std::string(it->second));
+    return;
+  }
+  const xcb_keysym_t key = event.event_type == XCB_INPUT_RAW_KEY_PRESS
+                               ? keys_.keysym(static_cast<xcb_keycode_t>(code))
+                               : XCB_NO_SYMBOL;
+  super_down_ = key == XKB_KEY_Super_L || key == XKB_KEY_Super_R ? code : 0;
 }
 
 void Wm::on_key_release(const xcb_key_release_event_t &) {

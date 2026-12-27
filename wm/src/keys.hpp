@@ -19,6 +19,9 @@
 
 namespace nexowm {
 
+// The Super key pressed and released with nothing in between.
+inline constexpr const char *kSuperAlone = "Super";
+
 struct KeyCombo {
   bool shift = false, control = false, alt = false, super = false;
   xcb_keysym_t keysym = XCB_NO_SYMBOL;

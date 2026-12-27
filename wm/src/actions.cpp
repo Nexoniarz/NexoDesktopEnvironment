@@ -150,6 +150,20 @@ void Wm::set_showing_desktop(bool on) {
   focus_best();
 }
 
+// The desktop's start screen owns this selection while it runs.
+void Wm::open_start() {
+  const xcb_atom_t start = x_.atoms()._NEXO_START;
+  const Reply<xcb_get_selection_owner_reply_t> reply(
+      xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, start), nullptr));
+  if (!reply || reply->owner == XCB_WINDOW_NONE) return;
+  xcb_client_message_event_t message{};
+  message.response_type = XCB_CLIENT_MESSAGE;
+  message.format = 32;
+  message.window = reply->owner;
+  message.type = start;
+  xcb_send_event(x_, 0, reply->owner, 0, reinterpret_cast<const char *>(&message));
+}
+
 void Wm::run_action(const std::string &action) {
   constexpr std::string_view kExec = "exec:", kGo = "workspace-", kMove = "move-to-workspace-";
   if (action.starts_with(kExec)) return spawn(action.substr(kExec.size()));
@@ -174,6 +188,7 @@ void Wm::run_action(const std::string &action) {
     return;
   }
   if (action == "show-desktop") return set_showing_desktop(!showing_desktop_);
+  if (action == "start") return open_start();
   if (action == "reload") return reload();
   if (action == "quit") {
     running_ = false;

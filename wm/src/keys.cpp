@@ -76,7 +76,7 @@ std::vector<std::string> Keys::bind(const std::map<std::string, std::string> &ke
   std::vector<std::string> warnings;
   std::map<std::pair<xcb_keycode_t, std::uint16_t>, Binding> wanted;
   for (const auto &[text, action] : keys) {
-    if (action == "none") continue;
+    if (action == "none" || text == kSuperAlone) continue;  // that one is no grab
     const auto combo = parse_key_combo(text);
     if (!combo) {
       warnings.push_back("unknown key combination \"" + text + "\"");

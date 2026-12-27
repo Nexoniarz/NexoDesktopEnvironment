@@ -130,6 +130,9 @@ class Wm {
   void set_workspace_count(std::uint32_t count);
   void set_showing_desktop(bool on);
   void run_action(const std::string &action);
+  void open_start();
+  void watch_super();
+  void on_raw_input(const xcb_ge_generic_event_t &event);
 
   // --- drag.cpp: moving and resizing with the pointer --------------------------
   // `pointer_held`: a button press on our own window or grab started this, so
@@ -259,6 +262,8 @@ class Wm {
   bool stack_dirty_ = true;
   bool workareas_dirty_ = false;
   bool monitors_dirty_ = false;
+  std::uint8_t input_opcode_ = 0;     // of XInput; 0: not there
+  std::uint32_t super_down_ = 0;      // its key code, while nothing else was pressed
   bool running_ = true;
 };
 
