@@ -1,0 +1,201 @@
+msgid ""
+msgstr ""
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 21:05+0100\n"
+"Project-Id-Version: nexo-terminal\n"
+"PO-Revision-Date: 2026-12-27 21:00+0100\n"
+"Last-Translator: Nexoniarz\n"
+"Language-Team: Polish\n"
+"MIME-Version: 1.0\n"
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:45
+msgid ""
+"Usage: nexo-terminal [OPTION] [-e COMMAND [ARGUMENT]...]\n"
+"The terminal of the Nexo Desktop Environment.\n"
+"\n"
+"  -e COMMAND...              run a command instead of the shell\n"
+"  --working-directory=PLACE  start in this folder\n"
+"  --title=TEXT               the title of the window\n"
+"  --version                  show the version and exit\n"
+"  --help                     show this help and exit\n"
+msgstr ""
+"Użycie: nexo-terminal [OPCJA] [-e POLECENIE [ARGUMENT]...]\n"
+"Terminal środowiska Nexo Desktop Environment.\n"
+"\n"
+"  -e POLECENIE...            uruchom polecenie zamiast powłoki\n"
+"  --working-directory=MIEJSCE  zacznij w tym folderze\n"
+"  --title=TEKST              tytuł okna\n"
+"  --version                  pokaż wersję i zakończ\n"
+"  --help                     pokaż tę pomoc i zakończ\n"
+
+#: src/main.cpp:68
+#, c-format
+msgid "nexo-terminal: unknown option \"%s\"\n"
+msgstr "nexo-terminal: nieznana opcja „%s”\n"
+
+#: src/window.cpp:52 src/window.cpp:148
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/window.cpp:95 src/window.cpp:306
+msgid "Another terminal can't be opened."
+msgstr "Nie można otworzyć kolejnego terminala."
+
+#: src/window.cpp:123 src/window.cpp:139
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: src/window.cpp:123 src/window.cpp:139 src/search_bar.cpp:37
+msgid "Close"
+msgstr "Zamknij"
+
+#: src/window.cpp:123
+msgid "A program is still running in this terminal. Close it?"
+msgstr "W tym terminalu nadal działa program. Zamknąć go?"
+
+#: src/window.cpp:140
+msgid "Programs are still running in this window. Close it?"
+msgstr "W tym oknie nadal działają programy. Zamknąć je?"
+
+#: src/window.cpp:263
+msgid "Open the Link"
+msgstr "Otwórz odnośnik"
+
+#: src/window.cpp:264
+msgid "Copy the Link"
+msgstr "Kopiuj odnośnik"
+
+#: src/window.cpp:267
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: src/window.cpp:269
+msgid "Paste"
+msgstr "Wklej"
+
+#: src/window.cpp:270
+msgid "Select All"
+msgstr "Zaznacz wszystko"
+
+#: src/window.cpp:271
+msgid "Search..."
+msgstr "Szukaj..."
+
+#: src/window.cpp:273
+msgid "New Tab"
+msgstr "Nowa karta"
+
+#: src/window.cpp:274
+msgid "New Window"
+msgstr "Nowe okno"
+
+#: src/window.cpp:276
+msgid "Larger Letters"
+msgstr "Większe litery"
+
+#: src/window.cpp:277
+msgid "Smaller Letters"
+msgstr "Mniejsze litery"
+
+#: src/window.cpp:278
+msgid "Full Screen"
+msgstr "Pełny ekran"
+
+#: src/window.cpp:280
+msgid "Clear the History"
+msgstr "Wyczyść historię"
+
+#: src/window.cpp:284
+msgid "Preferences..."
+msgstr "Preferencje..."
+
+#: src/window.cpp:297
+msgid "The link can't be opened."
+msgstr "Nie można otworzyć odnośnika."
+
+#: src/tabs.cpp:94
+msgid "New tab"
+msgstr "Nowa karta"
+
+#: src/search_bar.cpp:23
+msgid "Search the text"
+msgstr "Szukaj w tekście"
+
+#: src/search_bar.cpp:35
+msgid "Further up"
+msgstr "Wyżej"
+
+#: src/search_bar.cpp:36
+msgid "Further down"
+msgstr "Niżej"
+
+#: src/preferences.cpp:38
+msgid "Terminal Preferences"
+msgstr "Preferencje terminala"
+
+#: src/preferences.cpp:77
+msgid "The system's"
+msgstr "Systemowa"
+
+#: src/preferences.cpp:78
+msgid "Font"
+msgstr "Czcionka"
+
+#: src/preferences.cpp:80
+msgid "Size of the letters"
+msgstr "Wielkość liter"
+
+#: src/preferences.cpp:88
+msgid "Colours"
+msgstr "Kolory"
+
+#: src/preferences.cpp:90
+msgid "Cursor"
+msgstr "Kursor"
+
+#: src/preferences.cpp:90
+msgid "Block"
+msgstr "Blok"
+
+#: src/preferences.cpp:90
+msgid "Underline"
+msgstr "Podkreślenie"
+
+#: src/preferences.cpp:90
+msgid "Bar"
+msgstr "Kreska"
+
+#: src/preferences.cpp:92
+msgid "Lines to remember"
+msgstr "Zapamiętywane wiersze"
+
+#: src/preferences.cpp:94
+msgid "The cursor blinks"
+msgstr "Kursor miga"
+
+#: src/colours.cpp:43
+msgid "Like the desktop"
+msgstr "Jak pulpit"
+
+#: src/colours.cpp:43
+msgid "Dark"
+msgstr "Ciemne"
+
+#: src/colours.cpp:44
+msgid "Light"
+msgstr "Jasne"
+
+#: src/colours.cpp:44
+msgid "Black"
+msgstr "Czarne"
+
+#: src/colours.cpp:45
+msgid "Night blue"
+msgstr "Nocny granat"
+
+#: src/colours.cpp:45
+msgid "Paper"
+msgstr "Papier"

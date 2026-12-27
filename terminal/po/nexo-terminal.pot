@@ -1,0 +1,199 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexo-terminal package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-terminal\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 21:05+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:45
+msgid ""
+"Usage: nexo-terminal [OPTION] [-e COMMAND [ARGUMENT]...]\n"
+"The terminal of the Nexo Desktop Environment.\n"
+"\n"
+"  -e COMMAND...              run a command instead of the shell\n"
+"  --working-directory=PLACE  start in this folder\n"
+"  --title=TEXT               the title of the window\n"
+"  --version                  show the version and exit\n"
+"  --help                     show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:68
+#, c-format
+msgid "nexo-terminal: unknown option \"%s\"\n"
+msgstr ""
+
+#: src/window.cpp:52 src/window.cpp:148
+msgid "Terminal"
+msgstr ""
+
+#: src/window.cpp:95 src/window.cpp:306
+msgid "Another terminal can't be opened."
+msgstr ""
+
+#: src/window.cpp:123 src/window.cpp:139
+msgid "Cancel"
+msgstr ""
+
+#: src/window.cpp:123 src/window.cpp:139 src/search_bar.cpp:37
+msgid "Close"
+msgstr ""
+
+#: src/window.cpp:123
+msgid "A program is still running in this terminal. Close it?"
+msgstr ""
+
+#: src/window.cpp:140
+msgid "Programs are still running in this window. Close it?"
+msgstr ""
+
+#: src/window.cpp:263
+msgid "Open the Link"
+msgstr ""
+
+#: src/window.cpp:264
+msgid "Copy the Link"
+msgstr ""
+
+#: src/window.cpp:267
+msgid "Copy"
+msgstr ""
+
+#: src/window.cpp:269
+msgid "Paste"
+msgstr ""
+
+#: src/window.cpp:270
+msgid "Select All"
+msgstr ""
+
+#: src/window.cpp:271
+msgid "Search..."
+msgstr ""
+
+#: src/window.cpp:273
+msgid "New Tab"
+msgstr ""
+
+#: src/window.cpp:274
+msgid "New Window"
+msgstr ""
+
+#: src/window.cpp:276
+msgid "Larger Letters"
+msgstr ""
+
+#: src/window.cpp:277
+msgid "Smaller Letters"
+msgstr ""
+
+#: src/window.cpp:278
+msgid "Full Screen"
+msgstr ""
+
+#: src/window.cpp:280
+msgid "Clear the History"
+msgstr ""
+
+#: src/window.cpp:284
+msgid "Preferences..."
+msgstr ""
+
+#: src/window.cpp:297
+msgid "The link can't be opened."
+msgstr ""
+
+#: src/tabs.cpp:94
+msgid "New tab"
+msgstr ""
+
+#: src/search_bar.cpp:23
+msgid "Search the text"
+msgstr ""
+
+#: src/search_bar.cpp:35
+msgid "Further up"
+msgstr ""
+
+#: src/search_bar.cpp:36
+msgid "Further down"
+msgstr ""
+
+#: src/preferences.cpp:38
+msgid "Terminal Preferences"
+msgstr ""
+
+#: src/preferences.cpp:77
+msgid "The system's"
+msgstr ""
+
+#: src/preferences.cpp:78
+msgid "Font"
+msgstr ""
+
+#: src/preferences.cpp:80
+msgid "Size of the letters"
+msgstr ""
+
+#: src/preferences.cpp:88
+msgid "Colours"
+msgstr ""
+
+#: src/preferences.cpp:90
+msgid "Cursor"
+msgstr ""
+
+#: src/preferences.cpp:90
+msgid "Block"
+msgstr ""
+
+#: src/preferences.cpp:90
+msgid "Underline"
+msgstr ""
+
+#: src/preferences.cpp:90
+msgid "Bar"
+msgstr ""
+
+#: src/preferences.cpp:92
+msgid "Lines to remember"
+msgstr ""
+
+#: src/preferences.cpp:94
+msgid "The cursor blinks"
+msgstr ""
+
+#: src/colours.cpp:43
+msgid "Like the desktop"
+msgstr ""
+
+#: src/colours.cpp:43
+msgid "Dark"
+msgstr ""
+
+#: src/colours.cpp:44
+msgid "Light"
+msgstr ""
+
+#: src/colours.cpp:44
+msgid "Black"
+msgstr ""
+
+#: src/colours.cpp:45
+msgid "Night blue"
+msgstr ""
+
+#: src/colours.cpp:45
+msgid "Paper"
+msgstr ""
