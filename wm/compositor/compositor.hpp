@@ -86,6 +86,7 @@ class Compositor {
   void on_present(const xcb_ge_generic_event_t &e);
 
   static Rect extents(const Window &w);  // with its shadow
+  static std::vector<Rect> outside(const Window &w);
   void spoil(const Rect &r);             // has to be drawn again
   void choose_direct();
   void show_directly(Window *w);

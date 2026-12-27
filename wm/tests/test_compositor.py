@@ -221,3 +221,17 @@ def test_survives_windows_of_any_size(screen):
     screen.eventually(lambda: list(screen.frame(w).get_full_property(
         screen.atom("_NEXO_LOOK"), X.AnyPropertyType).value) == [12, 3], "a window as usual")
     alive(screen)
+
+
+def test_own_shadow_is_not_seen_through_a_window(screen):
+    visual = next(v for d in screen.dpy.screen().allowed_depths if d.depth == 32 for v in d.visuals)
+    colours = screen.root.create_colormap(visual.visual_id, X.AllocNone)
+    w = screen.root.create_window(300, 300, 200, 200, 0, 32, visual=visual.visual_id,
+                                  background_pixel=0x00000000, border_pixel=0, colormap=colours,
+                                  override_redirect=1)
+    w.change_property(screen.atom("_NEXO_LOOK"), Xatom.CARDINAL, 32, [12, 3])
+    w.map()
+    screen.eventually(lambda: pixel(screen, 400, 504)[0] < GROUND[0] - 20, "a shadow below it")
+    for place in ((302, 400), (400, 302), (497, 400), (400, 497), (310, 310), (400, 400)):
+        assert pixel(screen, *place) == GROUND, f"nothing darker at {place}"
+

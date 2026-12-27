@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -598,7 +599,34 @@ void Compositor::paint_window(Window &w) {
   if (w.shaped) clip(spoilt_);
 }
 
+// What is around a window: a shadow must not be seen through the window itself.
+std::vector<Rect> Compositor::outside(const Window &w) {
+  const Rect all = extents(w), &r = w.rect;
+  std::vector<Rect> out{{all.x, all.y, all.w, r.y - all.y},
+                        {all.x, r.bottom(), all.w, all.bottom() - r.bottom()},
+                        {all.x, r.y, r.x - all.x, r.h},
+                        {r.right(), r.y, all.right() - r.right(), r.h}};
+  const int radius = std::min({w.radius, r.w / 2, r.h / 2});
+  for (int row = 0; row < radius; ++row) {  // beside the round corners
+    const double up = radius - row - 0.5;
+    const int gap = static_cast<int>(std::ceil(radius - std::sqrt(radius * radius - up * up)));
+    for (const int y : {r.y + row, r.bottom() - 1 - row}) {
+      out.push_back({r.x, y, gap, 1});
+      out.push_back({r.right() - gap, y, gap, 1});
+    }
+  }
+  return out;
+}
+
 void Compositor::paint_shadow(const Window &w) {
+  if (!w.shaped) {
+    std::vector<Rect> visible;
+    for (const Rect &part : outside(w))
+      for (const Rect &r : spoilt_)
+        if (const Rect both = intersect(part, r); !empty(both)) visible.push_back(both);
+    if (visible.empty()) return;
+    clip(visible);
+  }
   const Shadow &s = shadow(w.shadow);
   const int side = 2 * s.reach;  // of a corner, half of it outside of the window
   Rect r = extents(w);
@@ -620,6 +648,7 @@ void Compositor::paint_shadow(const Window &w) {
   put(s.bottom, 0, side - bottom, {r.x + left, r.bottom() - bottom, r.w - left - right, bottom});
   put(s.left, 0, 0, {r.x, r.y + top, left, r.h - top - bottom});
   put(s.right, side - right, 0, {r.right() - right, r.y + top, right, r.h - top - bottom});
+  if (!w.shaped) clip(spoilt_);
 }
 
 const Compositor::Shadow &Compositor::shadow(int level) {
