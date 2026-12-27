@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""An X server without a screen, a bus of its own, NexoWM and nexo-notify."""
+
+import os
+import random
+import re
+import resource
+import shutil
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+import pytest
+from jeepney import DBusAddress, HeaderFields, MatchRule, MessageType, message_bus, new_method_call
+from jeepney.io.blocking import open_dbus_connection
+from Xlib import X, display, error
+from Xlib.ext import xtest
+
+TIMEOUT = 5
+SCREEN = (1280, 800)
+SUPPRESSIONS = Path(__file__).with_name("lsan-suppressions.txt")
+SERVICE = DBusAddress("/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                      "org.freedesktop.Notifications")
+
+
+def wait_for(condition, what, timeout=TIMEOUT):
+    end = time.monotonic() + timeout
+    while True:
+        value = condition()
+        if value:
+            return value
+        assert time.monotonic() < end, f"timed out waiting for {what}"
+        time.sleep(0.01)
+
+
+class Desktop:
+    def __init__(self, tmp_path, language="C", env=None):
+        self.tmp_path = tmp_path
+        self.processes = []
+        self.log_path = tmp_path / "log"
+        self.log = open(self.log_path, "wb")
+        self.start_x()
+        self.env = {**os.environ, "DISPLAY": self.display, "LC_ALL": language, "LANGUAGE": "",
+                    "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path),
+                    "XDG_RUNTIME_DIR": str(tmp_path), "NTK_BACKEND": "x11",
+                    "ASAN_OPTIONS": "detect_leaks=1",
+                    "LSAN_OPTIONS": f"suppressions={SUPPRESSIONS}:print_suppressions=0",
+                    **(env or {})}
+        for name in ("WAYLAND_DISPLAY", "XAUTHORITY", "NTK_RELIEF_THEME", "SESSION_MANAGER"):
+            self.env.pop(name, None)
+        address = f"unix:path={tmp_path}/bus"
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = address
+        config = tmp_path / "bus.conf"  # nothing can be started through this bus
+        config.write_text(f"""<busconfig><type>session</type><listen>{address}</listen>
+            <policy context="default"><allow send_destination="*" eavesdrop="true"/>
+            <allow eavesdrop="true"/><allow own="*"/></policy></busconfig>""", encoding="utf-8")
+        self.start(["dbus-daemon", f"--config-file={config}", "--nofork"])
+        wait_for((tmp_path / "bus").exists, "the bus")
+
+        self.dpy = display.Display(self.display)
+        self.dpy.set_error_handler(lambda *_: None)
+        self.root = self.dpy.screen().root
+        self.start([os.environ["NEXOWM"]])
+        wait_for(lambda: self.prop(self.root, "_NET_SUPPORTING_WM_CHECK"), "the window manager")
+        self.notify_process = self.start([os.environ["NEXO_NOTIFY"]])
+        self.bus = open_dbus_connection(address)
+        self.bus.send_and_get_reply(message_bus.AddMatch(
+            MatchRule(type="signal", interface=SERVICE.interface)))
+        self.signals = []
+        wait_for(self.has_owner, "nexo-notify")
+
+    def start_x(self):
+        binary = os.environ.get("NDE_TEST_XSERVER") or shutil.which("Xvfb")
+        assert binary, "Xvfb is needed for these tests"
+        for _ in range(10):  # a given number is locked, unlike one the server picks
+            number = random.randrange(30000, 60000 - 6000)
+            read_fd, write_fd = os.pipe()
+            process = subprocess.Popen(
+                [binary, f":{number}", "-displayfd", str(write_fd), "-screen", "0",
+                 f"{SCREEN[0]}x{SCREEN[1]}x24", "-nolisten", "tcp"],
+                pass_fds=[write_fd], stdout=self.log, stderr=self.log)
+            os.close(write_fd)
+            with os.fdopen(read_fd, encoding="ascii") as pipe:
+                if pipe.readline().strip() == str(number):
+                    self.processes.append(process)
+                    self.display = f":{number}"
+                    return
+            process.wait(TIMEOUT)
+        raise AssertionError("the X server did not start")
+
+    def start(self, command):
+        process = subprocess.Popen(
+            command, env=self.env, stdout=self.log, stderr=self.log,
+            preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CORE, (0, 0)))
+        self.processes.append(process)
+        return process
+
+    def output(self):
+        return self.log_path.read_text(encoding="utf-8", errors="replace")
+
+    # --- the bus -----------------------------------------------------------------
+
+    def has_owner(self):
+        reply = self.bus.send_and_get_reply(message_bus.NameHasOwner(SERVICE.bus_name))
+        return reply.body[0]
+
+    def call(self, method, signature=None, body=()):
+        # Not send_and_get_reply(): it throws away signals that come before the answer.
+        serial = next(self.bus.outgoing_serial)
+        self.bus.send(new_method_call(SERVICE, method, signature, body), serial=serial)
+        while True:
+            message = self.receive(TIMEOUT)
+            if message.header.fields.get(HeaderFields.reply_serial) == serial:
+                return message
+
+    def receive(self, timeout):
+        message = self.bus.receive(timeout=timeout)
+        if message.header.message_type == MessageType.signal:
+            self.signals.append((message.header.fields[HeaderFields.member], message.body))
+        return message
+
+    def notify(self, title="Title", body="Body", actions=(), hints=None, timeout=0, replaces=0,
+               app="Test", icon=""):
+        flat = [text for pair in actions for text in pair]
+        reply = self.call("Notify", "susssasa{sv}i",
+                          (app, replaces, icon, title, body, flat, hints or {}, timeout))
+        return reply.body[0]
+
+    def signal(self, name, timeout=TIMEOUT):
+        """The next signal with this name: its arguments."""
+        end = time.monotonic() + timeout
+        while True:
+            for i, message in enumerate(self.signals):
+                if message[0] == name:
+                    return self.signals.pop(i)[1]
+            left = end - time.monotonic()
+            assert left > 0, f"no {name}; {self.signals}"
+            self.receive(left)
+
+    # --- the screen --------------------------------------------------------------
+
+    def prop(self, window, name):
+        try:
+            reply = window.get_full_property(self.dpy.intern_atom(name), X.AnyPropertyType)
+        except error.XError:
+            return None  # the window went away
+        return list(reply.value) if reply and reply.format == 32 else None
+
+    def active(self):
+        return (self.prop(self.root, "_NET_ACTIVE_WINDOW") or [0])[0]
+
+    def popups(self):
+        """The rectangles of the popups, from the top down."""
+        kind = self.dpy.intern_atom("_NET_WM_WINDOW_TYPE_NOTIFICATION")
+        found = []
+        for i in self.prop(self.root, "_NET_CLIENT_LIST") or []:
+            w = self.dpy.create_resource_object("window", i)
+            if kind not in (self.prop(w, "_NET_WM_WINDOW_TYPE") or []):
+                continue
+            try:
+                g, p = w.get_geometry(), self.root.translate_coords(w, 0, 0)
+            except error.XError:
+                continue
+            found.append((p.y, p.x, g.width, g.height))
+        assert self.notify_process.poll() is None, f"nexo-notify ended:\n{self.output()}"
+        return [(x, y, w, h) for y, x, w, h in sorted(found)]
+
+    def settled(self, count):
+        """Waits for that many popups that no longer move."""
+        last = [None, 0]
+
+        def still():
+            now = self.popups()
+            if now != last[0]:
+                last[:] = [now, time.monotonic()]
+            return len(now) == count and time.monotonic() - last[1] > 0.12
+        wait_for(still, f"{count} popups at rest; now {last[0]}")
+        return last[0]
+
+    def click(self, x, y, number=1):
+        xtest.fake_input(self.dpy, X.MotionNotify, x=x, y=y)
+        self.dpy.sync()
+        time.sleep(0.03)  # keys answer to a pointer that has been seen over them
+        xtest.fake_input(self.dpy, X.ButtonPress, number)
+        xtest.fake_input(self.dpy, X.ButtonRelease, number)
+        self.dpy.sync()
+
+    def window(self, name="work", wm_class=None):
+        w = self.root.create_window(0, 0, 400, 300, 0, X.CopyFromParent, background_pixel=0x336699)
+        w.set_wm_name(name)
+        w.set_wm_class(name, wm_class or name)
+        w.map()
+        wait_for(lambda: self.active() == w.id, f"{name} active")
+        return w
+
+    def pixels(self, x, y, w, h):
+        data = self.root.get_image(x, y, w, h, X.ZPixmap, 0xFFFFFFFF).data
+        return {data[i:i + 3][::-1].hex() for i in range(0, len(data), 4)}
+
+    def close(self):
+        self.bus.close()
+        code = None
+        if self.notify_process.poll() is None:
+            self.notify_process.send_signal(signal.SIGTERM)
+            code = self.notify_process.wait(TIMEOUT)
+        self.dpy.close()
+        for process in reversed(self.processes):
+            if process.poll() is None:
+                process.terminate()
+                process.wait(TIMEOUT)
+        self.log.close()
+        text = self.output()
+        assert code in (0, None), f"nexo-notify ended with {code}:\n{text}"
+        assert not re.search(r"runtime error|AddressSanitizer|LeakSanitizer", text), text
+
+
+@pytest.fixture
+def desktop(tmp_path):
+    d = Desktop(tmp_path)
+    yield d
+    d.close()

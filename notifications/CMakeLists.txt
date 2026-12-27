@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+
+# Neither display nor bus in here, so the unit tests need none.
+add_library(notify_logic STATIC src/text.cpp)
+target_include_directories(notify_logic PUBLIC src)
+target_link_libraries(notify_logic PUBLIC nde_options)
+
+add_executable(nexo-notify src/main.cpp src/bus.cpp src/popup.cpp src/center.cpp src/windows.cpp)
+target_link_libraries(nexo-notify PRIVATE
+  notify_logic ntk::images ntk::ntk PkgConfig::DBUS PkgConfig::XCB Intl::Intl)
+target_compile_definitions(nexo-notify PRIVATE
+  NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+install(TARGETS nexo-notify)
+
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

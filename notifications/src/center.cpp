@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "center.hpp"
+
+#include <NTK/Ntk.H>
+#include <NTK/platform.H>
+#include <unistd.h>
+
+#include <algorithm>
+
+namespace nde {
+
+namespace {
+
+constexpr int kMargin = 16;        // from the edges of the screen
+constexpr int kBetween = 10;
+constexpr std::size_t kMaxShown = 4;
+constexpr std::size_t kMaxWaiting = 50;  // a program gone wild can't use up the memory
+constexpr int kDefaultMs = 6000;
+constexpr int kMinMs = 1000;
+constexpr int kMaxMs = 60 * 60 * 1000;
+
+}  // namespace
+
+Center::Center() {
+  handlers_.can_open = [this](const Popup &p) {
+    return p.notification().has_default ||
+           windows_.find(p.notification()) != XCB_WINDOW_NONE;
+  };
+  handlers_.open = [this](Popup &p) { open(p); };
+  handlers_.act = [this](Popup &p, const std::string &key) { act(p, key); };
+  handlers_.dismiss = [this](Popup &p) { close(p.notification().id, CloseReason::Dismissed); };
+  handlers_.attention = [this](Popup &p, bool on) {
+    Ntk::remove_timeout(on_timer, &p);
+    if (!on) start_timer(p);
+  };
+  handlers_.moved = [this] { arrange(); };
+}
+
+Center::~Center() {
+  for (Popup *p : shown_) {
+    Ntk::remove_timeout(on_timer, p);
+    delete p;
+  }
+}
+
+std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
+  if (replaces != 0) {
+    for (Popup *p : shown_)
+      if (p->notification().id == replaces) {
+        p->replace(std::move(n));
+        if (!p->busy()) start_timer(*p);
+        return replaces;
+      }
+    for (Notification &w : waiting_)
+      if (w.id == replaces) {
+        n.id = replaces;
+        w = std::move(n);
+        return replaces;
+      }
+  }
+  if (++last_id_ == 0) ++last_id_;  // 0 means "none"
+  n.id = last_id_;
+  if (waiting_.size() >= kMaxWaiting) {
+    const std::uint32_t dropped = waiting_.front().id;
+    waiting_.pop_front();
+    if (bus_) bus_->send_closed(dropped, CloseReason::Undefined);
+  }
+  waiting_.push_back(std::move(n));
+  const std::uint32_t id = last_id_;
+  show_next();
+  return id;
+}
+
+void Center::show_next() {
+  while (!waiting_.empty() && shown_.size() < kMaxShown) {
+    auto *popup = new Popup(std::move(waiting_.front()), handlers_);
+    waiting_.pop_front();
+    popup->user_data(this);
+    // Escape and the like: the window stays until we say so.
+    popup->callback([](N_Widget *, void *) {});
+    shown_.push_back(popup);
+    popup->appear();
+    start_timer(*popup);
+  }
+}
+
+void Center::arrange() {
+  int y = kMargin;
+  for (Popup *p : shown_) {
+    const int right = kMargin - p->slide();
+    if (p->gap_top() != y || p->gap_right() != right) p->gap(0, y, right, 0);
+    y += p->h() + kBetween;
+  }
+}
+
+bool Center::close(std::uint32_t id, CloseReason reason) {
+  const auto it = std::ranges::find_if(
+      shown_, [id](const Popup *p) { return p->notification().id == id; });
+  if (it != shown_.end()) {
+    Popup *popup = *it;
+    shown_.erase(it);
+    Ntk::remove_timeout(on_timer, popup);
+    popup->hide();
+    Ntk::delete_widget(popup);  // later: this may be called by one of its keys
+  } else if (std::erase_if(waiting_, [id](const Notification &n) { return n.id == id; }) == 0) {
+    return false;
+  }
+  if (bus_) bus_->send_closed(id, reason);
+  show_next();
+  arrange();
+  return true;
+}
+
+void Center::open(Popup &popup) {
+  const Notification &n = popup.notification();
+  if (n.has_default) return act(popup, "default");
+  windows_.activate(windows_.find(n));
+  close(n.id, CloseReason::Dismissed);
+}
+
+void Center::act(Popup &popup, const std::string &key) {
+  const std::uint32_t id = popup.notification().id;
+  const bool stays = popup.notification().resident;
+  if (bus_) {
+    // The time of the click, in the form toolkits know from startup
+    // notification: with it the window manager lets the program come forward.
+    bus_->send_token(id, "nexo-notify-" + std::to_string(getpid()) + "-" + std::to_string(id) +
+                             "_TIME" + std::to_string(n_event_time));
+    bus_->send_action(id, std::string(key));
+  }
+  if (!stays) close(id, CloseReason::Dismissed);
+}
+
+void Center::start_timer(Popup &popup) {
+  Ntk::remove_timeout(on_timer, &popup);
+  const Notification &n = popup.notification();
+  if (n.timeout_ms == 0 || (n.timeout_ms < 0 && n.urgency == Urgency::Critical)) return;
+  const int ms = n.timeout_ms < 0 ? kDefaultMs : std::clamp(n.timeout_ms, kMinMs, kMaxMs);
+  Ntk::add_timeout(ms / 1000.0, on_timer, &popup);
+}
+
+void Center::on_timer(void *data) {
+  auto *popup = static_cast<Popup *>(data);
+  static_cast<Center *>(popup->user_data())->close(popup->notification().id,
+                                                   CloseReason::Expired);
+}
+
+}  // namespace nde

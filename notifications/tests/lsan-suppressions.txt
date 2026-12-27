@@ -1,0 +1,5 @@
+# Caches these libraries keep until the program ends.
+leak:libfontconfig
+leak:libpango
+leak:libglib
+leak:n_open_display
