@@ -26,7 +26,7 @@ class OtherToolkits {
 
  private:
   void show_gtk();
-  void show_adwaita(bool on);
+  void show_colours(bool on);
   void show_qt();
   void tell_kde();
 

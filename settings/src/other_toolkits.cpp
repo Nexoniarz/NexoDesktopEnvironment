@@ -7,8 +7,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -51,7 +53,7 @@ OtherToolkits::~OtherToolkits() {
 }
 
 void OtherToolkits::leave() {
-  show_adwaita(false);
+  show_colours(false);
   if (!borrowed_.give_back()) complain("the settings of Qt programs back");
 }
 
@@ -74,20 +76,35 @@ void OtherToolkits::show_gtk() {
   }
   if (!icons.empty()) values["Net/IconThemeName"] = icons;
   xsettings_.set(values);
-  show_adwaita(ours);
+  show_colours(ours);
 }
 
-void OtherToolkits::show_adwaita(bool on) {
-  const fs::path file = config_ / "gtk-4.0" / "gtk.css";
-  std::error_code error;
-  if (fs::exists(fs::symlink_status(file, error))) {
-    std::string first;
-    std::ifstream in(file);
-    std::getline(in, first);
-    if (first != kAdwaitaMark) return;  // the user's own
+void OtherToolkits::show_colours(bool on) {
+  // Libadwaita knows no themes, only this file. GTK 3 needs it just when the
+  // user's own file has colours, as those win over the ones of any theme.
+  for (const char *folder : {"gtk-4.0", "gtk-3.0"}) {
+    const fs::path file = config_ / folder / "gtk.css";
+    std::error_code error;
+    const fs::file_status status = fs::symlink_status(file, error);
+    if (fs::exists(status)) {
+      if (!fs::is_regular_file(status)) continue;  // a link, perhaps to a read-only store
+      std::ifstream in(file, std::ios::binary);
+      const std::string text{std::istreambuf_iterator<char>(in), {}};
+      if (!in) {
+        complain("the colours for GTK");
+        continue;
+      }
+      if (!text.starts_with(kAdwaitaMark)) {  // the user's own
+        const std::string wanted = with_own_part(text, on ? gtk_colours() : std::string());
+        if (wanted != text && !write_file(file, wanted)) complain("the colours for GTK");
+        continue;
+      }
+    } else if (std::string_view(folder) == "gtk-3.0") {
+      continue;
+    }
+    if (!on) fs::remove(file, error);
+    else if (!write_file(file, kAdwaitaMark + ("\n" + gtk_colours()))) complain("the colours for GTK");
   }
-  if (!on) fs::remove(file, error);
-  else if (!write_file(file, kAdwaitaMark + ("\n" + adwaita_colours()))) complain("the colours for libadwaita");
 }
 
 void OtherToolkits::show_qt() {

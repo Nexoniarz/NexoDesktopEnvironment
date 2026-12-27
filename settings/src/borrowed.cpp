@@ -111,6 +111,18 @@ void each_ini_line(const std::string &text, const std::function<void(const std::
   }
 }
 
+std::string with_own_part(const std::string &text, const std::string &part) {
+  // The line break before it is ours as well.
+  static const std::string kBegin = "\n/* NDE begin: written by nexo-settingsd, it goes when the session ends */\n", kEnd = "/* NDE end */\n";
+  std::string out = text;
+  for (std::size_t at = 0; (at = out.find(kBegin, at)) != std::string::npos;) {
+    const auto end = out.find(kEnd, at);
+    if (end == std::string::npos) break;  // cut off by somebody: who knows where it ended
+    out.erase(at, end + kEnd.size() - at);
+  }
+  return part.empty() ? out : out + kBegin + part + (part.ends_with('\n') ? "" : "\n") + kEnd;
+}
+
 Borrowed::Borrowed(fs::path folder, fs::path journal) : folder_(std::move(folder)), journal_(std::move(journal)) {}
 
 // A loan in a line: file, group, key, our value, "+" or "-", the value before.

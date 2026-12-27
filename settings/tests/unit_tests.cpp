@@ -44,6 +44,14 @@ void test_ini() {
   const std::string lines = "[A]\nx=1\n";
   CHECK(with_ini_value(with_ini_value(lines, "D", "z", "9"), "D", "z", std::nullopt) == lines);
   CHECK(with_ini_value(with_ini_value("", "D", "z", "9"), "D", "z", std::nullopt).empty());
+  for (const std::string own : {"", "a {}", "a {}\n", "\n\n"}) {
+    const std::string with = nde::with_own_part(own, "b {}");
+    CHECK(with.starts_with(own) && with != own && with.find("b {}") != std::string::npos);
+    CHECK(nde::with_own_part(with, "") == own);
+    CHECK(nde::with_own_part(with, "c {}") == nde::with_own_part(own, "c {}"));
+    CHECK(nde::with_own_part(with + "theirs", "") == own + "theirs");
+    CHECK(nde::with_own_part(with.substr(0, with.size() - 5), "") == with.substr(0, with.size() - 5));  // not ours to guess
+  }
 }
 
 void test_borrowed(const fs::path &folder) {

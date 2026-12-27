@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """The look of the desktop for programs with GTK and Qt, and how it goes again."""
 
+import re
 import struct
 
 import pytest
@@ -55,6 +56,12 @@ def test_follow_the_look(desk):
     wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
     assert [t.name for t in themes.iterdir()] == ["NDE-dark-blue-round-dark"], "only the one in use"
     css = read(themes / "NDE-dark-blue-round-dark/gtk-3.0/gtk.css")
+    rc = read(themes / "NDE-dark-blue-round-dark/gtk-2.0/gtkrc")
+    pictures = set(re.findall(r'file = "([^"]+)"', rc))
+    assert len(pictures) > 20
+    for picture in pictures:
+        start = (themes / "NDE-dark-blue-round-dark/gtk-2.0" / picture).read_bytes()[:8]
+        assert start == b"\x89PNG\r\n\x1a\n", picture
     assert "gtk-contained-dark.css" in css and "KEYpx" not in css
     for version in "56":
         conf = read(desk.tmp_path / f"qt{version}ct/qt{version}ct.conf")
@@ -111,10 +118,25 @@ def test_the_users_own_colours_stay(tmp_path):
     d = Desktop(tmp_path)
     try:
         daemon = d.start_settings()
-        wait_for(lambda: xsettings(d), "it is in effect")
+        wait_for(lambda: "NDE begin" in read(own), "ours after theirs")
+        assert read(own).startswith("/* mine */\n") and "@define-color accent_bg_color" in read(own)
+        assert not (tmp_path / "gtk-3.0/gtk.css").exists(), "the theme is enough"
+        d.setting("Theme", ("s", "dark"))
+        wait_for(lambda: xsettings(d) == {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
+        assert read(own).count("NDE begin") == 1
+        daemon.kill()  # and the next one tidies up after it
+        daemon.wait(5)
+        daemon = d.start_settings()
         daemon.terminate()
         daemon.wait(5)
         assert read(own) == "/* mine */"
+        # What is only a link to somewhere stays as it is.
+        store = tmp_path / "store.css"
+        own.rename(store)
+        own.symlink_to(store)
+        daemon = d.start_settings()
+        wait_for(lambda: xsettings(d), "it is in effect")
+        assert own.is_symlink() and read(store) == "/* mine */"
     finally:
         d.close()
 

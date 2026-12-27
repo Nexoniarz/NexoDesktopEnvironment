@@ -24,6 +24,10 @@ std::string with_ini_value(const std::string &text, const std::string &group, co
 void each_ini_line(const std::string &text, const std::function<void(const std::string &group, const std::string &key,
                                                                      const std::string &value)> &found);
 
+// Our own part at the end of a file that is the user's otherwise. An empty
+// `part` takes it out, and the file is as it was, to the letter.
+std::string with_own_part(const std::string &text, const std::string &part);
+
 class Borrowed {
  public:
   struct Line {

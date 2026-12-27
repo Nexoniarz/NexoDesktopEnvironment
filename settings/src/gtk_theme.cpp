@@ -11,6 +11,7 @@
 #include <system_error>
 #include <vector>
 
+#include "gtk2_theme.hpp"
 #include "lines.hpp"
 
 namespace nde {
@@ -143,8 +144,6 @@ listview > row:selected, columnview > listview > row:selected { background-color
 .boxed-list, .card { background-color: @card_bg_color; border: 1px solid @borders; border-radius: PLANEpx; }
 )";
 
-using Roles = std::array<unsigned, RELIEF_ROLE_COUNT>;
-
 Roles roles_in_use() {
   Roles out{};
   N_Relief::roles_for(N_Relief::theme(), N_Relief::accent(), N_Relief::high_contrast(), out.data());
@@ -186,39 +185,6 @@ std::string with_radii(std::string text) {
   return text;
 }
 
-// GTK 2 draws by itself: it gets the colours, but no round corners.
-std::string gtk2() {
-  const Roles r = roles_in_use();
-  const auto line = [](const char *what, const char *state, unsigned colour) {
-    return std::string("  ") + what + "[" + state + "] = \"" + hex(colour) + "\"\n";
-  };
-  const auto style = [&](const char *name, int ground, int hover) {
-    std::string out = std::string("style \"") + name + "\"\n{\n";
-    out += line("bg", "NORMAL", r[static_cast<std::size_t>(ground)]) + line("bg", "PRELIGHT", r[static_cast<std::size_t>(hover)]) +
-           line("bg", "ACTIVE", r[RELIEF_PLANE]) + line("bg", "SELECTED", r[RELIEF_ACCENT]) +
-           line("bg", "INSENSITIVE", r[RELIEF_GROUND]);
-    for (const char *text : {"fg", "text"})
-      out += line(text, "NORMAL", r[RELIEF_TEXT]) + line(text, "PRELIGHT", r[RELIEF_TEXT]) + line(text, "ACTIVE", r[RELIEF_TEXT]) +
-             line(text, "SELECTED", r[RELIEF_ON_ACCENT]) + line(text, "INSENSITIVE", r[RELIEF_TEXT_SECONDARY]);
-    out += line("base", "NORMAL", r[RELIEF_WELL]) + line("base", "PRELIGHT", r[RELIEF_WELL]) +
-           line("base", "ACTIVE", r[RELIEF_ACCENT]) + line("base", "SELECTED", r[RELIEF_ACCENT]) +
-           line("base", "INSENSITIVE", r[RELIEF_GROUND]);
-    return out + "}\n";
-  };
-  std::string out = "# ReliefUI's colours, written by nexo-settingsd.\n";
-  out += style("nde-default", RELIEF_GROUND, RELIEF_KEY_HOVER) + style("nde-key", RELIEF_KEY, RELIEF_KEY_HOVER);
-  out += "style \"nde-menu-item\"\n{\n" + line("bg", "PRELIGHT", r[RELIEF_ACCENT]) + line("fg", "PRELIGHT", r[RELIEF_ON_ACCENT]) +
-         line("text", "PRELIGHT", r[RELIEF_ON_ACCENT]) + "}\n";
-  out += "style \"nde-progress\"\n{\n" + line("bg", "PRELIGHT", r[RELIEF_ACCENT]) + line("bg", "SELECTED", r[RELIEF_ACCENT]) + "}\n";
-  out += "style \"nde-tip\"\n{\n" + line("bg", "NORMAL", r[RELIEF_TOOLTIP]) + line("fg", "NORMAL", r[RELIEF_TOOLTIP_TEXT]) + "}\n";
-  out += "class \"GtkWidget\" style \"nde-default\"\n"
-         "widget_class \"*<GtkButton>*\" style \"nde-key\"\n"
-         "widget_class \"*<GtkMenuItem>*\" style \"nde-menu-item\"\n"
-         "class \"GtkProgressBar\" style \"nde-progress\"\n"
-         "widget \"gtk-tooltip*\" style \"nde-tip\"\n";
-  return out;
-}
-
 void remove_ours(const fs::path &themes, const std::string &except) {
   std::vector<fs::path> old;
   std::error_code error;
@@ -253,12 +219,12 @@ bool write_gtk_theme(const fs::path &themes, const std::string &name) {
   const bool ok = write_file(folder / "index.theme", "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=" + name +
                                                          "\nComment=ReliefUI, made by the Nexo Desktop Environment\n" + kMark +
                                                          "\n\n[X-GNOME-Metatheme]\nGtkTheme=" + name + "\n") &&
-                  write_file(folder / "gtk-2.0" / "gtkrc", gtk2()) && write_file(folder / "gtk-3.0" / "gtk.css", gtk3) &&
+                  write_gtk2_theme(folder / "gtk-2.0", roles_in_use()) && write_file(folder / "gtk-3.0" / "gtk.css", gtk3) &&
                   write_file(folder / "gtk-4.0" / "gtk.css", gtk4);
   remove_ours(themes, name);
   return ok;
 }
 
-std::string adwaita_colours() { return N_Relief::export_theme(RELIEF_EXPORT_GTK); }
+std::string gtk_colours() { return colours(); }
 
 }  // namespace nde

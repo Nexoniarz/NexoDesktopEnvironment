@@ -15,7 +15,8 @@ std::string gtk_theme_name(const std::string &theme, const std::string &accent, 
 // Writes it to this folder of themes, and removes the ones we made before.
 bool write_gtk_theme(const std::filesystem::path &themes, const std::string &name);
 
-// The colours alone, for programs with libadwaita, which know no themes.
-std::string adwaita_colours();
+// The colours alone: for programs with libadwaita, which know no themes, and to
+// stand after those of the user, which would win over the theme's.
+std::string gtk_colours();
 
 }  // namespace nde
