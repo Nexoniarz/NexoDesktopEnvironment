@@ -32,9 +32,9 @@ std::string shown(const Terminal &t, int scrolled = 0) {
     for (int x = 0; x < frame.columns; ++x) {
       const Cell &cell = frame.cells[static_cast<std::size_t>(y * frame.columns + x)];
       if (cell.attributes & kWideRest) continue;
-      if (cell.ch >= kClusters)
+      if (is_cluster(cell.ch))
         for (const char32_t c : frame.clusters.at(cell.ch)) append_utf8(row, c);
-      else append_utf8(row, cell.ch ? cell.ch : U' ');
+      else append_utf8(row, cell.ch && cell.ch < kTiles ? cell.ch : U' ');
     }
     row.resize(row.find_last_not_of(' ') + 1);
     out += (y ? "|" : "") + row;
@@ -175,7 +175,7 @@ void test_style() {
 }
 
 void test_answers() {
-  CHECK(answer("\x1b[c") == "\x1b[?64;6;21;22;28c");
+  CHECK(answer("\x1b[c") == "\x1b[?64;4;6;21;22;28c");
   CHECK(answer("\x1b[5n\x1b[3;7H\x1b[6n") == "\x1b[0n\x1b[3;7R");
   CHECK(answer("\x1b[?2026$p\x1b[?2026h\x1b[?2026$p\x1b[?9999$p") == "\x1b[?2026;2$y\x1b[?2026;1$y\x1b[?9999;0$y");
   CHECK(answer("\x1b[18t") == "\x1b[8;24;80t");
@@ -223,13 +223,142 @@ void test_widths() {
   CHECK(half && half[0] == 0 && half[1] == 3 && half[2] == 1 && half[3] == 0);
 }
 
+void test_emoji() {
+  const auto cells = [](std::string_view bytes) {  // how many places it took, and the text
+    Terminal t(20, 2, 0);
+    t.write(bytes);
+    t.write("\x1b[6n");
+    return shown(t) + t.take_reply();
+  };
+  CHECK(cells("👩‍💻x") == "👩‍💻x|\x1b[1;4R");
+  CHECK(cells("👍🏽") == "👍🏽|\x1b[1;3R");
+  CHECK(cells("🇵🇱🇯🇵") == "🇵🇱🇯🇵|\x1b[1;5R");
+  CHECK(cells("❤️x") == "❤️x|\x1b[1;4R");
+  CHECK(cells("❤x") == "❤x|\x1b[1;3R");
+  CHECK(cells("1️⃣") == "1️⃣|\x1b[1;3R");
+  CHECK(cells("\x1b[?2027l👍🏽") == "👍🏽|\x1b[1;5R");  // as programs of old count
+  CHECK(cells("👍\x1b[H\x1b[3C🏽") == "👍 🏽|\x1b[1;6R");  // not beside it any more
+  // At the end of a line there is no second place.
+  CHECK(after("abcdefghi❤️") == "abcdefghi❤️|||");
+  Terminal wide(10, 1, 0);
+  wide.set_habits({.ambiguous_wide = true});
+  wide.write("°\x1b[6n");
+  CHECK(wide.take_reply() == "\x1b[1;3R");
+}
+
+void test_links() {
+  Terminal t(10, 3, 10);
+  t.write("ab\x1b]8;id=1;https://nexo.example/a\x1b\\cd\x1b[1mef\x1b]8;;\x07gh");
+  Place from, to;
+  CHECK(t.link_at({0, 3}, &from, &to) == "https://nexo.example/a");
+  CHECK((from == Place{0, 2} && to == Place{0, 5}));
+  CHECK(t.link_at({0, 6}).empty());
+  t.write("\r\n\x1b]8;;javascript:alert(1)\x07no\x1b]8;;\x07");
+  CHECK(t.link_at({1, 0}).empty());
+  t.set_habits({.links = false});
+  t.write("\r\n\x1b]8;;https://nexo.example\x07no");
+  CHECK(t.link_at({2, 0}).empty());
+}
+
+void test_clipboard() {
+  Terminal t(10, 1, 0);
+  t.write("\x1b]52;c;aGVsbG8=\x07");
+  const auto copied = t.take_copied();
+  CHECK(copied && copied->text == "hello" && !copied->primary);
+  t.write("\x1b]52;c;?\x07");
+  CHECK(!t.take_copied() && t.take_reply().empty());  // nobody is told what is there
+  t.set_habits({.clipboard = false});
+  t.write("\x1b]52;c;aGVsbG8=\x07");
+  CHECK(!t.take_copied());
+}
+
+Frame view(const Terminal &t, int scrolled = 0) {
+  Frame frame;
+  t.copy_view(scrolled, frame);
+  return frame;
+}
+
+void test_sixel() {
+  Terminal t(10, 4, 10);
+  t.set_letter_size(4, 6);
+  // Red, 6 wide and 12 high: two letters by two.
+  const std::string red = "\x1bPq#1;2;100;0;0#1!6~-!6~\x1b\\";
+  t.write("ab" + red);
+  Frame frame = view(t);
+  CHECK(frame.images.size() == 2);
+  const Shown &first = frame.images.at(0);
+  CHECK(first.x == 2 && first.y == 0 && first.width == 1.5 && first.height == 1 && first.from_width == 6);
+  CHECK(first.image->width == 6 && first.image->height == 12);
+  CHECK(first.image->pixels[0] == 255 && first.image->pixels[1] == 0 && first.image->pixels[3] == 255);
+  CHECK(frame.cursor_y == 1 && frame.cursor_x == 2);
+  CHECK(t.text({0, 0}, {1, 9}) == "ab\n");
+  t.write("\x1b[1;3Hx");  // what is written there replaces a piece
+  frame = view(t);
+  CHECK(frame.images.at(0).x == 3 && frame.images.at(0).from_x == 4);
+  t.write("\x1b[4;1H\n");
+  CHECK(view(t).images.size() == 1 && view(t, 1).images.size() == 2);  // it scrolls with the text
+  t.resize(3, 4);
+  CHECK(t.sound());
+  t.write("\x1b[2J\x1b[H\x1b[?80h" + red + "\x1b[6n");
+  CHECK(t.take_reply() == "\x1b[1;1R" && view(t).images.size() == 2);
+  t.write("\x1b[2J\x1bPq\"1;1;99999;99999#1~\x1b\\");  // a size that can't be
+  CHECK(view(t).images.at(0).image->width == 1);
+  t.set_habits({.images = false});
+  t.write("\x1b[2J" + red + "\x1b[c");
+  CHECK(view(t).images.empty() && t.take_reply().find(";4;") == std::string::npos);
+}
+
+void test_kitty() {
+  Terminal t(10, 4, 10);
+  t.set_letter_size(1, 1);
+  const auto put = [&t](const std::string &what) {
+    t.write("\x1b_G" + what + "\x1b\\");
+    return t.take_reply();
+  };
+  const std::string png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGP4z8DwHwgbABB5A359Y87XAAAAAElFTkSuQmCC";
+  CHECK(put("a=q,i=31,s=1,v=1,f=24;AAAA") == "\x1b_Gi=31;OK\x1b\\");
+  CHECK(put("a=q,i=31,s=1,v=2,f=24;AAAA").find("EINVAL") != std::string::npos);
+  CHECK(put("a=q,i=31,t=f;L2V0Yy9wYXNzd2Q=").find("EINVAL") != std::string::npos);  // no files
+  CHECK(put("a=T,i=5,f=100,c=3,r=2,z=-1;" + png) == "\x1b_Gi=5;OK\x1b\\");
+  Frame frame = view(t);
+  CHECK(frame.images.size() == 1 && frame.cursor_x == 3 && frame.cursor_y == 1);
+  const Shown shown = frame.images.at(0);
+  CHECK(shown.width == 3 && shown.height == 2 && shown.depth == -1 && shown.image->width == 2);
+  CHECK(shown.image->pixels[4] == 0 && shown.image->pixels[5] == 128 && shown.image->pixels[7] == 128);
+  t.write("\x1b[Hover\x1b[4;1H\n\n");  // text doesn't replace it, and it scrolls
+  CHECK(view(t).images.empty() && view(t, 2).images.size() == 1);
+  // In parts, and packed.
+  CHECK(put("a=t,i=6,s=2,v=2,f=24,o=z,m=1;eJxjZGJm").empty());
+  CHECK(put("m=0;hCEAAKAAGQ==") == "\x1b_Gi=6;OK\x1b\\");
+  CHECK(put("a=p,i=6,p=1,C=1").find("OK") != std::string::npos && view(t).images.size() == 1);
+  CHECK(put("a=p,i=6,p=1,C=1").find("OK") != std::string::npos && view(t).images.size() == 1);  // the same one again
+  CHECK(view(t).cursor_x == 0);
+  put("a=d,d=i,i=6");
+  CHECK(view(t).images.empty() && put("a=p,i=6").find("OK") != std::string::npos);
+  put("a=d,d=I,i=6");
+  CHECK(view(t).images.empty() && put("a=p,i=6").find("ENOENT") != std::string::npos);
+  put("a=T,i=7,f=100,q=2;" + png);
+  t.write("\x1b[?1049h");
+  CHECK(view(t).images.empty());
+  put("a=T,i=8,f=100,q=2;" + png);
+  t.write("\x1b[?1049l");
+  CHECK(view(t).images.size() == 1);
+  t.resize(5, 4);
+  CHECK(view(t).images.size() == 1);
+  t.write("\x1b[2J");
+  CHECK(view(t).images.empty());
+}
+
 // Whatever programs write, nothing breaks: for the sanitizers.
 void test_anything() {
   std::mt19937 random(1);
   const auto up_to = [&random](unsigned n) { return static_cast<int>(random() % n); };
   const char *const pieces[] = {"\x1b[", "\x1b]", "\x1b", ";", ":", "?", "h", "l", "m", "H", "r", "J", "K", "L", "M",
                                 "P", "@", "S", "T", "X", "1049", "\x1b[?69h", "\x1b[?6h", "\x1b[?1045h", "s", "$v", "$x", "$z", "'}", "'~", "\x1b""6", "\x1b""9", "\x1bV", "\x1b[1\"q", "日", "\u0301", "\n", "\r", "\t", "\b", "\x07", "9999",
-                                "0", "6", "4", "b", "A", "B", "38", "2", "5", "ordinary text", "\x1b(0", "\x0e", "\x1b#8"};
+                                "0", "6", "4", "b", "A", "B", "38", "2", "5", "ordinary text", "\x1b(0", "\x0e", "\x1b#8",
+                                "👩", "\u200d", "💻", "🇵", "\ufe0f", "❤", "\x1b\\", "\x1b]8;;http://a\x07", "\x1bPq", "#1~~~~", "!200~", "-", "-", "$",
+                                "\x1b[?80h", "\x1b[?80l", "\x1b[?8452h", "\x1b[?1049h", "\x1b[?1049l", "\x1b_Ga=T,i=1,s=1,v=2,c=4,r=3;AAAAAAAAAAA=\x1b\\",
+                                "\x1b_Ga=p,i=1,p=2,X=3,Y=2\x1b\\", "\x1b_Ga=d,d=c\x1b\\", "\x1b_Ga=d,d=I,i=1\x1b\\", "\x1b_Ga=T,f=24,s=9"};
   for (int round = 0; round < 60; ++round) {
     Terminal t(1 + up_to(30), 1 + up_to(12), up_to(20));
     for (int i = 0; i < 1500; ++i) {
@@ -263,6 +392,11 @@ int main() {
   test_names();
   test_reading();
   test_widths();
+  test_emoji();
+  test_links();
+  test_clipboard();
+  test_sixel();
+  test_kitty();
   test_anything();
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

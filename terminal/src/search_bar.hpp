@@ -23,11 +23,10 @@ class SearchBar : public N_Double_Window {
   };
   SearchBar(int x, int y, Host host);
   void open();
+  void look(bool backwards, bool anew = false);
   int handle(int event) override;
 
  private:
-  void look(bool backwards, bool anew = false);
-
   Host host_;
   N_Input *text_;
 };

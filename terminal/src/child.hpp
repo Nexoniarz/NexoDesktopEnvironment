@@ -21,9 +21,13 @@ class Child {
   struct Size {
     int columns = 80, rows = 24, width = 0, height = 0;  // the last two in pixels
   };
+  struct Command {
+    std::vector<std::string> words;
+    bool login = false;  // tells a shell that it is the first one, by a "-" before its name
+  };
   // `got` and `ended` are called by a thread of its own: `got` with all that
   // was written, `ended` once, after the last of it.
-  Child(const std::vector<std::string> &command, const std::string &folder, Size size,
+  Child(const Command &command, const std::string &folder, Size size,
         std::function<void(std::string_view)> got, std::function<void()> ended);
   ~Child();  // closes the terminal, which ends the program
   Child(const Child &) = delete;

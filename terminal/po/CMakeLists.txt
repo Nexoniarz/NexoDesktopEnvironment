@@ -28,7 +28,7 @@ if(XGETTEXT AND MSGMERGE)
   add_custom_target(update-translations
     COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=N_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexo-terminal --copyright-holder=Nexoniarz -o po/nexo-terminal.pot
-      src/main.cpp src/window.cpp src/tabs.cpp src/search_bar.cpp src/preferences.cpp src/colours.cpp
+      src/main.cpp src/window.cpp src/tabs.cpp src/search_bar.cpp src/preferences.cpp src/colours.cpp src/actions.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()

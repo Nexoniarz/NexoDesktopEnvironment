@@ -26,6 +26,11 @@ std::string number_key(int number, int modifiers) {
   return "\x1b[" + std::to_string(number) + (modifiers > 1 ? ";" + std::to_string(modifiers) : "") + "~";
 }
 
+std::string erase_key(EraseKey what, int modifiers) {
+  if (what == EraseKey::Sequence) return number_key(3, modifiers);
+  return what == EraseKey::Delete ? "\x7f" : "\b";
+}
+
 std::string function_key(int number, int modifiers) {
   constexpr std::array<int, 8> kNumbers{15, 17, 18, 19, 20, 21, 23, 24};  // F5 to F12
   if (number <= 4) return letter_key(static_cast<char>('P' + number - 1), modifiers, true);
@@ -34,7 +39,7 @@ std::string function_key(int number, int modifiers) {
 
 }  // namespace
 
-std::string key_bytes(int key, std::string_view text, Held held, const vt::Terminal &terminal) {
+std::string key_bytes(int key, std::string_view text, Held held, const vt::Terminal &terminal, EraseKeys erase) {
   const int modifiers = modifier(held);
   const bool application = terminal.cursor_keys();
   const std::string prefix = held.alt ? "\x1b" : "";
@@ -47,10 +52,15 @@ std::string key_bytes(int key, std::string_view text, Held held, const vt::Termi
     case kHome: return letter_key('H', modifiers, application);
     case kEnd: return letter_key('F', modifiers, application);
     case kInsert: return number_key(2, modifiers);
-    case kDelete: return number_key(3, modifiers);
+    case kDelete: return erase_key(erase.delete_key, modifiers);
     case kPageUp: return number_key(5, modifiers);
     case kPageDown: return number_key(6, modifiers);
-    case kBackspace: return prefix + (held.control ? "\b" : "\x7f");
+    case kBackspace: {
+      if (erase.backspace == EraseKey::Sequence) return erase_key(erase.backspace, modifiers);
+      // Ctrl makes it the other one of the two.
+      const bool control_h = (erase.backspace == EraseKey::ControlH) != held.control;
+      return prefix + (control_h ? "\b" : "\x7f");
+    }
     case kTab: return held.shift ? "\x1b[Z" : prefix + "\t";
     case kReturn:
     case kKeypadEnter: return prefix + "\r";

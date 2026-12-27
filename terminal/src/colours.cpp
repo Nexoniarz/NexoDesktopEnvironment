@@ -19,6 +19,8 @@ struct Colours {
   std::array<std::uint32_t, 16> basic;
 };
 
+constexpr const char *kOwn = "own";
+
 constexpr Colours kSets[] = {
     {"dark", 0x101114, 0xe6e6e8, 0x5aa2ff,
      {0x2a2c31, 0xff6b6b, 0x5fd38a, 0xf2c14e, 0x5aa2ff, 0xc792ea, 0x4fd0d6, 0xc9cbd1,
@@ -42,11 +44,23 @@ constexpr Colours kSets[] = {
 const std::vector<ColourSet> &colour_sets() {
   static const std::vector<ColourSet> sets{{"auto", N_("Like the desktop")}, {"dark", N_("Dark")},
                                            {"light", N_("Light")},           {"black", N_("Black")},
-                                           {"night", N_("Night blue")},      {"paper", N_("Paper")}};
+                                           {"night", N_("Night blue")},      {"paper", N_("Paper")},
+                                           {"own", N_("My own")}};
   return sets;
 }
 
-vt::Palette palette_of(const std::string &name, bool dark_desktop) {
+void make_own(Options &options, bool dark_desktop) {
+  if (options.colours == kOwn) return;
+  const vt::Palette now = palette_of(options, dark_desktop);
+  options.text = now.text;
+  options.own_ground = now.ground;
+  options.cursor_colour = now.cursor;
+  std::copy_n(now.colours.begin(), options.palette.size(), options.palette.begin());
+  options.colours = kOwn;
+}
+
+vt::Palette palette_of(const Options &options, bool dark_desktop) {
+  const std::string &name = options.colours;
   const std::string wanted = name == "auto" || name.empty() ? (dark_desktop ? "dark" : "light") : name;
   const auto *found = std::ranges::find_if(kSets, [&](const Colours &set) { return wanted == set.name; });
   const Colours &set = found == std::end(kSets) ? kSets[dark_desktop ? 0 : 1] : *found;
@@ -55,6 +69,12 @@ vt::Palette palette_of(const std::string &name, bool dark_desktop) {
   out.text = set.text;
   out.cursor = set.cursor;
   std::ranges::copy(set.basic, out.colours.begin());
+  if (name == kOwn) {
+    out.ground = options.own_ground;
+    out.text = options.text;
+    out.cursor = options.cursor_colour;
+    std::ranges::copy(options.palette, out.colours.begin());
+  }
   // The rest is the same everywhere: a cube of 6 by 6 by 6, and 24 greys.
   const auto level = [](std::uint32_t i) { return i ? 55 + 40 * i : 0U; };
   for (std::uint32_t i = 0; i < 216; ++i)

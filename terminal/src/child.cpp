@@ -67,7 +67,7 @@ std::vector<char *> pointers(std::vector<std::string> &texts) {
 }
 
 // After fork, in a program with threads: only calls that are safe there.
-[[noreturn]] void become(char *const *command, char **variables, const char *folder) {
+[[noreturn]] void become(const char *program, char *const *command, char **variables, const char *folder) {
   constexpr int kMostFiles = 1024, kNotRun = 127;
   for (int fd = STDERR_FILENO + 1; fd < kMostFiles; ++fd) close(fd);
   sigset_t none;
@@ -78,9 +78,9 @@ std::vector<char *> pointers(std::vector<std::string> &texts) {
     // The user sees where the shell is.
   }
   environ = variables;
-  execvp(command[0], command);
+  execvp(program, command);
   const char *const why = strerror(errno);
-  for (const char *part : {"nexo-terminal: ", static_cast<const char *>(command[0]), ": ", why, "\r\n"})
+  for (const char *part : {"nexo-terminal: ", program, ": ", why, "\r\n"})
     if (write(STDERR_FILENO, part, strlen(part)) < 0) break;
   _exit(kNotRun);
 }
@@ -113,11 +113,13 @@ namespace {
 constexpr char kWrite = 'w', kStop = 's', kEnded = 'e';
 }
 
-Child::Child(const std::vector<std::string> &command, const std::string &folder, Size size,
+Child::Child(const Command &command, const std::string &folder, Size size,
              std::function<void(std::string_view)> got, std::function<void()> ended)
     : wake_(std::make_shared<Pipe>()), got_(std::move(got)), ended_(std::move(ended)) {
-  if (command.empty()) throw std::invalid_argument("no command");
-  std::vector<std::string> words = command, variables = environment();
+  if (command.words.empty()) throw std::invalid_argument("no command");
+  const std::string program = command.words[0];
+  std::vector<std::string> words = command.words, variables = environment();
+  if (command.login) words[0] = "-" + program.substr(program.rfind('/') + 1);
   const std::vector<char *> argv = pointers(words);
   std::vector<char *> envp = pointers(variables);
   winsize window = window_size(size);
@@ -148,7 +150,7 @@ Child::Child(const std::vector<std::string> &command, const std::string &folder,
   key(VTIME, 0);
   pid_ = forkpty(&terminal_, nullptr, &settings, &window);
   if (pid_ < 0) throw std::system_error(errno, std::generic_category(), "cannot open a terminal");
-  if (pid_ == 0) become(argv.data(), envp.data(), folder.c_str());
+  if (pid_ == 0) become(program.c_str(), argv.data(), envp.data(), folder.c_str());
   try {
     set_flags(terminal_);
     // Waits for the end: programs in the background may keep the terminal open.

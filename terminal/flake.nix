@@ -15,7 +15,7 @@
           # libraries it links to.
           inputsFrom = [ pkgs.fltk_1_4 ];
           nativeBuildInputs = with pkgs; [ cmake ninja pkg-config gettext ];
-          buildInputs = with pkgs; [ dbus libxcb libxi libpulseaudio xkeyboard-config libepoxy freetype fontconfig harfbuzz ];
+          buildInputs = with pkgs; [ dbus libxcb libxi libpulseaudio xkeyboard-config libepoxy freetype fontconfig harfbuzz libpng zlib ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [
             xorg-server xrandr setxkbmap xkbcomp pulseaudio gdb

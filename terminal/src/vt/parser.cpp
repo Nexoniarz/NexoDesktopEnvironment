@@ -18,7 +18,8 @@ namespace nexo::vt {
 namespace {
 
 constexpr unsigned char kEscape = 0x1b, kBell = 0x07, kCancel = 0x18, kSubstitute = 0x1a;
-constexpr std::size_t kLongestString = 1U << 16, kLongestTitle = 256, kMostTitles = 16;
+constexpr std::size_t kLongestString = std::size_t{1} << 20, kLongestPicture = std::size_t{32} << 20;
+constexpr std::size_t kLongestTitle = 256, kMostTitles = 16, kLongestAddress = 2048, kMostLinks = 0xffff;
 constexpr char32_t kBroken = 0xfffd;  // shown for bytes that aren't UTF-8
 
 std::string text_of(int number) { return std::to_string(number); }
@@ -100,6 +101,14 @@ bool is_plain(unsigned char byte) { return byte >= 0x20 && byte < 0x7f; }
 void Terminal::write(std::string_view bytes) {
   std::size_t at = 0;
   while (at < bytes.size()) {
+    if (state_ == State::String) {  // pictures are long: all of it at once
+      constexpr std::string_view kEnds = "\x1b\x07\x18\x1a";
+      const std::size_t end = std::min(bytes.find_first_of(kEnds, at), bytes.size());
+      const std::size_t most = string_kind_ == 'P' || string_kind_ == '_' ? kLongestPicture : kLongestString;
+      string_ += bytes.substr(at, std::min(end - at, most - std::min(most, string_.size())));
+      at = end;
+      if (at == bytes.size()) return;
+    }
     if (state_ == State::Ground && code_left_ == 0) {
       // Most of what is written is plain text: all of it at once.
       std::size_t end = at;
@@ -163,8 +172,7 @@ void Terminal::step(unsigned char byte) {
   if (state_ == State::String) {
     if (byte == kEscape) state_ = State::StringEnd;
     else if (byte == kBell) end_string();
-    else if (byte == kCancel || byte == kSubstitute) state_ = State::Ground;
-    else if (string_.size() < kLongestString) string_ += static_cast<char>(byte);
+    else state_ = State::Ground;  // given up; write() takes everything else
     return;
   }
   if (state_ == State::StringEnd) {
@@ -353,6 +361,7 @@ void Terminal::csi(unsigned char byte) {
         if (saved != saved_modes_.end()) set_mode(numbers_[i], saved->second);
       }
     else if (byte == 'n') report_state(numbers_[0]);
+    else if (byte == 'S') report_graphics();
     else if (byte == 'J' || byte == 'K') marker_ = 0;
     keep = protection_ == Protection::Dec;
     if (marker_) return;
@@ -400,7 +409,10 @@ void Terminal::csi(unsigned char byte) {
           erase_rows(0, y_, keep);
           erase(y_, 0, x_ + 1, keep);
           break;
-        case 2: erase_rows(0, rows_, keep); break;
+        case 2:
+          erase_rows(0, rows_, keep);
+          std::erase_if(placements_[alternate_], [this](const Placement &p) { return row_of(p) + p.rows > 0; });
+          break;
         case 3: clear_history(); break;
         default: break;
       }
@@ -429,7 +441,7 @@ void Terminal::csi(unsigned char byte) {
         for (int i = std::min(one, columns_ * rows_); i > 0; --i) put(last_);
       return;  // without what is below
     case 'c':
-      if (numbers_[0] <= 0) reply_ += "\x1b[?64;6;21;22;28c";  // a VT420: selective erasing, side margins, colours, rectangles
+      if (numbers_[0] <= 0) reply_ += habits_.images ? "\x1b[?64;4;6;21;22;28c" : "\x1b[?64;6;21;22;28c";  // a VT420: Sixel, selective erasing, side margins, colours, rectangles
       return;
     case 'g':
       if (numbers_[0] == 3) tabs_.assign(tabs_.size(), false);
@@ -510,7 +522,7 @@ void Terminal::style() {
     set(kUnderlineBits, false);
     set(static_cast<std::uint16_t>(static_cast<unsigned>(kind) << kUnderlineShift), true);
   };
-  const auto plain = [this] { pen_ = {.attributes = static_cast<std::uint16_t>(pen_.attributes & kProtected)}; };
+  const auto plain = [this] { pen_ = {.attributes = static_cast<std::uint16_t>(pen_.attributes & kProtected), .link = pen_.link}; };
   if (count_ == 0) plain();
   for (std::size_t i = 0; i < count_; ++i) {
     const int n = std::max(numbers_[i], 0);
@@ -615,7 +627,10 @@ void Terminal::set_mode(int mode, bool on) {
       if (!on) restore_cursor();
       break;
     case 2004: bracketed_paste_ = on; break;
+    case 80: sixel_still_ = on; break;
     case 2026: held_back_ = on; break;
+    case 2027: joins_ = on; break;
+    case 8452: sixel_beside_ = on; break;
     default: break;
   }
 }
@@ -646,7 +661,10 @@ int Terminal::mode_state(int mode) const {
     case 1006: return state(mouse_format_ == MouseFormat::Sgr);
     case 1007: return state(wheel_as_keys_);
     case 2004: return state(bracketed_paste_);
+    case 80: return state(sixel_still_);
     case 2026: return state(held_back_);
+    case 2027: return state(joins_);
+    case 8452: return state(sixel_beside_);
     default: return 0;
   }
 }
@@ -841,7 +859,7 @@ void Terminal::report_checksum() {
   for (int y = top; y <= bottom; ++y)
     for (int x = left; x <= right; ++x) {
       const char32_t c = row_to(y - 1, 0).cells[static_cast<std::size_t>(x - 1)].ch;
-      sum += c >= kClusters ? clusters_[c - kClusters][0] : c ? c : U' ';
+      sum += is_cluster(c) ? clusters_[c - kClusters][0] : c && c < kTiles ? c : U' ';
     }
   std::array<char, 8> digits{};
   const int length = std::snprintf(digits.data(), digits.size(), "%04X", sum & 0xffffU);
@@ -850,6 +868,8 @@ void Terminal::report_checksum() {
 
 void Terminal::window_command() {
   switch (numbers_[0]) {
+    case 14: reply_ += "\x1b[4;" + text_of(rows_ * letter_height_) + ";" + text_of(columns_ * letter_width_) + "t"; break;
+    case 16: reply_ += "\x1b[6;" + text_of(letter_height_) + ";" + text_of(letter_width_) + "t"; break;
     case 18: reply_ += "\x1b[8;" + text_of(rows_) + ";" + text_of(columns_) + "t"; break;
     case 22:
       if (titles_.size() < kMostTitles) titles_.push_back(title_);
@@ -866,6 +886,17 @@ void Terminal::window_command() {
 void Terminal::end_string() {
   state_ = State::Ground;
   if (string_kind_ == 'P' && string_.starts_with("$q")) return report_setting(std::string_view(string_).substr(2));
+  if (string_kind_ == 'P' || string_kind_ == '_') {
+    const std::string all = std::exchange(string_, {});  // it may be long: not kept
+    if (!habits_.images) return;
+    if (string_kind_ == '_') {
+      if (all.starts_with('G')) graphics(std::string_view(all).substr(1));
+      return;
+    }
+    const std::size_t kind = all.find_first_not_of("0123456789;");
+    if (kind != std::string::npos && all[kind] == 'q') show_sixel(std::string_view(all).substr(kind + 1));
+    return;
+  }
   if (string_kind_ != ']') return;
   const std::string_view all = string_;
   int command = -1;
@@ -881,8 +912,53 @@ void Terminal::end_string() {
         if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7f) title_ += c;
       break;
     case 7: folder_ = folder_of(text); break;
+    case 8: link_command(text); break;
+    case 52: copy_command(text); break;
     default: colour_command(command, text);
   }
+}
+
+// "parameters;address"; without an address the link ends.
+void Terminal::link_command(std::string_view text) {
+  pen_.link = 0;
+  const std::size_t semicolon = text.find(';');
+  if (!habits_.links || semicolon == std::string_view::npos) return;
+  const std::string address(text.substr(semicolon + 1));
+  // Only what is opened without a danger, and nothing that hides.
+  constexpr std::array<std::string_view, 5> kKinds{"https://", "http://", "ftp://", "file://", "mailto:"};
+  if (address.size() > kLongestAddress ||
+      std::ranges::none_of(kKinds, [&](std::string_view kind) { return address.starts_with(kind); }) ||
+      std::ranges::any_of(address, [](char c) { return static_cast<unsigned char>(c) <= 0x20 || c == 0x7f; }))
+    return;
+  const auto known = link_numbers_.find(address);
+  if (known != link_numbers_.end()) {
+    pen_.link = known->second;
+    return;
+  }
+  if (links_.size() >= kMostLinks) return;
+  links_.push_back(address);
+  pen_.link = static_cast<std::uint16_t>(links_.size());
+  link_numbers_.emplace(address, pen_.link);
+}
+
+// "c;text in base64", for the clipboard. A question for what is there gets no answer.
+void Terminal::copy_command(std::string_view text) {
+  const std::size_t semicolon = text.find(';');
+  if (!habits_.clipboard || semicolon == std::string_view::npos || text.substr(semicolon + 1) == "?") return;
+  std::string plain = from_base64(text.substr(semicolon + 1));
+  std::erase(plain, '\0');
+  const std::string_view where = text.substr(0, semicolon);
+  if (!plain.empty()) copied_ = Copied{.text = std::move(plain), .primary = where.starts_with('p')};
+}
+
+// XTSMGRAPHICS: how many colours (1) and how many pixels (2) Sixel pictures may have.
+void Terminal::report_graphics() {
+  const int what = numbers_[0];
+  std::string value;
+  if (habits_.images && what == 1) value = "1024";
+  if (habits_.images && what == 2)
+    value = text_of(columns_ * letter_width_) + ";" + text_of(rows_ * letter_height_);
+  reply_ += "\x1b[?" + text_of(std::max(what, 0)) + (value.empty() ? ";1" : ";0;" + value) + "S";
 }
 
 // 4: the 256 colours; 10, 11, 12: text, ground, cursor; 100 more: back to the user's.

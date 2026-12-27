@@ -16,8 +16,14 @@ struct Held {
   bool shift = false, alt = false, control = false;
 };
 
+// What Backspace and Delete send: DEL, ^H, or "ESC [ 3 ~".
+enum class EraseKey { Delete, ControlH, Sequence };
+struct EraseKeys {
+  EraseKey backspace = EraseKey::Delete, delete_key = EraseKey::Sequence;
+};
+
 // Nothing for keys that say nothing (Shift alone, for example).
-std::string key_bytes(int key, std::string_view text, Held held, const vt::Terminal &terminal);
+std::string key_bytes(int key, std::string_view text, Held held, const vt::Terminal &terminal, EraseKeys erase = {});
 
 enum class MouseEvent { Press, Release, Move };
 constexpr int kWheelUp = 64, kWheelDown = 65, kNoButton = 3;

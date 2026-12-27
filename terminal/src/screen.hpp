@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "font.hpp"
+#include "vt/images.hpp"
 #include "keys.hpp"
 #include "painters.hpp"
 #include "picture.hpp"
@@ -30,12 +31,19 @@ class Screen : public N_Group {
     std::function<bool()> shortcut;                       // a key of the window; true if it was one
     std::function<void(const std::string &link)> menu;    // the right button
     std::function<void(const std::string &link)> open;
+    std::function<void(Screen *)> focused;                // it got the keyboard
+    std::function<bool(const std::string &text)> may_paste;
   };
   Screen(int x, int y, int w, int h, const Options &options, Host host);
   ~Screen() override;
 
   void show_session(Session *session);  // which has to live until another is shown
   void options_changed();
+  void set_behind(vt::ImagePtr picture);  // nothing: the ground has a colour
+  void set_aside(bool aside);             // the keyboard is in another terminal of the tab
+  void flash();
+  Session *session() const { return session_; }
+  bool has_gl() const { return can_gl_; }
   void news();                          // the session has something new
   Child::Size size() const { return size_; }
   // The size of a window part with this many places.
@@ -70,6 +78,8 @@ class Screen : public N_Group {
   static void on_blink(void *self);
   static void on_drag(void *self);
   static void on_plain(void *self);
+  static void on_flash(void *self);
+  void hide_pointer(bool hide);
   void restart_blinking();
   void show_bar();
   static void on_bar(void *self);
@@ -98,7 +108,11 @@ class Screen : public N_Group {
 
   vt::Frame frame_;
   vt::Palette palette_;
-  std::vector<Quad> quads_;
+  Picture picture_;
+  vt::ImagePtr behind_;
+  bool aside_ = false, blinking_on_ = true, pointer_hidden_ = false, with_alpha_ = false;
+  double flash_ = 0;
+  bool can_gl_ = false;
   std::vector<unsigned char> pixels_;
   std::chrono::steady_clock::time_point drawn_{}, held_since_{};
   bool held_ = false;

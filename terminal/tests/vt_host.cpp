@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
   terminal.allow_reading();
   std::atomic<nexo::Child *> to = nullptr;
   std::atomic<bool> ended = false;
-  nexo::Child child({argv + 3, argv + argc}, "", {.columns = terminal.columns(), .rows = terminal.rows()},
+  nexo::Child child({.words = {argv + 3, argv + argc}}, "", {.columns = terminal.columns(), .rows = terminal.rows()},
                     [&](std::string_view bytes) {
                       to.wait(nullptr);
                       terminal.write(bytes);

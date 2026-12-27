@@ -33,6 +33,11 @@ Terminal::Terminal(int columns, int rows, int history)
   reset();
 }
 
+void Terminal::set_habits(const Habits &habits) {
+  habits_ = habits;
+  joins_ = habits.join_emoji;
+}
+
 Line &Terminal::row(int y) { return row_to(y, columns_); }
 
 Line &Terminal::row_to(int y, int end) {
@@ -66,7 +71,7 @@ void Terminal::ascii(const char *text, std::size_t count) {
     split_wide(line, x_);
     split_wide(line, x_ + now);
     Cell *cell = line.cells.data() + x_;
-    Cell letter{.ch = 0, .fg = pen_.fg, .bg = pen_.bg, .attributes = pen_.attributes};
+    Cell letter{.ch = 0, .fg = pen_.fg, .bg = pen_.bg, .attributes = pen_.attributes, .link = pen_.link};
     for (int i = 0; i < now; ++i) {
       letter.ch = static_cast<unsigned char>(text[i]);
       cell[i] = letter;
@@ -83,6 +88,8 @@ void Terminal::ascii(const char *text, std::size_t count) {
       count = 1;
     }
   }
+  after_x_ = x_;
+  after_y_ = y_;
 }
 
 void Terminal::wrap_line() {
@@ -99,7 +106,8 @@ void Terminal::put(char32_t c) {
     c = kGraphics[c - kFirstGraphic];
   int width = width_of(c);
   if (width < 0) return;
-  if (width == 0) return combine(c);
+  if (width == 0 || joins(c)) return combine(c);
+  if (habits_.ambiguous_wide && is_ambiguous(c)) width = 2;
   width = std::min(width, columns_);
   if (pending_wrap_ || (x_ + width > text_end() && wrap_)) wrap_line();
   const int end = text_end();
@@ -116,10 +124,10 @@ void Terminal::put(char32_t c) {
     split_wide(line, x_ + width);
   }
   Cell *cell = line.cells.data() + x_;
-  *cell = {.ch = c, .fg = pen_.fg, .bg = pen_.bg, .attributes = pen_.attributes};
+  *cell = {.ch = c, .fg = pen_.fg, .bg = pen_.bg, .attributes = pen_.attributes, .link = pen_.link};
   if (width == 2) {
     cell[1] = {.ch = 0, .fg = pen_.fg, .bg = pen_.bg,
-               .attributes = static_cast<std::uint16_t>(pen_.attributes | kWideRest)};
+               .attributes = static_cast<std::uint16_t>(pen_.attributes | kWideRest), .link = pen_.link};
     cell->attributes |= kWide;
   }
   last_ = c;
@@ -128,20 +136,69 @@ void Terminal::put(char32_t c) {
     x_ = end - 1;
     pending_wrap_ = wrap_;
   }
+  after_x_ = x_;
+  after_y_ = y_;
+}
+
+int Terminal::last_letter() const {
+  int x = pending_wrap_ ? x_ : x_ - 1;
+  const auto &cells = line(line_count() - rows_ + y_).cells;
+  if (x > 0 && cells[static_cast<std::size_t>(x)].attributes & kWideRest) --x;
+  return x;
+}
+
+std::u32string Terminal::letter_text(const Cell &cell) const {
+  if (is_cluster(cell.ch)) return clusters_[cell.ch - kClusters];
+  return std::u32string(1, cell.ch && cell.ch < kTiles ? cell.ch : U' ');
+}
+
+// Whether it is a part of the emoji that was just written: a colour of the
+// skin, the other half of a flag, or what follows a joiner.
+bool Terminal::joins(char32_t c) const {
+  constexpr char32_t kJoiner = 0x200d;
+  const bool skin = c >= 0x1f3fb && c <= 0x1f3ff, flag = c >= 0x1f1e6 && c <= 0x1f1ff;
+  if (!joins_ || c < 0x2190 || (!skin && !flag && !may_be_emoji(c))) return false;
+  if (x_ != after_x_ || y_ != after_y_) return false;
+  const int x = last_letter();
+  if (x < 0) return false;
+  const Cell &cell = line(line_count() - rows_ + y_).cells[static_cast<std::size_t>(x)];
+  if (!is_cluster(cell.ch)) {
+    if (flag) return cell.ch >= 0x1f1e6 && cell.ch <= 0x1f1ff;
+    return skin && cell.ch < kClusters && cell.ch >= 0x261d && may_be_emoji(cell.ch);
+  }
+  const std::u32string &text = clusters_[cell.ch - kClusters];
+  return (text.back() == kJoiner && may_be_emoji(text[0])) || (skin && may_be_emoji(text.back()));
+}
+
+// A letter that turned out to be an emoji takes two places, if there is one more.
+void Terminal::widen(int x) {
+  Line &line = row(y_);
+  Cell &cell = line.cells[static_cast<std::size_t>(x)];
+  if (cell.attributes & kWide || x != x_ - 1 || x_ >= text_end()) return;
+  split_wide(line, x_ + 1);
+  cell.attributes |= kWide;
+  Cell &rest = line.cells[static_cast<std::size_t>(x_)];
+  rest = cell;
+  rest.ch = 0;
+  rest.attributes = static_cast<std::uint16_t>((cell.attributes & ~kWide) | kWideRest);
+  if (++x_ == text_end()) {
+    --x_;
+    pending_wrap_ = wrap_;
+  }
 }
 
 // A mark belongs to the letter before it.
 void Terminal::combine(char32_t c) {
-  int x = pending_wrap_ ? x_ : x_ - 1;
+  const int x = last_letter();
   if (x < 0) return;
-  Line &line = row(y_);
-  if (x > 0 && line.cells[static_cast<std::size_t>(x)].attributes & kWideRest) --x;
-  Cell &cell = line.cells[static_cast<std::size_t>(x)];
-  std::u32string text;
-  if (cell.ch >= kClusters) text = clusters_[cell.ch - kClusters];
-  else text = cell.ch ? cell.ch : U' ';
+  Cell &cell = row(y_).cells[static_cast<std::size_t>(x)];
+  std::u32string text = letter_text(cell);
   if (text.size() >= kLongestCluster) return;
   text += c;
+  constexpr char32_t kAsEmoji = 0xfe0f;
+  if (joins_ && (width_of(c) > 0 || (c == kAsEmoji && may_be_emoji(text[0])))) widen(x);
+  after_x_ = x_;
+  after_y_ = y_;
   const auto known = cluster_numbers_.find(text);
   if (known != cluster_numbers_.end()) {
     cell.ch = known->second;
@@ -259,6 +316,7 @@ void Terminal::scroll_up(int top, int bottom, int count, bool into_history) {
   count = std::clamp(count, 0, bottom - top + 1);
   if (narrow()) return shift_part(top, bottom, count);
   if (alternate_ || top > 0 || !into_history) {
+    move_images(top, bottom, count);
     const auto first = [this](int y) {
       return alternate_ ? static_cast<std::size_t>(y) : lines_.size() - static_cast<std::size_t>(rows_ - y);
     };
@@ -270,6 +328,9 @@ void Terminal::scroll_up(int top, int bottom, int count, bool into_history) {
     return erase_rows(bottom - count + 1, bottom + 1);
   }
   // The topmost ones go into the history.
+  if (bottom < rows_ - 1)
+    for (Placement &p : placements_[0])
+      if (row_of(p) > bottom) p.line += count;
   for (int i = 0; i < count; ++i) {
     if (lines_.full()) {
       lines_.drop_first();
@@ -285,6 +346,7 @@ void Terminal::scroll_up(int top, int bottom, int count, bool into_history) {
 void Terminal::scroll_down(int top, int bottom, int count) {
   count = std::clamp(count, 0, bottom - top + 1);
   if (narrow()) return shift_part(top, bottom, -count);
+  move_images(top, bottom, -count);
   for (int y = bottom; y - count >= top; --y) std::swap(row(y), row(y - count));
   erase_rows(top, top + count);
 }
@@ -329,6 +391,7 @@ void Terminal::set_alternate(bool on, bool clear) {
   if (on) {
     alternate_ = true;
     if (other_.empty() || clear) {
+      placements_[1].clear();
       other_.resize(static_cast<std::size_t>(rows_));
       for (Line &line : other_) {
         line.cells.assign(static_cast<std::size_t>(columns_), blank());
@@ -349,6 +412,7 @@ void Terminal::clear_history() {
     lines_.drop_first();
     ++dropped_;
   }
+  std::erase_if(placements_[0], [this](const Placement &p) { return p.line + p.rows <= dropped_; });
 }
 
 void Terminal::resize(int columns, int rows) {
@@ -402,15 +466,25 @@ void Terminal::reflow(int columns, int rows) {
     line.wrapped = false;
     return line;
   };
+  // Where the lines with images go.
+  std::vector<std::pair<Placement *, std::int64_t>> moved;
+  const std::int64_t first_before = dropped_;
 
   std::vector<Cell> text;  // of lines that belong together
   for (std::size_t i = 0; i < before.size();) {
     text.clear();
     std::size_t cursor_at = std::string::npos;
+    std::vector<std::pair<Placement *, std::size_t>> images;
     for (bool more = true; more && i < before.size(); ++i) {
       const Line &line = before[i];
       if (i == cursor_line) cursor_at = text.size() + static_cast<std::size_t>(std::min(cursor_x, columns_ - 1));
+      for (Placement &p : placements_[0])
+        if (p.line == first_before + static_cast<std::int64_t>(i)) images.emplace_back(&p, text.size());
       text.insert(text.end(), line.cells.begin(), line.cells.end());
+      // Images made of pieces are cut off: wrapped they would be nothing.
+      if (!tilings_.empty() && line.cells.size() > width)
+        for (auto cell = text.end() - static_cast<std::ptrdiff_t>(line.cells.size() - width); cell != text.end(); ++cell)
+          if (cell->ch >= kTiles) *cell = {};
       more = line.wrapped;
       // A wide letter had no room in the last column.
       if (more && i + 1 < before.size() && text.back() == Cell{} && before[i + 1].cells.front().attributes & kWide)
@@ -432,10 +506,14 @@ void Terminal::reflow(int columns, int rows) {
         cursor_x = static_cast<int>(std::min(cursor_at - at, width - 1));
         new_cursor_line = dropped_ + static_cast<std::int64_t>(lines_.size()) - 1;
       }
+      for (const auto &[placement, offset] : images)
+        if (offset >= at && (offset < at + count || last))
+          moved.emplace_back(placement, dropped_ + static_cast<std::int64_t>(lines_.size()) - 1);
       at += count;
     } while (at < text.size());
   }
   while (lines_.size() < static_cast<std::size_t>(rows)) grow();
+  for (const auto &[placement, line] : moved) placement->line = line;
   const std::int64_t first = dropped_ + static_cast<std::int64_t>(lines_.size()) - rows;
   cursor_y = static_cast<int>(std::clamp<std::int64_t>(new_cursor_line - first, 0, rows - 1));
 }
@@ -458,7 +536,12 @@ void Terminal::reset() {
   set_alternate(false, false);
   other_.clear();
   soft_reset();
-  bracketed_paste_ = focus_events_ = false;
+  bracketed_paste_ = focus_events_ = sixel_still_ = sixel_beside_ = false;
+  joins_ = habits_.join_emoji;
+  for (auto &list : placements_) list.clear();
+  images_.clear();
+  image_bytes_ = 0;
+  unread_.reset();
   saved_modes_.clear();
   wheel_as_keys_ = true;
   mouse_ = MouseMode::Off;
@@ -489,7 +572,8 @@ void Terminal::copy_view(int scrolled, Frame &frame) const {
   for (int y = 0; y < rows_; ++y) to = std::ranges::copy(line(first + y).cells, to).out;
   if (!clusters_.empty())
     for (const Cell &cell : frame.cells)
-      if (cell.ch >= kClusters) frame.clusters.try_emplace(cell.ch, clusters_[cell.ch - kClusters]);
+      if (is_cluster(cell.ch)) frame.clusters.try_emplace(cell.ch, clusters_[cell.ch - kClusters]);
+  collect_images(first, frame);
   frame.cursor_x = x_;
   frame.cursor_y = y_ + scrolled;
   frame.cursor_visible = cursor_visible_;

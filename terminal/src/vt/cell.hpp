@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nexo::vt {
@@ -35,17 +36,18 @@ enum class Underline : std::uint16_t { Off, Single, Double, Curly, Dotted, Dashe
 constexpr std::uint16_t kUnderlineBits = 7U << kUnderlineShift;
 
 struct Cell {
-  char32_t ch = 0;  // 0: nothing; from kClusters on: one of the terminal's clusters
+  char32_t ch = 0;  // 0: nothing; from kClusters on: a cluster, from kTiles on: a piece of an image
   Colour fg = kDefaultColour, bg = kDefaultColour;
   std::uint16_t attributes = 0;
-  std::uint16_t spare = 0;  // no gap, so a cell is copied and compared as a whole
+  std::uint16_t link = 0;  // the number of an address that a program gave it
 
   Underline underline() const { return static_cast<Underline>((attributes & kUnderlineBits) >> kUnderlineShift); }
   bool operator==(const Cell &) const = default;
 };
 
-// Characters with marks on them are kept beside the cells, and found by number.
-constexpr char32_t kClusters = 0x200000;
+// Letters of several characters are kept beside the cells, and found by number.
+constexpr char32_t kClusters = 0x200000, kTiles = 0x40000000;
+constexpr bool is_cluster(char32_t ch) { return ch >= kClusters && ch < kTiles; }
 
 struct Line {
   std::vector<Cell> cells;
@@ -55,11 +57,16 @@ struct Line {
 
 // 0, 1 or 2 places; -1 for control characters.
 int width_of(char32_t c);
+bool is_ambiguous(char32_t c);  // two places wide in old fonts of East Asia, one elsewhere
+
+// Whether it may look like an emoji, alone or with a variation selector.
+bool may_be_emoji(char32_t c);
 
 // The lines of a box drawing (U+2500 to U+257F) up, right, down and left:
 // 0 none, 1 light, 2 heavy, 3 double. nullptr if it isn't made of these.
 const unsigned char *box_lines(char32_t c);
 
 void append_utf8(std::string &to, char32_t c);
+std::u32string characters_of(std::string_view utf8);  // without what isn't UTF-8
 
 }  // namespace nexo::vt

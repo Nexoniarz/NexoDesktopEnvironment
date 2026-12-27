@@ -108,7 +108,7 @@ int Tabs::handle(int event) {
     case NTK_RELEASE:
       if (tab != pressed_ || tab < 0) return 1;
       if (tab == count) host_.add();
-      else if (Ntk::event_button() == NTK_MIDDLE_MOUSE || over_cross(tab)) host_.close(tab);
+      else if ((Ntk::event_button() == NTK_MIDDLE_MOUSE && host_.middle_closes()) || over_cross(tab)) host_.close(tab);
       return 1;
     default: return N_Widget::handle(event);
   }

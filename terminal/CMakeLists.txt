@@ -25,6 +25,7 @@ find_package(NTK REQUIRED CONFIG HINTS ${CMAKE_SOURCE_DIR}/../../novatoolkit/bui
 pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
 pkg_check_modules(FONTS REQUIRED IMPORTED_TARGET freetype2 fontconfig harfbuzz)
+pkg_check_modules(PICTURES REQUIRED IMPORTED_TARGET libpng zlib)
 pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
 find_library(UTIL_LIBRARY util)  # forkpty, where the C library hasn't it
 
@@ -42,12 +43,13 @@ include(CTest)
 add_subdirectory(${NDE_DIR}/common nde-common)
 
 # The terminal without a window: what programs write, and what is to be seen.
-add_library(nexo_vt STATIC src/vt/cell.cpp src/vt/terminal.cpp src/vt/parser.cpp src/vt/reading.cpp src/keys.cpp)
+add_library(nexo_vt STATIC src/vt/cell.cpp src/vt/terminal.cpp src/vt/parser.cpp src/vt/reading.cpp
+  src/vt/images.cpp src/vt/decoding.cpp src/actions.cpp src/splits.cpp src/keys.cpp)
 target_include_directories(nexo_vt PUBLIC src)
 target_compile_definitions(nexo_vt PUBLIC NEXO_TERMINAL_VERSION="${NEXO_TERMINAL_VERSION}")
-target_link_libraries(nexo_vt PUBLIC nde_options)
+target_link_libraries(nexo_vt PUBLIC nde_options PRIVATE PkgConfig::PICTURES)
 
-add_executable(nexo-terminal src/main.cpp src/window.cpp src/screen.cpp src/tabs.cpp src/search_bar.cpp
+add_executable(nexo-terminal src/main.cpp src/window.cpp src/screen.cpp src/split_view.cpp src/tabs.cpp src/search_bar.cpp src/picture_file.cpp
   src/preferences.cpp src/session.cpp src/child.cpp src/options.cpp src/colours.cpp src/font.cpp
   src/drawings.cpp src/picture.cpp src/gl_painter.cpp src/soft_painter.cpp)
 target_link_libraries(nexo-terminal PRIVATE nexo_vt nde_ui ntk::gl PkgConfig::FONTS PkgConfig::EPOXY

@@ -1,17 +1,18 @@
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:05+0100\n"
 "Project-Id-Version: nexo-terminal\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 21:45+0100\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: Nexoniarz\n"
 "Language-Team: Polish\n"
-"MIME-Version: 1.0\n"
 "Language: pl\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/main.cpp:45
+#: src/main.cpp:46
 msgid ""
 "Usage: nexo-terminal [OPTION] [-e COMMAND [ARGUMENT]...]\n"
 "The terminal of the Nexo Desktop Environment.\n"
@@ -31,90 +32,80 @@ msgstr ""
 "  --version                  pokaż wersję i zakończ\n"
 "  --help                     pokaż tę pomoc i zakończ\n"
 
-#: src/main.cpp:68
+#: src/main.cpp:69
 #, c-format
 msgid "nexo-terminal: unknown option \"%s\"\n"
 msgstr "nexo-terminal: nieznana opcja „%s”\n"
 
-#: src/window.cpp:52 src/window.cpp:148
+#: src/window.cpp:87 src/window.cpp:265 src/window.cpp:512
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/window.cpp:95 src/window.cpp:306
+#: src/window.cpp:144 src/window.cpp:578
 msgid "Another terminal can't be opened."
 msgstr "Nie można otworzyć kolejnego terminala."
 
-#: src/window.cpp:123 src/window.cpp:139
+#: src/window.cpp:185 src/window.cpp:232 src/window.cpp:257 src/window.cpp:559
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/window.cpp:123 src/window.cpp:139 src/search_bar.cpp:37
+#: src/window.cpp:185 src/window.cpp:232 src/window.cpp:257
+#: src/search_bar.cpp:37
 msgid "Close"
 msgstr "Zamknij"
 
-#: src/window.cpp:123
+#: src/window.cpp:185 src/window.cpp:232
 msgid "A program is still running in this terminal. Close it?"
 msgstr "W tym terminalu nadal działa program. Zamknąć go?"
 
-#: src/window.cpp:140
+#: src/window.cpp:258
 msgid "Programs are still running in this window. Close it?"
 msgstr "W tym oknie nadal działają programy. Zamknąć je?"
 
-#: src/window.cpp:263
+#: src/window.cpp:490
+msgid "File"
+msgstr "Plik"
+
+#: src/window.cpp:500
+msgid "Edit"
+msgstr "Edycja"
+
+#: src/window.cpp:506 src/actions.cpp:87
+msgid "View"
+msgstr "Widok"
+
+#: src/window.cpp:521 src/preferences.cpp:432
+msgid "Tabs"
+msgstr "Karty"
+
+#: src/window.cpp:531
 msgid "Open the Link"
 msgstr "Otwórz odnośnik"
 
-#: src/window.cpp:264
+#: src/window.cpp:532
 msgid "Copy the Link"
 msgstr "Kopiuj odnośnik"
 
-#: src/window.cpp:267
-msgid "Copy"
-msgstr "Kopiuj"
+#: src/window.cpp:556
+#, c-format
+msgid "Paste %lu line? The program here may run it as a command at once."
+msgid_plural ""
+"Paste %lu lines? The program here may run each of them as a command at once."
+msgstr[0] "Wkleić %lu wiersz? Program w tym terminalu może od razu wykonać go jako polecenie."
+msgstr[1] "Wkleić %lu wiersze? Program w tym terminalu może od razu wykonać każdy z nich jako polecenie."
+msgstr[2] "Wkleić %lu wierszy? Program w tym terminalu może od razu wykonać każdy z nich jako polecenie."
 
-#: src/window.cpp:269
+#: src/window.cpp:559 src/actions.cpp:122
 msgid "Paste"
 msgstr "Wklej"
 
-#: src/window.cpp:270
-msgid "Select All"
-msgstr "Zaznacz wszystko"
-
-#: src/window.cpp:271
-msgid "Search..."
-msgstr "Szukaj..."
-
-#: src/window.cpp:273
-msgid "New Tab"
-msgstr "Nowa karta"
-
-#: src/window.cpp:274
-msgid "New Window"
-msgstr "Nowe okno"
-
-#: src/window.cpp:276
-msgid "Larger Letters"
-msgstr "Większe litery"
-
-#: src/window.cpp:277
-msgid "Smaller Letters"
-msgstr "Mniejsze litery"
-
-#: src/window.cpp:278
-msgid "Full Screen"
-msgstr "Pełny ekran"
-
-#: src/window.cpp:280
-msgid "Clear the History"
-msgstr "Wyczyść historię"
-
-#: src/window.cpp:284
-msgid "Preferences..."
-msgstr "Preferencje..."
-
-#: src/window.cpp:297
+#: src/window.cpp:564
 msgid "The link can't be opened."
 msgstr "Nie można otworzyć odnośnika."
+
+#: src/window.cpp:569
+msgid "The folder can't be opened."
+msgstr "Nie można otworzyć katalogu."
 
 #: src/tabs.cpp:94
 msgid "New tab"
@@ -132,70 +123,674 @@ msgstr "Wyżej"
 msgid "Further down"
 msgstr "Niżej"
 
-#: src/preferences.cpp:38
+#: src/preferences.cpp:59
+msgid "Press the keys..."
+msgstr "Naciśnij klawisze..."
+
+#: src/preferences.cpp:93
 msgid "Terminal Preferences"
 msgstr "Preferencje terminala"
 
-#: src/preferences.cpp:77
-msgid "The system's"
-msgstr "Systemowa"
+#: src/preferences.cpp:97
+msgid "General"
+msgstr "Ogólne"
 
-#: src/preferences.cpp:78
-msgid "Font"
-msgstr "Czcionka"
+#: src/preferences.cpp:97
+msgid "Look"
+msgstr "Wygląd"
 
-#: src/preferences.cpp:80
-msgid "Size of the letters"
-msgstr "Wielkość liter"
-
-#: src/preferences.cpp:88
+#: src/preferences.cpp:97 src/preferences.cpp:399
 msgid "Colours"
 msgstr "Kolory"
 
-#: src/preferences.cpp:90
-msgid "Cursor"
-msgstr "Kursor"
+#: src/preferences.cpp:97
+msgid "Behaviour"
+msgstr "Zachowanie"
 
-#: src/preferences.cpp:90
-msgid "Block"
-msgstr "Blok"
+#: src/preferences.cpp:97
+msgid "Programs"
+msgstr "Programy"
 
-#: src/preferences.cpp:90
-msgid "Underline"
-msgstr "Podkreślenie"
+#: src/preferences.cpp:97
+msgid "Shortcuts"
+msgstr "Skróty"
 
-#: src/preferences.cpp:90
-msgid "Bar"
-msgstr "Kreska"
+#: src/preferences.cpp:281
+msgid "None"
+msgstr "Brak"
 
-#: src/preferences.cpp:92
+#: src/preferences.cpp:289
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: src/preferences.cpp:297
+msgid "Reset"
+msgstr "Przywróć"
+
+#: src/preferences.cpp:313
+msgid "Title"
+msgstr "Tytuł"
+
+#: src/preferences.cpp:314
+msgid "Own title"
+msgstr "Własny tytuł"
+
+#: src/preferences.cpp:314
+msgid "For the window and its tabs"
+msgstr "Dla okna i jego kart"
+
+#: src/preferences.cpp:315
+msgid "What the title shows"
+msgstr "Co pokazuje tytuł"
+
+#: src/preferences.cpp:316
+msgid "What the program says"
+msgstr "To, co podaje program"
+
+#: src/preferences.cpp:316
+msgid "The program's, then my own"
+msgstr "Tytuł programu, potem własny"
+
+#: src/preferences.cpp:316
+msgid "My own, then the program's"
+msgstr "Własny, potem tytuł programu"
+
+#: src/preferences.cpp:316
+msgid "Only my own"
+msgstr "Tylko własny"
+
+#: src/preferences.cpp:318
+msgid "Command"
+msgstr "Polecenie"
+
+#: src/preferences.cpp:319
+msgid "Start the shell as a login shell"
+msgstr "Uruchamiaj powłokę jako powłokę logowania"
+
+#: src/preferences.cpp:320
+msgid "Another command instead of the shell"
+msgstr "Inne polecenie zamiast powłoki"
+
+#: src/preferences.cpp:320
+msgid "Empty: your shell"
+msgstr "Puste: twoja powłoka"
+
+#: src/preferences.cpp:322
+msgid "Folder of new windows"
+msgstr "Katalog nowych okien"
+
+#: src/preferences.cpp:322
+msgid "Empty: where the terminal was started"
+msgstr "Puste: tam, gdzie uruchomiono terminal"
+
+#: src/preferences.cpp:324 src/actions.cpp:87
+msgid "Scrolling"
+msgstr "Przewijanie"
+
+#: src/preferences.cpp:325
+msgid "Go to the end when there is new text"
+msgstr "Przewijaj na koniec, gdy pojawi się nowy tekst"
+
+#: src/preferences.cpp:326
+msgid "Go to the end when a key is pressed"
+msgstr "Przewijaj na koniec po naciśnięciu klawisza"
+
+#: src/preferences.cpp:327
+msgid "Scroll bar"
+msgstr "Pasek przewijania"
+
+#: src/preferences.cpp:327
+msgid "While scrolling"
+msgstr "Podczas przewijania"
+
+#: src/preferences.cpp:327
+msgid "Always"
+msgstr "Zawsze"
+
+#: src/preferences.cpp:327
+msgid "Never"
+msgstr "Nigdy"
+
+#: src/preferences.cpp:328
 msgid "Lines to remember"
 msgstr "Zapamiętywane wiersze"
 
-#: src/preferences.cpp:94
+#: src/preferences.cpp:329 src/preferences.cpp:402
+msgid "Cursor"
+msgstr "Kursor"
+
+#: src/preferences.cpp:330
+msgid "Shape"
+msgstr "Kształt"
+
+#: src/preferences.cpp:330
+msgid "Block"
+msgstr "Blok"
+
+#: src/preferences.cpp:330
+msgid "Underline"
+msgstr "Podkreślenie"
+
+#: src/preferences.cpp:330
+msgid "Bar"
+msgstr "Kreska"
+
+#: src/preferences.cpp:331
 msgid "The cursor blinks"
 msgstr "Kursor miga"
 
-#: src/colours.cpp:43
+#: src/preferences.cpp:332
+msgid "Clipboard"
+msgstr "Schowek"
+
+#: src/preferences.cpp:333
+msgid "Copy what is marked at once"
+msgstr "Od razu kopiuj zaznaczony tekst"
+
+#: src/preferences.cpp:334
+msgid "Ask before pasting several lines"
+msgstr "Pytaj przed wklejeniem kilku wierszy"
+
+#: src/preferences.cpp:338
+msgid "Letters"
+msgstr "Litery"
+
+#: src/preferences.cpp:343
+msgid "The system's"
+msgstr "Systemowa"
+
+#: src/preferences.cpp:344
+msgid "Font"
+msgstr "Czcionka"
+
+#: src/preferences.cpp:346
+msgid "Size of the letters"
+msgstr "Wielkość liter"
+
+#: src/preferences.cpp:347
+msgid "Width of a letter's place"
+msgstr "Szerokość miejsca na literę"
+
+#: src/preferences.cpp:348
+msgid "Height of a line"
+msgstr "Wysokość wiersza"
+
+#: src/preferences.cpp:349
+msgid "Bold letters"
+msgstr "Pogrubione litery"
+
+#: src/preferences.cpp:350
+msgid "Ligatures, if the font has them"
+msgstr "Ligatury, jeśli ma je czcionka"
+
+#: src/preferences.cpp:351
+msgid "Text may blink"
+msgstr "Tekst może migać"
+
+#: src/preferences.cpp:352 src/preferences.cpp:401
+msgid "Background"
+msgstr "Tło"
+
+#: src/preferences.cpp:353
+msgid "Behind the letters"
+msgstr "Za literami"
+
+#: src/preferences.cpp:353
+msgid "A colour"
+msgstr "Kolor"
+
+#: src/preferences.cpp:353
+msgid "See-through"
+msgstr "Przezroczyste"
+
+#: src/preferences.cpp:353
+msgid "A picture"
+msgstr "Obraz"
+
+#: src/preferences.cpp:360
+msgid "Strength of the colour"
+msgstr "Krycie koloru"
+
+#: src/preferences.cpp:362
+msgid "Picture"
+msgstr "Obraz"
+
+#: src/preferences.cpp:365
+msgid "Choose a picture..."
+msgstr "Wybierz obraz..."
+
+#: src/preferences.cpp:376
+msgid "Windows"
+msgstr "Okna"
+
+#: src/preferences.cpp:377
+msgid "Menu bar"
+msgstr "Pasek menu"
+
+#: src/preferences.cpp:378
+msgid "Show the tabs also when there is only one"
+msgstr "Pokazuj karty także wtedy, gdy jest tylko jedna"
+
+#: src/preferences.cpp:379
+msgid "Title and borders of the window"
+msgstr "Tytuł i ramki okna"
+
+#: src/preferences.cpp:380
+msgid "New windows are maximised"
+msgstr "Nowe okna są zmaksymalizowane"
+
+#: src/preferences.cpp:381
+msgid "Columns of new windows"
+msgstr "Kolumny nowych okien"
+
+#: src/preferences.cpp:382
+msgid "Rows of new windows"
+msgstr "Wiersze nowych okien"
+
+#: src/preferences.cpp:395
+msgid "Set of colours"
+msgstr "Zestaw kolorów"
+
+#: src/preferences.cpp:400 src/actions.cpp:86
+msgid "Text"
+msgstr "Tekst"
+
+#: src/preferences.cpp:408
+msgid "The eight colours"
+msgstr "Osiem kolorów"
+
+#: src/preferences.cpp:409
+msgid "The same, brighter"
+msgstr "Te same, jaśniejsze"
+
+#: src/preferences.cpp:410
+msgid "More"
+msgstr "Więcej"
+
+#: src/preferences.cpp:411
+msgid "Own colour for the letter under the cursor"
+msgstr "Własny kolor litery pod kursorem"
+
+#: src/preferences.cpp:412
+msgid "Own colour behind marked text"
+msgstr "Własny kolor tła zaznaczenia"
+
+#: src/preferences.cpp:413
+msgid "Own colour for marked text"
+msgstr "Własny kolor zaznaczonego tekstu"
+
+#: src/preferences.cpp:414
+msgid "Own colour for bold text"
+msgstr "Własny kolor pogrubionego tekstu"
+
+#: src/preferences.cpp:415
+msgid "Bold text is brighter"
+msgstr "Pogrubiony tekst jest jaśniejszy"
+
+#: src/preferences.cpp:419
+msgid "Mouse"
+msgstr "Mysz"
+
+#: src/preferences.cpp:420
+msgid "The right button"
+msgstr "Prawy przycisk"
+
+#: src/preferences.cpp:420
+msgid "Opens a menu"
+msgstr "Otwiera menu"
+
+#: src/preferences.cpp:420
+msgid "Pastes"
+msgstr "Wkleja"
+
+#: src/preferences.cpp:421
+msgid "The middle button closes tabs"
+msgstr "Środkowy przycisk zamyka karty"
+
+#: src/preferences.cpp:422
+msgid "Underline links without holding Ctrl"
+msgstr "Podkreślaj odnośniki bez trzymania Ctrl"
+
+#: src/preferences.cpp:423
+msgid "Hide the pointer while typing"
+msgstr "Ukrywaj wskaźnik podczas pisania"
+
+#: src/preferences.cpp:430
+msgid "What ends a word"
+msgstr "Co kończy słowo"
+
+#: src/preferences.cpp:430
+msgid "For a double click; spaces always do"
+msgstr "Dla podwójnego kliknięcia; odstępy zawsze kończą"
+
+#: src/preferences.cpp:433
+msgid "Open new tabs beside the current one"
+msgstr "Otwieraj nowe karty obok bieżącej"
+
+#: src/preferences.cpp:434
+msgid "Bell"
+msgstr "Dzwonek"
+
+#: src/preferences.cpp:435
+msgid "Make a sound"
+msgstr "Dźwięk"
+
+#: src/preferences.cpp:436
+msgid "Flash"
+msgstr "Błysk"
+
+#: src/preferences.cpp:440
+msgid "Keys"
+msgstr "Klawisze"
+
+#: src/preferences.cpp:441
+msgid "DEL"
+msgstr "DEL"
+
+#: src/preferences.cpp:441
+msgid "Control-H"
+msgstr "Control-H"
+
+#: src/preferences.cpp:441
+msgid "An escape sequence"
+msgstr "Sekwencję sterującą"
+
+#: src/preferences.cpp:442
+msgid "Backspace sends"
+msgstr "Backspace wysyła"
+
+#: src/preferences.cpp:443
+msgid "Delete sends"
+msgstr "Delete wysyła"
+
+#: src/preferences.cpp:444
+msgid "Characters"
+msgstr "Znaki"
+
+#: src/preferences.cpp:445
+msgid "Characters of unclear width"
+msgstr "Znaki o niejednoznacznej szerokości"
+
+#: src/preferences.cpp:445
+msgid "Narrow"
+msgstr "Wąskie"
+
+#: src/preferences.cpp:445
+msgid "Wide"
+msgstr "Szerokie"
+
+#: src/preferences.cpp:446
+msgid "Join emoji made of several characters"
+msgstr "Łącz emoji złożone z kilku znaków"
+
+#: src/preferences.cpp:447
+msgid "What programs may do"
+msgstr "Co wolno programom"
+
+#: src/preferences.cpp:448
+msgid "Make text a link"
+msgstr "Robić z tekstu odnośniki"
+
+#: src/preferences.cpp:449
+msgid "Show pictures"
+msgstr "Pokazywać obrazy"
+
+#: src/preferences.cpp:450
+msgid "Write to the clipboard"
+msgstr "Zapisywać w schowku"
+
+#: src/preferences.cpp:452
+msgid "This page as it was at first"
+msgstr "Przywróć początkowe ustawienia tej strony"
+
+#: src/preferences.cpp:474
+msgid "All shortcuts as at first"
+msgstr "Przywróć wszystkie skróty"
+
+#: src/colours.cpp:45
 msgid "Like the desktop"
 msgstr "Jak pulpit"
 
-#: src/colours.cpp:43
+#: src/colours.cpp:45
 msgid "Dark"
 msgstr "Ciemne"
 
-#: src/colours.cpp:44
+#: src/colours.cpp:46
 msgid "Light"
 msgstr "Jasne"
 
-#: src/colours.cpp:44
+#: src/colours.cpp:46
 msgid "Black"
 msgstr "Czarne"
 
-#: src/colours.cpp:45
+#: src/colours.cpp:47
 msgid "Night blue"
 msgstr "Nocny granat"
 
-#: src/colours.cpp:45
+#: src/colours.cpp:47
 msgid "Paper"
 msgstr "Papier"
+
+#: src/colours.cpp:48
+msgid "My own"
+msgstr "Własny"
+
+#: src/actions.cpp:86
+msgid "Tabs and windows"
+msgstr "Karty i okna"
+
+#: src/actions.cpp:86
+msgid "Split terminals"
+msgstr "Podzielone terminale"
+
+#: src/actions.cpp:89
+msgid "New Tab"
+msgstr "Nowa karta"
+
+#: src/actions.cpp:90
+msgid "New Window"
+msgstr "Nowe okno"
+
+#: src/actions.cpp:91
+msgid "Open the Closed Tab Again"
+msgstr "Otwórz ponownie zamkniętą kartę"
+
+#: src/actions.cpp:92
+msgid "Close the Terminal"
+msgstr "Zamknij terminal"
+
+#: src/actions.cpp:93
+msgid "Close the Tab"
+msgstr "Zamknij kartę"
+
+#: src/actions.cpp:94
+msgid "Close the Other Tabs"
+msgstr "Zamknij pozostałe karty"
+
+#: src/actions.cpp:95
+msgid "Close the Window"
+msgstr "Zamknij okno"
+
+#: src/actions.cpp:96
+msgid "Next Tab"
+msgstr "Następna karta"
+
+#: src/actions.cpp:97
+msgid "Previous Tab"
+msgstr "Poprzednia karta"
+
+#: src/actions.cpp:98
+msgid "Move the Tab Right"
+msgstr "Przesuń kartę w prawo"
+
+#: src/actions.cpp:99
+msgid "Move the Tab Left"
+msgstr "Przesuń kartę w lewo"
+
+#: src/actions.cpp:100
+msgid "Tab 1"
+msgstr "Karta 1"
+
+#: src/actions.cpp:101
+msgid "Tab 2"
+msgstr "Karta 2"
+
+#: src/actions.cpp:102
+msgid "Tab 3"
+msgstr "Karta 3"
+
+#: src/actions.cpp:103
+msgid "Tab 4"
+msgstr "Karta 4"
+
+#: src/actions.cpp:104
+msgid "Tab 5"
+msgstr "Karta 5"
+
+#: src/actions.cpp:105
+msgid "Tab 6"
+msgstr "Karta 6"
+
+#: src/actions.cpp:106
+msgid "Tab 7"
+msgstr "Karta 7"
+
+#: src/actions.cpp:107
+msgid "Tab 8"
+msgstr "Karta 8"
+
+#: src/actions.cpp:108
+msgid "Tab 9"
+msgstr "Karta 9"
+
+#: src/actions.cpp:109
+msgid "Split to the Right"
+msgstr "Podziel w prawo"
+
+#: src/actions.cpp:110
+msgid "Split Below"
+msgstr "Podziel w dół"
+
+#: src/actions.cpp:111
+msgid "Go Left"
+msgstr "Przejdź w lewo"
+
+#: src/actions.cpp:112
+msgid "Go Right"
+msgstr "Przejdź w prawo"
+
+#: src/actions.cpp:113
+msgid "Go Up"
+msgstr "Przejdź w górę"
+
+#: src/actions.cpp:114
+msgid "Go Down"
+msgstr "Przejdź w dół"
+
+#: src/actions.cpp:115
+msgid "Next Terminal"
+msgstr "Następny terminal"
+
+#: src/actions.cpp:116
+msgid "Move the Border Left"
+msgstr "Przesuń granicę w lewo"
+
+#: src/actions.cpp:117
+msgid "Move the Border Right"
+msgstr "Przesuń granicę w prawo"
+
+#: src/actions.cpp:118
+msgid "Move the Border Up"
+msgstr "Przesuń granicę w górę"
+
+#: src/actions.cpp:119
+msgid "Move the Border Down"
+msgstr "Przesuń granicę w dół"
+
+#: src/actions.cpp:120
+msgid "Only This Terminal"
+msgstr "Tylko ten terminal"
+
+#: src/actions.cpp:121
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: src/actions.cpp:123
+msgid "Paste What Is Marked"
+msgstr "Wklej zaznaczony tekst"
+
+#: src/actions.cpp:124
+msgid "Select All"
+msgstr "Zaznacz wszystko"
+
+#: src/actions.cpp:125
+msgid "Search..."
+msgstr "Szukaj..."
+
+#: src/actions.cpp:126
+msgid "Search Further Down"
+msgstr "Szukaj dalej w dół"
+
+#: src/actions.cpp:127
+msgid "Search Further Up"
+msgstr "Szukaj dalej w górę"
+
+#: src/actions.cpp:128
+msgid "Clear the History"
+msgstr "Wyczyść historię"
+
+#: src/actions.cpp:129
+msgid "Reset the Terminal"
+msgstr "Zresetuj terminal"
+
+#: src/actions.cpp:130
+msgid "One Page Up"
+msgstr "Strona w górę"
+
+#: src/actions.cpp:131
+msgid "One Page Down"
+msgstr "Strona w dół"
+
+#: src/actions.cpp:132
+msgid "One Line Up"
+msgstr "Wiersz w górę"
+
+#: src/actions.cpp:133
+msgid "One Line Down"
+msgstr "Wiersz w dół"
+
+#: src/actions.cpp:134
+msgid "To the Top"
+msgstr "Na początek"
+
+#: src/actions.cpp:135
+msgid "To the End"
+msgstr "Na koniec"
+
+#: src/actions.cpp:136
+msgid "Larger Letters"
+msgstr "Większe litery"
+
+#: src/actions.cpp:137
+msgid "Smaller Letters"
+msgstr "Mniejsze litery"
+
+#: src/actions.cpp:138
+msgid "Usual Size of the Letters"
+msgstr "Zwykły rozmiar liter"
+
+#: src/actions.cpp:139
+msgid "Full Screen"
+msgstr "Pełny ekran"
+
+#: src/actions.cpp:140
+msgid "Menu Bar"
+msgstr "Pasek menu"
+
+#: src/actions.cpp:141
+msgid "Open the Folder"
+msgstr "Otwórz katalog"
+
+#: src/actions.cpp:142
+msgid "Preferences..."
+msgstr "Preferencje..."

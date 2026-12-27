@@ -20,11 +20,6 @@ struct Reading {
   std::int64_t next = 0;  // the line after them
 };
 
-bool in_word(char32_t c) {
-  constexpr std::u32string_view kBetween = U" \t\"'`()[]{}<>|;,│";
-  return c != 0 && kBetween.find(c) == std::u32string_view::npos;
-}
-
 bool in_address(char32_t c) {
   constexpr std::u32string_view kSigns = U"-._~:/?#[]@!$&'()*+,;=%";
   return (c >= U'0' && c <= U'9') || (c >= U'a' && c <= U'z') || (c >= U'A' && c <= U'Z') || (c >= 0xa0 && !box_lines(c)) ||
@@ -43,7 +38,7 @@ Reading read_from(std::int64_t first, std::int64_t end, const LineAt &line_at,
     for (std::size_t x = 0; x < line.cells.size(); ++x) {
       const Cell &cell = line.cells[x];
       if (cell.attributes & kWideRest) continue;
-      out.text += cell.ch >= kClusters ? clusters[cell.ch - kClusters][0] : cell.ch ? cell.ch : U' ';
+      out.text += is_cluster(cell.ch) ? clusters[cell.ch - kClusters][0] : cell.ch && cell.ch < kTiles ? cell.ch : U' ';
       out.places.push_back({n, static_cast<int>(x)});
     }
     more = line.wrapped;
@@ -73,15 +68,13 @@ std::string Terminal::text(Place from, Place to, bool block) const {
     end = std::clamp(end, 0, columns_ - 1);
     const bool goes_on = line.wrapped && !block && end == columns_ - 1;
     if (!goes_on)
-      while (end >= begin && line.cells[static_cast<std::size_t>(end)].ch == 0 &&
+      while (end >= begin && (line.cells[static_cast<std::size_t>(end)].ch == 0 || line.cells[static_cast<std::size_t>(end)].ch >= kTiles) &&
              !(line.cells[static_cast<std::size_t>(end)].attributes & kWideRest))
         --end;
     for (int x = begin; x <= end; ++x) {
       const Cell &cell = line.cells[static_cast<std::size_t>(x)];
       if (cell.attributes & kWideRest) continue;
-      if (cell.ch >= kClusters)
-        for (const char32_t c : clusters_[cell.ch - kClusters]) append_utf8(out, c);
-      else append_utf8(out, cell.ch ? cell.ch : U' ');
+      for (const char32_t c : letter_text(cell)) append_utf8(out, c);
     }
     if (n < last && !goes_on) out += '\n';
   }
@@ -100,6 +93,7 @@ std::pair<Place, Place> Terminal::word_at(Place at) const {
   const Reading reading = read_from(line_at(at).first.line, dropped_ + line_count(),
                                     [this](std::int64_t n) -> const Line & { return line(static_cast<int>(n - dropped_)); }, clusters_);
   std::size_t first = index_of(reading, at), last = first;
+  const auto in_word = [this](char32_t c) { return c != 0 && habits_.word_ends.find(c) == std::u32string::npos; };
   if (!in_word(reading.text[first])) return {reading.places[first], reading.places[first]};
   while (first > 0 && in_word(reading.text[first - 1])) --first;
   while (last + 1 < reading.text.size() && in_word(reading.text[last + 1])) ++last;
@@ -107,6 +101,24 @@ std::pair<Place, Place> Terminal::word_at(Place at) const {
 }
 
 std::string Terminal::link_at(Place at, Place *from, Place *to) const {
+  // One that a program made is as long as places beside each other have it.
+  const std::int64_t end_line = dropped_ + line_count();
+  if (at.line >= dropped_ && at.line < end_line && at.column >= 0 && at.column < columns_) {
+    const auto number_at = [this](Place p) {
+      return line(static_cast<int>(p.line - dropped_)).cells[static_cast<std::size_t>(p.column)].link;
+    };
+    const std::uint16_t number = number_at(at);
+    if (number > 0 && number <= links_.size()) {
+      Place first = at, last = at;
+      const auto before = [&](Place p) { return p.column > 0 ? Place{p.line, p.column - 1} : Place{p.line - 1, columns_ - 1}; };
+      const auto after = [&](Place p) { return p.column < columns_ - 1 ? Place{p.line, p.column + 1} : Place{p.line + 1, 0}; };
+      while (before(first).line >= dropped_ && number_at(before(first)) == number) first = before(first);
+      while (after(last).line < end_line && number_at(after(last)) == number) last = after(last);
+      if (from) *from = first;
+      if (to) *to = last;
+      return links_[number - 1U];
+    }
+  }
   const Reading reading = read_from(line_at(at).first.line, dropped_ + line_count(),
                                     [this](std::int64_t n) -> const Line & { return line(static_cast<int>(n - dropped_)); }, clusters_);
   const std::size_t here = index_of(reading, at);

@@ -24,6 +24,23 @@ struct Quad {
 };
 static_assert(sizeof(Quad) == 24);  // the shader reads it so
 
+// A part of an image, in pixels.
+struct Placed {
+  vt::ImagePtr image;
+  double from_x = 0, from_y = 0, from_width = 0, from_height = 0;
+  double x = 0, y = 0, width = 0, height = 0;
+};
+
+// To be drawn in this order: the image behind everything, quads up to
+// `letters`, images up to `over`, quads up to `top`, and the rest of both.
+struct Picture {
+  std::optional<Placed> behind;
+  std::vector<Quad> quads;
+  std::vector<Placed> images;
+  std::size_t letters = 0, top = 0, over = 0;
+  bool blinks = false;  // it has text that blinks
+};
+
 struct Selection {
   vt::Place from, to;  // in any order; both belong to it
   bool block = false;
@@ -33,10 +50,16 @@ struct Look {
   int width = 0, height = 0;  // pixels
   int margin = 0;
   bool focused = false, cursor_on = true;  // `cursor_on`: not in the dark half of blinking
+  bool blinking_on = true;                 // the same for text
+  bool ligatures = false, bright_bold = false;
+  bool aside = false;                      // the keyboard is in another terminal of the window
+  double opacity = 1, flash = 0;           // of the ground; of a flash over everything
+  vt::ImagePtr behind{};
   vt::CursorForm shape = vt::CursorForm::Block;
   std::optional<Selection> selection{};
   std::optional<std::pair<vt::Place, vt::Place>> link{};  // underlined
   std::uint32_t selected = 0;                           // the colour under a selection
+  std::optional<std::uint32_t> selected_text{}, cursor_text{}, bold_text{};
   int scrolled = 0;
   double bar = 0;  // how much of the scroll bar is to be seen
   int bar_width = 0;
@@ -48,8 +71,8 @@ struct Handle {
 };
 Handle scroll_handle(const Look &look, int history, int rows);
 
-// `quads` is filled anew.
+// `out` is filled anew.
 void make_picture(const vt::Frame &frame, const vt::Palette &palette, const Look &look, Font &font,
-                  std::vector<Quad> &quads);
+                  Picture &out);
 
 }  // namespace nexo

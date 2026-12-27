@@ -20,7 +20,7 @@ class Session {
  public:
   // `news` is called by another thread when there is something new to look at,
   // once until take_news().
-  Session(const std::vector<std::string> &command, const std::string &folder, Child::Size size,
+  Session(const Child::Command &command, const std::string &folder, Child::Size size,
           const Options &options, const vt::Palette &palette, std::function<void()> news);
 
   // The terminal, held for as long as this lives. It waits for no more than

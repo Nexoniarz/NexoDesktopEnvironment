@@ -12,7 +12,7 @@ Session::Hold::Hold(Session &session) : session_(session) {
   session.waiting_.notify_all();
 }
 
-Session::Session(const std::vector<std::string> &command, const std::string &folder, Child::Size size,
+Session::Session(const Child::Command &command, const std::string &folder, Child::Size size,
                  const Options &options, const vt::Palette &palette, std::function<void()> news)
     : terminal_(size.columns, size.rows, options.history),
       news_(std::move(news)),
@@ -21,7 +21,9 @@ Session::Session(const std::vector<std::string> &command, const std::string &fol
                ended_ = true;
                tell();
              }) {
-  hold()->set_palette(palette);
+  const Hold terminal = hold();
+  terminal->set_palette(palette);
+  terminal->set_habits(options.habits);
 }
 
 void Session::tell() {

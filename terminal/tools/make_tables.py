@@ -40,6 +40,10 @@ def is_wide(code):
     return unicodedata.east_asian_width(chr(code)) in ("W", "F") and unicodedata.category(chr(code)) != "Cn"
 
 
+def is_ambiguous(code):
+    return unicodedata.east_asian_width(chr(code)) == "A" and not is_zero(code)
+
+
 def box(code):
     """The weights of the lines up, right, down and left; None for other drawings."""
     name = unicodedata.name(chr(code), "").removeprefix("BOX DRAWINGS ")
@@ -75,6 +79,7 @@ def main():
     print(f"// Made by tools/make_tables.py from Unicode {unicodedata.unidata_version}. Don't edit it.\n")
     table("kZeroRanges", is_zero)
     table("kWideRanges", is_wide)
+    table("kAmbiguousRanges", is_ambiguous)
     print("// U+2500 to U+257F: 1 light, 2 heavy, 3 double, for up, right, down and left. All 0: another drawing.")
     print("constexpr unsigned char kBox[128][4] = {")
     for start in range(0x2500, 0x2580, 8):

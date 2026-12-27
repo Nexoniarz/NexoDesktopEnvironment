@@ -5,6 +5,7 @@
 #include <fontconfig/fontconfig.h>
 #include <ft2build.h>
 #include <hb-ft.h>
+#include <hb.h>
 #include FT_FREETYPE_H
 #include FT_OUTLINE_H
 #include FT_SYNTHESIS_H
@@ -14,6 +15,9 @@
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
+#include <string_view>
+
+#include "vt/cell.hpp"
 
 namespace nexo {
 
@@ -30,7 +34,39 @@ constexpr double kUnit = 64;  // FreeType counts in parts of a pixel
 
 const FcChar8 *text(const char *s) { return reinterpret_cast<const FcChar8 *>(s); }  // only the sign differs
 
-bool is_emoji(char32_t c) { return c >= 0x1f000 && c < 0x20000; }
+// Whether a letter wants to be a coloured picture; variation selectors say so themselves.
+bool wants_colour(std::u32string_view text) {
+  constexpr char32_t kAsText = 0xfe0e, kAsEmoji = 0xfe0f;
+  if (text.find(kAsEmoji) != std::u32string_view::npos) return true;
+  if (text.find(kAsText) != std::u32string_view::npos) return false;
+  const char32_t c = text[0];
+  return (c >= 0x1f000 && c < 0x20000) || (c >= 0x2300 && c < 0x2c00 && vt::width_of(c) == 2);
+}
+
+struct Shaped {
+  std::uint32_t glyph;
+  double x, y, advance;  // pixels
+  bool operator==(const Shaped &) const = default;
+};
+
+std::vector<Shaped> shape(hb_font_t *font, std::u32string_view text) {
+  hb_buffer_t *buffer = hb_buffer_create();
+  hb_buffer_add_utf32(buffer, reinterpret_cast<const std::uint32_t *>(text.data()),  // the same numbers
+                      static_cast<int>(text.size()), 0, static_cast<int>(text.size()));
+  hb_buffer_guess_segment_properties(buffer);
+  // A letter alone stands where it is, whatever its script does.
+  if (text.size() == 1) hb_buffer_set_direction(buffer, HB_DIRECTION_LTR);
+  hb_shape(font, buffer, nullptr, 0);
+  unsigned count = 0;
+  const hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(buffer, &count);
+  const hb_glyph_position_t *positions = hb_buffer_get_glyph_positions(buffer, &count);
+  std::vector<Shaped> out;
+  for (unsigned i = 0; i < count; ++i)
+    out.push_back({infos[i].codepoint, positions[i].x_offset / kUnit, positions[i].y_offset / kUnit,
+                   positions[i].x_advance / kUnit});
+  hb_buffer_destroy(buffer);
+  return out;
+}
 
 }  // namespace
 
@@ -149,7 +185,10 @@ struct Font::Picture {
   std::uint8_t *at(int x, int y) { return &pixels[static_cast<std::size_t>(y * w + x) * 4]; }
 };
 
-Font::Font(const std::string &family, double pixels) : library_(std::make_unique<Library>()), pixels_(pixels) {
+Font::Font(const FontChoice &choice)
+    : library_(std::make_unique<Library>()), pixels_(choice.pixels), bold_(choice.bold), spread_(choice.wide != 1) {
+  const std::string &family = choice.family;
+  const double pixels = choice.pixels;
   for (int i = 0; i < 4; ++i) {
     auto style = std::make_unique<Style>();
     style->bold = i & 1;
@@ -166,15 +205,18 @@ Font::Font(const std::string &family, double pixels) : library_(std::make_unique
     FcDefaultSubstitute(wanted);
     styles_.push_back(std::move(style));
   }
-  Face *face = face_for(U'M', *styles_[0]);
+  Face *face = face_for(U'M', *styles_[0], false);
   if (!face) throw std::runtime_error("no fonts are installed");
   const FT_Size_Metrics &metrics = face->face->size->metrics;
   if (FT_Load_Char(face->face, U'M', FT_LOAD_DEFAULT) == 0)
     width_ = static_cast<int>(std::lround(static_cast<double>(face->face->glyph->metrics.horiAdvance) / kUnit));
   ascent_ = static_cast<int>(std::ceil(static_cast<double>(metrics.ascender) / kUnit));
   height_ = ascent_ + static_cast<int>(std::ceil(static_cast<double>(-metrics.descender) / kUnit));
-  width_ = std::max(width_, 1);
-  height_ = std::max(height_, 1);
+  // More room is for both sides of a letter.
+  const int high = std::max(static_cast<int>(std::lround(height_ * choice.high)), 1);
+  ascent_ += (high - height_) / 2;
+  height_ = high;
+  width_ = std::max(static_cast<int>(std::lround(width_ * choice.wide)), 1);
   line_ = std::max(static_cast<int>(std::lround(pixels / 15)), 1);
   underline_ = std::min(ascent_ + std::max(line_, 1), height_ - line_);
   strike_ = ascent_ - static_cast<int>(std::lround(pixels * 0.3));
@@ -184,7 +226,7 @@ Font::~Font() {
   styles_.clear();  // before the library
 }
 
-Font::Face *Font::face_for(char32_t c, Style &style) {
+Font::Face *Font::face_for(char32_t c, Style &style, bool wants_colour) {
   if (!style.all) {
     FcResult result = FcResultNoMatch;
     style.all.reset(FcFontSort(nullptr, style.wanted.get(), FcTrue, nullptr, &result));
@@ -218,7 +260,7 @@ Font::Face *Font::face_for(char32_t c, Style &style) {
     return FcPatternGetBool(choice.pattern, FC_COLOR, 0, &colour) == FcResultMatch && colour;
   };
   for (const bool colour_first : {true, false}) {
-    if (colour_first && !is_emoji(c)) continue;
+    if (colour_first && !wants_colour) continue;
     for (Style::Choice &choice : style.choices)
       if ((!colour_first || coloured(choice)) && has(choice))
         if (Face *face = open(choice)) return face;
@@ -261,31 +303,22 @@ const Glyph &Font::wave() {
   return wave_;
 }
 
-Glyph Font::rasterize(std::u32string_view string, bool bold, bool italic, bool wide) {
-  const int room = wide ? 2 * width_ : width_;
+Glyph Font::rasterize(std::u32string_view string, bool bold, bool italic, int places, bool together) {
+  const int room = places * width_;
   if (string.size() == 1 && is_drawing(string[0])) return store(draw(string[0], room, height_, line_), 0);
-  Face *face = face_for(string[0], *styles_[(bold ? 1U : 0U) + (italic ? 2U : 0U)]);
+  Face *face = face_for(string[0], style_for(bold, italic), wants_colour(string));
   if (!face) return {};
   const FT_Face ft = face->face;
 
-  hb_buffer_t *buffer = hb_buffer_create();
-  hb_buffer_add_utf32(buffer, reinterpret_cast<const std::uint32_t *>(string.data()),  // the same numbers
-                      static_cast<int>(string.size()), 0, static_cast<int>(string.size()));
-  hb_buffer_guess_segment_properties(buffer);
-  if (string.size() == 1) {
-    // Letters stand alone here: nothing may take their neighbours for granted.
-    hb_buffer_set_direction(buffer, HB_DIRECTION_LTR);
-  }
-  hb_shape(face->shaper, buffer, nullptr, 0);
-  unsigned count = 0;
-  const hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(buffer, &count);
-  const hb_glyph_position_t *positions = hb_buffer_get_glyph_positions(buffer, &count);
+  const std::vector<Shaped> shaped = shape(face->shaper, string);
 
   // A letter from another font may be too wide: then it is drawn smaller.
   double advance = 0;
-  for (unsigned i = 0; i < count; ++i) advance += positions[i].x_advance / kUnit;
+  for (const Shaped &glyph : shaped) advance += glyph.advance;
   double scale = 1;
-  if (FT_IS_SCALABLE(ft)) {
+  if (together) {
+    // A glyph for each sign, though most of them may be empty.
+  } else if (FT_IS_SCALABLE(ft)) {
     if (advance > room * 1.1 && advance > 0) scale = room / advance;
   } else {
     scale = std::min(room / std::max(advance, 1.0), static_cast<double>(height_) * kUnit / static_cast<double>(std::max(ft->size->metrics.height, FT_Pos{1})));
@@ -300,12 +333,14 @@ Glyph Font::rasterize(std::u32string_view string, bool bold, bool italic, bool w
   };
   std::vector<Part> parts;
   double pen = std::max((room - advance * scale) / 2, 0.0);  // in the middle, if it is narrower
-  if (std::abs(advance - room) < 1) pen = 0;
-  for (unsigned i = 0; i < count; ++i) {
-    const double x = pen + positions[i].x_offset / kUnit * scale;
-    const double up = positions[i].y_offset / kUnit * scale;
-    pen += positions[i].x_advance / kUnit * scale;
-    if (FT_Load_Glyph(ft, infos[i].codepoint, FT_LOAD_COLOR | FT_LOAD_TARGET_LIGHT) != 0) continue;
+  if (std::abs(advance - room) < 1 || together) pen = 0;
+  const bool in_places = together && shaped.size() == string.size();  // letters are whole pixels wide, advances aren't
+  for (std::size_t i = 0; i < shaped.size(); ++i) {
+    if (in_places) pen = static_cast<double>(i) * width_;
+    const double x = pen + shaped[i].x * scale;
+    const double up = shaped[i].y * scale;
+    pen += shaped[i].advance * scale;
+    if (FT_Load_Glyph(ft, shaped[i].glyph, FT_LOAD_COLOR | FT_LOAD_TARGET_LIGHT) != 0) continue;
     FT_GlyphSlot slot = ft->glyph;
     if (slot->format == FT_GLYPH_FORMAT_OUTLINE) {
       if (face->bold) FT_GlyphSlot_Embolden(slot);
@@ -351,7 +386,6 @@ Glyph Font::rasterize(std::u32string_view string, bool bold, bool italic, bool w
       }
     parts.push_back(std::move(part));
   }
-  hb_buffer_destroy(buffer);
   if (scaled_outline) face->set_size(face->size);
   if (parts.empty()) return {};
 
@@ -394,15 +428,34 @@ const Glyph &Font::glyph(std::u32string_view string, bool bold, bool italic, boo
     const std::uint32_t key = static_cast<std::uint32_t>(string[0]) << 3 | style;
     const auto known = letters_.find(key);
     if (known != letters_.end()) return known->second;
-    const Glyph made = rasterize(string, bold, italic, wide);  // which may clear letters_
+    const Glyph made = rasterize(string, bold, italic, wide ? 2 : 1, false);  // which may clear letters_
     return letters_[key] = made;
   }
   std::u32string key(string);
   key += static_cast<char32_t>(style);
   const auto known = others_.find(key);
   if (known != others_.end()) return known->second;
-  const Glyph made = rasterize(string, bold, italic, wide);
+  const Glyph made = rasterize(string, bold, italic, wide ? 2 : 1, false);
   return others_[key] = made;
+}
+
+const Glyph *Font::ligature(std::u32string_view string, bool bold, bool italic) {
+  constexpr std::size_t kMostKept = 1U << 15;
+  constexpr std::uint32_t kLigature = 8;  // beside the bits that glyph() has
+  if (spread_ || string.empty()) return nullptr;
+  std::u32string key(string);
+  key += static_cast<char32_t>((bold ? 1U : 0U) | (italic ? 2U : 0U) | kLigature);
+  const auto known = others_.find(key);
+  if (known != others_.end()) return known->second.w > 0 ? &known->second : nullptr;
+  Glyph made;
+  if (const Face *face = face_for(string[0], style_for(bold, italic), false)) {
+    std::vector<Shaped> alone;
+    for (const char32_t c : string) alone.push_back(shape(face->shaper, {&c, 1}).at(0));
+    if (shape(face->shaper, string) != alone) made = rasterize(string, bold, italic, static_cast<int>(string.size()), true);
+  }
+  if (others_.size() >= kMostKept) others_.clear();
+  const Glyph &kept = others_[key] = made;
+  return kept.w > 0 ? &kept : nullptr;
 }
 
 std::vector<std::string> fixed_width_fonts() {

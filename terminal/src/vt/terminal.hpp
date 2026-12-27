@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "cell.hpp"
+#include "images.hpp"
 
 namespace nexo::vt {
 
@@ -43,6 +44,7 @@ struct Frame {
   bool cursor_visible = true, cursor_blinks = false, reversed = false;
   CursorForm cursor = CursorForm::Block;
   int history = 0;  // lines above the screen
+  std::vector<Shown> images;  // those below the letters first
 };
 
 // The colours that programs ask for, and may change.
@@ -51,12 +53,23 @@ struct Palette {
   std::uint32_t text = 0, ground = 0, cursor = 0;
 };
 
+// What the user decides about programs.
+struct Habits {
+  bool ambiguous_wide = false;
+  bool join_emoji = true;  // of several characters, as programs of today expect
+  bool links = true, images = true;
+  bool clipboard = true;   // they may put something there; reading it is never allowed
+  std::u32string word_ends = U" \t\"'`()[]{}<>|;,│";
+};
+
 class Terminal {
  public:
   Terminal(int columns, int rows, int history);
 
   void write(std::string_view bytes);
   void resize(int columns, int rows);
+  void set_letter_size(int width, int height);  // in pixels, for images
+  void set_habits(const Habits &habits);
   // What has to be sent to the program: answers to its questions.
   std::string take_reply() { return std::exchange(reply_, {}); }
 
@@ -86,6 +99,15 @@ class Terminal {
   void allow_reading() { may_read_ = true; }
   bool sound() const;  // for tests: what is kept about the lines is true
   bool take_bell() { return std::exchange(bell_, false); }
+  struct Copied {
+    std::string text;
+    bool primary = false;  // for the middle button
+  };
+  std::optional<Copied> take_copied() { return std::exchange(copied_, std::nullopt); }
+  void start_again() {  // as "reset" does, for when a program left a mess
+    reset();
+    clear_history();
+  }
 
   void set_palette(const Palette &palette);  // the user's, which programs may change until a reset
   const Palette &palette() const { return palette_; }
@@ -105,6 +127,7 @@ class Terminal {
   struct Pen {
     Colour fg = kDefaultColour, bg = kDefaultColour;
     std::uint16_t attributes = 0;
+    std::uint16_t link = 0;
   };
   struct Saved {
     int x = 0, y = 0;
@@ -129,6 +152,25 @@ class Terminal {
   // What the sequences do.
   void put(char32_t c);
   void combine(char32_t c);
+  bool joins(char32_t c) const;
+  int last_letter() const;  // its column; -1: none
+  std::u32string letter_text(const Cell &cell) const;
+  void widen(int x);
+  void link_command(std::string_view text);
+  void copy_command(std::string_view text);
+  void report_graphics();
+
+  // Images, in images.cpp.
+  void show_sixel(std::string_view data);
+  void forget_tiles();
+  void graphics(std::string_view text);
+  void graphics_command(std::string_view keys, std::string_view data);
+  void place_image(std::uint32_t id, const ImagePtr &image, std::string_view keys);
+  void delete_images(std::string_view keys);
+  void forget_image(std::uint32_t id);
+  void move_images(int top, int bottom, int count);
+  int row_of(const Placement &placement) const;
+  void collect_images(int first, Frame &frame) const;
   void style();
   Colour read_colour(std::size_t &i) const;
   void set_mode(int mode, bool on);
@@ -216,6 +258,7 @@ class Terminal {
   std::array<bool, 2> graphics_{};  // G0 and G1 are DEC's line drawings
   int charset_ = 0;
   char32_t last_ = 0;  // for REP
+  int after_x_ = -1, after_y_ = -1;  // where the cursor was after the last letter
 
   bool tab_wraps_ = false;     // mode 41: a tab after a full line goes to the next one
   bool side_margins_ = false, reverse_wrap_ = false, reverse_wrap_further_ = false;  // modes 69, 45, 1045
@@ -238,6 +281,29 @@ class Terminal {
   char32_t code_ = 0;  // a character of which more bytes have to come
   int code_left_ = 0;
   char32_t code_least_ = 0;
+
+  Habits habits_;
+  bool joins_ = true;  // mode 2027
+  std::vector<std::string> links_;  // the number of the first is 1
+  std::unordered_map<std::string, std::uint16_t> link_numbers_;
+  std::optional<Copied> copied_;
+
+  int letter_width_ = 8, letter_height_ = 16;
+  bool sixel_still_ = false, sixel_beside_ = false;  // modes 80 and 8452
+  std::vector<Tiling> tilings_;                      // by their first number
+  char32_t next_tile_ = kTiles;
+  std::size_t tile_bytes_ = 0;
+  struct Stored {
+    ImagePtr image;
+    std::uint32_t number = 0;
+    std::uint64_t age = 0;
+  };
+  std::unordered_map<std::uint32_t, Stored> images_;
+  std::size_t image_bytes_ = 0;
+  std::uint64_t image_age_ = 0;
+  std::uint32_t next_id_ = 0;
+  std::array<std::vector<Placement>, 2> placements_;            // of the main and the alternate screen
+  std::optional<std::pair<std::string, std::string>> unread_;  // the keys and the data so far
 
   std::string reply_, title_, folder_;
   std::vector<std::string> titles_;

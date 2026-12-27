@@ -47,9 +47,16 @@ class Atlas {
   unsigned generation_ = 0;
 };
 
+struct FontChoice {
+  std::string family;
+  double pixels = 15;
+  double wide = 1, high = 1;  // how much room a letter has, against what the font says
+  bool bold = true;           // or bold letters look like others
+};
+
 class Font {
  public:
-  Font(const std::string &family, double pixels);
+  explicit Font(const FontChoice &choice);
   ~Font();
   Font(const Font &) = delete;
   Font &operator=(const Font &) = delete;
@@ -62,6 +69,8 @@ class Font {
 
   // `text`: a letter with its marks.
   const Glyph &glyph(std::u32string_view text, bool bold, bool italic, bool wide);
+  // Signs that the font draws as one, such as "=>"; nullptr if it draws them as always.
+  const Glyph *ligature(std::u32string_view text, bool bold, bool italic);
   const Glyph &wave();
   Atlas &atlas() { return atlas_; }
 
@@ -71,8 +80,10 @@ class Font {
   struct Style;
   struct Picture;
 
-  Face *face_for(char32_t c, Style &style);
-  Glyph rasterize(std::u32string_view text, bool bold, bool italic, bool wide);
+  Face *face_for(char32_t c, Style &style, bool coloured);
+  // Over so many places; `together`: signs that belong to a ligature, each in its place.
+  Glyph rasterize(std::u32string_view text, bool bold, bool italic, int places, bool together);
+  Style &style_for(bool bold, bool italic) { return *styles_[(bold && bold_ ? 1U : 0U) + (italic ? 2U : 0U)]; }
   Glyph store(const Picture &picture);
   Glyph store(const Mask &mask, int y);
 
@@ -80,6 +91,7 @@ class Font {
   std::vector<std::unique_ptr<Style>> styles_;  // plain, bold, italic, both
   Atlas atlas_;
   double pixels_;
+  bool bold_, spread_;  // `spread_`: more or less room than the font wants
   int width_ = 1, height_ = 1, ascent_ = 1, line_ = 1, underline_ = 0, strike_ = 0;
   std::unordered_map<std::uint32_t, Glyph> letters_;  // one character
   std::unordered_map<std::u32string, Glyph> others_;  // and with marks

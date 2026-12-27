@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
 #include <unistd.h>
@@ -72,6 +73,7 @@ int main(int argc, char **argv) {
 
   Ntk::lock();  // so that threads can wake us
   n_open_display();
+  n_register_images();  // for a picture behind the letters
   if (!nde::on_quit_signals(quit)) {
     std::fputs("nexo-terminal: cannot set up signals\n", stderr);
     return 1;

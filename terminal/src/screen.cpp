@@ -35,8 +35,9 @@ double seconds_since(Clock::time_point then) { return std::chrono::duration<doub
 
 class GlSurface : public N_Gl_Window {
  public:
-  GlSurface(Screen &screen, int x, int y, int w, int h) : N_Gl_Window(x, y, w, h), screen_(screen) {
-    mode(NTK_RGB | NTK_DOUBLE | NTK_OPENGL3);
+  GlSurface(Screen &screen, int x, int y, int w, int h, bool alpha)
+      : N_Gl_Window(x, y, w, h), screen_(screen) {
+    mode(NTK_RGB | NTK_DOUBLE | NTK_OPENGL3 | (alpha ? NTK_ALPHA : 0));
     end();
   }
   ~GlSurface() override { GlSurface::hide(); }
@@ -95,14 +96,16 @@ Screen::Screen(int x, int y, int w, int h, const Options &options, Host host)
     : N_Group(x, y, w, h), options_(options), host_(std::move(host)) {
   box(NTK_NO_BOX);
   make_font();
-  make_surface(wants_gl() && N_Gl_Window::can_do(NTK_RGB | NTK_DOUBLE | NTK_OPENGL3));
+  can_gl_ = wants_gl() && N_Gl_Window::can_do(NTK_RGB | NTK_DOUBLE | NTK_OPENGL3);
+  if (wants_gl() && !can_gl_) std::fputs("nexo-terminal: drawing without OpenGL: the X server has none that fits\n", stderr);
+  make_surface(can_gl_);
   end();
   resizable(nullptr);
   fit();
 }
 
 Screen::~Screen() {
-  for (const N_Timeout_Handler handler : {on_redraw, on_blink, on_drag, on_plain, on_bar}) Ntk::remove_timeout(handler, this);
+  for (const N_Timeout_Handler handler : {on_redraw, on_blink, on_drag, on_plain, on_bar, on_flash}) Ntk::remove_timeout(handler, this);
   delete surface_;  // while there still is a painter to be put away
 }
 
@@ -113,7 +116,11 @@ double Screen::scale() const {
 
 void Screen::make_font() {
   constexpr double kDotsPerPoint = 96.0 / 72;
-  font_ = std::make_unique<Font>(options_.font, options_.font_size * kDotsPerPoint * scale());
+  constexpr double kPercent = 100;
+  font_ = std::make_unique<Font>(FontChoice{.family = options_.font,
+                                            .pixels = options_.font_size * kDotsPerPoint * scale(),
+                                            .wide = options_.letter_width / kPercent,
+                                            .high = options_.letter_height / kPercent, .bold = options_.bold});
   if (painter_) painter_->forget_atlas();
 }
 
@@ -122,14 +129,20 @@ void Screen::make_surface(bool with_gl) {
   delete surface_;
   begin();
   gl_ = with_gl;
-  if (with_gl) surface_ = new GlSurface(*this, x(), y(), w(), h());
+  with_alpha_ = options_.ground == Ground::SeeThrough;
+  if (with_gl) surface_ = new GlSurface(*this, x(), y(), w(), h(), with_alpha_);
   else surface_ = new PlainSurface(*this, x(), y(), w(), h());
   end();
+  resizable(nullptr);
   if (shown) surface_->show();
   if (focus) surface_->take_focus();
 }
 
-void Screen::on_plain(void *self) { static_cast<Screen *>(self)->make_surface(false); }
+void Screen::on_plain(void *self) {
+  auto *screen = static_cast<Screen *>(self);
+  screen->can_gl_ = false;
+  screen->make_surface(false);
+}
 
 void Screen::natural_size(int columns, int rows, int &w, int &h) const {
   const double s = scale();
@@ -143,8 +156,10 @@ void Screen::fit() {
   const int width = static_cast<int>(w() * s) - 2 * margin, height = static_cast<int>(h() * s) - 2 * margin;
   const Child::Size now{.columns = std::max(width / font_->cell_width(), 2),
                         .rows = std::max(height / font_->cell_height(), 1),
-                        .width = std::max(width, 0), .height = std::max(height, 0)};
-  const bool other = now.columns != size_.columns || now.rows != size_.rows;
+                        .width = std::max(width / font_->cell_width(), 2) * font_->cell_width(),
+                        .height = std::max(height / font_->cell_height(), 1) * font_->cell_height()};
+  const bool other = now.columns != size_.columns || now.rows != size_.rows || now.width != size_.width ||
+                     now.height != size_.height;
   size_ = now;
   if (!session_) return;
   int columns = 0, rows = 0;
@@ -152,6 +167,7 @@ void Screen::fit() {
     const Session::Hold terminal = session_->hold();
     columns = terminal->columns();
     rows = terminal->rows();
+    terminal->set_letter_size(font_->cell_width(), font_->cell_height());
   }
   if (other || columns != now.columns || rows != now.rows) {
     selection_.reset();
@@ -182,8 +198,34 @@ void Screen::show_session(Session *session) {
   restart_blinking();
 }
 
+void Screen::set_behind(vt::ImagePtr picture) {
+  behind_ = std::move(picture);
+  redraw_soon();
+}
+
+void Screen::set_aside(bool aside) {
+  if (aside == aside_) return;
+  aside_ = aside;
+  redraw_soon();
+}
+
+void Screen::flash() {
+  constexpr double kStrength = 0.25, kLength = 0.12;
+  flash_ = kStrength;
+  Ntk::remove_timeout(on_flash, this);
+  Ntk::add_timeout(kLength, on_flash, this);
+  redraw_soon();
+}
+
+void Screen::on_flash(void *self) {
+  static_cast<Screen *>(self)->flash_ = 0;
+  static_cast<Screen *>(self)->redraw_soon();
+}
+
 void Screen::options_changed() {
   make_font();
+  if (gl_ && with_alpha_ != (options_.ground == Ground::SeeThrough)) make_surface(true);
+  if (options_.scroll_bar != ScrollBar::Sometimes) bar_ = 0;
   fit();
   restart_blinking();
 }
@@ -195,6 +237,7 @@ void Screen::take_keyboard() { surface_->take_focus(); }
 void Screen::news() {
   if (!session_) return;
   if (options_.cursor_blinks && cursor_on_ == false) restart_blinking();
+  if (options_.scroll_on_output) scrolled_ = 0;
   redraw_soon();
 }
 
@@ -220,7 +263,7 @@ bool Screen::prepare() {
       held_ = true;
       if (seconds_since(held_since_) < kLongestHold && !frame_.cells.empty()) {
         Ntk::repeat_timeout(kFrame, on_redraw, this);
-        if (frame_.columns == terminal->columns() && frame_.rows == terminal->rows()) return !quads_.empty();
+        if (frame_.columns == terminal->columns() && frame_.rows == terminal->rows()) return !picture_.quads.empty();
       } else {
         terminal->show_anyway();
         held_ = false;
@@ -237,19 +280,31 @@ bool Screen::prepare() {
     palette_ = terminal->palette();
   }
   if (!session_ || frame_.cells.empty()) return false;
+  constexpr double kPercent = 100;
+  const N_Window *top = surface_->top_window();
+  const bool see_through = gl_ && with_alpha_ && top && top->translucent();
   const Look look{.width = pixels(w()), .height = pixels(h()), .margin = static_cast<int>(kMargin * s),
                   .focused = focused_, .cursor_on = cursor_on_,
+                  .blinking_on = blinking_on_ || !options_.text_blinks, .ligatures = options_.ligatures,
+                  .bright_bold = options_.bright_bold, .aside = aside_,
+                  .opacity = behind_ || see_through ? options_.opacity / kPercent : 1, .flash = flash_, .behind = behind_,
                   .shape = frame_.cursor == vt::CursorForm::Block ? options_.cursor : frame_.cursor,
                   .selection = selection_, .link = link_place_,
                   .selected = [this] {
+                    if (options_.selection) return *options_.selection;
                     const std::uint32_t accent = rgb_of(N_Relief::color(RELIEF_ACCENT)), ground = palette_.ground;
                     std::uint32_t out = 0;  // a third of the accent over the ground
                     for (const int shift : {0, 8, 16})
                       out |= ((accent >> shift & 0xffU) + 2 * (ground >> shift & 0xffU)) / 3 << shift;
                     return out;
                   }(),
-                  .scrolled = scrolled_, .bar = bar_, .bar_width = pixels(kBarWidth)};
-  make_picture(frame_, palette_, look, *font_, quads_);
+                  .selected_text = options_.selection_text, .cursor_text = options_.cursor_text,
+                  .bold_text = options_.bold_text,
+                  .scrolled = scrolled_, .bar = options_.scroll_bar == ScrollBar::Shown ? 1 : bar_,
+                  .bar_width = pixels(kBarWidth)};
+  make_picture(frame_, palette_, look, *font_, picture_);
+  if (picture_.blinks && options_.text_blinks && focused_ && !Ntk::has_timeout(on_blink, this))
+    Ntk::add_timeout(kBlink, on_blink, this);
   return true;
 }
 
@@ -265,21 +320,21 @@ void Screen::paint_gl() {
       return;
     }
   }
-  if (painter_ && prepare()) painter_->paint(quads_, *font_, surface.pixel_w(), surface.pixel_h());
+  if (painter_ && prepare()) painter_->paint(picture_, *font_, surface.pixel_w(), surface.pixel_h());
 }
 
 void Screen::paint_plain() {
   if (!prepare()) return;
   const double s = scale();
   const int width = static_cast<int>(std::lround(w() * s)), height = static_cast<int>(std::lround(h() * s));
-  paint_software(quads_, *font_, width, height, pixels_);
+  paint_software(picture_, *font_, width, height, pixels_);
   N_RGB_Image image(pixels_.data(), width, height, 3);
   image.scale(w(), h(), 0, 1);
   image.draw(0, 0);
 }
 
 void Screen::restart_blinking() {
-  cursor_on_ = true;
+  cursor_on_ = blinking_on_ = true;
   blinks_ = 0;
   Ntk::remove_timeout(on_blink, this);
   if (focused_) Ntk::add_timeout(kBlink, on_blink, this);
@@ -288,14 +343,17 @@ void Screen::restart_blinking() {
 
 void Screen::on_blink(void *self) {
   auto *screen = static_cast<Screen *>(self);
-  if (!screen->options_.cursor_blinks && !screen->frame_.cursor_blinks) return;
-  screen->cursor_on_ = !screen->cursor_on_;
+  const bool cursor = (screen->options_.cursor_blinks || screen->frame_.cursor_blinks) && screen->blinks_ < kBlinks;
+  const bool text = screen->picture_.blinks && screen->options_.text_blinks && screen->focused_;
+  screen->cursor_on_ = !cursor || !screen->cursor_on_;
+  screen->blinking_on_ = !text || !screen->blinking_on_;
   screen->surface_->redraw();
-  if (++screen->blinks_ < kBlinks) Ntk::repeat_timeout(kBlink, on_blink, self);
-  else screen->cursor_on_ = true;
+  if (cursor) ++screen->blinks_;
+  if (cursor || text) Ntk::repeat_timeout(kBlink, on_blink, self);
 }
 
 void Screen::show_bar() {
+  if (options_.scroll_bar != ScrollBar::Sometimes) return redraw_soon();
   bar_ = 1;
   Ntk::remove_timeout(on_bar, this);
   Ntk::add_timeout(kBarStays, on_bar, this);
@@ -323,7 +381,7 @@ void Screen::scroll_to(int lines) {
 void Screen::type(const std::string &bytes) {
   if (bytes.empty() || !session_) return;
   session_->send(bytes);
-  scrolled_ = 0;
+  if (options_.scroll_on_key) scrolled_ = 0;
   if (selection_) selection_.reset();
   restart_blinking();
 }
@@ -335,9 +393,10 @@ int Screen::key() {
   {
     const Session::Hold terminal = session_->hold();
     bytes = key_bytes(Ntk::event_key(), {Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length())},
-                      held_keys(), *terminal);
+                      held_keys(), *terminal, {options_.backspace, options_.delete_key});
   }
   if (bytes.empty()) return 0;
+  hide_pointer(options_.hide_pointer);
   type(bytes);
   // Where an input method shows what it has so far.
   const double s = scale();
@@ -346,6 +405,12 @@ int Screen::key() {
              static_cast<int>(kMargin + (frame_.cursor_y + 1) * font_->cell_height() / s),
              static_cast<int>(font_->cell_width() / s), static_cast<int>(font_->cell_height() / s), surface_);
   return 1;
+}
+
+void Screen::hide_pointer(bool hide) {
+  if (hide == pointer_hidden_) return;
+  pointer_hidden_ = hide;
+  surface_->cursor(hide ? NTK_CURSOR_NONE : NTK_CURSOR_INSERT);
 }
 
 void Screen::copy() {
@@ -437,7 +502,8 @@ int Screen::push() {
   pixel_at_pointer(px, py);
   const double s = scale();
   const int width = static_cast<int>(w() * s), bar = static_cast<int>(kBarWidth * s);
-  if (Ntk::event_button() == NTK_LEFT_MOUSE && px >= width - bar && frame_.history > 0 && bar_ > 0) {
+  if (Ntk::event_button() == NTK_LEFT_MOUSE && px >= width - bar && frame_.history > 0 &&
+      (bar_ > 0 || options_.scroll_bar == ScrollBar::Shown)) {
     const Look look{.width = width, .height = static_cast<int>(h() * s), .scrolled = scrolled_, .bar_width = bar};
     const Handle handle = scroll_handle(look, frame_.history, frame_.rows);
     moving_bar_ = true;
@@ -459,6 +525,10 @@ int Screen::push() {
   }
   if (Ntk::event_button() == NTK_RIGHT_MOUSE) {
     if (!session_) return 1;
+    if (options_.right_click == RightClick::Paste && !Ntk::event_ctrl()) {
+      paste(true);
+      return 1;
+    }
     // The terminal is held no longer than for the question: the menu needs it too.
     const std::string link = session_->hold()->link_at(place_at_pointer());
     if (host_.menu) host_.menu(link);
@@ -564,6 +634,7 @@ int Screen::release() {
   if (selection_ && session_) {
     const std::string text = session_->hold()->text(selection_->from, selection_->to, selection_->block);
     Ntk::copy(text.c_str(), static_cast<int>(text.size()), 0);  // for the middle button
+    if (options_.copy_on_select && !text.empty()) Ntk::copy(text.c_str(), static_cast<int>(text.size()), 1);
   }
   return 1;
 }
@@ -597,7 +668,8 @@ int Screen::wheel() {
 void Screen::hover() {
   std::string link;
   std::optional<std::pair<vt::Place, vt::Place>> where;
-  if (session_ && Ntk::event_ctrl() && Ntk::belowmouse() == surface_) {
+  const bool control = Ntk::event_ctrl() != 0;
+  if (session_ && (control || options_.links_on_hover) && Ntk::belowmouse() == surface_) {
     vt::Place from, to;
     link = session_->hold()->link_at(place_at_pointer(), &from, &to);
     if (!link.empty()) where = std::pair{from, to};
@@ -605,11 +677,12 @@ void Screen::hover() {
   if (where == link_place_) return;
   link_ = std::move(link);
   link_place_ = where;
-  surface_->cursor(where ? NTK_CURSOR_HAND : NTK_CURSOR_INSERT);
+  surface_->cursor(where && control ? NTK_CURSOR_HAND : NTK_CURSOR_INSERT);
   redraw_soon();
 }
 
 int Screen::move() {
+  hide_pointer(false);
   hover();
   int px = 0, py = 0;
   pixel_at_pointer(px, py);
@@ -623,6 +696,7 @@ int Screen::event(int event) {
     case NTK_FOCUS:
     case NTK_UNFOCUS:
       focused_ = event == NTK_FOCUS;
+      if (focused_ && host_.focused) host_.focused(this);
       if (session_ && session_->hold()->focus_events()) session_->send(focused_ ? "\x1b[I" : "\x1b[O");
       restart_blinking();
       return 1;
@@ -642,8 +716,13 @@ int Screen::event(int event) {
     case NTK_MOUSEWHEEL: return wheel();
     case NTK_PASTE: {
       if (!session_) return 1;
+      const std::string text(Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length()));
       const bool bracketed = session_->hold()->bracketed_paste();
-      type(paste_bytes({Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length())}, bracketed));
+      // A shell that knows about pasting waits for Enter; others run each line at once.
+      if (!bracketed && options_.ask_before_paste && text.find('\n') != std::string::npos && host_.may_paste &&
+          !host_.may_paste(text))
+        return 1;
+      if (session_) type(paste_bytes(text, bracketed));
       return 1;
     }
     default: return 0;

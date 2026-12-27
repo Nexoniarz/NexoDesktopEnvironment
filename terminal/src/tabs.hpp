@@ -22,6 +22,7 @@ class Tabs : public N_Widget {
     std::function<void(int)> choose, close;
     std::function<void(int from, int to)> move;
     std::function<void()> add;
+    std::function<bool()> middle_closes;  // the middle button closes a tab
   };
   Tabs(int x, int y, int w, int h, Host host);
   void show_tabs(std::vector<Tab> tabs, int chosen);
