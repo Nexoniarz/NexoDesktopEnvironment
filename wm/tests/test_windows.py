@@ -32,6 +32,12 @@ def test_requested_position_is_the_frames(wm):
     assert wm.frame_rect(w)[:2] == (200, 150)
 
 
+def test_title_bar_is_on_the_screen(wm):
+    """Dialogs that open at the pointer don't know how high their title bar is."""
+    w = wm.window(at=(200, -12))
+    assert wm.frame_rect(w)[:2] == (200, 0)
+
+
 def test_windows_avoid_each_other(wm):
     a = wm.frame_rect(wm.window("a", (300, 300)))
     b = wm.frame_rect(wm.window("b", (300, 300)))

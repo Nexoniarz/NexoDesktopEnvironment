@@ -372,6 +372,8 @@ void Wm::initial_position(Client &c, const Rect &requested, bool existing) {
     const Rect &wa = workareas_[monitor_for(frame, monitors_)];
     const Rect title{frame.x, frame.y, frame.w, std::max(1, e.top)};
     if (overlap_area(title, wa) == 0) c.floating = shrink(fit_inside(frame, wa), e);
+    // Programs that place a dialog at the pointer don't know of the title bar above it.
+    else if (e.top > 0 && title.y < wa.y) c.floating.y += wa.y - title.y;
     return;
   }
 
