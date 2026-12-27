@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:40+0100\n"
+"POT-Creation-Date: 2026-12-27 23:44+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -51,11 +51,11 @@ msgstr "Sprzęt"
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:69 src/pages.cpp:220
+#: src/window.cpp:69 src/pages.cpp:221
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/window.cpp:70 src/pages.cpp:283
+#: src/window.cpp:70 src/pages.cpp:313
 msgid "Background"
 msgstr "Tło"
 
@@ -71,7 +71,7 @@ msgstr "Pogoda"
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:74 src/pages.cpp:349
+#: src/window.cpp:74 src/pages.cpp:379
 msgid "Notifications"
 msgstr "Powiadomienia"
 
@@ -79,7 +79,7 @@ msgstr "Powiadomienia"
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:76 src/pages.cpp:334 src/pages.cpp:337
+#: src/window.cpp:76 src/pages.cpp:364 src/pages.cpp:367
 msgid "Night light"
 msgstr "Tryb nocny"
 
@@ -123,124 +123,163 @@ msgstr "O systemie"
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/pages.cpp:192
+#: src/pages.cpp:193
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:225
+#: src/pages.cpp:226
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/pages.cpp:231
+#: src/pages.cpp:232
 msgid "Light"
 msgstr "Jasny"
 
-#: src/pages.cpp:232
+#: src/pages.cpp:233
 msgid "Dark"
 msgstr "Ciemny"
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/pages.cpp:234
+#: src/pages.cpp:235
 msgid "Black"
 msgstr "Czarny"
 
-#: src/pages.cpp:248
+#: src/pages.cpp:249
 msgid "Accent colour"
 msgstr "Kolor akcentu"
 
-#: src/pages.cpp:254
+#: src/pages.cpp:255 src/pages.cpp:307
 msgid "Plain"
 msgstr "Bez koloru"
 
-#: src/pages.cpp:254
+#: src/pages.cpp:255
 msgid "Blue"
 msgstr "Niebieski"
 
-#: src/pages.cpp:255
+#: src/pages.cpp:256
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: src/pages.cpp:255
+#: src/pages.cpp:256
 msgid "Green"
 msgstr "Zielony"
 
-#: src/pages.cpp:256
+#: src/pages.cpp:257
 msgid "Violet"
 msgstr "Fioletowy"
 
-#: src/pages.cpp:256
+#: src/pages.cpp:257
 msgid "Rose"
 msgstr "Różowy"
 
-#: src/pages.cpp:269
+#: src/pages.cpp:270
 msgid "Corners"
 msgstr "Rogi"
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Square"
 msgstr "Proste"
 
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Soft"
 msgstr "Miękkie"
 
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Round"
 msgstr "Okrągłe"
 
-#: src/pages.cpp:298
+#: src/pages.cpp:301 src/device_pages.cpp:198
+msgid "Programs"
+msgstr "Programy"
+
+#: src/pages.cpp:302
+msgid "Icons"
+msgstr "Ikony"
+
+#: src/pages.cpp:302
+msgid "As before"
+msgstr "Jak dotychczas"
+
+#: src/pages.cpp:303
+msgid "GTK programs"
+msgstr "Programy GTK"
+
+#: src/pages.cpp:303
+msgid "Like the desktop (ReliefUI)"
+msgstr "Jak pulpit (ReliefUI)"
+
+#: src/pages.cpp:303
+msgid "Leave them alone"
+msgstr "Nie zmieniaj"
+
+#: src/pages.cpp:305
+msgid "Qt and KDE programs get the colours of the desktop"
+msgstr "Programy Qt i KDE dostają kolory pulpitu"
+
+#. TRANSLATORS: how the programs of the desktop itself draw their buttons
+#: src/pages.cpp:307
+msgid "Style of the desktop"
+msgstr "Styl pulpitu"
+
+#: src/pages.cpp:309
+msgid ""
+"Other desktops keep their own look: what is changed for these programs goes "
+"back when the session ends."
+msgstr "Inne pulpity zachowują swój wygląd: zmiany dla tych programów są cofane, gdy sesja się kończy."
+
+#: src/pages.cpp:328
 msgid "Choose a picture…"
 msgstr "Wybierz obraz…"
 
-#: src/pages.cpp:306
+#: src/pages.cpp:336
 msgid "Without a picture"
 msgstr "Bez obrazu"
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Fill"
 msgstr "Wypełnij"
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Show all"
 msgstr "Cały"
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Middle"
 msgstr "Środek"
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: src/pages.cpp:330
+#: src/pages.cpp:360
 msgid "Show files on the desktop"
 msgstr "Pokazuj pliki na pulpicie"
 
-#: src/pages.cpp:336
+#: src/pages.cpp:366
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:339
+#: src/pages.cpp:369
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:342
+#: src/pages.cpp:372
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:351
+#: src/pages.cpp:381
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:352
+#: src/pages.cpp:382
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
@@ -675,10 +714,6 @@ msgstr "Czułość"
 #: src/device_pages.cpp:194
 msgid "Mute the microphone"
 msgstr "Wycisz mikrofon"
-
-#: src/device_pages.cpp:198
-msgid "Programs"
-msgstr "Programy"
 
 #: src/device_pages.cpp:200
 msgid "No program plays anything."

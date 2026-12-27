@@ -372,6 +372,29 @@ def test_appearance(desk):
     wait_for(lambda: shared() == "oled violet square", "other corners")
 
 
+def test_themes_of_programs(desk):
+    (desk.tmp_path / ".themes/Theirs/gtk-3.0").mkdir(parents=True)
+    (desk.tmp_path / ".themes/Theirs/gtk-3.0/gtk.css").write_text("", encoding="utf-8")
+    (desk.tmp_path / "data/icons/Pictures").mkdir(parents=True)
+    (desk.tmp_path / "data/icons/Pictures/index.theme").write_text(
+        "[Icon Theme]\nName=P\nDirectories=16\n", encoding="utf-8")
+    desk.start_settings()
+    open_page(desk, "appearance")
+    icons, gtk, qt, scheme = 484, 532, 581, 628  # the lines at the end of the page
+    pick(desk, icons, 1)
+    wait_for(lambda: desk.setting("IconTheme") == "Pictures", "other icons")
+    pick(desk, gtk, 2)
+    wait_for(lambda: desk.setting("GtkTheme") == "Theirs", "another theme")
+    click(desk, LEFT + 20, qt)
+    wait_for(lambda: desk.setting("QtColours") is False, "Qt is left alone")
+    pick(desk, scheme, 2)
+    wait_for(lambda: desk.setting("Scheme") == "plastic", "another way to draw")
+    rest(desk)
+    x, y = corner(desk)
+    colours = desk.pixels(x + LEFT + 400, y + 24, 100, 30)  # beside the title
+    assert all(int(c[:2], 16) < 0x40 for c in colours), "dark as well"
+
+
 def pick(d, y, downs):
     """Opens the list in the line at y, and takes the entry that many below the current one."""
     click(d, LEFT + room(d) - 60, y)

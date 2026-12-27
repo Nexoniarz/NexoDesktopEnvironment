@@ -97,6 +97,7 @@ class SettingsWindow : public N_Double_Window {
   void keep_displays(bool keep);
   static void on_second(void *self);
   void load_apps();
+  void fill_themes();
 
   void add_facts(const Facts &facts);
   // A field that keeps what is being typed when the page is filled again.
@@ -135,6 +136,8 @@ class SettingsWindow : public N_Double_Window {
   nde::Batteries batteries_;
   nde::Camera camera_;
   nde::SettingsClient settings_;
+  std::vector<std::string> gtk_themes_, icon_themes_;
+  bool themes_read_ = false;
   nde::NetworkRows networks_;
   nde::WallpaperStyle style_;  // what the background page shows
   nde::WallpaperStyle preview_style_;

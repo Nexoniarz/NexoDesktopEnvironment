@@ -26,6 +26,7 @@
 #include "picture_chooser.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
+#include "themes.hpp"
 #include "window.hpp"
 
 namespace nexo {
@@ -277,6 +278,35 @@ void SettingsWindow::fill_appearance() {
     if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
   });
   y_ += kKey + 2 * kGap;
+  fill_themes();
+}
+
+// What the programs of others look like, and the older ways of NTK's to draw.
+void SettingsWindow::fill_themes() {
+  if (!themes_read_) {
+    themes_read_ = true;
+    gtk_themes_ = nde::gtk_themes(nde::theme_folders("themes"));
+    icon_themes_ = nde::icon_themes(nde::theme_folders("icons"));
+  }
+  // The names first are for values of their own.
+  const auto add_themes = [this](const std::string &text, const char *setting, std::vector<std::string> names,
+                                 std::vector<std::string> values, const std::vector<std::string> &installed) {
+    names.insert(names.end(), installed.begin(), installed.end());
+    values.insert(values.end(), installed.begin(), installed.end());
+    const auto at = std::ranges::find(values, settings_.text(setting));
+    add_menu(text, names, at == values.end() ? -1 : static_cast<int>(at - values.begin()), [this, setting, values](int i) {
+      if (i >= 0 && static_cast<std::size_t>(i) < values.size()) settings_.set(setting, values[static_cast<std::size_t>(i)]);
+    });
+  };
+  add_heading(_("Programs"));
+  add_themes(_("Icons"), nde::kIconTheme, {_("As before")}, {""}, icon_themes_);
+  add_themes(_("GTK programs"), nde::kGtkTheme, {_("Like the desktop (ReliefUI)"), _("Leave them alone")}, {"", nde::kLeaveAlone},
+             gtk_themes_);
+  add_setting_switch(_("Qt and KDE programs get the colours of the desktop"), nde::kQtColours);
+  // TRANSLATORS: how the programs of the desktop itself draw their buttons
+  add_themes(_("Style of the desktop"), nde::kScheme, {"ReliefUI", _("Plain"), "Plastic", "GTK+", "Gleam", "Oxy"},
+             {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}, {});
+  add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."), 2);
 }
 
 void SettingsWindow::fill_background() {

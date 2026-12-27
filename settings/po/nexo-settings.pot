@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:40+0100\n"
+"POT-Creation-Date: 2026-12-27 23:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,11 +49,11 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:69 src/pages.cpp:220
+#: src/window.cpp:69 src/pages.cpp:221
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:70 src/pages.cpp:283
+#: src/window.cpp:70 src/pages.cpp:313
 msgid "Background"
 msgstr ""
 
@@ -69,7 +69,7 @@ msgstr ""
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:74 src/pages.cpp:349
+#: src/window.cpp:74 src/pages.cpp:379
 msgid "Notifications"
 msgstr ""
 
@@ -77,7 +77,7 @@ msgstr ""
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:76 src/pages.cpp:334 src/pages.cpp:337
+#: src/window.cpp:76 src/pages.cpp:364 src/pages.cpp:367
 msgid "Night light"
 msgstr ""
 
@@ -121,124 +121,163 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/pages.cpp:192
+#: src/pages.cpp:193
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr ""
 
-#: src/pages.cpp:225
+#: src/pages.cpp:226
 msgid "Theme"
 msgstr ""
 
-#: src/pages.cpp:231
+#: src/pages.cpp:232
 msgid "Light"
 msgstr ""
 
-#: src/pages.cpp:232
+#: src/pages.cpp:233
 msgid "Dark"
 msgstr ""
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/pages.cpp:234
+#: src/pages.cpp:235
 msgid "Black"
 msgstr ""
 
-#: src/pages.cpp:248
+#: src/pages.cpp:249
 msgid "Accent colour"
 msgstr ""
 
-#: src/pages.cpp:254
+#: src/pages.cpp:255 src/pages.cpp:307
 msgid "Plain"
 msgstr ""
 
-#: src/pages.cpp:254
+#: src/pages.cpp:255
 msgid "Blue"
 msgstr ""
 
-#: src/pages.cpp:255
+#: src/pages.cpp:256
 msgid "Orange"
 msgstr ""
 
-#: src/pages.cpp:255
+#: src/pages.cpp:256
 msgid "Green"
 msgstr ""
 
-#: src/pages.cpp:256
+#: src/pages.cpp:257
 msgid "Violet"
 msgstr ""
 
-#: src/pages.cpp:256
+#: src/pages.cpp:257
 msgid "Rose"
 msgstr ""
 
-#: src/pages.cpp:269
+#: src/pages.cpp:270
 msgid "Corners"
 msgstr ""
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Square"
 msgstr ""
 
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Soft"
 msgstr ""
 
-#: src/pages.cpp:273
+#: src/pages.cpp:274
 msgid "Round"
 msgstr ""
 
-#: src/pages.cpp:298
+#: src/pages.cpp:301 src/device_pages.cpp:198
+msgid "Programs"
+msgstr ""
+
+#: src/pages.cpp:302
+msgid "Icons"
+msgstr ""
+
+#: src/pages.cpp:302
+msgid "As before"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "GTK programs"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "Like the desktop (ReliefUI)"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "Leave them alone"
+msgstr ""
+
+#: src/pages.cpp:305
+msgid "Qt and KDE programs get the colours of the desktop"
+msgstr ""
+
+#. TRANSLATORS: how the programs of the desktop itself draw their buttons
+#: src/pages.cpp:307
+msgid "Style of the desktop"
+msgstr ""
+
+#: src/pages.cpp:309
+msgid ""
+"Other desktops keep their own look: what is changed for these programs goes "
+"back when the session ends."
+msgstr ""
+
+#: src/pages.cpp:328
 msgid "Choose a picture…"
 msgstr ""
 
-#: src/pages.cpp:306
+#: src/pages.cpp:336
 msgid "Without a picture"
 msgstr ""
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Fill"
 msgstr ""
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Show all"
 msgstr ""
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Middle"
 msgstr ""
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Stretch"
 msgstr ""
 
-#: src/pages.cpp:314
+#: src/pages.cpp:344
 msgid "Tiles"
 msgstr ""
 
-#: src/pages.cpp:330
+#: src/pages.cpp:360
 msgid "Show files on the desktop"
 msgstr ""
 
-#: src/pages.cpp:336
+#: src/pages.cpp:366
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr ""
 
-#: src/pages.cpp:339
+#: src/pages.cpp:369
 msgid "Warmth"
 msgstr ""
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:342
+#: src/pages.cpp:372
 #, c-format
 msgid "%d K"
 msgstr ""
 
-#: src/pages.cpp:351
+#: src/pages.cpp:381
 msgid "Do not disturb"
 msgstr ""
 
-#: src/pages.cpp:352
+#: src/pages.cpp:382
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 
@@ -667,10 +706,6 @@ msgstr ""
 
 #: src/device_pages.cpp:194
 msgid "Mute the microphone"
-msgstr ""
-
-#: src/device_pages.cpp:198
-msgid "Programs"
 msgstr ""
 
 #: src/device_pages.cpp:200

@@ -6,7 +6,7 @@ One window with a page for each of these:
 
 | Page            | What it changes                                                      |
 |-----------------|----------------------------------------------------------------------|
-| `appearance`    | Theme, accent colour, how round the corners are                      |
+| `appearance`    | Theme, accent colour, corners; icons; the look of GTK and Qt programs |
 | `background`    | Picture and how it fits, or pattern and colour; files on the desktop |
 | `taskbar`       | Edge of the screen, hiding, small, floating                          |
 | `weather`       | The place for the weather on the taskbar, down to hamlets; °C or °F  |
