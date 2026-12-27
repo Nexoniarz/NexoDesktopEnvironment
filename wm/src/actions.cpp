@@ -170,7 +170,14 @@ void Wm::tell_taskbar(std::uint32_t what) {
 
 void Wm::run_action(const std::string &action) {
   constexpr std::string_view kExec = "exec:", kGo = "workspace-", kMove = "move-to-workspace-";
-  if (action.starts_with(kExec)) return spawn(action.substr(kExec.size()));
+  if (action.starts_with(kExec)) {
+    spawn(action.substr(kExec.size()));
+    return;
+  }
+  if (action == "terminal") {
+    if (!spawn("nexo-terminal")) spawn("xterm");
+    return;
+  }
 
   const auto number_after = [&](std::string_view prefix) -> std::optional<std::uint32_t> {
     std::uint32_t n = 0;

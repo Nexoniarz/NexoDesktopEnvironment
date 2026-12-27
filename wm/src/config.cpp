@@ -22,12 +22,12 @@ constexpr int kMinScalePercent = 50;
 constexpr int kMaxScalePercent = 400;
 constexpr std::string_view kExecPrefix = "exec:";
 
-constexpr std::array<std::string_view, 23> kActions{
+constexpr std::array<std::string_view, 24> kActions{
     "none",          "close",         "kill",           "minimize",
     "maximize",      "fullscreen",    "tile-left",      "tile-right",
     "above",         "sticky",        "show-desktop",   "switch-windows",
     "switch-windows-back",            "workspace-next", "workspace-previous",
-    "raise",         "lower",         "reload",         "quit",
+    "terminal",      "raise",         "lower",         "reload",         "quit",
     "tile-up",       "tile-down",     "start",
     "quick-settings"};
 
@@ -142,7 +142,7 @@ Config::Config()
            {"Super", "start"},
            {"Super+A", "quick-settings"},
            {"Super+D", "show-desktop"},
-           {"Super+Return", "exec:xterm"},
+           {"Super+Return", "terminal"},
            {"Ctrl+Alt+Left", "workspace-previous"},
            {"Ctrl+Alt+Right", "workspace-next"},
            {"Super+1", "workspace-1"},

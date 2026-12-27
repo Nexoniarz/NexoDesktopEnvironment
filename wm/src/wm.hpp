@@ -74,7 +74,7 @@ class Wm {
   void reload();
   void apply_config();
   double detect_scale() const;
-  void spawn(const std::string &command);
+  bool spawn(const std::string &command);
 
   // --- properties.cpp: what clients say, and what we tell them --------------
   void read_title(Client &c);

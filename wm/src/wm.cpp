@@ -521,15 +521,15 @@ void Wm::unmanage(Client &c, bool gone, bool withdrawn) {
   }
 }
 
-void Wm::spawn(const std::string &command) {
+bool Wm::spawn(const std::string &command) {
   std::vector<std::string> args = split_command(command);
-  if (args.empty()) return;
+  if (args.empty()) return false;
   std::vector<char *> argv;
   for (std::string &arg : args) argv.push_back(arg.data());
   argv.push_back(nullptr);
 
   posix_spawnattr_t attributes;
-  if (posix_spawnattr_init(&attributes) != 0) return;
+  if (posix_spawnattr_init(&attributes) != 0) return false;
   // A process group of its own: signals meant for us don't reach it.
   posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
   posix_spawnattr_setpgroup(&attributes, 0);
@@ -537,6 +537,7 @@ void Wm::spawn(const std::string &command) {
   const int error = posix_spawnp(&pid, argv[0], nullptr, &attributes, argv.data(), environ);
   posix_spawnattr_destroy(&attributes);
   if (error != 0) log_line("cannot run \"" + command + "\": " + std::strerror(error));
+  return error == 0;
 }
 
 bool Wm::run(int signal_fd) {

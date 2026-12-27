@@ -26,5 +26,5 @@ xorg-warning = yes
 #   start (the start screen; "Super" is that key alone)
 #   quick-settings (the taskbar's panel for sound, networks and the like)
 #   workspace-N workspace-next workspace-previous move-to-workspace-N
-#   exec:COMMAND reload quit none
-Super+Return = exec:xterm
+#   terminal (nexo-terminal, or else xterm) exec:COMMAND reload quit none
+Super+Return = terminal

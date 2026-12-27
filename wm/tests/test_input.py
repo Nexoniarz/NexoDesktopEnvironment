@@ -2,6 +2,8 @@
 # Copyright 2026 Nexoniarz
 """The pointer and the keyboard, through XTEST."""
 
+import os
+
 import pytest
 from conftest import SCREEN
 from Xlib import X, Xatom
@@ -152,6 +154,26 @@ def test_exec_runs_without_leaving_zombies(wm):
     wm.eventually(lambda: ran.exists() and ran.read_text() == "a b\n", "the program")
     children = f"/proc/{wm.wm.pid}/task/{wm.wm.pid}/children"
     wm.eventually(lambda: open(children, encoding="ascii").read() == "", "the child reaped")
+
+
+@pytest.fixture(params=["nexo-terminal", "xterm"])
+def terminal(request, tmp_path, monkeypatch):
+    """The only terminal there is; it leaves a file."""
+    folder = tmp_path / "only"
+    folder.mkdir()
+    program = folder / request.param
+    program.write_text(f"#!/bin/sh\necho {request.param} > '{tmp_path}/started'\n", encoding="ascii")
+    program.chmod(0o755)
+    usual = [p for p in os.environ["PATH"].split(":")
+             if not any(os.path.exists(f"{p}/{name}") for name in ("nexo-terminal", "xterm"))]
+    monkeypatch.setenv("PATH", ":".join([str(folder), *usual]))
+    return request.param
+
+
+def test_terminal_key(terminal, wm, tmp_path):
+    wm.keys("Super_L+Return")
+    started = tmp_path / "started"
+    wm.eventually(lambda: started.exists() and started.read_text() == terminal + "\n", "the terminal")
 
 
 @pytest.mark.config("[general]\nfocus = sloppy\n")
