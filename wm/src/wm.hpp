@@ -106,6 +106,7 @@ class Wm {
   void layout(Client &c);
   void layout_all();
   void update_shape(Client &c);
+  void update_corner_lines(Client &c, bool wanted);
   void write_look(Client &c);
   void watch_compositor();
   void compositor_changed();

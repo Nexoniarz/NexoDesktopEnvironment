@@ -31,8 +31,8 @@ name of their namespace in the title bar, so you always see what runs in a sandb
 A program of its own, started next to the window manager: shadows, smooth round corners,
 see-through windows and drawing without tearing, with RENDER and Present. A window that fills
 a monitor goes to the screen directly. Panels say how they want to look with `_NEXO_LOOK`, two
-CARDINALs: the radius of the corners, and how high they stand (0 to 3). Without a compositor
-NexoWM cuts the corners itself.
+CARDINALs: the radius of the corners, and how high they stand (0 to 3); NexoWM adds the colour and
+the width of the line around a window. Without a compositor NexoWM cuts the corners itself.
 
 ## Build
 

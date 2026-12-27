@@ -151,8 +151,9 @@ def test_maximized_windows_have_no_look(screen):
     w = screen.window(at=(200, 150))
     look = screen.atom("_NEXO_LOOK")
     frame = screen.frame(w)
-    screen.eventually(lambda: list(frame.get_full_property(look, X.AnyPropertyType).value) == [12, 3],
+    screen.eventually(lambda: list(frame.get_full_property(look, X.AnyPropertyType).value)[:2] == [12, 3],
                       "a window in use")
+    assert list(frame.get_full_property(look, X.AnyPropertyType).value)[3:] == [1], "with a line around it"
     screen.message(w, "_NET_WM_STATE", 1, screen.atom("_NET_WM_STATE_MAXIMIZED_VERT"),
                    screen.atom("_NET_WM_STATE_MAXIMIZED_HORZ"))
     screen.eventually(lambda: frame.get_full_property(look, X.AnyPropertyType) is None, "square")
@@ -170,6 +171,38 @@ def test_windows_are_fine_without_it(screen):
     shows(screen, 300, 250, BLUE)
     start(screen)
     screen.eventually(lambda: not frame.shape_query_extents().bounding_shaped, "the compositor's again")
+
+
+def corner_has_a_line(wm, window):
+    """The line around the window goes on through the lower corners, over the program's window."""
+    x, y, width, height = wm.frame_rect(window)
+    size = 12
+    line = pixel(wm, x + width // 2, y + height - 1)
+    assert line not in (BLUE, GROUND)
+
+    def like_line(px, py):
+        return sum(abs(a - b) for a, b in zip(pixel(wm, px, py), line)) < 110
+    for left in (x, x + width - size):
+        cells = [[like_line(left + i, y + height - size + k) for i in range(size)] for k in range(size)]
+        if not (all(any(row) for row in cells) and all(any(column) for column in zip(*cells))):
+            return False
+    return True
+
+
+def test_line_around_the_lower_corners(screen):
+    w = screen.window(at=(200, 150))
+    shows(screen, 300, 250, BLUE)
+    screen.eventually(lambda: corner_has_a_line(screen, w), "with the compositor")
+    screen.compositor.kill()
+    screen.compositor.wait(TIMEOUT)
+    screen.eventually(lambda: corner_has_a_line(screen, w), "without it")
+    w.configure(width=420, height=260)
+    screen.eventually(lambda: screen.rect(w)[2:] == (420, 260) and corner_has_a_line(screen, w), "in another size")
+    x, y, _width, height = screen.frame_rect(w)
+    screen.move_pointer(x + 4, y + height - 4)
+    wait_for(lambda: screen.frame(w).query_pointer().child == w, "the line doesn't keep the mouse from the program")
+    start(screen)
+    screen.eventually(lambda: corner_has_a_line(screen, w), "the compositor's again")
 
 
 def test_only_one(screen):
@@ -219,7 +252,7 @@ def test_survives_windows_of_any_size(screen):
     flood(screen, 65535)
     w = screen.window(at=(200, 150))
     screen.eventually(lambda: list(screen.frame(w).get_full_property(
-        screen.atom("_NEXO_LOOK"), X.AnyPropertyType).value) == [12, 3], "a window as usual")
+        screen.atom("_NEXO_LOOK"), X.AnyPropertyType).value)[:2] == [12, 3], "a window as usual")
     alive(screen)
 
 

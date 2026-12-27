@@ -162,6 +162,10 @@ void test_soft_edges() {
     if (radius < 2) continue;
     CHECK(corner.front() == 0 && corner.back() == 255);
     CHECK(std::ranges::any_of(corner, [](int v) { return v > 0 && v < 255; }));  // smooth
+    const std::vector<std::uint8_t> line = corner_line(radius, 1);
+    CHECK(line.size() == corner.size() && line.front() == 0 && line.back() == 0);
+    // It meets the straight lines at both ends.
+    CHECK(line[static_cast<std::size_t>(radius) - 1] > 200 && line[corner.size() - static_cast<std::size_t>(radius)] > 200);
   }
   for (const int level : {-5, 1, 2, 3, 99}) {
     const ShadowKind &kind = shadow_kind(level);

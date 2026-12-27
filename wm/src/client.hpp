@@ -4,6 +4,7 @@
 
 #include <xcb/xcb.h>
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -32,6 +33,9 @@ struct Client {
   xcb_window_t window = XCB_WINDOW_NONE;
   xcb_window_t frame = XCB_WINDOW_NONE;
   xcb_window_t handle = XCB_WINDOW_NONE;  // input-only, just below the frame: grabs its edges
+
+  // Its edge in the lower corners, over the program's window; only without a compositor.
+  std::array<xcb_window_t, 2> corner_lines{XCB_WINDOW_NONE, XCB_WINDOW_NONE};
 
   Rect floating;      // the client area, in root coordinates
   Rect frame_rect;    // as last sent to the server

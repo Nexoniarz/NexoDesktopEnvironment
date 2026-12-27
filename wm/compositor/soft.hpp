@@ -13,6 +13,9 @@ namespace nexowm {
 // The top left corner, radius * radius bytes: 0 outside, 255 inside.
 std::vector<std::uint8_t> corner_coverage(int radius);
 
+// Likewise of a line this wide along the edge.
+std::vector<std::uint8_t> corner_line(int radius, int width);
+
 // How a window stands above what is behind it.
 struct ShadowKind {
   double softness;  // the sigma of the blur, in pixels

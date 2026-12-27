@@ -9,12 +9,29 @@
 
 namespace nexowm {
 
+namespace {
+
+// How much of a pixel at this distance is inside the circle.
+double inside(double radius, double distance) { return std::clamp(radius - distance + 0.5, 0.0, 1.0); }
+
+}  // namespace
+
+std::vector<std::uint8_t> corner_line(int radius, int width) {
+  std::vector<std::uint8_t> out;
+  for (int y = 0; y < radius; ++y)
+    for (int x = 0; x < radius; ++x) {
+      const double distance = std::hypot(radius - x - 0.5, radius - y - 0.5);
+      out.push_back(static_cast<std::uint8_t>(std::lround(255 * (inside(radius, distance) - inside(radius - width, distance)))));
+    }
+  return out;
+}
+
 std::vector<std::uint8_t> corner_coverage(int radius) {
   std::vector<std::uint8_t> out;
   for (int y = 0; y < radius; ++y)
     for (int x = 0; x < radius; ++x) {
       const double distance = std::hypot(radius - x - 0.5, radius - y - 0.5);
-      out.push_back(static_cast<std::uint8_t>(std::lround(255 * std::clamp(radius - distance + 0.5, 0.0, 1.0))));
+      out.push_back(static_cast<std::uint8_t>(std::lround(255 * inside(radius, distance))));
     }
   return out;
 }

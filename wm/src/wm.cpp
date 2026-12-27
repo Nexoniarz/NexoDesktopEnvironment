@@ -242,8 +242,10 @@ void Wm::apply_config() {
   style_ = make_style(config, detect_scale());
   for (const std::string &warning : keys_.bind(config_.keys)) log_line("keys: " + warning);
   set_workspace_count(static_cast<std::uint32_t>(config_.workspaces));
+  for (const auto &c : clients_) update_corner_lines(*c, false);  // their size may be another one now
   layout_all();
   for (const auto &c : clients_) {
+    update_shape(*c);
     xcb_change_window_attributes(x_, c->frame, XCB_CW_BACK_PIXEL, &style_.colors.plane);
     c->needs_redraw = true;
   }

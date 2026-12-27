@@ -191,9 +191,11 @@ void Wm::write_look(Client &c) {
   std::vector<std::uint32_t> look;
   if (c.is_furniture() || c.type == WindowType::Notification) look = c.own_look;
   else if (c.decorated() && c.is_floating())
-    look = {static_cast<std::uint32_t>(style_.radius), &c == active_ ? kWindowInUse : kWindow};
+    look = {static_cast<std::uint32_t>(style_.radius), &c == active_ ? kWindowInUse : kWindow,
+            edge_colour(style_, look_of(c)), static_cast<std::uint32_t>(style_.border)};
   if (look == c.look) return;
   c.look = look;
+  update_corner_lines(c, c.corner_lines[0] != XCB_WINDOW_NONE);  // in the new colour
   if (look.empty()) xcb_delete_property(x_, c.frame, x_.atoms()._NEXO_LOOK);
   else x_.set_cardinals(c.frame, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, look);
 }
@@ -224,6 +226,7 @@ void Wm::update_shape(Client &c) {
   if (!has_shape_) return;
   // A compositor has smoother corners than whole pixels can make.
   const bool rounded_corners = c.decorated() && c.is_floating() && !composited_;
+  update_corner_lines(c, rounded_corners && !c.shaped);
   if (!rounded_corners && !c.shaped) {
     if (c.frame_shaped)
       xcb_shape_mask(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, c.frame, 0, 0, XCB_PIXMAP_NONE);
@@ -245,6 +248,43 @@ void Wm::update_shape(Client &c) {
                       c.frame, static_cast<std::int16_t>(c.extents.left),
                       static_cast<std::int16_t>(c.extents.top), c.window);
   c.frame_shaped = true;
+}
+
+// The program's window covers the frame in the round corners, and its line with
+// it. Small windows in the shape of that line, which let the mouse through, are
+// put over it.
+void Wm::update_corner_lines(Client &c, bool wanted) {
+  const int r = style_.radius;
+  wanted = wanted && has_shape_ && c.frame_rect.w >= 2 * r && c.frame_rect.h >= 2 * r;
+  if (!wanted) {
+    for (xcb_window_t &w : c.corner_lines)
+      if (w != XCB_WINDOW_NONE) xcb_destroy_window(x_, std::exchange(w, XCB_WINDOW_NONE));
+    return;
+  }
+  constexpr std::uint32_t kSolid = 0xFF000000;  // for frames that can be seen through
+  const std::uint32_t colour = edge_colour(style_, look_of(c)) | kSolid;
+  for (const bool right : {false, true}) {
+    xcb_window_t &w = c.corner_lines.at(right ? 1 : 0);
+    if (w == XCB_WINDOW_NONE) {
+      w = xcb_generate_id(x_);
+      const std::uint32_t values[] = {colour, 1};
+      xcb_create_window(x_, XCB_COPY_FROM_PARENT, w, c.frame, 0, 0, static_cast<std::uint16_t>(r),
+                        static_cast<std::uint16_t>(r), 0, XCB_WINDOW_CLASS_INPUT_OUTPUT,
+                        XCB_COPY_FROM_PARENT, XCB_CW_BACK_PIXEL | XCB_CW_OVERRIDE_REDIRECT, values);
+      std::vector<xcb_rectangle_t> rects;
+      for (const Rect &part : corner_line(r, style_.border, right)) rects.push_back(to_xcb(part));
+      xcb_shape_rectangles(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, XCB_CLIP_ORDERING_UNSORTED, w, 0, 0,
+                           static_cast<std::uint32_t>(rects.size()), rects.data());
+      xcb_shape_rectangles(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_INPUT, XCB_CLIP_ORDERING_UNSORTED, w, 0, 0, 0, nullptr);
+    } else {
+      xcb_change_window_attributes(x_, w, XCB_CW_BACK_PIXEL, &colour);
+      xcb_clear_area(x_, 0, w, 0, 0, 0, 0);
+    }
+    const std::uint32_t place[] = {static_cast<std::uint32_t>(right ? c.frame_rect.w - r : 0),
+                                   static_cast<std::uint32_t>(c.frame_rect.h - r), XCB_STACK_MODE_ABOVE};
+    xcb_configure_window(x_, w, XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y | XCB_CONFIG_WINDOW_STACK_MODE, place);
+    xcb_map_window(x_, w);
+  }
 }
 
 Client *Wm::top_parent(Client *c) const {

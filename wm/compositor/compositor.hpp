@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <list>
 #include <map>
+#include <utility>
 #include <vector>
 
 #include "geometry.hpp"
@@ -43,6 +44,8 @@ class Compositor {
     xcb_visualid_t visual = 0;
     std::uint8_t depth = 0;
     int radius = 0, shadow = 0;
+    std::uint32_t line = 0;  // the colour of its edge, which the program inside covers in the corners
+    int line_width = 0;
     std::uint32_t opacity = 0xffffffffU;
     bool shaped = false;
     std::vector<Rect> shape;  // in the window's coordinates
@@ -93,6 +96,9 @@ class Compositor {
   void paint();
   void paint_shadow(const Window &w);
   void paint_window(Window &w);
+  void paint_line(const Window &w);
+  // Four corners as pictures of transparency, side by side: 2 * radius each way.
+  std::vector<std::uint8_t> four_corners(const std::vector<std::uint8_t> &corner, int radius);
   void clip(const std::vector<Rect> &rects);
   void present();
   void make_mask(Window &w);
@@ -112,6 +118,7 @@ class Compositor {
   Size screen_;
   std::vector<Rect> monitors_;
   xcb_pixmap_t buffer_ = XCB_NONE;
+  std::map<std::pair<int, int>, xcb_render_picture_t> lines_;  // by radius and width
   xcb_render_picture_t canvas_ = XCB_NONE, black_ = XCB_NONE;
   std::map<int, Shadow> shadows_;
 

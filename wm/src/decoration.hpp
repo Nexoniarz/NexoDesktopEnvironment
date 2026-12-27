@@ -66,6 +66,8 @@ Button button_at(const Style &style, const FrameLook &look, int x, int y);
 
 // The title bar and the thin lines around the rest are drawn separately: a
 // client can make its window huge, and only the title bar needs a buffer.
+// Of the line around a window.
+std::uint32_t edge_colour(const Style &style, const FrameLook &look);
 void draw_title_bar(cairo_t *cr, const Style &style, const FrameLook &look);
 void draw_edges(cairo_t *cr, const Style &style, const FrameLook &look);
 
@@ -87,5 +89,8 @@ void draw_notice(cairo_t *cr, const Style &style, Size size, const std::string &
 // or only the top ones.
 enum class Corners { All, Top };
 std::vector<Rect> rounded(int w, int h, int radius, Corners corners);
+
+// The line around such an area, in the lower left or right corner alone.
+std::vector<Rect> corner_line(int radius, int width, bool right);
 
 }  // namespace nexowm

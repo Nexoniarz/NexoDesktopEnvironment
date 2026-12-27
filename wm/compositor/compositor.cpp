@@ -283,10 +283,12 @@ void Compositor::put_above(Windows::iterator w, xcb_window_t sibling) {
 
 void Compositor::read_look(Window &w) {
   const std::vector<std::uint32_t> look =
-      x_.cardinals(w.id, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, 2);
+      x_.cardinals(w.id, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, 4);
   constexpr std::uint32_t kMost = kMostRadius;
   w.radius = look.empty() ? 0 : static_cast<int>(std::min(look[0], kMost));
   w.shadow = look.size() < 2 ? 0 : static_cast<int>(std::min<std::uint32_t>(look[1], kShadowKinds));
+  w.line_width = look.size() < 4 ? 0 : std::min(static_cast<int>(std::min(look[3], kMost)), w.radius);
+  w.line = w.line_width > 0 ? look[2] : 0;
   drop_mask(w);
 }
 
@@ -597,6 +599,37 @@ void Compositor::paint_window(Window &w) {
   xcb_render_composite(x_, over ? XCB_RENDER_PICT_OP_OVER : XCB_RENDER_PICT_OP_SRC, w.picture, w.mask,
                        canvas_, 0, 0, 0, 0, s16(w.rect.x), s16(w.rect.y), u16(w.rect.w), u16(w.rect.h));
   if (w.shaped) clip(spoilt_);
+  else if (w.line_width > 0) paint_line(w);
+}
+
+std::vector<std::uint8_t> Compositor::four_corners(const std::vector<std::uint8_t> &corner, int radius) {
+  const auto size = static_cast<std::size_t>(radius);
+  std::vector<std::uint8_t> out;
+  for (std::size_t y = 0; y < 2 * size; ++y)
+    for (std::size_t x = 0; x < 2 * size; ++x)
+      out.push_back(corner[std::min(y, 2 * size - 1 - y) * size + std::min(x, 2 * size - 1 - x)]);
+  return out;
+}
+
+// Around the corners, where the program's own window lies over the frame's line.
+void Compositor::paint_line(const Window &w) {
+  const int radius = w.radius;
+  if (2 * radius > w.rect.w || 2 * radius > w.rect.h) return;
+  const auto [it, is_new] = lines_.try_emplace({radius, w.line_width});
+  if (is_new) it->second = make_alpha(2 * radius, 2 * radius, four_corners(corner_line(radius, w.line_width), radius), false);
+  const std::uint32_t alpha = w.opacity >> 16;
+  const auto part = [&](int shift) {
+    constexpr std::uint32_t kMost = 0xFF, kToWide = 257;  // from 8 bits to 16
+    return static_cast<std::uint16_t>((w.line >> shift & kMost) * kToWide * alpha / 0xFFFF);
+  };
+  const xcb_render_picture_t colour = xcb_generate_id(x_);
+  xcb_render_create_solid_fill(x_, colour, {part(16), part(8), part(0), static_cast<std::uint16_t>(alpha)});
+  for (const bool right : {false, true})
+    for (const bool below : {false, true})
+      xcb_render_composite(x_, XCB_RENDER_PICT_OP_OVER, colour, it->second, canvas_, 0, 0, s16(right ? radius : 0),
+                           s16(below ? radius : 0), s16(right ? w.rect.right() - radius : w.rect.x),
+                           s16(below ? w.rect.bottom() - radius : w.rect.y), u16(radius), u16(radius));
+  xcb_render_free_picture(x_, colour);
 }
 
 // What is around a window: a shadow must not be seen through the window itself.

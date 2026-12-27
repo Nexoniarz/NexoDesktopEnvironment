@@ -257,9 +257,13 @@ Button button_at(const Style &s, const FrameLook &look, int x, int y) {
   return Button::None;
 }
 
+std::uint32_t edge_colour(const Style &s, const FrameLook &look) {
+  return look.active && look.rounded ? s.colors.line_active : s.colors.line;
+}
+
 void draw_edges(cairo_t *cr, const Style &s, const FrameLook &look) {
   const double line = s.border, top = s.title_height, below = look.height - top;
-  set_color(cr, look.active && look.rounded ? s.colors.line_active : s.colors.line);
+  set_color(cr, edge_colour(s, look));
   cairo_rectangle(cr, 0, top, line, below);
   cairo_rectangle(cr, look.width - line, top, line, below);
   cairo_rectangle(cr, 0, look.height - line, look.width, line);
@@ -272,7 +276,7 @@ void draw_title_bar(cairo_t *cr, const Style &s, const FrameLook &look) {
   cairo_paint(cr);
 
   if (look.rounded) {
-    set_color(cr, look.active ? s.colors.line_active : s.colors.line);
+    set_color(cr, edge_colour(s, look));
     cairo_set_line_width(cr, line);
     // Taller than the bar, so only the top corners are round.
     round_rect(cr, line / 2, line / 2, look.width - line, s.title_height + 2.0 * s.radius,
@@ -378,13 +382,33 @@ void draw_notice(cairo_t *cr, const Style &s, Size size, const std::string &titl
   pango_cairo_show_layout(cr, t.body.get());
 }
 
+namespace {
+
+// How far a round corner goes in, this many rows from the edge.
+int corner_inset(int radius, int row) {
+  const double dy = radius - row - 0.5;  // from the corner's centre to the row's middle
+  return radius - static_cast<int>(std::lround(std::sqrt(radius * radius - dy * dy)));
+}
+
+}  // namespace
+
+std::vector<Rect> corner_line(int radius, int width, bool right) {
+  std::vector<Rect> rects;
+  for (int row = 0; row < radius; ++row) {
+    const int from = corner_inset(radius, row);
+    const int inside = row < width ? radius : width + corner_inset(radius - width, row - width);
+    const int length = std::max(1, inside - from);
+    rects.push_back({right ? radius - from - length : from, radius - 1 - row, length, 1});
+  }
+  return rects;
+}
+
 std::vector<Rect> rounded(int w, int h, int radius, Corners corners) {
   std::vector<Rect> rects;
   const bool all = corners == Corners::All;
   const int r = std::min({radius, w / 2, all ? h / 2 : h});
   for (int row = 0; row < r; ++row) {
-    const double dy = r - row - 0.5;  // from the corner's centre to the row's middle
-    const int inset = r - static_cast<int>(std::lround(std::sqrt(r * r - dy * dy)));
+    const int inset = corner_inset(r, row);
     rects.push_back({inset, row, w - 2 * inset, 1});
     if (all) rects.push_back({inset, h - 1 - row, w - 2 * inset, 1});
   }
