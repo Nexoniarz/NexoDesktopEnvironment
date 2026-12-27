@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include <NTK/Ntk.H>
+#include <NTK/platform.H>
+
+#include <clocale>
+#include <cstdio>
+#include <exception>
+#include <string_view>
+
+#include "i18n.hpp"
+#include "lines.hpp"
+#include "night_light.hpp"
+#include "quit_signals.hpp"
+#include "service.hpp"
+#include "settings_client.hpp"
+
+namespace {
+bool running = true;
+}
+
+int main(int argc, char **argv) {
+  std::setlocale(LC_ALL, "");
+  bindtextdomain("nde", NDE_LOCALE_DIR);
+  bind_textdomain_codeset("nde", "UTF-8");
+  textdomain("nde");
+
+  constexpr int kUsageError = 2;
+  if (argc > 1) {
+    const std::string_view arg = argv[1];
+    if (arg == "--version") {
+      std::printf("nexo-settingsd %s\n", NDE_VERSION);
+      return 0;
+    }
+    if (arg == "--help") {
+      std::fputs(_("Usage: nexo-settingsd [OPTION]\n"
+                   "Keeps the settings of the Nexo Desktop Environment and puts them into effect.\n\n"
+                   "  --version    show the version and exit\n"
+                   "  --help       show this help and exit\n"),
+                 stdout);
+      return 0;
+    }
+    std::fprintf(stderr, _("nexo-settingsd: unknown option \"%s\"\n"), argv[1]);
+    return kUsageError;
+  }
+
+  n_open_display();
+  if (!nde::on_quit_signals([] { running = false; })) {
+    std::fputs("nexo-settingsd: cannot set up signals\n", stderr);
+    return 1;
+  }
+  try {
+    nde::Store store(nde::config_file("settings.conf"));
+    store.load();
+    nde::NightLight light;
+    if (!light.ok()) std::fputs("nexo-settingsd: no RandR 1.3, so no night light\n", stderr);
+    const auto shine = [&] {
+      light.set(store.on(nde::kNightLight), store.number(nde::kNightLightTemperature));
+    };
+    const nde::Service service(
+        store,
+        [&](const std::string &name) {
+          if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
+        },
+        [] { running = false; });
+    shine();  // not before the bus says that we are the only one
+    constexpr double kForever = 1e20;
+    while (running) Ntk::wait(kForever);
+  } catch (const std::exception &error) {
+    std::fprintf(stderr, "nexo-settingsd: %s\n", error.what());
+    return 1;
+  }
+  return 0;
+}

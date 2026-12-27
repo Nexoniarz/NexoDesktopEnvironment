@@ -4,11 +4,10 @@
 
 #include <algorithm>
 #include <array>
-#include <fstream>
-#include <functional>
 #include <sstream>
 #include <string_view>
-#include <system_error>
+
+#include "lines.hpp"
 
 namespace nde {
 
@@ -19,33 +18,6 @@ constexpr std::string_view kIdEnd = ".desktop ";  // IDs themselves may have spa
 constexpr std::array<std::pair<std::string_view, TileSize>, 4> kSizes{
     {{"small", TileSize::Small}, {"medium", TileSize::Medium}, {"wide", TileSize::Wide},
      {"large", TileSize::Large}}};
-
-using Setting = std::function<void(std::string_view name, const std::string &value)>;
-
-bool read_lines(const std::filesystem::path &file, const Setting &set) {
-  std::ifstream in(file);
-  if (!in) return false;
-  for (std::string line; std::getline(in, line);) {
-    const auto equals = line.find('=');
-    if (line.starts_with('#') || equals == std::string::npos) continue;
-    set(std::string_view(line).substr(0, equals), line.substr(equals + 1));
-  }
-  return true;
-}
-
-// First beside it, then in its place: never half a file.
-bool write_file(const std::filesystem::path &file, const std::string &text) {
-  std::error_code error;
-  std::filesystem::create_directories(file.parent_path(), error);
-  std::filesystem::path part = file;
-  part += ".part";
-  std::ofstream out(part, std::ios::trunc);
-  out << text;
-  out.close();
-  if (!out) return false;
-  std::filesystem::rename(part, file, error);
-  return !error;
-}
 
 }  // namespace
 

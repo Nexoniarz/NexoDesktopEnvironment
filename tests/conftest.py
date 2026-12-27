@@ -54,6 +54,7 @@ class Desktop:
         self.env["DBUS_SESSION_BUS_ADDRESS"] = address
         self.env["DBUS_SYSTEM_BUS_ADDRESS"] = address  # never the computer's own
         self.env.pop("XDG_SESSION_ID", None)
+        self.env["PULSE_SERVER"] = f"unix:{tmp_path}/pulse"  # nor its sound
         config = tmp_path / "bus.conf"  # nothing can be started through this bus
         config.write_text(f"""<busconfig><type>session</type><listen>{address}</listen>
             <policy context="default"><allow send_destination="*" eavesdrop="true"/>
@@ -78,6 +79,27 @@ class Desktop:
     def start_notify(self):
         self.program = self.start([os.environ["NEXO_NOTIFY"]])
         wait_for(self.has_owner, "nexo-notify")
+
+    def start_settings(self):
+        program = self.start([os.environ["NEXO_SETTINGSD"]])
+        wait_for(lambda: self.setting("NightLight") is not None, "nexo-settingsd")
+        return program
+
+    def setting(self, name, value=None):
+        """Reads a setting, or sets it with a value like ("b", True)."""
+        address = DBusAddress("/org/nexodesktop/Settings", "org.nexodesktop.Settings",
+                              "org.freedesktop.DBus.Properties")
+        bus = open_dbus_connection(self.env["DBUS_SESSION_BUS_ADDRESS"])
+        try:
+            call = new_method_call(address, "Get", "ss", (address.bus_name, name)) \
+                if value is None else \
+                new_method_call(address, "Set", "ssv", (address.bus_name, name, value))
+            reply = bus.send_and_get_reply(call, timeout=TIMEOUT)
+        finally:
+            bus.close()
+        if reply.header.message_type == MessageType.error:
+            return None
+        return reply.body[0][1] if value is None else True
 
     def start_taskbar(self):
         self.program = self.start([os.environ["NEXO_TASKBAR"]])

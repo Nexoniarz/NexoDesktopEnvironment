@@ -5,7 +5,7 @@
 add_library(taskbar_logic STATIC src/apps.cpp src/settings.cpp src/launch.cpp
   src/colours.cpp)
 target_include_directories(taskbar_logic PUBLIC src)
-target_link_libraries(taskbar_logic PUBLIC nde_options)
+target_link_libraries(taskbar_logic PUBLIC nde_options nde_lines)
 
 add_executable(nexo-taskbar src/main.cpp src/bar.cpp src/menus.cpp src/icons.cpp src/tasks.cpp
   src/tray_items.cpp src/embedded_tray.cpp src/tray.cpp src/start_screen.cpp src/power.cpp

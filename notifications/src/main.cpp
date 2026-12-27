@@ -15,6 +15,7 @@
 #include "center.hpp"
 #include "i18n.hpp"
 #include "quit_signals.hpp"
+#include "settings_client.hpp"
 
 namespace {
 
@@ -69,6 +70,7 @@ int main(int argc, char **argv) {
          .lost = [] { running = false; }},
         replace);
     center.connect(&bus);
+    const nde::SettingsClient settings([&] { center.quiet(settings.on(nde::kDoNotDisturb)); });
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);
     center.connect(nullptr);

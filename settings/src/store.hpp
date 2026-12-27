@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// What settings there are, their values, and the file they are kept in.
+#pragma once
+
+#include <cstdint>
+#include <filesystem>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace nde {
+
+class Store {
+ public:
+  using Value = std::variant<bool, std::uint32_t>;
+  struct Setting {
+    std::string name;            // on D-Bus
+    std::string key;             // in the file
+    Value value;
+    std::uint32_t least = 0, most = 0;  // of a number
+  };
+  enum class Result { Changed, Same, Unknown, Wrong, NotSaved };
+
+  explicit Store(std::filesystem::path file);
+
+  void load();  // what is missing or wrong in the file keeps its value
+  Result set(const std::string &name, const Value &value);
+  const std::vector<Setting> &all() const { return settings_; }
+  const Setting *find(const std::string &name) const;
+  bool on(const std::string &name) const;
+  std::uint32_t number(const std::string &name) const;
+
+ private:
+  std::filesystem::path file_;
+  std::vector<Setting> settings_;
+};
+
+}  // namespace nde

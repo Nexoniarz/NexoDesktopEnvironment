@@ -24,6 +24,7 @@
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
+#include "lines.hpp"
 #include "menus.hpp"
 #include "tray.hpp"
 
@@ -78,11 +79,6 @@ class StartButton : public N_Button {
                         kRound);
   }
 };
-
-std::filesystem::path config_file(const char *name) {
-  const auto folders = config_folders();
-  return folders.empty() ? std::filesystem::path(name) : folders.front() / "nexo" / name;
-}
 
 }  // namespace
 

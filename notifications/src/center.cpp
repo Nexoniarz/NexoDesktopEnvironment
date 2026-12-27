@@ -73,9 +73,13 @@ std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
 }
 
 void Center::show_next() {
-  while (!waiting_.empty() && shown_.size() < kMaxShown) {
-    auto *popup = new Popup(std::move(waiting_.front()), handlers_);
-    waiting_.pop_front();
+  while (shown_.size() < kMaxShown) {
+    const auto next = std::ranges::find_if(waiting_, [this](const Notification &n) {
+      return !quiet_ || n.urgency == Urgency::Critical;
+    });
+    if (next == waiting_.end()) return;
+    auto *popup = new Popup(std::move(*next), handlers_);
+    waiting_.erase(next);
     popup->user_data(this);
     // Escape and the like: the window stays until we say so.
     popup->callback([](N_Widget *, void *) {});
@@ -83,6 +87,11 @@ void Center::show_next() {
     popup->appear();
     start_timer(*popup);
   }
+}
+
+void Center::quiet(bool on) {
+  quiet_ = on;
+  show_next();
 }
 
 void Center::arrange() {

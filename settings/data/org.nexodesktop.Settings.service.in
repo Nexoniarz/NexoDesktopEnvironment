@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+[D-BUS Service]
+Name=org.nexodesktop.Settings
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/nexo-settingsd

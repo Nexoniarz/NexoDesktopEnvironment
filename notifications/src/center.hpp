@@ -24,6 +24,8 @@ class Center {
   void connect(Bus *bus) { bus_ = bus; }
   std::uint32_t notify(Notification n, std::uint32_t replaces);
   bool close(std::uint32_t id, CloseReason reason);
+  // While it is quiet only critical ones show; the others wait.
+  void quiet(bool on);
 
  private:
   void show_next();
@@ -39,6 +41,7 @@ class Center {
   std::vector<Popup *> shown_;  // top to bottom; NTK deletes them, see close()
   std::deque<Notification> waiting_;
   std::uint32_t last_id_ = 0;
+  bool quiet_ = false;
 };
 
 }  // namespace nde

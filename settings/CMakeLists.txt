@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+
+# Neither display nor bus in here, so the unit tests need none.
+add_library(settings_logic STATIC src/store.cpp src/warmth.cpp)
+target_include_directories(settings_logic PUBLIC src)
+target_link_libraries(settings_logic PUBLIC nde_options nde_lines)
+
+pkg_check_modules(RANDR REQUIRED IMPORTED_TARGET xcb-randr)
+add_executable(nexo-settingsd src/main.cpp src/service.cpp src/night_light.cpp)
+target_link_libraries(nexo-settingsd PRIVATE settings_logic nde_common PkgConfig::RANDR ntk::ntk)
+target_compile_definitions(nexo-settingsd PRIVATE
+  NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+install(TARGETS nexo-settingsd)
+# The bus starts it for the first program that asks.
+configure_file(data/org.nexodesktop.Settings.service.in org.nexodesktop.Settings.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.nexodesktop.Settings.service
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+
+if(BUILD_TESTING)
+  add_executable(settings-unit-tests tests/unit_tests.cpp)
+  target_link_libraries(settings-unit-tests PRIVATE settings_logic)
+  add_test(NAME settings-unit COMMAND settings-unit-tests)
+endif()
