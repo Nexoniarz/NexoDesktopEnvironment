@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:19+0100\n"
+"POT-Creation-Date: 2026-12-27 22:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -633,54 +633,58 @@ msgstr ""
 msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
 msgstr ""
 
-#: common/device_lists.cpp:103
+#: common/device_lists.cpp:104
 msgid "Connected by cable"
 msgstr ""
 
-#: common/device_lists.cpp:105 common/device_lists.cpp:119
+#: common/device_lists.cpp:106 common/device_lists.cpp:120
 msgid "Connecting…"
 msgstr ""
 
-#: common/device_lists.cpp:108 common/device_lists.cpp:155
+#: common/device_lists.cpp:109 common/device_lists.cpp:157
 msgid "Not connected"
 msgstr ""
 
-#: common/device_lists.cpp:119 common/device_lists.cpp:155
+#: common/device_lists.cpp:120 common/device_lists.cpp:157
 msgid "Connected"
 msgstr ""
 
-#: common/device_lists.cpp:120 common/device_lists.cpp:160
+#: common/device_lists.cpp:121 common/device_lists.cpp:162
 msgid "Couldn't connect"
 msgstr ""
 
-#: common/device_lists.cpp:121
+#: common/device_lists.cpp:122
 msgid "Saved"
 msgstr ""
 
-#: common/device_lists.cpp:122
+#: common/device_lists.cpp:123
 msgid "Open: others can listen"
 msgstr ""
 
-#: common/device_lists.cpp:123
+#: common/device_lists.cpp:124
 msgid "Needs more than a password"
 msgstr ""
 
-#: common/device_lists.cpp:124
+#: common/device_lists.cpp:125
 msgid "Secured"
 msgstr ""
 
 #. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
-#: common/device_lists.cpp:159
+#: common/device_lists.cpp:161
 #, c-format
 msgid "Battery %d%%"
 msgstr ""
 
-#: common/device_lists.cpp:172
+#: common/device_lists.cpp:175
 msgid "Password"
 msgstr ""
 
-#: common/device_lists.cpp:176
+#: common/device_lists.cpp:179
 msgid "Connect"
+msgstr ""
+
+#: common/device_lists.cpp:225
+msgid "Forget"
 msgstr ""
 
 #: taskbar/src/power.cpp:29

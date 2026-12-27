@@ -35,6 +35,8 @@ void read_dict(DBusMessageIter *array,
 
 class DBus {
  public:
+  static constexpr int kAnswerMs = 5000;
+
   // Gets messages to us and signals we asked for; true if it was one it knows.
   using Handler = std::function<bool(DBusMessage *)>;
 
@@ -51,7 +53,8 @@ class DBus {
   void send(Message message);
   // Doesn't wait. `done` gets the answer, or nullptr for an error or a program
   // that doesn't answer; not at all once this object is gone.
-  void call(Message message, std::function<void(DBusMessage *)> done);
+  // A few seconds are enough, unless people have to do something first.
+  void call(Message message, std::function<void(DBusMessage *)> done, int milliseconds = kAnswerMs);
   void dispatch();
 
  private:

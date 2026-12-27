@@ -28,9 +28,11 @@ struct ListRow {
   bool lit = false;
   std::function<void()> press;
   std::function<void(const std::string &)> password;  // set: asks for one, below it
+  std::function<void()> forget = nullptr;  // set: there is a key for that at its end
 };
 
-std::vector<ListRow> device_rows(Bluetooth &bluetooth);
+// `can_forget` in the settings: then devices and networks can be forgotten there.
+std::vector<ListRow> device_rows(Bluetooth &bluetooth, bool can_forget = false);
 
 // The list of networks, where one may be asking for its password.
 class NetworkRows {
@@ -40,7 +42,7 @@ class NetworkRows {
   NetworkRows(Network &network, std::function<void()> changed, std::function<void()> more)
       : network_(network), changed_(std::move(changed)), more_(std::move(more)) {}
 
-  std::vector<ListRow> rows();
+  std::vector<ListRow> rows(bool can_forget = false);
   bool asking() const { return !asking_.empty(); }
   void stop_asking() { asking_.clear(); }
 
@@ -56,6 +58,8 @@ class NetworkRows {
 // Adds the rows to the current group; `nothing` is shown when there are none.
 void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, const char *nothing,
               int scrolled);
+// How high a list is that shows all of its rows, or the text that there are none.
+int list_height(const std::vector<ListRow> &rows);
 // How far down the list in this group is.
 int list_position(const N_Group &group);
 

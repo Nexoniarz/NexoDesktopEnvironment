@@ -10,7 +10,6 @@
 namespace nde {
 
 namespace {
-constexpr int kAnswerMs = 5000;
 }
 
 std::string read_string(DBusMessageIter *it) {
@@ -94,10 +93,10 @@ void DBus::send(Message message) {
   dbus_connection_flush(conn_);
 }
 
-void DBus::call(Message message, std::function<void(DBusMessage *)> done) {
+void DBus::call(Message message, std::function<void(DBusMessage *)> done, int milliseconds) {
   if (!message) return done(nullptr);
   DBusPendingCall *pending = nullptr;
-  if (!dbus_connection_send_with_reply(conn_, message.get(), &pending, kAnswerMs) || !pending)
+  if (!dbus_connection_send_with_reply(conn_, message.get(), &pending, milliseconds) || !pending)
     return done(nullptr);
   struct Waiting {
     std::weak_ptr<bool> alive;

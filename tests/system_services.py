@@ -5,8 +5,8 @@
 import threading
 
 from conftest import TIMEOUT
-from jeepney import (DBusAddress, HeaderFields, MessageType, message_bus, new_method_return,
-                     new_signal)
+from jeepney import (DBusAddress, HeaderFields, MessageType, message_bus, new_error,
+                     new_method_call, new_method_return, new_signal)
 from jeepney.io.blocking import open_dbus_connection
 
 PROPERTIES = "org.freedesktop.DBus.Properties"
@@ -32,6 +32,8 @@ class Service:
                 continue
             except (OSError, ConnectionError):
                 return
+            if message.header.message_type in (MessageType.method_return, MessageType.error):
+                self.replied(message)
             if message.header.message_type != MessageType.method_call:
                 continue
             fields = message.header.fields
@@ -45,7 +47,12 @@ class Service:
                 self.bus.send(new_method_return(message))
                 self.change(path, interface, **{prop: value})
             else:
-                self.bus.send(self.answer(message, name, path))
+                answer = self.answer(message, name, path)
+                if answer:  # None: it comes later
+                    self.bus.send(answer)
+
+    def replied(self, message):
+        """An answer to what the service itself has asked."""
 
     def answer(self, message, name, path):
         return new_method_return(message)
@@ -67,12 +74,14 @@ class Service:
 NM = "org.freedesktop.NetworkManager"
 NM_PATH = "/org/freedesktop/NetworkManager"
 WIFI = NM_PATH + "/Devices/3"
+CABLE = NM_PATH + "/Devices/2"
+IP4 = NM_PATH + "/IP4Config/1"
 PSK, SAE, EAP = 0x100, 0x400, 0x200
 
 
 class NetworkManager(Service):
     def __init__(self, address, points=(("Home", 80, PSK), ("Cafe", 60, 0), ("Office", 40, EAP)),
-                 saved=("Home",)):
+                 saved=("Home",), cable=False):
         self.saved = {f"{NM_PATH}/Settings/{i}": name for i, name in enumerate(saved)}
         objects = {
             NM_PATH: {NM: {"WirelessEnabled": ("b", True), "PrimaryConnection": ("o", "/"),
@@ -83,6 +92,15 @@ class NetworkManager(Service):
                        "ActiveAccessPoint": ("o", "/")}},
             f"{NM_PATH}/ActiveConnection/1": {f"{NM}.Connection.Active": {
                 "State": ("u", 2), "Type": ("s", "802-11-wireless")}}}
+        if cable:
+            objects[CABLE] = {
+                f"{NM}.Device": {"State": ("u", 100), "DeviceType": ("u", 1), "Interface": ("s", "test0"),
+                                 "HwAddress": ("s", "02:00:00:00:00:01"), "Ip4Config": ("o", IP4)},
+                f"{NM}.Device.Wired": {"Carrier": ("b", True), "Speed": ("u", 2500)}}
+            objects[IP4] = {f"{NM}.IP4Config": {
+                "AddressData": ("aa{sv}", [{"address": ("s", "192.0.2.7"), "prefix": ("u", 24)}]),
+                "NameserverData": ("aa{sv}", [{"address": ("s", "192.0.2.1")}]),
+                "Gateway": ("s", "192.0.2.1")}}
         for i, (name, strength, keys) in enumerate(points):
             ssid = name if isinstance(name, bytes) else name.encode()
             objects[self.point(i)] = {f"{NM}.AccessPoint": {
@@ -120,19 +138,43 @@ class NetworkManager(Service):
 
 
 ADAPTER = "/org/bluez/hci0"
+DEVICE = "org.bluez.Device1"
+CODE = 4711
 
 
 class BlueZ(Service):
+    """Its unpaired device asks whether both show the CODE."""
+
     def __init__(self, address):
         def device(name, paired, connected=False):
-            return {"org.bluez.Device1": {"Alias": ("s", name), "Paired": ("b", paired),
-                                          "Connected": ("b", connected),
-                                          "Icon": ("s", "audio-headset")}}
+            return {DEVICE: {"Alias": ("s", name), "Name": ("s", name), "Paired": ("b", paired),
+                             "Connected": ("b", connected), "Icon": ("s", "audio-headset")}}
+        self.agent = self.question = None
         super().__init__(address, "org.bluez", {
-            ADAPTER: {"org.bluez.Adapter1": {"Powered": ("b", False)}},
+            ADAPTER: {"org.bluez.Adapter1": {"Powered": ("b", False), "Discovering": ("b", False)}},
             ADAPTER + "/dev_1": {**device("Headset", True),
                                  "org.bluez.Battery1": {"Percentage": ("y", 70)}},
             ADAPTER + "/dev_2": device("Somebody else's", False)})
+
+    def answer(self, message, name, path):
+        if name in ("StartDiscovery", "StopDiscovery"):
+            self.change(path, "org.bluez.Adapter1", Discovering=("b", name == "StartDiscovery"))
+        elif name == "RegisterAgent":
+            self.agent = DBusAddress(message.body[0], interface="org.bluez.Agent1",
+                                     bus_name=message.header.fields[HeaderFields.sender])
+        elif name == "Pair":
+            self.question = (path, message)
+            self.bus.send(new_method_call(self.agent, "RequestConfirmation", "ou", (path, CODE)))
+            return None
+        return new_method_return(message)
+
+    def replied(self, message):
+        path, pair = self.question
+        if message.header.message_type == MessageType.error:
+            self.bus.send(new_error(pair, "org.bluez.Error.AuthenticationRejected"))
+            return
+        self.bus.send(new_method_return(pair))
+        self.change(path, DEVICE, Paired=("b", True))
 
 
 class UPower(Service):

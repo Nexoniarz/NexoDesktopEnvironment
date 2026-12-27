@@ -45,6 +45,20 @@ void read_entries(DBusMessageIter *array,
   }
 }
 
+// aa{sv}: { address: "192.0.2.7", prefix: 24 }, ...
+std::vector<std::string> read_addresses(DBusMessageIter *item) {
+  std::vector<std::string> out;
+  for (; dbus_message_iter_get_arg_type(item) == DBUS_TYPE_ARRAY; dbus_message_iter_next(item)) {
+    Properties one;
+    read_properties(item, one);
+    std::string address = get<std::string>(one, "address");
+    if (address.empty()) continue;
+    if (const auto prefix = get<std::int64_t>(one, "prefix", -1); prefix >= 0) address += "/" + std::to_string(prefix);
+    out.push_back(std::move(address));
+  }
+  return out;
+}
+
 }  // namespace
 
 Value read_value(DBusMessageIter *it) {
@@ -75,6 +89,7 @@ Value read_value(DBusMessageIter *it) {
         return bytes && count > 0 ? std::string(bytes, static_cast<std::size_t>(count))
                                   : std::string();
       }
+      if (type == DBUS_TYPE_ARRAY) return read_addresses(&item);
       if (type != DBUS_TYPE_STRING && type != DBUS_TYPE_OBJECT_PATH) return {};
       std::vector<std::string> list;
       for (; dbus_message_iter_get_arg_type(&item) == type; dbus_message_iter_next(&item))

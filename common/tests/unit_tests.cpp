@@ -13,6 +13,7 @@
 #include "entries.hpp"
 #include "file_work.hpp"
 #include "keyboard_layouts.hpp"
+#include "system_info.hpp"
 #include "weather.hpp"
 #include "mime.hpp"
 
@@ -302,6 +303,27 @@ void test_forecast() {
   for (int code = -1; code <= 100; ++code) CHECK(!weather_text(code).empty() && !weather_icons(code, false).empty());
 }
 
+void test_system() {
+  const std::string release = "NAME=NixOS\nPRETTY_NAME=\"A \\\"B\\\" C\"\nLOGO='x y'\nEMPTY=\nBROKEN=\"\n";
+  CHECK(os_release_value(release, "PRETTY_NAME") == "A \"B\" C");
+  CHECK(os_release_value(release, "NAME") == "NixOS" && os_release_value(release, "LOGO") == "x y");
+  CHECK(os_release_value(release, "EMPTY").empty() && os_release_value(release, "PRETTY").empty());
+  CHECK(os_release_value(release, "BROKEN") == "\"");
+  CHECK(plain_processor_name("AMD Ryzen 7 5700G with Radeon Graphics") == "AMD Ryzen 7 5700G");
+  CHECK(plain_processor_name("Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz") == "Intel Core i7-8650U");
+  CHECK(plain_processor_name("AMD Ryzen 9 5950X 16-Core Processor") == "AMD Ryzen 9 5950X");
+  CHECK(plain_processor_name("-Core") == "" && plain_processor_name("").empty());
+  CHECK(plain_graphics_name("AMD Radeon Graphics (RADV RENOIR)") == "AMD Radeon Graphics");
+  CHECK(plain_graphics_name("Intel(R) UHD Graphics 620 (KBL GT2)") == "Intel UHD Graphics 620");
+  CHECK(ask_graphics_cards("/nonexistent/program").empty() && ask_graphics_cards("false").empty());
+  CHECK(size_text(0) == "0 B" && size_text(48ULL << 30) == "48.0 GiB" && size_text(5ULL << 40) == "5.0 TiB");
+  const auto cards = parse_graphics_cards("12884901888\tNVIDIA GeForce\n\nx\ty\n5\n5\t\n-1\tz\n0\tOther\n");
+  CHECK(cards.size() == 2 && cards[0].memory == 12884901888 && cards[1].name == "Other");
+  const HardwareInfo hardware = read_hardware();
+  CHECK(hardware.threads > 0 && hardware.memory > 0 && hardware.disk >= hardware.disk_free);
+  CHECK(!read_system().kernel.empty());
+}
+
 }  // namespace
 
 int main() {
@@ -321,6 +343,7 @@ int main() {
   test_displays();
   test_weather_places();
   test_forecast();
+  test_system();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

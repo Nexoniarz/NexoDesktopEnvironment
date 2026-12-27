@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -26,6 +27,8 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   State gathered;                      // from the answers so far
   std::set<std::uint32_t> listening_in;  // sources that are what an output plays
   std::vector<std::string> users;
+  std::map<std::uint32_t, pa_cvolume> program_volumes;
+  bool asking = false, ask_again = false;
   // With the mutex:
   std::mutex mutex;
   State state;
@@ -35,6 +38,9 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   void stop();
   void publish(const State &now);
   void ask();
+  // The questions follow each other; the answers of two rounds would mix.
+  bool go_on(pa_operation *operation);
+  void finish();
 
   static Link *of(void *self) { return static_cast<Link *>(self); }
   static void done(pa_operation *operation) {
@@ -48,6 +54,7 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   static void on_sink(pa_context *, const pa_sink_info *info, int last, void *self);
   static void on_source(pa_context *context, const pa_source_info *info, int last, void *self);
   static void on_listener(pa_context *, const pa_source_output_info *info, int last, void *self);
+  static void on_program(pa_context *, const pa_sink_input_info *info, int last, void *self);
   static void on_retry(pa_mainloop_api *api, pa_time_event *event, const timeval *, void *self);
 };
 
@@ -65,7 +72,7 @@ void Sound::Link::connect() {
     pa_context_disconnect(context);
     pa_context_unref(context);
   }
-  context = pa_context_new(pa_threaded_mainloop_get_api(loop), "nexo-taskbar");
+  context = pa_context_new(pa_threaded_mainloop_get_api(loop), "Nexo Desktop");
   if (!context) return;
   pa_context_set_state_callback(context, on_state, this);
   pa_context_set_subscribe_callback(context, on_event, this);
@@ -101,17 +108,36 @@ void Sound::Link::publish(const State &now) {
   if (Ntk::awake(tell, again) != 0) delete again;
 }
 
-void Sound::Link::ask() { done(pa_context_get_server_info(context, on_server, this)); }
+void Sound::Link::ask() {
+  if (std::exchange(asking, true)) {
+    ask_again = true;
+    return;
+  }
+  go_on(pa_context_get_server_info(context, on_server, this));
+}
+
+bool Sound::Link::go_on(pa_operation *operation) {
+  if (!operation) asking = false;  // the connection has just ended
+  done(operation);
+  return operation != nullptr;
+}
+
+void Sound::Link::finish() {
+  asking = false;
+  publish(gathered);
+  if (std::exchange(ask_again, false)) ask();
+}
 
 void Sound::Link::on_state(pa_context *context, void *self) {
   const pa_context_state_t now = pa_context_get_state(context);
   if (now == PA_CONTEXT_READY) {
     constexpr auto kWhat = static_cast<pa_subscription_mask_t>(
         PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SOURCE |
-        PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT);
+        PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT | PA_SUBSCRIPTION_MASK_SINK_INPUT);
     done(pa_context_subscribe(context, kWhat, nullptr, nullptr));
     of(self)->ask();
   } else if (!PA_CONTEXT_IS_GOOD(now)) {
+    of(self)->asking = of(self)->ask_again = false;
     of(self)->publish({});
     // The server ended or was replaced. Not at once: it may need a moment.
     constexpr pa_usec_t kRetry = 2 * PA_USEC_PER_SEC;
@@ -140,65 +166,92 @@ bool only_measures(const pa_source_output_info &info) {
 
 }  // namespace
 
+namespace {
+
+std::string text_or(const char *text, const char *otherwise) { return text ? text : otherwise ? otherwise : ""; }
+
+}  // namespace
+
 void Sound::Link::on_server(pa_context *context, const pa_server_info *info, void *self) {
   Link *const link = of(self);
-  if (!info) return link->publish({});
-  link->sink = info->default_sink_name ? info->default_sink_name : "";
-  link->source = info->default_source_name ? info->default_source_name : "";
-  if (link->sink.empty()) {
-    link->gathered.available = false;
-    link->publish(link->gathered);
-  } else {
-    done(pa_context_get_sink_info_by_name(context, link->sink.c_str(), on_sink, self));
-  }
+  link->gathered = {};
   link->listening_in.clear();
-  link->gathered.microphone = {};
-  done(pa_context_get_source_info_list(context, on_source, self));
+  link->users.clear();
+  link->program_volumes.clear();
+  if (!info) return link->finish();
+  link->sink = text_or(info->default_sink_name, nullptr);
+  link->source = text_or(info->default_source_name, nullptr);
+  link->go_on(pa_context_get_sink_info_list(context, on_sink, self));
 }
 
-void Sound::Link::on_sink(pa_context *, const pa_sink_info *info, int last, void *self) {
+void Sound::Link::on_sink(pa_context *context, const pa_sink_info *info, int last, void *self) {
   Link *const link = of(self);
-  if (last > 0) return;
-  link->gathered.available = info != nullptr;
-  if (info) {
-    link->volume = info->volume;
-    link->gathered.muted = info->mute != 0;
-    link->gathered.percent = percent_of(info->volume);
+  if (last != 0 || !info) {
+    link->go_on(pa_context_get_source_info_list(context, on_source, self));
+    return;
   }
-  link->publish(link->gathered);
+  const std::string id = text_or(info->name, nullptr);
+  const bool in_use = id == link->sink;
+  link->gathered.outputs.push_back({id, text_or(info->description, info->name), in_use});
+  if (!in_use) return;
+  link->gathered.available = true;
+  link->volume = info->volume;
+  link->gathered.muted = info->mute != 0;
+  link->gathered.percent = percent_of(info->volume);
 }
 
 void Sound::Link::on_source(pa_context *context, const pa_source_info *info, int last, void *self) {
   Link *const link = of(self);
   if (last != 0 || !info) {
-    link->users.clear();
-    done(pa_context_get_source_output_info_list(context, on_listener, self));
+    link->go_on(pa_context_get_source_output_info_list(context, on_listener, self));
     return;
   }
   if (info->monitor_of_sink != PA_INVALID_INDEX) {
     link->listening_in.insert(info->index);
-  } else if (info->name && link->source == info->name) {
-    link->source_volume = info->volume;
-    link->gathered.microphone.available = true;
-    link->gathered.microphone.muted = info->mute != 0;
-    link->gathered.microphone.percent = percent_of(info->volume);
+    return;
   }
+  const std::string id = text_or(info->name, nullptr);
+  const bool in_use = id == link->source;
+  link->gathered.inputs.push_back({id, text_or(info->description, info->name), in_use});
+  if (!in_use) return;
+  link->source_volume = info->volume;
+  link->gathered.microphone.available = true;
+  link->gathered.microphone.muted = info->mute != 0;
+  link->gathered.microphone.percent = percent_of(info->volume);
 }
 
-void Sound::Link::on_listener(pa_context *, const pa_source_output_info *info, int last, void *self) {
+void Sound::Link::on_listener(pa_context *context, const pa_source_output_info *info, int last, void *self) {
   Link *const link = of(self);
   if (last != 0 || !info) {
     std::ranges::sort(link->users);
     const auto twice = std::ranges::unique(link->users);
     link->users.erase(twice.begin(), twice.end());
     link->gathered.microphone.users = link->users;
-    link->publish(link->gathered);
+    link->go_on(pa_context_get_sink_input_info_list(context, on_program, self));
     return;
   }
   if (info->corked || link->listening_in.contains(info->source) || only_measures(*info)) return;
   const char *name = pa_proplist_gets(info->proplist, PA_PROP_APPLICATION_NAME);
   if (!name) name = info->name;
   link->users.emplace_back(name ? name : "?");
+}
+
+void Sound::Link::on_program(pa_context *, const pa_sink_input_info *info, int last, void *self) {
+  Link *const link = of(self);
+  if (last != 0 || !info) return link->finish();
+  if (!info->has_volume || !info->volume_writable) return;
+  constexpr std::size_t kMost = 30;
+  if (link->gathered.programs.size() >= kMost) return;
+  const char *name = pa_proplist_gets(info->proplist, PA_PROP_APPLICATION_NAME);
+  link->program_volumes[info->index] = info->volume;
+  link->gathered.programs.push_back(
+      {.id = info->index,
+       .name = text_or(name, info->name),
+       .icon = text_or(pa_proplist_gets(info->proplist, PA_PROP_APPLICATION_ICON_NAME),
+                       pa_proplist_gets(info->proplist, PA_PROP_APPLICATION_PROCESS_BINARY)),
+       .title = name ? text_or(info->name, nullptr) : std::string(),
+       .percent = percent_of(info->volume),
+       .muted = info->mute != 0});
 }
 
 Sound::Sound(std::function<void()> changed) : link_(std::make_shared<Link>()) {
@@ -256,6 +309,42 @@ void Sound::set_microphone_muted(bool muted) {
   if (!link_->loop || !state().microphone.available) return;
   pa_threaded_mainloop_lock(link_->loop);
   Link::done(pa_context_set_source_mute_by_name(link_->context, link_->source.c_str(), muted, nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::use_output(const std::string &id) {
+  if (!link_->loop) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_set_default_sink(link_->context, id.c_str(), nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::use_input(const std::string &id) {
+  if (!link_->loop) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_set_default_source(link_->context, id.c_str(), nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::set_program_percent(std::uint32_t id, int percent) {
+  if (!link_->loop) return;
+  constexpr int kMost = 100;
+  const auto level = static_cast<pa_volume_t>(std::lround(std::clamp(percent, 0, kMost) / 100.0 * PA_VOLUME_NORM));
+  pa_threaded_mainloop_lock(link_->loop);
+  if (const auto it = link_->program_volumes.find(id); it != link_->program_volumes.end()) {
+    pa_cvolume volume = it->second;
+    if (pa_cvolume_valid(&volume)) {
+      pa_cvolume_scale(&volume, level);
+      Link::done(pa_context_set_sink_input_volume(link_->context, id, &volume, nullptr, nullptr));
+    }
+  }
+  pa_threaded_mainloop_unlock(link_->loop);
+}
+
+void Sound::set_program_muted(std::uint32_t id, bool muted) {
+  if (!link_->loop) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_set_sink_input_mute(link_->context, id, muted, nullptr, nullptr));
   pa_threaded_mainloop_unlock(link_->loop);
 }
 

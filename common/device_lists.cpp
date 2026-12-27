@@ -22,6 +22,7 @@ namespace nde {
 namespace {
 
 constexpr int kRowHeight = 56, kIcon = 22, kField = 40, kGap = 8;
+constexpr int kInset = 6;  // of a list in its card
 
 class RowKey : public N_Button {
  public:
@@ -108,7 +109,7 @@ std::string network_text(const Network &network) {
   return _("Not connected");
 }
 
-std::vector<ListRow> NetworkRows::rows() {
+std::vector<ListRow> NetworkRows::rows(bool can_forget) {
   std::vector<ListRow> out;
   for (const WifiNetwork &n : network_.networks()) {
     ListRow row{.name = printable(n.name), .state = {}, .icon = strength_icon(n.strength),
@@ -122,6 +123,7 @@ std::vector<ListRow> NetworkRows::rows() {
     else if (n.security == Security::Open) row.state = _("Open: others can listen");
     else if (n.security == Security::Other) row.state = _("Needs more than a password");
     else row.state = _("Secured");
+    if (can_forget && !n.saved.empty()) row.forget = [this, n] { network_.forget(n); };
     out.push_back(std::move(row));
   }
   return out;
@@ -149,7 +151,7 @@ void NetworkRows::join(const std::string &name, const std::string &password) {
   changed_();
 }
 
-std::vector<ListRow> device_rows(Bluetooth &bluetooth) {
+std::vector<ListRow> device_rows(Bluetooth &bluetooth, bool can_forget) {
   std::vector<ListRow> out;
   for (const BluetoothDevice &d : bluetooth.devices()) {
     ListRow row{.name = printable(d.name), .state = d.connected ? _("Connected") : _("Not connected"),
@@ -158,6 +160,7 @@ std::vector<ListRow> device_rows(Bluetooth &bluetooth) {
     // TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
     if (d.battery >= 0) row.state += " · " + format(_("Battery %d%%"), d.battery);
     if (bluetooth.failed() == d.path && !d.connected) row.state = _("Couldn't connect");
+    if (can_forget) row.forget = [&bluetooth, d] { bluetooth.forget(d.path); };
     out.push_back(std::move(row));
   }
   return out;
@@ -167,8 +170,8 @@ namespace {
 
 // Below its network; returns the field.
 N_Secret_Input *add_password(int x, int y, int w, const std::function<void(const std::string &)> &use) {
-  constexpr int kJoinWidth = 96, kInset = 12;
-  auto *password = new N_Secret_Input(x + kInset, y, w - kJoinWidth - kInset - kGap, kField);
+  constexpr int kJoinWidth = 96, kIndent = 12;
+  auto *password = new N_Secret_Input(x + kIndent, y, w - kJoinWidth - kIndent - kGap, kField);
   password->copy_tooltip(_("Password"));
   password->maximum_size(64);  // WPA's most: 63 letters, or 64 digits of a key
   auto *join = new N_Button(x + w - kJoinWidth, y, kJoinWidth, kField);
@@ -198,7 +201,7 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
     text->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
     return;
   }
-  constexpr int kBar = 12, kInset = 6;
+  constexpr int kBar = 12;
   new Card(x, y, w, h);
   x += kInset;
   y += kInset;
@@ -213,7 +216,16 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
   int below = y;
   N_Secret_Input *password = nullptr;
   for (const ListRow &row : rows) {
-    auto *key = new RowKey(x, below, width, row.name, row.state,
+    constexpr int kForget = 40;
+    if (row.forget) {
+      auto *forget = new N_Button(x + width - kForget, below + (kRowHeight - 4 - kForget) / 2, kForget, kForget);
+      N_Relief::style(forget, RELIEF_STYLE_QUIET);
+      if (N_Image *icon = first_icon({"user-trash-symbolic", "edit-delete-symbolic"}, kIcon - 4)) forget->image(icon);
+      else forget->label("×");
+      forget->copy_tooltip(_("Forget"));
+      forget->on(row.forget);
+    }
+    auto *key = new RowKey(x, below, width - (row.forget ? kForget + 4 : 0), row.name, row.state,
                            first_icon({row.icon.c_str(), "network-wireless-symbolic"}, kIcon), row.lit);
     key->on(row.press);
     below += kRowHeight;
@@ -224,6 +236,13 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
   scroll->end();
   scroll->scroll_to(0, std::clamp(scrolled, 0, std::max(below - y - h, 0)));
   if (password) password->take_focus();
+}
+
+int list_height(const std::vector<ListRow> &rows) {
+  if (rows.empty()) return kRowHeight;
+  int height = 2 * kInset;
+  for (const ListRow &row : rows) height += kRowHeight + (row.password ? kField + kGap : 0);
+  return height;
 }
 
 int list_position(const N_Group &group) {

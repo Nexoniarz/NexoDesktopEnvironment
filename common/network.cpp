@@ -13,6 +13,7 @@ constexpr const char *kService = "org.freedesktop.NetworkManager";
 constexpr const char *kPath = "/org/freedesktop/NetworkManager";
 constexpr const char *kDevice = "org.freedesktop.NetworkManager.Device";
 constexpr const char *kWireless = "org.freedesktop.NetworkManager.Device.Wireless";
+constexpr const char *kCable = "org.freedesktop.NetworkManager.Device.Wired";
 constexpr const char *kPoint = "org.freedesktop.NetworkManager.AccessPoint";
 constexpr const char *kActive = "org.freedesktop.NetworkManager.Connection.Active";
 constexpr const char *kConnection = "org.freedesktop.NetworkManager.Settings.Connection";
@@ -236,6 +237,64 @@ void Network::on_device_state(std::int64_t state) {
     if (!added_.empty())
       tree_.bus()->send(method_call(kService, std::exchange(added_, {}), kConnection, "Delete"));
   }
+}
+
+std::vector<NetworkCard> Network::cards() const {
+  constexpr std::int64_t kEthernet = 1, kWifi = 2;  // NMDeviceType
+  constexpr int kKilo = 1000;
+  std::vector<NetworkCard> out;
+  for (const auto &[path, interfaces] : tree_.all()) {
+    const Properties *device = tree_.find(path, kDevice);
+    if (!device) continue;
+    const std::int64_t type = get<std::int64_t>(*device, "DeviceType");
+    if (type != kEthernet && type != kWifi) continue;  // bridges, containers and so on
+    NetworkCard card;
+    card.path = path;
+    card.interface = get<std::string>(*device, "Interface");
+    card.hardware_address = get<std::string>(*device, "HwAddress");
+    card.wifi = type == kWifi;
+    card.connected = get<std::int64_t>(*device, "State") == kStateActivated;
+    if (const Properties *cable = tree_.find(path, kCable)) {
+      card.plugged = get<bool>(*cable, "Carrier", true);
+      card.megabits = static_cast<int>(std::clamp<std::int64_t>(get<std::int64_t>(*cable, "Speed"), 0, 10'000'000));
+    }
+    if (const Properties *wireless = tree_.find(path, kWireless))
+      card.megabits =
+          static_cast<int>(std::clamp<std::int64_t>(get<std::int64_t>(*wireless, "Bitrate") / kKilo, 0, 10'000'000));
+    if (card.connected)
+      for (const auto &[which, interface] :
+           {std::pair{"Ip4Config", "org.freedesktop.NetworkManager.IP4Config"},
+            std::pair{"Ip6Config", "org.freedesktop.NetworkManager.IP6Config"}}) {
+        const Properties *ip = tree_.find(get<std::string>(*device, which), interface);
+        if (!ip) continue;
+        const auto add = [ip](const char *name, std::vector<std::string> &to) {
+          for (std::string &address : get<std::vector<std::string>>(*ip, name)) to.push_back(std::move(address));
+        };
+        add("AddressData", card.addresses);
+        add("NameserverData", card.dns);
+        if (card.gateway.empty()) card.gateway = get<std::string>(*ip, "Gateway");
+      }
+    out.push_back(std::move(card));
+  }
+  return out;
+}
+
+void Network::forget(const WifiNetwork &network) {
+  if (tree_.bus() && !network.saved.empty())
+    tree_.bus()->send(method_call(kService, network.saved, kConnection, "Delete"));
+}
+
+void Network::use(const NetworkCard &card, bool on) {
+  if (!tree_.bus()) return;
+  if (!on) return tree_.bus()->send(method_call(kService, card.path, kDevice, "Disconnect"));
+  Message m = method_call(kService, kPath, kService, "ActivateConnection");
+  if (!m) return;
+  DBusMessageIter it;
+  dbus_message_iter_init_append(m.get(), &it);
+  add_path(&it, {});  // any connection that fits
+  add_path(&it, card.path);
+  add_path(&it, {});
+  tree_.bus()->call(std::move(m), [this](DBusMessage *) { changed_(); });
 }
 
 void Network::leave() {

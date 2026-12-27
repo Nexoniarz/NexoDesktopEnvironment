@@ -12,6 +12,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
+# Installed programs find libraries that are in unusual places, as with Nix.
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
 # An installed NTK, or its build tree next to NDE.

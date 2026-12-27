@@ -34,6 +34,16 @@ add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker
   wallpaper.cpp picture_chooser.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
+# What computer and system this is; without the toolkit.
+add_library(nde_system STATIC system_info.cpp graphics_cards.cpp)
+target_link_libraries(nde_system PUBLIC nde_lines Intl::Intl)
+# Optional: without it only the kernel tells about the graphics cards.
+pkg_check_modules(VULKAN IMPORTED_TARGET vulkan)
+if(VULKAN_FOUND)
+  target_link_libraries(nde_system PRIVATE PkgConfig::VULKAN)
+  target_compile_definitions(nde_system PRIVATE NDE_HAS_VULKAN)
+endif()
+
 # The weather, and finding a place for it.
 pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
 find_package(nlohmann_json REQUIRED)
@@ -42,12 +52,12 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
-add_library(nde_devices STATIC network.cpp bluetooth.cpp sound.cpp device_lists.cpp
+add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
   batteries.cpp camera.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays nde_weather)
+  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays nde_weather nde_system)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()
