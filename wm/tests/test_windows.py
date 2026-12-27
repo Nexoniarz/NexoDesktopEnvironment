@@ -206,6 +206,13 @@ def test_killed_manager_leaves_the_windows(wm):
     wm.eventually(lambda: wm.frame(w) != w, "the next manager")
 
 
+def test_reload_when_asked(wm):
+    """What the settings program sends after it has changed the file."""
+    wm.config.write_text("[general]\nworkspaces = 3\n", encoding="utf-8")
+    wm.message(wm.root, "_NEXO_RELOAD")
+    wm.eventually(lambda: wm.prop(wm.root, "_NET_NUMBER_OF_DESKTOPS") == [3], "the new number")
+
+
 @pytest.mark.config("[general]\nworkspaces = 2\n")
 def test_reload(wm):
     assert wm.prop(wm.root, "_NET_NUMBER_OF_DESKTOPS") == [2]

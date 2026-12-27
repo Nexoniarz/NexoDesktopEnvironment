@@ -429,6 +429,7 @@ void Wm::on_client_message(const xcb_client_message_event_t &e) {
 
   if (e.type == a._NET_CURRENT_DESKTOP) return switch_workspace(data[0]);
   if (e.type == a._NET_NUMBER_OF_DESKTOPS) return set_workspace_count(data[0]);
+  if (e.type == a._NEXO_RELOAD) return reload();  // the settings program has changed the file
   if (e.type == a._NET_SHOWING_DESKTOP) return set_showing_desktop(data[0] != 0);
   if (e.type == a._NET_REQUEST_FRAME_EXTENTS) {
     // Asked before the window is mapped: tell what an ordinary one gets.
