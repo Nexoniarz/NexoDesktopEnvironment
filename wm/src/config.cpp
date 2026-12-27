@@ -151,7 +151,7 @@ bool is_known_action(std::string_view action) {
 
 ConfigResult parse_config(std::istream &in) {
   ConfigResult result;
-  std::string line, section;
+  std::string line, section;  // empty: before the first one
   for (int number = 1; std::getline(in, line); ++number) {
     const auto warn = [&](std::string_view what) {
       result.warnings.push_back("line " + std::to_string(number) + ": " + std::string(what));
@@ -159,7 +159,7 @@ ConfigResult parse_config(std::istream &in) {
     const std::string_view text = trim(line);
     if (text.empty() || text.front() == '#' || text.front() == ';') continue;
     if (text.front() == '[') {
-      section = text.back() == ']' ? trim(text.substr(1, text.size() - 2)) : std::string_view{};
+      section = text.back() == ']' ? trim(text.substr(1, text.size() - 2)) : text;
       if (section != "general" && section != "keys") warn("unknown section");
       continue;
     }
@@ -170,7 +170,8 @@ ConfigResult parse_config(std::istream &in) {
     }
     const std::string_view key = trim(text.substr(0, equals));
     const std::string_view value = trim(text.substr(equals + 1));
-    if (section != "general" && section != "keys") continue;  // warned at its header
+    if (section.empty()) warn("setting \"" + std::string(key) + "\" before any [section]");
+    if (section != "general" && section != "keys") continue;  // others: warned at the header
     switch (section == "keys" ? set_key(result.config, key, value)
                               : set_general(result.config, key, value)) {
       case Outcome::Ok: break;

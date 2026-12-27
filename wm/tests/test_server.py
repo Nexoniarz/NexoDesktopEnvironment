@@ -9,6 +9,7 @@ import sys
 
 import pytest
 from conftest import ROOT_COOKIE, SANDBOX_COOKIE, SCREEN, Server, Session, write_cookie
+from Xlib import X, Xatom
 
 WARNING_COLOR = 0xFFAD1F  # ReliefUI's status.warning
 
@@ -52,7 +53,17 @@ def test_notice_only_on_xorg(wm):
     wm.window(size=SCREEN)
     wm.settled()
     assert colour_visible(wm, WARNING_COLOR, *area), "a window must not cover it"
-    wm.click(SCREEN[0] - 100, SCREEN[1] - 50)
+    dock = wm.root.create_window(0, SCREEN[1] - 150, SCREEN[0], 150, 0, X.CopyFromParent,
+                                 background_pixel=0)
+    dock.change_property(wm.atom("_NET_WM_WINDOW_TYPE"), Xatom.ATOM, 32,
+                         [wm.atom("_NET_WM_WINDOW_TYPE_DOCK")])
+    dock.change_property(wm.atom("_NET_WM_STRUT_PARTIAL"), Xatom.CARDINAL, 32,
+                         [0, 0, 0, 150, 0, 0, 0, 0, 0, 0, 0, SCREEN[0] - 1])
+    dock.map()
+    wm.eventually(lambda: not colour_visible(wm, WARNING_COLOR, *area[:2], 30, 180)
+                  and colour_visible(wm, WARNING_COLOR, area[0], area[1] - 150, 30, 180),
+                  "the notice above the panel")
+    wm.click(SCREEN[0] - 100, SCREEN[1] - 200)
     wm.eventually(lambda: not colour_visible(wm, WARNING_COLOR, *area), "the notice closed")
 
 

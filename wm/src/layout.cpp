@@ -79,6 +79,7 @@ void Wm::refresh_workareas() {
                    {static_cast<std::uint32_t>(screen_size_.w),
                     static_cast<std::uint32_t>(screen_size_.h)});
   x_.set_cardinals(x_.root(), a._NET_DESKTOP_VIEWPORT, XCB_ATOM_CARDINAL, {0, 0});
+  move_notice();
 }
 
 std::size_t Wm::monitor_of(const Client &c) const { return monitor_for(c.floating, monitors_); }

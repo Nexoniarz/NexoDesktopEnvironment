@@ -136,9 +136,17 @@ void test_split_command() {
   CHECK(!is_known_action("exec:") && !is_known_action("exec:   "));
 }
 
+void test_setting_without_section() {
+  std::istringstream in("theme = light\n[broken\ntheme = light\n");
+  const ConfigResult result = parse_config(in);
+  CHECK(result.warnings.size() == 2);  // the first line, and the broken header
+  CHECK(result.config.theme == Config{}.theme);
+}
+
 }  // namespace
 
 int main() {
+  test_setting_without_section();
   test_extents();
   test_constrain();
   test_hostile_limits();

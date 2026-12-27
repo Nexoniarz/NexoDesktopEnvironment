@@ -175,6 +175,8 @@ class Wm {
   void draw_switcher_window();
   void show_server_notice();
   void draw_notice_window();
+  void move_notice();
+  Rect notice_rect(Size size) const;
   void close_notice();
   void round_overlay(xcb_window_t w, Size size);
   Style notice_style() const;

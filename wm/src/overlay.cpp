@@ -179,16 +179,27 @@ void Wm::show_server_notice() {
     const Context cr(cairo_create(probe.get()));
     n.size = notice_size(cr.get(), style, n.title, n.body);
   }
-  const Rect &wa = workareas_.front();
-  // The top right corner belongs to the desktop's notifications.
-  const int margin = style_.px(16);
-  n.window = create_overlay(
-      {wa.right() - n.size.w - margin, wa.bottom() - n.size.h - margin, n.size.w, n.size.h},
-      style.colors.plane);
+  n.window = create_overlay(notice_rect(n.size), style.colors.plane);
   round_overlay(n.window, n.size);
   xcb_map_window(x_, n.window);
   notice_ = std::move(n);
   stack_dirty_ = true;
+}
+
+// The top right corner belongs to the desktop's notifications.
+Rect Wm::notice_rect(Size size) const {
+  const Rect &wa = workareas_.front();
+  const int margin = style_.px(16);
+  return {wa.right() - size.w - margin, wa.bottom() - size.h - margin, size.w, size.h};
+}
+
+// Panels usually start after us, and take their place then.
+void Wm::move_notice() {
+  if (!notice_) return;
+  const Rect r = notice_rect(notice_->size);
+  const std::uint32_t values[] = {static_cast<std::uint32_t>(r.x),
+                                  static_cast<std::uint32_t>(r.y)};
+  xcb_configure_window(x_, notice_->window, XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y, values);
 }
 
 void Wm::draw_notice_window() {
