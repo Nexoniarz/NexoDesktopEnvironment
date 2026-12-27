@@ -17,4 +17,7 @@ std::string printable(const std::string &text);
 // A translated text with one number in it.
 std::string format(const char *text, int number);
 
+// The same with one text, for "%s".
+std::string format(const char *text, const std::string &word);
+
 }  // namespace nde

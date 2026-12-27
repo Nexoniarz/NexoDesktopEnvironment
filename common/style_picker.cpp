@@ -59,14 +59,15 @@ class Choice : public N_Button {
     // A square one is a drop of colour, the others are little pictures.
     const int radius = w() == h() ? w() / 2 : N_Relief::radius(RELIEF_RADIUS_KEY);
     n_rectf(x(), y(), w(), h(), behind);
-    if (lit || Ntk::belowmouse() == this)
-      N_Theme::fill_rounded(x(), y(), w(), h(), radius,
-                            N_Relief::rgb(lit ? RELIEF_ACCENT : RELIEF_TEXT_MUTED));
-    N_Theme::fill_rounded(x() + 2, y() + 2, w() - 4, h() - 4, std::max(radius - 2, 0), behind);
     const int px = x() + kFrame + 1, py = y() + kFrame + 1;
     const int pw = w() - 2 * kFrame - 2, ph = h() - 2 * kFrame - 2;
     paint_(px, py, pw, ph);
     round_off(px, py, pw, ph, std::max(radius - kFrame - 1, 0), behind);
+    // Last: what was painted over the corners would cut it.
+    constexpr int kRing = 2;
+    if (lit || Ntk::belowmouse() == this)
+      N_Theme::line_rounded(x(), y(), w(), h(), radius, N_Relief::rgb(lit ? RELIEF_ACCENT : RELIEF_TEXT_MUTED),
+                            kRing);
   }
   int handle(int event) override {
     if (event == NTK_ENTER || event == NTK_LEAVE) redraw();

@@ -10,7 +10,9 @@
 #include <functional>
 #include <string>
 
+#include "batteries.hpp"
 #include "brightness.hpp"
+#include "camera.hpp"
 #include "device_lists.hpp"
 #include "settings_client.hpp"
 
@@ -21,12 +23,15 @@ class Menu;
 // Where the panel's values come from, for the panel and the bar's icons.
 struct Sources {
   explicit Sources(const std::function<void()> &changed)
-      : network(changed), bluetooth(changed), sound(changed), settings(changed) {}
+      : network(changed), bluetooth(changed), sound(changed), batteries(changed), camera(changed),
+        settings(changed) {}
 
   Network network;
   Bluetooth bluetooth;
   Sound sound;
   Brightness brightness;
+  Batteries batteries;
+  Camera camera;
   SettingsClient settings;
 };
 
@@ -56,6 +61,7 @@ class QuickPanel : public N_Popover {
   void show_page(Page page);
   int add_title(const std::string &text);  // with the way back; returns what is below
   int add_sliders(int y);  // returns what is below
+  int add_batteries(int y);
   void fit(int height);    // as high as that, if there is room
   void add_footer();
   void slide();

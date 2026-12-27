@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "objects.hpp"
 
+#include <cmath>
 #include <limits>
 #include <NTK/Ntk.H>
 
@@ -55,6 +56,12 @@ Value read_value(DBusMessageIter *it) {
     case DBUS_TYPE_INT32: return whole<dbus_int32_t>(it);
     case DBUS_TYPE_UINT32: return whole<dbus_uint32_t>(it);
     case DBUS_TYPE_INT64: return whole<dbus_int64_t>(it);
+    case DBUS_TYPE_DOUBLE: {
+      constexpr double kMost = 1e15;  // all whole numbers up to it are exact
+      const double number = read_basic<double>(it, DBUS_TYPE_DOUBLE).value_or(0);
+      if (!(std::abs(number) < kMost)) return {};  // nor NaN
+      return static_cast<std::int64_t>(std::llround(number));
+    }
     case DBUS_TYPE_STRING:
     case DBUS_TYPE_OBJECT_PATH: return read_string(it);
     case DBUS_TYPE_ARRAY: {

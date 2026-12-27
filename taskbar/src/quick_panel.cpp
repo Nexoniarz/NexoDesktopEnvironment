@@ -276,7 +276,8 @@ void QuickPanel::fill_main() {
     add(kDoNotDisturb, _("Do not disturb"),
         {"notifications-disabled-symbolic", "notification-disabled-symbolic"}, Hue::Rose);
   }
-  const int below = add_sliders(kTop + (count + 1) / 2 * (kToggleHeight + kGap) + kGap);
+  int below = add_sliders(kTop + (count + 1) / 2 * (kToggleHeight + kGap) + kGap);
+  below = add_batteries(below);
   fit(below + kKey + kEdge);
   add_footer();
 }
@@ -312,11 +313,41 @@ int QuickPanel::add_sliders(int y) {
     add(sound.muted ? _("Sound (muted)") : _("Sound"), find_icon(sound_icon(sound), kIcon), sound.percent,
         [this] { sources_.sound.set_muted(!sources_.sound.state().muted); },
         [this](int percent) { sources_.sound.set_percent(percent); });
+  if (const Sound::Microphone mic = sound.microphone; mic.available)
+    add(mic.muted ? _("Microphone (muted)") : _("Microphone"),
+        first_icon({mic.muted ? "microphone-disabled-symbolic" : "audio-input-microphone-symbolic",
+                    mic.muted ? "microphone-sensitivity-muted-symbolic" : "microphone-sensitivity-high-symbolic",
+                    "audio-input-microphone-symbolic"}, kIcon,
+                   mic.muted || mic.users.empty() ? 0 : N_Relief::color(RELIEF_DANGER)),
+        mic.percent,
+        [this] { sources_.sound.set_microphone_muted(!sources_.sound.state().microphone.muted); },
+        [this](int percent) { sources_.sound.set_microphone_percent(percent); });
   if (sources_.brightness.available())
     add(_("Brightness"), first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
         sources_.brightness.percent(), nullptr,
         [this](int percent) { sources_.brightness.set_percent(percent); });
   return y;
+}
+
+int QuickPanel::add_batteries(int y) {
+  constexpr int kLine = 32, kNumber = 110, kMost = 5;
+  int count = 0;
+  for (const Battery &battery : sources_.batteries.all()) {
+    if (++count > kMost) break;
+    auto *icon = new N_Box(kEdge, y, kKey, kLine);
+    for (const char *name : battery_icons(battery))
+      if (!icon->image()) icon->image(first_icon({name}, kIcon));
+    auto *name = new N_Box(kEdge + kKey + kGap, y, kInner - kKey - kGap - kNumber, kLine);
+    name->copy_label(battery_name(battery).c_str());
+    name->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    auto *percent = new N_Box(kWidth - kEdge - kNumber, y, kNumber, kLine);
+    percent->copy_label(battery_text(battery).c_str());
+    percent->align(NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE);
+    name->labelcolor(N_Relief::color(RELIEF_TEXT));
+    percent->labelcolor(N_Relief::color(battery.low ? RELIEF_DANGER : RELIEF_TEXT_SECONDARY));
+    y += kLine;
+  }
+  return count ? y + kGap : y;
 }
 
 void QuickPanel::add_footer() {

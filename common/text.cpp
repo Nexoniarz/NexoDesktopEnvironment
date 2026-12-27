@@ -46,4 +46,11 @@ std::string format(const char *text, int number) {
   return length < 0 ? std::string() : std::string(out.data());
 }
 
+std::string format(const char *text, const std::string &word) {
+  // By hand: a translation with another placeholder must not read what isn't there.
+  std::string out = text;
+  if (const std::size_t at = out.find("%s"); at != std::string::npos) out.replace(at, 2, word);
+  return out;
+}
+
 }  // namespace nde

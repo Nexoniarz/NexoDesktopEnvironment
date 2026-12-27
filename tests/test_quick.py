@@ -4,10 +4,11 @@
 
 import shutil
 import subprocess
+import time
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
-from jeepney import new_method_return
+from jeepney import DBusAddress, new_method_return, new_signal
 from system_services import ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
@@ -341,3 +342,86 @@ def test_player_keys(desk):
     desk.type_key("XF86_AudioPlay")
     wait_for(lambda: playing.called("PlayPause"), "a pause")
     assert not quiet.called("Next") and not quiet.called("PlayPause")
+
+
+class UPower(Service):
+    PATH = "/org/freedesktop/UPower"
+
+    def __init__(self, address, devices):
+        self.devices = devices  # name: properties
+        super().__init__(address, "org.freedesktop.UPower", {})
+
+    def path(self, name):
+        return f"{self.PATH}/devices/{name}"
+
+    def answer(self, message, name, path):
+        if name == "EnumerateDevices":
+            return new_method_return(message, "ao", ([self.path(d) for d in self.devices],))
+        if name == "GetAll":
+            return new_method_return(message, "a{sv}", (self.devices[path.rsplit("/", 1)[1]],))
+        return new_method_return(message)
+
+
+def mouse(percent, **more):
+    return {"Type": ("u", 5), "Model": ("s", "Test Mouse"), "Percentage": ("d", percent),
+            "State": ("u", 2), "IsPresent": ("b", True), "PowerSupply": ("b", False), **more}
+
+
+def test_battery_of_the_mouse(desk):
+    desk.start_taskbar()
+    desk.settled_pixels(SCREEN[0] - 190, TOP + 4, 40, 40)
+    before = desk.pixels(SCREEN[0] - 190, TOP + 4, 40, 40)
+    power = service(desk, UPower, {"line": {"Type": ("u", 1)}, "mouse": mouse(82.4),
+                                   "broken": {"Type": ("s", "x"), "Percentage": ("d", float("nan"))}})
+    wait_for(lambda: desk.pixels(SCREEN[0] - 190, TOP + 4, 40, 40) != before, "its percentage on the bar")
+    open_panel(desk)
+    line = BOTTOM - 16 - 40 - 8 - 16  # above the footer
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    assert len(desk.pixels(LEFT + 70, line - 10, 80, 20)) > 1, "its name in the panel"
+    height = top(desk)
+    power.bus.send(new_signal(DBusAddress(UPower.PATH, interface="org.freedesktop.UPower"), "DeviceRemoved",
+                              "o", (power.path("mouse"),)))
+    wait_for(lambda: top(desk) == height + 40, "one line less when it is gone")
+
+
+def test_microphone_in_use(sound):
+    """A red sign while a program listens; muting works from the panel."""
+    pactl(sound, "load-module", "module-null-source", "source_name=mic")
+    pactl(sound, "set-default-source", "mic")
+    sound.start_taskbar()
+
+    def reddish():
+        return any(int(c[:2], 16) > 170 and int(c[2:4], 16) < 90 and int(c[4:], 16) < 110
+                   for c in sound.pixels(SCREEN[0] - 220, TOP + 4, 110, 40))
+    time.sleep(0.5)
+    assert not reddish(), "nobody listens yet"
+    recorder = sound.start(["parec", "--device=mic", "/dev/null"])
+    wait_for(reddish, "the sign")
+    recorder.terminate()
+    recorder.wait(TIMEOUT)
+    wait_for(lambda: not reddish(), "no sign any more")
+    open_panel(sound)
+    line = top(sound) + 116 + GAP + 20 + 48
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    sound.click(LEFT + 16 + 20, line)
+    wait_for(lambda: "yes" in pactl(sound, "get-source-mute", "mic"), "silence")
+
+
+def test_camera_in_use(tmp_path):
+    folder = tmp_path / "devices"
+    folder.mkdir()
+    (folder / "video0").touch()
+    d = Desktop(tmp_path, env={"XDG_DATA_DIRS": str(tmp_path / "none"), "NDE_CAMERA_DIR": str(folder),
+                               "NTK_RELIEF_THEME": "dark"})
+    try:
+        d.start_taskbar()
+
+        def look():
+            return d.pixels(SCREEN[0] - 200, TOP + 4, 90, 40)
+        d.settled_pixels(SCREEN[0] - 200, TOP + 4, 90, 40)
+        before = look()
+        with open(folder / "video0", encoding="ascii"):
+            wait_for(lambda: look() != before, "the sign")
+        wait_for(lambda: look() == before, "no sign any more")
+    finally:
+        d.close()

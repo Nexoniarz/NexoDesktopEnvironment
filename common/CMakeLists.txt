@@ -26,7 +26,8 @@ target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
-add_library(nde_devices STATIC network.cpp bluetooth.cpp sound.cpp device_lists.cpp)
+add_library(nde_devices STATIC network.cpp bluetooth.cpp sound.cpp device_lists.cpp
+  batteries.cpp camera.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)

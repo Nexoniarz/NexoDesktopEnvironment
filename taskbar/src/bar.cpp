@@ -106,8 +106,32 @@ class StatusButton : public N_Button {
     std::string tip = _("Quick settings");
     if (const Sources *s = sources_()) {
       const auto add = [this](const std::string &name) {
-        if (N_Image *icon = find_icon(name, kStatusIcon)) icons_.push_back(icon);
+        if (N_Image *icon = find_icon(name, kStatusIcon)) icons_.push_back({icon, {}});
       };
+      const auto add_first = [this](const std::vector<const char *> &names, unsigned colour, std::string text) {
+        for (const char *name : names)
+          if (N_Image *icon = first_icon({name}, kStatusIcon, colour)) {
+            icons_.push_back({icon, std::move(text)});
+            return;
+          }
+      };
+      constexpr std::size_t kMostBatteries = 2;  // all of them are in the panel
+      const std::vector<Battery> batteries = s->batteries.all();
+      for (std::size_t i = 0; i < batteries.size(); ++i) {
+        const Battery &b = batteries[i];
+        if (i < kMostBatteries)
+          add_first(battery_icons(b), b.low ? N_Relief::color(RELIEF_DANGER) : 0, std::to_string(b.percent) + "%");
+        tip += "\n" + battery_name(b) + ": " + battery_text(b);
+      }
+      if (const auto &users = s->camera.users(); !users.empty()) {
+        add_first({"camera-web-symbolic", "camera-video-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
+        tip += "\n" + format(_("Uses the camera: %s"), names(users));
+      }
+      if (const Sound::Microphone mic = s->sound.state().microphone; !mic.users.empty()) {
+        if (mic.muted) add_first({"microphone-disabled-symbolic", "microphone-sensitivity-muted-symbolic"}, 0, {});
+        else add_first({"audio-input-microphone-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
+        tip += "\n" + format(_("Uses the microphone: %s"), names(mic.users));
+      }
       if (s->network.available()) {
         add(network_icon(s->network));
         tip += "\n" + network_text(s->network);
@@ -119,13 +143,14 @@ class StatusButton : public N_Button {
       }
     }
     if (icons_.empty())
-      if (N_Image *icon = find_icon("emblem-system-symbolic", kStatusIcon)) icons_.push_back(icon);
+      if (N_Image *icon = find_icon("emblem-system-symbolic", kStatusIcon)) icons_.push_back({icon, {}});
     copy_tooltip(tip.c_str());
   }
 
   int wanted_width() const {
-    const auto count = std::max(static_cast<int>(icons_.size()), 1);
-    return count * (kStatusIcon + kSpace) + kSpace;
+    int width = kSpace;
+    for (const Sign &sign : icons_) width += kStatusIcon + kSpace + text_width(sign.text);
+    return std::max(width, kStatusIcon + 2 * kSpace);
   }
 
   int handle(int event) override {
@@ -142,16 +167,39 @@ class StatusButton : public N_Button {
   void draw() override {
     N_Button::draw();
     int at = x() + kSpace;
-    for (N_Image *icon : icons_) {
-      icon->draw(at, y() + (h() - icon->h()) / 2 + (value() ? 1 : 0));
-      at += kStatusIcon + kSpace;
+    const int sink = value() ? 1 : 0;
+    for (const Sign &sign : icons_) {
+      sign.icon->draw(at, y() + (h() - sign.icon->h()) / 2 + sink);
+      at += kStatusIcon;
+      if (const int width = text_width(sign.text); width > 0) {
+        n_color(N_Relief::color(RELIEF_TEXT));
+        n_draw(sign.text.c_str(), at + kTextGap, y() + sink, width, h(), NTK_ALIGN_LEFT, nullptr, 0);
+        at += width;
+      }
+      at += kSpace;
     }
   }
 
  private:
-  static constexpr int kStatusIcon = 18, kSpace = 8;
+  static constexpr int kStatusIcon = 18, kSpace = 8, kTextGap = 4;
+  struct Sign {
+    N_Image *icon;     // kept by find_icon()
+    std::string text;  // beside it
+  };
+
+  static int text_width(const std::string &text) {
+    if (text.empty()) return 0;
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
+    return kTextGap + static_cast<int>(std::ceil(n_width(text.c_str())));
+  }
+  static std::string names(const std::vector<std::string> &users) {
+    std::string out;
+    for (const std::string &user : users) out += (out.empty() ? "" : ", ") + printable(user);
+    return out;
+  }
+
   std::function<Sources *()> sources_;
-  std::vector<N_Image *> icons_;  // kept by find_icon()
+  std::vector<Sign> icons_;
 };
 
 // One program: pinned, running, or both.
