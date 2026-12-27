@@ -213,17 +213,26 @@ class Desktop:
         data = self.root.get_image(x, y, w, h, X.ZPixmap, 0xFFFFFFFF).data
         return {data[i:i + 3][::-1].hex() for i in range(0, len(data), 4)}
 
+    @staticmethod
+    def stop(process):
+        """Waits for the end; what hangs is killed, so nothing outlives a failed test."""
+        try:
+            return process.wait(TIMEOUT)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            return process.wait()
+
     def close(self):
         self.bus.close()
         code = None
         if self.program and self.program.poll() is None:
             self.program.send_signal(signal.SIGTERM)
-            code = self.program.wait(TIMEOUT)
+            code = self.stop(self.program)
         self.dpy.close()
         for process in reversed(self.processes):
             if process.poll() is None:
                 process.terminate()
-                process.wait(TIMEOUT)
+                self.stop(process)
         self.log.close()
         text = self.output()
         assert code in (0, None), f"the program ended with {code}:\n{text}"
