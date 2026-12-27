@@ -6,8 +6,10 @@ One window with a page for each of these:
 
 | Page            | What it changes                                                      |
 |-----------------|----------------------------------------------------------------------|
-| `appearance`    | Theme, accent colour, how round the corners are, floating taskbar    |
+| `appearance`    | Theme, accent colour, how round the corners are                      |
 | `background`    | Picture and how it fits, or pattern and colour; files on the desktop |
+| `taskbar`       | Edge of the screen, hiding, small, floating                          |
+| `weather`       | The place for the weather on the taskbar, down to hamlets; °C or °F  |
 | `windows`       | NexoWM: what gets the keyboard, workspaces, snapping                 |
 | `displays`      | Where the monitors stand, resolution, refresh rate, rotation         |
 | `mouse`         | Speed, acceleration, direction of the wheel, buttons; touchpads      |
@@ -15,12 +17,12 @@ One window with a page for each of these:
 | `devices`       | Batteries (UPower), and who uses the microphone and the camera       |
 | `default-apps`  | The programs for links and types of files, and the terminal             |
 | `startup`       | What starts with the desktop (`autostart`)                           |
-| `network`       | Wi-Fi: on and off, networks and their passwords (NetworkManager)     |
-| `bluetooth`     | Bluetooth: on and off, paired devices (BlueZ)                        |
-| `sound`         | Volume and microphone (PulseAudio or PipeWire)                       |
+| `network`       | Wi-Fi and its networks, cables, addresses and speed (NetworkManager) |
+| `bluetooth`     | On and off, devices: finding, pairing, connecting, forgetting (BlueZ) |
+| `sound`         | Outputs, microphones, volume of each program (PulseAudio, PipeWire)  |
 | `night-light`   | Warmer colours, and how warm                                         |
 | `notifications` | Do not disturb                                                       |
-| `about`         | Version and X server                                                 |
+| `about`         | The computer and its software, to copy too; credits, license         |
 
 `nexo-settings --page=NAME` opens one of them.
 
@@ -28,12 +30,19 @@ The program keeps nothing itself. It talks to nexo-settingsd and to the system's
 quick settings panel does, so a change in one shows in the other at once. Only what belongs to
 others goes to their files: `nexowm.conf`, `mimeapps.list` and the `autostart` folder.
 
+The page `weather` asks the internet only when somebody searches there: Photon (OpenStreetMap) gets
+what was typed.
+
+`about` finds the graphics cards through Vulkan if it was there when this was built. The program
+starts itself once more for that, as a broken driver should not take the window with it.
+
 New settings for the displays go back by themselves after 15 seconds, unless somebody says that they
 are fine.
 
 ## Not there yet
 
-- Networks that need a user name (WPA Enterprise) and pairing new Bluetooth devices.
+- Networks that need a user name (WPA Enterprise), hidden ones, fixed addresses, VPN.
+- Profiles of sound cards, such as HDMI or surround.
 - Power, locking the screen, colour profiles, date and time, printers, shortcuts, a scale for each monitor.
 
 ## Building

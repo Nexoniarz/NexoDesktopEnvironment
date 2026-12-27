@@ -35,6 +35,8 @@ const std::vector<PageInfo> &pages() {
       {Page::Appearance, Personal, "appearance", {"preferences-desktop-appearance-symbolic", "preferences-desktop-theme-symbolic",
                                                   "preferences-color-symbolic", "applications-graphics-symbolic"}},
       {Page::Background, Personal, "background", {"preferences-desktop-wallpaper-symbolic", "image-x-generic-symbolic"}},
+      {Page::Taskbar, Personal, "taskbar", {"desktop-panel-symbolic", "user-desktop-symbolic", "view-continuous-symbolic"}},
+      {Page::Weather, Personal, "weather", {"weather-few-clouds-symbolic", "weather-clear-symbolic"}},
       {Page::Windows, Personal, "windows", {"focus-windows-symbolic", "preferences-system-windows-symbolic",
                                             "window-restore-symbolic", "view-grid-symbolic"}},
       {Page::Notifications, Personal, "notifications",
@@ -67,6 +69,8 @@ std::string page_label(Page page) {
   switch (page) {
     case Page::Appearance: return _("Appearance");
     case Page::Background: return _("Background");
+    case Page::Taskbar: return _("Taskbar");
+    case Page::Weather: return _("Weather");
     case Page::Windows: return _("Windows");
     case Page::Notifications: return _("Notifications");
     case Page::Displays: return _("Displays");
@@ -91,16 +95,18 @@ Page page_by_name(std::string_view name) {
   return it == pages().end() ? pages().front().page : it->page;
 }
 
-SettingsWindow::SettingsWindow(Page page)
+SettingsWindow::SettingsWindow(Page page, std::string program)
     : N_Double_Window(kWidth, kHeight),
       page_(page),
       network_([this] { refresh(); }),
       bluetooth_([this] { refresh(); }),
+      pairing_([this] { refresh(); }),
       sound_([this] { refresh(); }),
       batteries_([this] { if (page_ == Page::Devices) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
-      networks_(network_, [this] { fill(); }, nullptr) {
+      networks_(network_, [this] { fill(); }, nullptr),
+      program_(std::move(program)) {
   copy_label(_("Settings"));
   xclass("nexo-settings");
   places_ = new Places(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
@@ -168,6 +174,10 @@ void SettingsWindow::refresh() {
 void SettingsWindow::on_fill(void *self) { static_cast<SettingsWindow *>(self)->fill(); }
 
 void SettingsWindow::show_page(Page page) {
+  if (page_ == Page::Bluetooth && page != page_) {
+    bluetooth_.search(false);
+    pairing_.cancel();
+  }
   page_ = page;
   networks_.stop_asking();
   scanned_ = false;
@@ -204,6 +214,8 @@ void SettingsWindow::fill() {
     case Page::NightLight: fill_night_light(); break;
     case Page::Notifications: fill_notifications(); break;
     case Page::About: fill_about(); break;
+    case Page::Taskbar: fill_taskbar(); break;
+    case Page::Weather: fill_weather(); break;
     case Page::Windows: fill_windows(); break;
     case Page::DefaultApps: fill_default_apps(); break;
     case Page::Startup: fill_startup(); break;

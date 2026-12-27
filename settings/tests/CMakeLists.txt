@@ -10,5 +10,5 @@ set(NEXO_SETTINGSD "${NDE_DIR}/build/default/settings/nexo-settingsd"
 add_test(NAME settings-program
   COMMAND ${Python3_EXECUTABLE} -m pytest -q -n 4 -p no:cacheprovider
     ${CMAKE_CURRENT_SOURCE_DIR}/test_settings.py)
-set_tests_properties(settings-program PROPERTIES TIMEOUT 120 ENVIRONMENT
+set_tests_properties(settings-program PROPERTIES TIMEOUT 180 ENVIRONMENT
   "NEXO_SETTINGS=$<TARGET_FILE:nexo-settings>;NDE_TESTS=${NDE_DIR}/tests;NEXO_SETTINGSD=${NEXO_SETTINGSD};NEXOWM=${NEXOWM};PYTHONDONTWRITEBYTECODE=1")

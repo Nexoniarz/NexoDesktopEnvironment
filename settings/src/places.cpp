@@ -19,7 +19,7 @@ namespace nexo {
 
 namespace {
 
-constexpr int kPad = 8, kRow = 36, kHeading = 26, kIcon = 18;
+constexpr int kPad = 8, kRow = 35, kHeading = 26, kIcon = 18;
 
 }  // namespace
 
@@ -85,6 +85,7 @@ void Places::add_place(const std::string &name, const std::vector<std::string> &
   line->on([this, place] { go(place); });
   list_->add(line);
   places_.push_back(line);
+  fit_lines();
 }
 
 void Places::add_heading(const std::string &text) {
@@ -97,6 +98,7 @@ void Places::add_heading(const std::string &text) {
   headings_.push_back(box);
   list_->add(box);
   below_ += kHeading;
+  fit_lines();
 }
 
 void Places::choose(int place) {
@@ -107,6 +109,20 @@ void Places::choose(int place) {
   const int above = list_->y() - line.y(), under = line.y() + line.h() - list_->y() - list_->h();
   if (above > 0) list_->scroll_to(0, list_->yposition() - above);
   else if (under > 0) list_->scroll_to(0, list_->yposition() + under);
+}
+
+// The lines end before the scrollbar, if there is one.
+void Places::fit_lines() {
+  constexpr int kSpace = 4;
+  const bool scrolls = below_ > list_->h();
+  const int size = list_->scrollbar_size() ? list_->scrollbar_size() : Ntk::scrollbar_size();
+  const int width = list_->w() - (scrolls ? size + kSpace : 0);
+  for (Place *line : places_) line->size(width, line->h());
+}
+
+void Places::resize(int x, int y, int w, int h) {
+  N_Group::resize(x, y, w, h);
+  fit_lines();
 }
 
 void Places::go(int place) {

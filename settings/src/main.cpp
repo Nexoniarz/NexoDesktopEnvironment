@@ -10,6 +10,7 @@
 
 #include "i18n.hpp"
 #include "quit_signals.hpp"
+#include "system_info.hpp"
 #include "window.hpp"
 
 namespace {
@@ -42,14 +43,16 @@ int main(int argc, char **argv) {
     if (arg == "--help") {
       std::fputs(_("Usage: nexo-settings [OPTION]\n"
                    "The settings of the Nexo Desktop Environment.\n\n"
-                   "  --page=PAGE  open a page: appearance, background, windows, notifications,\n"
-                   "               displays, night-light, sound, mouse, keyboard, devices,\n"
+                   "  --page=PAGE  open a page: appearance, background, taskbar, weather, windows,\n"
+                   "               notifications, displays, night-light, sound, mouse, keyboard, devices,\n"
                    "               network, bluetooth, default-apps, startup or about\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),
                  stdout);
       return 0;
     }
+    // Not in the help: this program asks itself, see system_info.hpp.
+    if (arg == "--graphics-cards") return nde::print_graphics_cards();
     if (!arg.starts_with(kPage)) {
       std::fprintf(stderr, _("nexo-settings: unknown option \"%s\"\n"), argv[i]);
       return kUsageError;
@@ -57,13 +60,14 @@ int main(int argc, char **argv) {
     page = arg.substr(kPage.size());
   }
 
+  Ntk::lock();  // other threads (sound, downloads) will wake us
   n_register_images();
   n_open_display();
   if (!nde::on_quit_signals(quit)) {
     std::fputs("nexo-settings: cannot set up signals\n", stderr);
     return 1;
   }
-  nexo::SettingsWindow window(nexo::page_by_name(page));
+  nexo::SettingsWindow window(nexo::page_by_name(page), argv[0]);
   window.show();
   return Ntk::run();
 }

@@ -268,15 +268,6 @@ void SettingsWindow::fill_keyboard() {
   y_ += kKey + kGap;
 }
 
-void SettingsWindow::add_microphone() {
-  const nde::Sound::Microphone mic = sound_.state().microphone;
-  add_heading(_("Microphone"));
-  if (!mic.available) return add_text(_("There is no microphone."));
-  add_slider(_("Loudness"), {0, 100, 1}, mic.percent, [](int percent) { return std::to_string(percent) + "%"; },
-             [this](int percent) { sound_.set_microphone_percent(percent); });
-  add_switch(_("Mute the microphone"), mic.muted, [this](bool on) { sound_.set_microphone_muted(on); });
-}
-
 void SettingsWindow::fill_devices() {
   add_title(_("Devices"));
   add_heading(_("Batteries"));

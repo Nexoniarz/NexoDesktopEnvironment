@@ -26,12 +26,14 @@ class Places : public N_Group {
   void add_heading(const std::string &text);
   void choose(int place);
   int handle(int event) override;
+  void resize(int x, int y, int w, int h) override;
 
  protected:
   void draw() override;
 
  private:
   void go(int place);
+  void fit_lines();
 
   std::function<void(int)> chosen_;
   N_Scroll *list_;

@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """The settings program, with the fake services from the tests of NDE."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -14,8 +15,9 @@ from Xlib import X
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for  # noqa: E402
-from system_services import (ADAPTER, NM, NM_PATH, PSK, BlueZ, NetworkManager,  # noqa: E402
+from system_services import (ADAPTER, CABLE, DEVICE, NM, NM_PATH, PSK, BlueZ, NetworkManager,  # noqa: E402
                              UPower, mouse)
+from web_server import Server  # noqa: E402
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
 LIST = TOP + 34 + 48  # the lists, below a line of text and a switch
@@ -25,6 +27,7 @@ LIST = TOP + 34 + 48  # the lists, below a line of text and a switch
 def desk(tmp_path):
     d = Desktop(tmp_path, env={"XDG_DATA_HOME": str(tmp_path / "data"),
                                "XDG_DATA_DIRS": str(tmp_path / "none"),
+                               "VK_DRIVER_FILES": "/nonexistent",  # not the real cards
                                "NTK_RELIEF_THEME": "dark"})
     d.services = []
     yield d
@@ -141,12 +144,67 @@ def test_bluetooth(desk):
     wait_for(lambda: bluez.called("Connect") == [(ADAPTER + "/dev_1", ())], "the headset")
 
 
+@pytest.mark.parametrize("same", [True, False])
+def test_pairing(desk, same):
+    """Only when the user says that both show the same code."""
+    bluez, device = service(desk, BlueZ), ADAPTER + "/dev_2"
+    bluez.objects[ADAPTER]["org.bluez.Adapter1"]["Powered"] = ("b", True)
+    open_page(desk, "bluetooth")
+    new = TOP + 48 + 80 + 26
+    click(desk, LEFT + 40, new + 80 + 18)
+    wait_for(lambda: bluez.called("StartDiscovery"), "a search")
+    rest(desk)
+    click(desk, LEFT + 150, new + 30)
+    wait_for(lambda: bluez.called("Pair") == [(device, ())], "pairing")
+    rest(desk)
+    assert bluez.objects[device][DEVICE]["Paired"][1] is False, "not without an answer"
+    click(desk, LEFT + (40 if same else 170 + 12 + 40), new + 34 + 18)
+    if same:
+        wait_for(lambda: bluez.called("Connect") == [(device, ())], "paired and connected")
+        assert bluez.objects[device][DEVICE]["Trusted"] == ("b", True)
+    else:
+        wait_for(lambda: bluez.called("CancelPairing") == [(device, ())], "cancelled")
+        assert not bluez.called("Connect")
+    wait_for(lambda: bluez.called("UnregisterAgent"), "nobody else can pair")
+    desk.program.terminate()
+    assert desk.program.wait(TIMEOUT) == 0
+
+
+def test_forgetting_a_device(desk):
+    bluez = service(desk, BlueZ)
+    open_page(desk, "bluetooth")
+    click(desk, LEFT + room(desk) - 6 - 16 - 20, TOP + 48 + 32)
+    wait_for(lambda: bluez.called("RemoveDevice") == [(ADAPTER, (ADAPTER + "/dev_1",))], "forgotten")
+
+
+def test_cable(desk):
+    nm = service(desk, NetworkManager, points=(), saved=(), cable=True)
+    open_page(desk, "network")
+    x, y = corner(desk)
+    switch = LIST + 68 + 26 + 18
+
+    def addresses():
+        return desk.pixels(x + LEFT + room(desk) // 2, y + switch + 30 + 6, room(desk) // 2, 34)
+    before = addresses()
+    nm.change(NM_PATH + "/IP4Config/1", f"{NM}.IP4Config",
+              AddressData=("aa{sv}", [{"address": ("s", "198.51.100.77"), "prefix": ("u", 8)}]))
+    wait_for(lambda: addresses() != before, "the new address")
+    rest(desk)
+    click(desk, LEFT + 20, switch)
+    wait_for(lambda: nm.called("Disconnect") == [(CABLE, ())], "disconnected")
+    nm.change(CABLE, f"{NM}.Device", State=("u", 30))
+    rest(desk)
+    click(desk, LEFT + 20, switch)
+    wait_for(lambda: nm.called("ActivateConnection") == [(NM_PATH, ("/", CABLE, "/"))], "connected")
+
+
 def test_sound(desk):
     program, pactl = shutil.which("pulseaudio"), shutil.which("pactl")
     if not program or not pactl:
         pytest.skip("pulseaudio is needed to test the sound")
     desk.start([program, "-n", "--daemonize=no", "--exit-idle-time=-1", "--use-pid-file=no",
                 "--disable-shm=yes", "--load=module-null-sink sink_name=test",
+                "--load=module-null-sink sink_name=other",
                 "--load=module-native-protocol-unix auth-anonymous=1 "
                 f"socket={desk.tmp_path}/pulse-socket"])
     wait_for((desk.tmp_path / "pulse-socket").exists, "the sound server")
@@ -156,11 +214,114 @@ def test_sound(desk):
                               capture_output=True, timeout=TIMEOUT).stdout
 
     open_page(desk, "sound")
-    click(desk, LEFT + 60, TOP + 26 + 14)
+    volume = TOP + 48 + 26
+    click(desk, LEFT + 60, volume + 14)
     wait_for(lambda: int(ask("get-sink-volume").split("%")[0].split()[-1]) < 25, "quieter")
     rest(desk)
-    click(desk, LEFT + 20, TOP + 26 + 40 + 18)
+    click(desk, LEFT + 20, volume + 40 + 18)
     wait_for(lambda: "yes" in ask("get-sink-mute"), "silence")
+
+    desk.start([shutil.which("pacat"), "--client-name=Player", "/dev/zero"])
+
+    def program(what):
+        found = subprocess.run([pactl, "list", "sink-inputs"], env=desk.env, check=True, text=True,
+                               capture_output=True, timeout=TIMEOUT).stdout
+        return next((line for line in found.splitlines() if line.strip().startswith(what)), "")
+    wait_for(lambda: "100%" in program("Volume:"), "the player")
+    rest(desk)
+    player = volume + 40 + 48 + 26 + 34 + 26  # its name, below the microphone
+    click(desk, LEFT + 60, player + 26 + 14)
+    wait_for(lambda: program("Volume:") and "100%" not in program("Volume:"), "only the player quieter")
+    rest(desk)
+    click(desk, LEFT + room(desk) - 20, player + 11)
+    wait_for(lambda: "yes" in program("Mute:"), "only the player silent")
+    rest(desk)
+    pick(desk, TOP + 18, 1)
+    wait_for(lambda: subprocess.run([pactl, "get-default-sink"], env=desk.env, check=True, text=True, timeout=TIMEOUT,
+                                    capture_output=True).stdout.strip() == "other", "the other output")
+
+
+def test_taskbar(desk):
+    desk.start_settings()
+    open_page(desk, "taskbar")
+    width = min((room(desk) - 36) // 4, 140)
+    click(desk, LEFT + 2 * (width + 12) + 40, TOP + 26 + 30)
+    wait_for(lambda: desk.setting("TaskbarEdge") == "left", "the third edge")
+    hiding = TOP + 26 + width * 5 // 8 + 22 + 24 + 26 + 18
+    rest(desk)
+    click(desk, LEFT + room(desk) // 2, hiding)
+    wait_for(lambda: desk.setting("TaskbarHiding") == "smart", "the second way to hide")
+    rest(desk)
+    click(desk, LEFT + 20, hiding + 48 + 56)
+    wait_for(lambda: desk.setting("TaskbarSmall") is True, "a small one")
+    rest(desk)
+    click(desk, LEFT + 20, hiding + 48 + 56 + 48)
+    wait_for(lambda: desk.setting("TaskbarFloats") is False, "at the edge")
+
+
+def feature(name, latitude):
+    return {"geometry": {"type": "Point", "coordinates": [20.5, latitude]},
+            "properties": {"name": name, "county": "A county", "state": "A state", "countrycode": "PL"}}
+
+
+def test_weather(desk):
+    """Nothing is asked before the user searches; coordinates need no search at all."""
+    server = Server()
+    try:
+        desk.env["NDE_PLACES_SERVER"] = server.url
+        server.answer = json.dumps({"features": [feature("Small", 50.25), feature("Hamlet", 51.75)]}).encode()
+        desk.start_settings()
+        open_page(desk, "weather")
+        field = TOP + 56 + 26 + 18
+        assert not server.asked
+        click(desk, LEFT + 60, field)
+        desk.type("hamlet")
+        desk.type_key("Return")
+        wait_for(lambda: len(server.asked) == 1 and "q=hamlet" in server.asked[0], "one search")
+        rest(desk)
+        click(desk, LEFT + 60, field + 30 + 6 + 56 + 26)
+        wait_for(lambda: desk.setting("WeatherPlace").startswith("51.75;20.50;Hamlet;"), "the second one")
+        rest(desk)
+        field += 60  # below the key to have no weather
+        click(desk, LEFT + 60, field)
+        for key in "4 9 period 5 comma space 1 9 period 2 5".split():
+            desk.type_key(key)
+        desk.type_key("Return")
+        wait_for(lambda: desk.setting("WeatherPlace").startswith("49.50;19.25;"), "the coordinates")
+        rest(desk)
+        click(desk, LEFT + 40, TOP + 56 + 18)
+        wait_for(lambda: desk.setting("WeatherPlace") == "", "no weather")
+        assert len(server.asked) == 1
+    finally:
+        server.close()
+
+
+def clipboard(d):
+    window = d.root.create_window(0, 0, 1, 1, 0, X.CopyFromParent)
+    name, utf8 = d.dpy.intern_atom("CLIPBOARD"), d.dpy.intern_atom("UTF8_STRING")
+    window.convert_selection(name, utf8, name, X.CurrentTime)
+    d.dpy.sync()
+    text = wait_for(lambda: window.get_full_property(name, X.AnyPropertyType), "the clipboard").value
+    return text.decode()
+
+
+def test_about(desk):
+    """Everything about the computer can be copied, for a report."""
+    open_page(desk, "about")
+    tabs = 24 + 96 + 18
+    click(desk, LEFT + room(desk) - 80, tabs)
+    wait_for(lambda: desk.dpy.get_selection_owner(desk.dpy.intern_atom("CLIPBOARD")) != X.NONE, "it is copied")
+    text = clipboard(desk)
+    assert "Nexo Desktop Environment" in text and "NexoWM" in text
+    assert f"{os.uname().sysname} {os.uname().release}" in text
+    x, y = corner(desk)
+    seen = {desk.root.get_image(x + LEFT, y + tabs + 40, 400, 300, X.ZPixmap, 0xffffffff).data}
+    for tab in (1, 2):
+        rest(desk)
+        click(desk, LEFT + (2 * tab + 1) * (room(desk) - 182) // 6, tabs)
+        rest(desk)
+        seen.add(desk.root.get_image(x + LEFT, y + tabs + 40, 400, 300, X.ZPixmap, 0xffffffff).data)
+    assert len(seen) == 3, "the system, the credits and the license"
 
 
 def test_all_pages_without_any_service(desk):
@@ -168,12 +329,12 @@ def test_all_pages_without_any_service(desk):
     open_page(desk, "nonsense")  # the first page
     pictures = set()
     click(desk, 100, 12 + 8 + 26 + 18)  # the first page, and the keyboard to the list
-    for _ in range(15):
+    for _ in range(17):
         rest(desk)
         x, y = corner(desk)
         pictures.add(desk.root.get_image(x + LEFT, y + 30, 300, 32, X.ZPixmap, 0xffffffff).data)
         desk.type_key("Down")
-    assert len(pictures) == 15, "each page has its own title"
+    assert len(pictures) == 17, "each page has its own title"
     for width, height in ((700, 420), (SCREEN[0], SCREEN[1])):
         desk.window.configure(width=width, height=height)
         desk.dpy.sync()
@@ -209,8 +370,6 @@ def test_appearance(desk):
     wait_for(lambda: shared() == "oled violet round", "another accent")
     click(desk, LEFT + 40, accents + 44 + 24 + 26 + 18)
     wait_for(lambda: shared() == "oled violet square", "other corners")
-    click(desk, LEFT + 20, accents + 44 + 24 + 26 + 36 + 24 + 18)
-    wait_for(lambda: desk.setting("TaskbarFloats") is False, "the taskbar at the edge")
 
 
 def pick(d, y, downs):

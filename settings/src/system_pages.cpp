@@ -25,12 +25,6 @@ namespace {
 constexpr int kKey = 36, kGap = 12;
 constexpr const char *kGeneral = "general";
 
-std::string manager_name(const nde::X11 &x) {
-  constexpr std::uint32_t kWindowType = 33;  // XA_WINDOW
-  const auto check = x.values(x.root(), x.atom("_NET_SUPPORTING_WM_CHECK"), kWindowType, 1);
-  return check.empty() ? std::string() : x.text(check[0], x.atom("_NET_WM_NAME"));
-}
-
 void save_for_manager(const char *key, const std::string &value) {
   if (!nde::save_key(nde::config_file("nexowm.conf"), kGeneral, key, value)) {
     std::fprintf(stderr, "nexo-settings: cannot save nexowm.conf\n");
@@ -82,12 +76,19 @@ std::vector<std::string> names_of(const std::vector<const nde::App *> &apps) {
 
 }  // namespace
 
+std::string window_manager_name() {
+  const nde::X11 x;
+  if (!x.ok()) return {};
+  constexpr std::uint32_t kWindowType = 33;  // XA_WINDOW
+  const auto check = x.values(x.root(), x.atom("_NET_SUPPORTING_WM_CHECK"), kWindowType, 1);
+  return check.empty() ? std::string() : x.text(check[0], x.atom("_NET_WM_NAME"));
+}
+
 void SettingsWindow::load_apps() { apps_.load(nde::data_folders(), nde::AppContext::from_environment()); }
 
 void SettingsWindow::fill_windows() {
   add_title(_("Windows"));
-  const nde::X11 x;
-  if (!x.ok() || manager_name(x) != "NexoWM")
+  if (window_manager_name() != "NexoWM")
     return add_text(_("These settings are for NexoWM, but another window manager runs."), 2);
   add_heading(_("The keyboard goes to"));
   auto *focus = new N_Segmented(left(), y_, room(), kKey);

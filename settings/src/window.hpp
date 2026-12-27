@@ -9,8 +9,10 @@
 #include <NTK/N_Double_Window.H>
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "apps.hpp"
@@ -18,25 +20,34 @@
 #include "camera.hpp"
 #include "device_lists.hpp"
 #include "displays.hpp"
+#include "download.hpp"
+#include "pairing.hpp"
 #include "settings_client.hpp"
+#include "system_info.hpp"
 #include "wallpaper.hpp"
+#include "weather.hpp"
 
 class N_Button;
+class N_Input;
 class N_Scroll;
 
 namespace nexo {
 
 class Places;
 
+// Names and what they are, such as "Memory" and "16 GiB"; without empty ones.
+using Facts = std::vector<std::pair<std::string, std::string>>;
+
 enum class Page {
-  Appearance, Background, Windows, Notifications,
+  Appearance, Background, Taskbar, Weather, Windows, Notifications,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   DefaultApps, Startup, About
 };
 
 class SettingsWindow : public N_Double_Window {
  public:
-  explicit SettingsWindow(Page page);
+  // `program` is how this program was started, to start it once more.
+  SettingsWindow(Page page, std::string program);
   ~SettingsWindow() override;
 
   void resize(int x, int y, int w, int h) override;
@@ -56,7 +67,9 @@ class SettingsWindow : public N_Double_Window {
   void fill_sound();
   void fill_night_light();
   void fill_notifications();
-  void fill_about();
+  void fill_taskbar();  // these are in taskbar_pages.cpp
+  void fill_weather();
+  void fill_about();    // this one is in about_page.cpp
   void fill_windows();  // these are in system_pages.cpp
   void fill_default_apps();
   void fill_startup();
@@ -65,7 +78,19 @@ class SettingsWindow : public N_Double_Window {
   void fill_keyboard();
   void fill_devices();
 
+  void add_volume();
   void add_microphone();
+  void add_programs();
+  void add_pairing();
+  void add_cards();
+  void find_place();
+  void use_place(const nde::WeatherPlace &place);
+  void add_system();
+  void add_credits();
+  void add_license();
+  Facts software() const;
+  Facts hardware() const;
+  void open_link(const std::string &address);
   void look_at_displays();
   void ask_about_displays();
   void add_display_choices(nde::Display &display);
@@ -74,6 +99,13 @@ class SettingsWindow : public N_Double_Window {
   static void on_second(void *self);
   void load_apps();
 
+  void add_facts(const Facts &facts);
+  // A field that keeps what is being typed when the page is filled again.
+  struct Typing {
+    std::string text;
+    int position = 0;
+  };
+  N_Input *add_field(Typing &typing, int width, std::function<void()> entered);
   void add_title(const std::string &text);
   void add_text(const std::string &text, int lines = 1);
   void add_switch(const std::string &text, bool on, std::function<void(bool)> changed);
@@ -99,6 +131,7 @@ class SettingsWindow : public N_Double_Window {
   bool ready_ = false;  // the sources below may already report while they are made
   nde::Network network_;
   nde::Bluetooth bluetooth_;
+  nde::Pairing pairing_;
   nde::Sound sound_;
   nde::Batteries batteries_;
   nde::Camera camera_;
@@ -117,6 +150,21 @@ class SettingsWindow : public N_Double_Window {
   int seconds_left_ = 0;                 // to say that the new ones are fine
   bool refused_ = false;
 
+  Typing place_typed_, code_typed_;
+  nde::Download search_;
+  bool searching_ = false;
+  // Of the last search; none: it didn't work.
+  std::optional<std::vector<nde::WeatherPlace>> found_{std::in_place};
+  bool searched_ = false;
+
+  struct About {
+    nde::SystemInfo system;
+    nde::HardwareInfo hardware;
+  };
+  const std::string program_;
+  std::optional<About> about_;  // once the page has been opened
+  int about_tab_ = 0;
+
   nde::Apps apps_;  // loaded for the pages that need them
 
   Places *places_;
@@ -125,6 +173,9 @@ class SettingsWindow : public N_Double_Window {
   int list_scrolled_ = 0;
   bool fill_later_ = false, scanned_ = false;
 };
+
+// Who draws the windows frames, as it calls itself; "" if there is none.
+std::string window_manager_name();
 
 // "night-light" and so on, as in --page; the first page for others.
 Page page_by_name(std::string_view name);

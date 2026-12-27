@@ -5,6 +5,7 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Choice.H>
+#include <NTK/N_Input.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/N_Segmented.H>
@@ -13,8 +14,6 @@
 #include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
-#include <NTK/platform.H>
-#include <X11/Xlib.h>
 
 #include <algorithm>
 #include <array>
@@ -172,6 +171,67 @@ N_Button *SettingsWindow::add_key(const std::string &text, int x) {
   return key;
 }
 
+N_Input *SettingsWindow::add_field(Typing &typing, int width, std::function<void()> entered) {
+  auto *field = new N_Input(left(), y_, width, kKey);
+  field->value(typing.text.c_str());
+  field->insert_position(std::min(typing.position, field->size()));
+  field->when(NTK_WHEN_CHANGED | NTK_WHEN_ENTER_KEY_ALWAYS);
+  field->on([field, &typing, entered = std::move(entered)] {
+    typing = {field->value(), field->insert_position()};
+    if (Ntk::callback_reason() == NTK_REASON_ENTER_KEY) entered();
+  });
+  return field;
+}
+
+namespace {
+
+// A card with a line for each; the names on the left, what they are on the right.
+class FactsCard : public N_Widget {
+ public:
+  static constexpr int kRow = 34, kPad = 6;
+
+  FactsCard(int x, int y, int w, Facts facts)
+      : N_Widget(x, y, w, static_cast<int>(facts.size()) * kRow + 2 * kPad), facts_(std::move(facts)) {}
+
+ protected:
+  void draw() override {
+    constexpr int kInset = 16;
+    n_rectf(x(), y(), w(), h(), parent()->color());
+    N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE), N_Relief::color(RELIEF_KEY));
+    const int name_width = w() * 2 / 5 - kInset, value_x = x() + w() * 2 / 5;
+    const int room = x() + w() - kInset - value_x;
+    int at = y() + kPad;
+    for (const auto &[name, value] : facts_) {
+      if (at > y() + kPad) {
+        n_color(N_Relief::color(RELIEF_LINE));
+        n_xyline(x() + kInset, at, x() + w() - kInset);
+      }
+      n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
+      n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
+      n_draw(nde::shortened(name, name_width).c_str(), x() + kInset, at, name_width, kRow,
+             NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+      n_color(N_Relief::color(RELIEF_TEXT));
+      n_draw(nde::shortened(value, room).c_str(), value_x, at, room, kRow, NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE,
+             nullptr, 0);
+      at += kRow;
+    }
+  }
+
+ private:
+  const Facts facts_;
+};
+
+}  // namespace
+
+void SettingsWindow::add_facts(const Facts &facts) {
+  Facts known;
+  for (const auto &[name, value] : facts)
+    if (!value.empty()) known.emplace_back(name, nde::printable(value));
+  if (known.empty()) return;
+  auto *card = new FactsCard(left(), y_, room(), std::move(known));
+  y_ += card->h() + kGap;
+}
+
 bool SettingsWindow::has_settings() {
   if (settings_.available()) return true;
   add_text(_("The settings service, nexo-settingsd, doesn't answer. Is it installed?"), 2);
@@ -262,7 +322,6 @@ void SettingsWindow::fill_appearance() {
     if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
   });
   y_ += kKey + 2 * kGap;
-  add_setting_switch(_("Floating taskbar"), nde::kTaskbarFloats);
 }
 
 void SettingsWindow::fill_background() {
@@ -316,39 +375,6 @@ void SettingsWindow::fill_background() {
   add_setting_switch(_("Show files on the desktop"), nde::kDesktopIcons);
 }
 
-void SettingsWindow::fill_network() {
-  add_title(_("Network"));
-  if (!network_.available()) return add_text(_("NetworkManager isn't running."));
-  add_text(nde::network_text(network_));
-  if (!network_.has_wifi()) return;
-  // Once for each visit, as soon as the adapter is known.
-  if (network_.wifi_on() && !std::exchange(scanned_, true)) network_.scan();
-  add_switch(_("Wi-Fi"), network_.wifi_on(), [this](bool on) { network_.set_wifi(on); });
-  const int height = std::max(page_group_->y() + page_group_->h() - y_ - 2 * kGap, 2 * kKey);
-  nde::add_list(left(), y_, room(), height, networks_.rows(),
-                network_.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"), list_scrolled_);
-}
-
-void SettingsWindow::fill_bluetooth() {
-  add_title(_("Bluetooth"));
-  if (!bluetooth_.available()) return add_text(_("There is no Bluetooth adapter."));
-  add_switch(_("Bluetooth"), bluetooth_.on(), [this](bool on) { bluetooth_.set_on(on); });
-  const int height = std::max(page_group_->y() + page_group_->h() - y_ - 2 * kGap, 2 * kKey);
-  nde::add_list(left(), y_, room(), height, nde::device_rows(bluetooth_), _("No paired devices"),
-                list_scrolled_);
-}
-
-void SettingsWindow::fill_sound() {
-  add_title(_("Sound"));
-  const nde::Sound::State sound = sound_.state();
-  if (!sound.available) add_text(_("There is no sound output."));
-  else add_slider(_("Volume"), {0, 100, 1}, sound.percent,
-             [](int percent) { return std::to_string(percent) + "%"; },
-             [this](int percent) { sound_.set_percent(percent); });
-  if (sound.available) add_switch(_("Mute"), sound.muted, [this](bool on) { sound_.set_muted(on); });
-  add_microphone();
-}
-
 void SettingsWindow::fill_night_light() {
   add_title(_("Night light"));
   if (!has_settings()) return;
@@ -369,26 +395,6 @@ void SettingsWindow::fill_notifications() {
   if (!has_settings()) return;
   add_setting_switch(_("Do not disturb"), nde::kDoNotDisturb);
   add_text(_("Only critical notifications are shown then, such as an empty battery."), 2);
-}
-
-void SettingsWindow::fill_about() {
-  add_title(_("Nexo Desktop Environment"));
-  add_text(_("Made by Nexoniarz."));
-  const auto line = [this](const std::string &name, const std::string &value) {
-    constexpr int kNameWidth = 160;
-    auto *box = new N_Box(left(), y_, kNameWidth, kLine);
-    box->copy_label(name.c_str());
-    box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
-    box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
-    auto *text = new N_Box(left() + kNameWidth, y_, room() - kNameWidth, kLine);
-    text->copy_label(value.c_str());
-    text->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
-    y_ += kLine + 4;
-  };
-  line(_("Version"), NEXO_SETTINGS_VERSION);
-  if (Display *display = n_x11_display())
-    if (const char *vendor = ServerVendor(display)) line(_("X server"), nde::printable(vendor));
-  line(_("License"), "Apache-2.0");
 }
 
 }  // namespace nexo

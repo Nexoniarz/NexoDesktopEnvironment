@@ -12,11 +12,20 @@ if(NOT EXISTS "${NDE_DIR}/common/CMakeLists.txt")
   message(FATAL_ERROR "NDE_DIR (${NDE_DIR}) has no source of the Nexo Desktop Environment")
 endif()
 
+# For the page about the desktop.
+file(STRINGS "${NDE_DIR}/CMakeLists.txt" nde_version REGEX "^set\\(NDE_VERSION ")
+if(NOT nde_version MATCHES "\"([0-9.]+)\"")
+  message(FATAL_ERROR "${NDE_DIR}/CMakeLists.txt doesn't say its NDE_VERSION")
+endif()
+set(NDE_VERSION "${CMAKE_MATCH_1}")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
+# Installed programs find libraries that are in unusual places, as with Nix.
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
 # An installed NTK, or its build tree next to NDE.
@@ -38,10 +47,12 @@ include(CTest)
 add_subdirectory(${NDE_DIR}/common nde-common)
 
 add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/places.cpp
-  src/hardware_pages.cpp src/system_pages.cpp src/display_map.cpp)
-target_link_libraries(nexo-settings PRIVATE nde_devices nde_displays nde_programs)
+  src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/taskbar_pages.cpp
+  src/about_page.cpp src/display_map.cpp)
+target_link_libraries(nexo-settings PRIVATE nde_devices nde_displays nde_programs nde_weather nde_system)
 target_compile_definitions(nexo-settings PRIVATE
   NDE_TEXT_DOMAIN="nexo-settings" NEXO_SETTINGS_VERSION="${NEXO_SETTINGS_VERSION}"
+  NDE_VERSION="${NDE_VERSION}"
   NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-settings)
 # The taskbar and the desktop look for it by this name.

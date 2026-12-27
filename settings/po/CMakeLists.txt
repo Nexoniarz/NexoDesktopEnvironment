@@ -29,7 +29,8 @@ if(XGETTEXT AND MSGMERGE)
     COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexo-settings --copyright-holder=Nexoniarz -o po/nexo-settings.pot
       src/main.cpp src/window.cpp src/pages.cpp src/places.cpp
-      src/hardware_pages.cpp src/system_pages.cpp src/display_map.cpp
+      src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/taskbar_pages.cpp
+      src/about_page.cpp src/display_map.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()
