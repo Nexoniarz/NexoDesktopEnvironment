@@ -10,6 +10,7 @@
 #include <deque>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class N_Widget;
@@ -26,14 +27,19 @@ class Menu {
   using Run = std::function<void()>;
 
   void add(const std::string &text, Run run, N_Image *icon = nullptr);
+  void add_check(const std::string &text, bool on, Run run);
+  void disable_last();
   void divider();  // under the last one
   void begin(const std::string &text, N_Image *icon);  // a submenu
   void end();
 
-  // Shows it above the bar `at` is on, until the user has chosen.
-  void show(const N_Widget &at);
+  // Shows it above a bar of this height, until the user has chosen.
+  void show(int x, int bar_height);
+  // The same below or above a widget.
+  void show_at(const N_Widget &at);
 
  private:
+  void show_at(int x, int y, int w, int h);
   N_Menu_Item &item(const std::string &text, N_Image *icon);
 
   std::vector<N_Menu_Item> items_;
@@ -42,7 +48,8 @@ class Menu {
   std::deque<N_Multi_Label> labels_;
 };
 
-// All programs by category.
-void add_programs(Menu &menu, const Apps &apps, const std::function<void(const App &)> &run);
+// All programs in menus, by the names of their categories.
+std::vector<std::pair<std::string, std::vector<const App *>>> programs_by_category(
+    const Apps &apps);
 
 }  // namespace nde

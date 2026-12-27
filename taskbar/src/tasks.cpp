@@ -21,8 +21,9 @@ bool contains(const std::vector<std::uint32_t> &list, std::uint32_t value) {
 }
 }  // namespace
 
-Tasks::Tasks(std::function<void()> changed, std::function<void()> lost)
-    : changed_(std::move(changed)), lost_(std::move(lost)) {
+Tasks::Tasks(std::function<void()> changed, std::function<void()> lost,
+             std::function<void()> start)
+    : changed_(std::move(changed)), lost_(std::move(lost)), start_(std::move(start)) {
   if (!x_.ok()) return;
   a_ = {.client_list = x_.atom("_NET_CLIENT_LIST"),
         .active = x_.atom("_NET_ACTIVE_WINDOW"),
@@ -41,9 +42,22 @@ Tasks::Tasks(std::function<void()> changed, std::function<void()> lost)
         .hidden = x_.atom("_NET_WM_STATE_HIDDEN"),
         .dock = x_.atom("_NET_WM_WINDOW_TYPE_DOCK"),
         .desktop = x_.atom("_NET_WM_WINDOW_TYPE_DESKTOP"),
-        .notification = x_.atom("_NET_WM_WINDOW_TYPE_NOTIFICATION")};
+        .notification = x_.atom("_NET_WM_WINDOW_TYPE_NOTIFICATION"),
+        .start = x_.atom("_NEXO_START"),
+        .fullscreen = x_.atom("_NET_WM_STATE_FULLSCREEN"),
+        .maximized_x = x_.atom("_NET_WM_STATE_MAXIMIZED_HORZ"),
+        .maximized_y = x_.atom("_NET_WM_STATE_MAXIMIZED_VERT"),
+        .workspace = x_.atom("_NET_WM_DESKTOP"),
+        .current_workspace = x_.atom("_NET_CURRENT_DESKTOP"),
+        .extents = x_.atom("_NET_FRAME_EXTENTS"),
+        .move_resize = x_.atom("_NET_MOVERESIZE_WINDOW")};
   const std::uint32_t mask = XCB_EVENT_MASK_PROPERTY_CHANGE;
   xcb_change_window_attributes(x_.conn(), x_.root(), XCB_CW_EVENT_MASK, &mask);
+  // NexoWM sends the key to whoever owns this.
+  const xcb_window_t owner = xcb_generate_id(x_.conn());
+  xcb_create_window(x_.conn(), 0, owner, x_.root(), -1, -1, 1, 1, 0, XCB_WINDOW_CLASS_INPUT_ONLY,
+                    XCB_COPY_FROM_PARENT, 0, nullptr);
+  xcb_set_selection_owner(x_.conn(), owner, a_.start, XCB_CURRENT_TIME);
   Ntk::add_fd(xcb_get_file_descriptor(x_.conn()), NTK_READ, on_readable, this);
   read_list();
   drain();
@@ -51,6 +65,7 @@ Tasks::Tasks(std::function<void()> changed, std::function<void()> lost)
 
 Tasks::~Tasks() {
   Ntk::remove_timeout(on_changed, this);
+  Ntk::remove_timeout(on_start, this);
   Ntk::remove_fd(xcb_get_file_descriptor(x_.conn()));
 }
 
@@ -66,9 +81,14 @@ void Tasks::on_readable(int, void *data) {
 // Also needed after every question to the server: the answer may have come
 // behind events, which then don't wake the event loop any more.
 void Tasks::drain() {
-  while (const Reply<xcb_generic_event_t> event{xcb_poll_for_event(x_.conn())})
-    if ((event->response_type & 0x7F) == XCB_PROPERTY_NOTIFY)
+  while (const Reply<xcb_generic_event_t> event{xcb_poll_for_event(x_.conn())}) {
+    const int type = event->response_type & 0x7F;
+    if (type == XCB_PROPERTY_NOTIFY)
       handle(*reinterpret_cast<const xcb_property_notify_event_t *>(event.get()));
+    else if (type == XCB_CLIENT_MESSAGE &&
+             reinterpret_cast<const xcb_client_message_event_t *>(event.get())->type == a_.start)
+      Ntk::add_timeout(0, on_start, this);  // not while events are read
+  }
 }
 
 void Tasks::handle(const xcb_property_notify_event_t &event) {
@@ -132,6 +152,8 @@ void Tasks::on_changed(void *data) {
   self->changed_();
 }
 
+void Tasks::on_start(void *self) { static_cast<Tasks *>(self)->start_(); }
+
 IconPixels Tasks::icon(xcb_window_t w, int size) {
   // Several pictures: width, height, then the pixels as 0xAARRGGBB.
   const auto data = x_.values(w, a_.icon, XCB_ATOM_CARDINAL, kMaxIcon);
@@ -170,6 +192,59 @@ void Tasks::minimize(xcb_window_t w) const {
 void Tasks::close(xcb_window_t w) const {
   constexpr std::uint32_t kFromUser = 2;
   x_.ask(w, a_.close, {0, kFromUser, 0, 0, 0});
+}
+
+void Tasks::fullscreen(xcb_window_t w) const {
+  constexpr std::uint32_t kAdd = 1, kFromUser = 2;
+  x_.ask(w, a_.state, {kAdd, a_.fullscreen, 0, kFromUser, 0});
+}
+
+void Tasks::arrange(Arrangement arrangement, const Area &area) const {
+  constexpr std::uint32_t kEverywhere = 0xFFFFFFFF;
+  constexpr int kStep = 32, kSmallest = 100;
+  const auto current = x_.values(x_.root(), a_.current_workspace, XCB_ATOM_CARDINAL, 1);
+  std::vector<xcb_window_t> windows;
+  for (const Task &task : tasks_) {
+    if (task.skip || task.hidden) continue;
+    const auto workspace = x_.values(task.window, a_.workspace, XCB_ATOM_CARDINAL, 1);
+    if (workspace.empty() || current.empty() || workspace[0] == current[0] ||
+        workspace[0] == kEverywhere)
+      windows.push_back(task.window);
+  }
+  const auto count = static_cast<int>(windows.size());
+  for (int i = 0; i < count; ++i) {
+    Area r = area;
+    switch (arrangement) {
+      case Arrangement::Cascade: {
+        // Back to the corner before a window would leave the area.
+        const int steps = std::max(area.h / 3 / kStep, 1), at = i % steps * kStep;
+        r = {area.x + at, area.y + at, area.w * 3 / 5, area.h * 3 / 5};
+        break;
+      }
+      case Arrangement::Stacked:
+        r.y += area.h * i / count;
+        r.h = area.h * (i + 1) / count - area.h * i / count;
+        break;
+      case Arrangement::SideBySide:
+        r.x += area.w * i / count;
+        r.w = area.w * (i + 1) / count - area.w * i / count;
+        break;
+    }
+    const xcb_window_t w = windows[static_cast<std::size_t>(i)];
+    constexpr std::uint32_t kRemove = 0, kFromUser = 2, kStatic = XCB_GRAVITY_STATIC;
+    constexpr std::uint32_t kAll = 0xFU << 8, kSource = kFromUser << 12;
+    x_.ask(w, a_.state, {kRemove, a_.maximized_x, a_.maximized_y, kFromUser, 0});
+    auto frame = x_.values(w, a_.extents, XCB_ATOM_CARDINAL, 4);  // left, right, top, bottom
+    if (frame.size() != 4) frame = {0, 0, 0, 0};
+    const auto inner = [&](int whole, std::size_t a, std::size_t b) {
+      return static_cast<std::uint32_t>(
+          std::max(whole - static_cast<int>(frame[a] + frame[b]), kSmallest));
+    };
+    x_.ask(w, a_.move_resize,
+           {kStatic | kAll | kSource, static_cast<std::uint32_t>(r.x) + frame[0],
+            static_cast<std::uint32_t>(r.y) + frame[2], inner(r.w, 0, 1), inner(r.h, 2, 3)});
+    if (arrangement == Arrangement::Cascade) x_.activate(w);  // so that they lie in order
+  }
 }
 
 void Tasks::toggle_desktop() const {

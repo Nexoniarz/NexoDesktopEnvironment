@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-taskbar: cannot connect to the X server\n", stderr);
     return 1;
   }
-  bar.show();
+  bar.open();
   constexpr double kForever = 1e20;
   while (running) Ntk::wait(kForever);
   return 0;

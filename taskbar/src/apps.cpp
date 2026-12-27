@@ -234,6 +234,13 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
   app.command = split_command(value(group, "Exec"), app, file);
   if (app.name.empty() || app.command.empty()) return std::nullopt;
 
+  for (const std::string &key : split(value(group, "Actions"), ';')) {
+    const Group action = read_group(text, "Desktop Action " + key);
+    AppAction a{localized(action, "Name", context.locale), {}};
+    a.command = split_command(value(action, "Exec"), app, file);
+    if (!a.name.empty() && !a.command.empty()) app.actions.push_back(std::move(a));
+  }
+
   const auto for_us = [&](std::string_view key) {
     const auto names = split(value(group, key), ';');
     return std::ranges::find_first_of(names, context.desktops) != names.end();

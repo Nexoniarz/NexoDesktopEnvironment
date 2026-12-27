@@ -14,6 +14,12 @@
 
 namespace nde {
 
+// Something else a program can start with, such as "New private window".
+struct AppAction {
+  std::string name;
+  std::vector<std::string> command;
+};
+
 struct App {
   std::string id;  // "org.kde.kate.desktop"
   std::string name;
@@ -21,6 +27,7 @@ struct App {
   std::string wm_class;  // StartupWMClass
   std::vector<std::string> categories;
   std::vector<std::string> command;  // without files to open
+  std::vector<AppAction> actions;
   std::string folder;                // where to start it
   bool terminal = false;
   bool listed = true;  // in menus; others still tell whose a window is

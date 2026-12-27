@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include "colours.hpp"
+
 class N_Image;
 
 namespace nde {
@@ -14,5 +16,8 @@ N_Image *find_icon(const std::string &name, int size);
 
 // What stands for a program without a picture.
 N_Image *generic_icon(int size);
+
+// The colour a tile gets for this picture.
+Hue icon_hue(const std::string &name, const std::string &id);
 
 }  // namespace nde

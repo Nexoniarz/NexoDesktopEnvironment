@@ -2,34 +2,41 @@
 // Copyright 2026 Nexoniarz
 #include "bar.hpp"
 
+#include <NTK/N_Calendar.H>
+#include <NTK/N_Popover.H>
 #include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 #include <NTK/n_draw.H>
+#include <NTK/platform.H>
 #include <langinfo.h>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <string_view>
+#include <utility>
 
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
 #include "menus.hpp"
+#include "tray.hpp"
 
 namespace nde {
 
 namespace {
 
-constexpr int kHeight = 48;
+constexpr int kHeight = 48, kSmallHeight = 36;
 constexpr int kPad = 4;
-constexpr int kStartWidth = 48;
-constexpr int kButton = 48, kMinButton = 24;
+constexpr int kButton = 48, kSmallButton = 36, kMinButton = 24;
 constexpr int kBetween = 4;
-constexpr int kIcon = 24;
+constexpr int kIcon = 24, kSmallIcon = 18;
+constexpr int kDragStart = 8;        // pixels until a press is a drag
 constexpr int kDesktopWidth = 12;
 constexpr int kClockPad = 12;
 constexpr double kMaxTick = 10;  // seconds: after a suspend the clock is soon right again
@@ -72,6 +79,11 @@ class StartButton : public N_Button {
   }
 };
 
+std::filesystem::path config_file(const char *name) {
+  const auto folders = config_folders();
+  return folders.empty() ? std::filesystem::path(name) : folders.front() / "nexo" / name;
+}
+
 }  // namespace
 
 // One program: pinned, running, or both.
@@ -82,7 +94,8 @@ class TaskButton : public N_Button {
     N_Relief::style(this, RELIEF_STYLE_QUIET);
   }
 
-  void set(const App *app, std::vector<Task> tasks, xcb_window_t active, Tasks &source) {
+  void set(const App *app, std::vector<Task> tasks, xcb_window_t active, Tasks &source,
+           int icon_size) {
     windows = std::move(tasks);
     app_id = app ? app->id : std::string();
     title = app ? app->name : windows.empty() ? key : windows.front().title;
@@ -93,7 +106,11 @@ class TaskButton : public N_Button {
     // What runs is a key that stands up; the one in use is pressed.
     N_Relief::style(this, windows.empty() ? RELIEF_STYLE_QUIET : RELIEF_STYLE_KEY);
     value(is_active);
-    if (!image()) load_icon(app, source);
+    if (!image() || icon_size != size_) {
+      size_ = icon_size;
+      image(nullptr);
+      load_icon(app, source);
+    }
     redraw();
   }
 
@@ -102,6 +119,30 @@ class TaskButton : public N_Button {
   std::string title;
   std::vector<Task> windows;
   bool is_active = false, attention = false;
+  bool pinned = false;
+
+  int handle(int event) override {
+    switch (event) {
+      case NTK_PUSH:
+        pushed_at_ = Ntk::event_x();
+        dragged_ = false;
+        break;
+      case NTK_DRAG:
+        if (!pinned || !Ntk::event_button1()) break;
+        if (!dragged_ && std::abs(Ntk::event_x() - pushed_at_) < kDragStart) break;
+        dragged_ = true;
+        if (auto *bar = dynamic_cast<Bar *>(window())) bar->drag(*this, Ntk::event_x());
+        return 1;
+      case NTK_RELEASE:
+        if (!dragged_) break;
+        dragged_ = false;
+        value(is_active);  // it was moved, not pressed
+        if (auto *bar = dynamic_cast<Bar *>(window())) bar->save_settings();
+        return 1;
+      default: break;
+    }
+    return N_Button::handle(event);
+  }
 
  protected:
   void draw() override {
@@ -124,28 +165,30 @@ class TaskButton : public N_Button {
 
  private:
   void load_icon(const App *app, Tasks &source) {
-    if (app) image(find_icon(app->icon, kIcon));
+    if (app) image(find_icon(app->icon, size_));
     if (!image() && !windows.empty()) {
-      const IconPixels icon = source.icon(windows.front().window, kIcon);
+      const IconPixels icon = source.icon(windows.front().window, size_);
       if (!icon.pixels.empty()) {
         const N_RGB_Image borrowed(icon.pixels.data(), icon.width, icon.height, 4);
         picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
-        picture_->scale(kIcon, kIcon, 1, 1);
+        picture_->scale(size_, size_, 1, 1);
         image(picture_.get());
       }
     }
-    if (!image()) image(generic_icon(kIcon));
+    if (!image()) image(generic_icon(size_));
     if (!image()) copy_label(title.substr(0, 1).c_str());
   }
 
   std::unique_ptr<N_RGB_Image> picture_;
+  int size_ = 0;
+  int pushed_at_ = 0;
+  bool dragged_ = false;
 };
 
 Bar::Bar(std::function<void()> quit)
     : N_Shell_Window(800, kHeight),
-      pins_(config_folders().empty() ? std::filesystem::path("taskbar.conf")
-                                     : config_folders().front() / "nexo" / "taskbar.conf"),
-      tasks_([this] { update(); }, std::move(quit)) {
+      settings_(config_file("taskbar.conf")),
+      tasks_([this] { update(); }, std::move(quit), [this] { open_start(); }) {
   copy_label(_("Taskbar"));
   layer(TOP);
   edges(EDGE_BOTTOM | EDGE_LEFT | EDGE_RIGHT);
@@ -158,13 +201,21 @@ Bar::Bar(std::function<void()> quit)
     b->visible_focus(0);
     N_Relief::style(b, RELIEF_STYLE_QUIET);
   };
-  start_ = new StartButton(0, 0, kStartWidth, kHeight);
+  start_ = new StartButton(0, 0, kButton, kHeight);
   prepare(start_);
   start_->copy_tooltip(_("Start"));
-  start_->on([this] { open_start(); });
+  start_->on([this] {
+    if (Ntk::event_button() == NTK_RIGHT_MOUSE) open_start_menu();
+    else open_start();
+  });
+  tray_ = new Tray([this] {
+    arrange();
+    redraw();
+  });
   clock_ = new N_Button(0, 0, 10, kHeight);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
+  clock_->on([this] { open_calendar(); });
   desktop_ = new N_Button(0, 0, kDesktopWidth, kHeight);
   prepare(desktop_);
   desktop_->copy_tooltip(_("Show the desktop"));
@@ -173,7 +224,17 @@ Bar::Bar(std::function<void()> quit)
   resizable(nullptr);
 
   load_apps();
-  if (!pins_.load()) choose_first_pins();
+  if (!settings_.load()) choose_first_pins();
+  start_screen_ = std::make_unique<StartScreen>(
+      apps_, config_file("start.conf"),
+      StartScreen::Host{
+          .start = [this](const App &app) { start(app, app.command); },
+          .add_actions = [this](const App &app, Menu &menu) { add_actions(app, menu); },
+          .add_power = [this](Menu &menu) { power_.add_to(menu); },
+          .shown = [this] {
+            tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
+          }});
+  if (settings_.small) set_small(true);
   on_tick(this);
   update();
   the_bar = this;
@@ -186,9 +247,17 @@ Bar::~Bar() {
   Ntk::remove_timeout(on_tick, this);
 }
 
+void Bar::open() {
+  show();
+  tray_->open(static_cast<xcb_window_t>(n_xid(this)));
+}
+
 int Bar::on_event(int event) {
   // Another resolution or another monitor: take the place anew.
-  if (event == NTK_SCREEN_CONFIGURATION_CHANGED && the_bar) the_bar->screen(0);
+  if (event == NTK_SCREEN_CONFIGURATION_CHANGED && the_bar) {
+    the_bar->screen(0);
+    the_bar->start_screen_->screen(0);
+  }
   return 0;
 }
 
@@ -203,10 +272,16 @@ void Bar::choose_first_pins() {
   add(default_app("inode/directory", apps_));
   add(default_app("x-scheme-handler/https", apps_));
   if (const App *terminal = apps_.with_category("TerminalEmulator")) add(terminal->id);
-  if (!pins_.set(std::move(ids))) Ntk::warning("cannot write the taskbar's configuration");
+  settings_.pinned = std::move(ids);
+  save_settings();
+}
+
+void Bar::save_settings() const {
+  if (!settings_.save()) Ntk::warning("cannot write the taskbar's configuration");
 }
 
 void Bar::update() {
+  if (start_screen_) start_screen_->active_window(tasks_.active());
   if (menu_open_) {
     update_later_ = true;
     return;
@@ -217,7 +292,7 @@ void Bar::update() {
     std::vector<Task> tasks;
   };
   std::vector<Entry> entries;
-  for (const std::string &id : pins_.ids())
+  for (const std::string &id : settings_.pinned)
     if (const App *app = apps_.get(id)) entries.push_back({id, app, {}});
   for (const Task &task : tasks_.all()) {
     if (task.skip) continue;
@@ -244,7 +319,9 @@ void Bar::update() {
       end();
       button->on([this, button] { press(*button); });
     }
-    button->set(entry.app, std::move(entry.tasks), tasks_.active(), tasks_);
+    button->set(entry.app, std::move(entry.tasks), tasks_.active(), tasks_,
+                settings_.small ? kSmallIcon : kIcon);
+    button->pinned = settings_.contains(entry.key);
     buttons_.push_back(button);
   }
   for (TaskButton *button : old) {
@@ -257,8 +334,9 @@ void Bar::update() {
 
 void Bar::arrange() {
   if (!desktop_) return;  // still being made
+  const int full = settings_.small ? kSmallButton : kButton;
   const int height = h() - 2 * kPad;
-  start_->resize(kPad, kPad, kStartWidth, height);
+  start_->resize(kPad, kPad, full, height);
   int right = w() - kDesktopWidth - 2;
   desktop_->resize(right, kPad, kDesktopWidth, height);
   n_font(clock_->labelfont(), clock_->labelsize());
@@ -267,11 +345,14 @@ void Bar::arrange() {
   width += 2 * kClockPad;
   right -= width + kBetween;
   clock_->resize(right, kPad, width, height);
+  right -= tray_->wanted_width() + kBetween;
+  tray_->arrange(right, kPad, height);
+  programs_end_ = right;
 
-  int left = kPad + kStartWidth + kBetween;
+  int left = kPad + full + kBetween;
   const auto count = static_cast<int>(buttons_.size());
   if (count == 0) return;
-  const int button = std::clamp((right - left) / count - kBetween, kMinButton, kButton);
+  const int button = std::clamp((right - left) / count - kBetween, kMinButton, full);
   for (TaskButton *b : buttons_) {
     // Those that don't fit even when narrow; a real screen has room for over 40.
     if (left + button > right) b->hide();
@@ -292,12 +373,51 @@ void Bar::draw() {
   n_xyline(0, 0, w() - 1);
 }
 
+int Bar::handle(int event) {
+  if (N_Shell_Window::handle(event)) return 1;
+  // Beside the buttons.
+  if (event == NTK_PUSH) return 1;
+  if (event == NTK_RELEASE && Ntk::event_button() == NTK_RIGHT_MOUSE) {
+    open_settings();
+    return 1;
+  }
+  return 0;
+}
+
+void Bar::set_small(bool small) {
+  settings_.small = small;
+  const int height = small ? kSmallHeight : kHeight;
+  size(w(), height);
+  reserve(height);
+  update_later_ = true;
+  tick();
+}
+
+void Bar::drag(TaskButton &button, int x) {
+  // Among the pinned ones, which come first.
+  const auto pinned = static_cast<int>(std::ranges::count_if(buttons_, &TaskButton::pinned));
+  if (pinned < 2) return;
+  const int from = buttons_.front()->x(), step = button.w() + kBetween;
+  const int to = std::clamp((x - from) / step, 0, pinned - 1);
+  const auto at = std::ranges::find(buttons_, &button);
+  if (at == buttons_.end() || at - buttons_.begin() == to) return;
+  // In the settings there may be programs that aren't installed now, so the
+  // place there is that of the button it goes to.
+  const std::string goal = buttons_[static_cast<std::size_t>(to)]->key;
+  const auto place = std::ranges::find(settings_.pinned, goal) - settings_.pinned.begin();
+  settings_.move(button.key, static_cast<std::size_t>(place));
+  buttons_.erase(at);
+  buttons_.insert(buttons_.begin() + to, &button);
+  arrange();
+  redraw();
+}
+
 void Bar::press(TaskButton &button) {
   const int mouse = Ntk::event_button();
   const App *app = apps_.get(button.app_id);
   if (mouse == NTK_RIGHT_MOUSE) return open_context(button);
   if (button.windows.empty() || mouse == NTK_MIDDLE_MOUSE) {
-    if (app) start(*app);
+    if (app) start(*app, app->command);
     return;
   }
   if (button.windows.size() > 1) return open_windows(button);
@@ -314,19 +434,26 @@ void Bar::open_windows(TaskButton &button) {
   show_menu(menu, button);
 }
 
+// The program's own ways to start, and whether it is kept on the taskbar.
+void Bar::add_actions(const App &app, Menu &menu) {
+  for (const AppAction &action : app.actions)
+    menu.add(action.name, [this, id = app.id, command = action.command] {
+      if (const App *now = apps_.get(id)) start(*now, command);
+    });
+  if (!app.actions.empty()) menu.divider();
+  menu.add(app.name, [this, id = app.id] { start_id(id); }, find_icon(app.icon, kMenuIcon));
+  menu.add(settings_.contains(app.id) ? _("Remove from the taskbar") : _("Keep on the taskbar"),
+           [this, id = app.id] {
+             settings_.toggle(id);
+             save_settings();
+             update_later_ = true;
+             if (!menu_open_) update();
+           });
+}
+
 void Bar::open_context(TaskButton &button) {
   Menu menu;
-  if (const App *app = apps_.get(button.app_id)) {
-    menu.add(app->name, [this, id = app->id] {
-      if (const App *now = apps_.get(id)) start(*now);
-    }, find_icon(app->icon, kMenuIcon));
-    menu.divider();
-    menu.add(pins_.contains(app->id) ? _("Remove from the taskbar") : _("Keep on the taskbar"),
-             [this, id = app->id] {
-               if (!pins_.toggle(id)) Ntk::warning("cannot write the taskbar's configuration");
-               update_later_ = true;
-             });
-  }
+  if (const App *app = apps_.get(button.app_id)) add_actions(*app, menu);
   if (!button.windows.empty()) {
     std::vector<xcb_window_t> windows;
     for (const Task &task : button.windows) windows.push_back(task.window);
@@ -339,26 +466,92 @@ void Bar::open_context(TaskButton &button) {
 }
 
 void Bar::open_start() {
-  load_apps();  // programs may have been installed since
-  update();
+  if (menu_open_ || Ntk::grab()) return;
+  if (!start_screen_->shown()) load_apps();  // programs may have been installed since
+  start_screen_->toggle();
+}
+
+// What one needs quickly, without the start screen.
+void Bar::open_start_menu() {
+  load_apps();
   Menu menu;
-  const std::function<void(const App &)> run = [this](const App &app) { start(app); };
-  add_programs(menu, apps_, run);
+  const auto add = [&](const std::string &id) {
+    if (const App *app = apps_.get(id))
+      menu.add(app->name, [this, id] { start_id(id); }, find_icon(app->icon, kMenuIcon));
+  };
+  add(default_app("inode/directory", apps_));
+  if (const App *app = apps_.with_category("TerminalEmulator")) add(app->id);
+  if (const App *app = apps_.with_category("Monitor")) add(app->id);
+  menu.divider();
+  for (const auto &[name, list] : programs_by_category(apps_)) {
+    menu.begin(name, nullptr);
+    for (const App *app : list) add(app->id);
+    menu.end();
+  }
+  menu.divider();
+  menu.add(_("Show the desktop"), [this] { tasks_.toggle_desktop(); });
+  menu.divider();
+  power_.add_to(menu);
   show_menu(menu, *start_);
 }
 
-void Bar::show_menu(Menu &menu, const N_Widget &at) {
-  menu_open_ = true;
-  menu.show(at);
-  menu_open_ = false;
-  if (update_later_) {
-    update_later_ = false;
-    update();
+void Bar::open_calendar() {
+  if (!calendar_) {
+    constexpr int kSide = 300, kEdge = 12;
+    calendar_ = std::make_unique<N_Popover>(kSide + 2 * kEdge, kSide + 2 * kEdge);
+    new N_Calendar(kEdge, kEdge, kSide, kSide);
+    calendar_->end();
   }
+  if (calendar_->shown()) return calendar_->close();
+  const std::time_t now = std::time(nullptr);
+  std::tm local{};
+  if (localtime_r(&now, &local))
+    if (auto *days = dynamic_cast<N_Calendar *>(calendar_->child(0)))
+      days->show_month(local.tm_year + 1900, local.tm_mon + 1);
+  calendar_->popup(clock_);
 }
 
-void Bar::start(const App &app) {
-  std::vector<std::string> command = app.command;
+void Bar::open_settings() {
+  Menu menu;
+  int x = 0, y = 0, width = 0, height = 0;
+  Ntk::screen_work_area(x, y, width, height, screen_num());
+  const double scale = Ntk::screen_scale(screen_num());
+  const auto pixels = [scale](int v) { return static_cast<int>(std::lround(v * scale)); };
+  const Tasks::Area area{pixels(x), pixels(y), pixels(width), pixels(height)};
+  menu.add(_("Cascade windows"),
+           [&] { tasks_.arrange(Tasks::Arrangement::Cascade, area); });
+  menu.add(_("Stack windows"), [&] { tasks_.arrange(Tasks::Arrangement::Stacked, area); });
+  menu.add(_("Windows side by side"),
+           [&] { tasks_.arrange(Tasks::Arrangement::SideBySide, area); });
+  menu.add(_("Show the desktop"), [this] { tasks_.toggle_desktop(); });
+  menu.divider();
+  if (const App *monitor = apps_.with_category("Monitor")) {
+    menu.add(monitor->name, [this, id = monitor->id] { start_id(id); },
+             find_icon(monitor->icon, kMenuIcon));
+    menu.divider();
+  }
+  menu.add_check(_("Small buttons"), settings_.small, [this] {
+    set_small(!settings_.small);
+    save_settings();
+  });
+  show_menu_at(menu, Ntk::event_x());  // where the pointer is
+}
+
+void Bar::show_menu(Menu &menu, const N_Widget &at) { show_menu_at(menu, at.x()); }
+
+void Bar::show_menu_at(Menu &menu, int x) {
+  menu_open_ = true;
+  menu.show(x, h());
+  menu_open_ = false;
+  if (std::exchange(update_later_, false)) update();
+}
+
+void Bar::start_id(const std::string &id) {
+  if (const App *app = apps_.get(id)) start(*app, app->command);
+}
+
+void Bar::start(const App &app, const std::vector<std::string> &wanted) {
+  std::vector<std::string> command = wanted;
   if (app.terminal) {
     const App *terminal = apps_.with_category("TerminalEmulator");
     if (!terminal) return n_alert(_("There is no terminal to run %s in."), app.name.c_str());
@@ -384,7 +577,8 @@ void Bar::tick() {
   tzset();  // the user may have travelled
   if (!localtime_r(&now, &local)) return;
   const std::string text =
-      format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local) + "\n" + format_time("%x", local);
+      format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local) +
+      (settings_.small ? "" : "\n" + format_time("%x", local));
   if (text == time_) return;
   time_ = text;
   clock_->copy_label(text.c_str());

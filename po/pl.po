@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:00+0100\n"
+"POT-Creation-Date: 2026-12-27 15:54+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -56,93 +56,290 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr "nexo-taskbar: nieznana opcja \"%s\"\n"
 
-#: taskbar/src/bar.cpp:149
+#: taskbar/src/bar.cpp:192
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: taskbar/src/bar.cpp:163
+#: taskbar/src/bar.cpp:206 taskbar/src/start_screen.cpp:178
+#: taskbar/src/start_screen.cpp:342
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:170
+#: taskbar/src/bar.cpp:221 taskbar/src/bar.cpp:492 taskbar/src/bar.cpp:526
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
-#: taskbar/src/bar.cpp:324
+#: taskbar/src/bar.cpp:445
 msgid "Remove from the taskbar"
 msgstr "Usuń z paska zadań"
 
-#: taskbar/src/bar.cpp:324
+#: taskbar/src/bar.cpp:445
 msgid "Keep on the taskbar"
 msgstr "Zachowaj na pasku zadań"
 
-#: taskbar/src/bar.cpp:333
+#: taskbar/src/bar.cpp:460
 msgid "Close the window"
 msgstr "Zamknij okno"
 
-#: taskbar/src/bar.cpp:333
+#: taskbar/src/bar.cpp:460
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:364
+#: taskbar/src/bar.cpp:521
+msgid "Cascade windows"
+msgstr "Ułóż okna kaskadowo"
+
+#: taskbar/src/bar.cpp:523
+msgid "Stack windows"
+msgstr "Ułóż okna jedno pod drugim"
+
+#: taskbar/src/bar.cpp:524
+msgid "Windows side by side"
+msgstr "Ułóż okna obok siebie"
+
+#: taskbar/src/bar.cpp:533
+msgid "Small buttons"
+msgstr "Małe przyciski"
+
+#: taskbar/src/bar.cpp:557
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: taskbar/src/bar.cpp:371
+#: taskbar/src/bar.cpp:564
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:392
+#: taskbar/src/bar.cpp:586
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
-#: taskbar/src/menus.cpp:86
+#: taskbar/src/menus.cpp:94
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: taskbar/src/menus.cpp:87
+#: taskbar/src/menus.cpp:95
 msgid "Games"
 msgstr "Gry"
 
-#: taskbar/src/menus.cpp:88
+#: taskbar/src/menus.cpp:96
 msgid "Development"
 msgstr "Programowanie"
 
-#: taskbar/src/menus.cpp:89
+#: taskbar/src/menus.cpp:97
 msgid "Education"
 msgstr "Edukacja"
 
-#: taskbar/src/menus.cpp:90
+#: taskbar/src/menus.cpp:98
 msgid "Science"
 msgstr "Nauka"
 
-#: taskbar/src/menus.cpp:91
+#: taskbar/src/menus.cpp:99
 msgid "Office"
 msgstr "Biuro"
 
-#: taskbar/src/menus.cpp:92
+#: taskbar/src/menus.cpp:100
 msgid "Graphics"
 msgstr "Grafika"
 
-#: taskbar/src/menus.cpp:93
+#: taskbar/src/menus.cpp:101
 msgid "Sound and Video"
 msgstr "Dźwięk i wideo"
 
-#: taskbar/src/menus.cpp:94
+#: taskbar/src/menus.cpp:102
 msgid "Internet"
 msgstr "Internet"
 
-#: taskbar/src/menus.cpp:95
+#: taskbar/src/menus.cpp:103
 msgid "System"
 msgstr "System"
 
-#: taskbar/src/menus.cpp:96
+#: taskbar/src/menus.cpp:104
 msgid "Accessories"
 msgstr "Akcesoria"
 
-#: taskbar/src/menus.cpp:112
+#: taskbar/src/menus.cpp:108
 msgid "Other"
 msgstr "Inne"
+
+#: taskbar/src/start_screen.cpp:193
+msgid "Search programs"
+msgstr "Szukaj programów"
+
+#: taskbar/src/start_screen.cpp:205
+msgid "Power"
+msgstr "Zasilanie"
+
+#: taskbar/src/start_screen.cpp:209
+msgid "Pattern and colour"
+msgstr "Wzór i kolor"
+
+#: taskbar/src/start_screen.cpp:307
+msgid "All programs  ↓"
+msgstr "Wszystkie programy  ↓"
+
+#: taskbar/src/start_screen.cpp:307
+msgid "Tiles  ↑"
+msgstr "Kafelki  ↑"
+
+#: taskbar/src/start_screen.cpp:346
+msgid "Programs"
+msgstr "Programy"
+
+#: taskbar/src/start_screen.cpp:350
+msgid "Search"
+msgstr "Szukaj"
+
+#: taskbar/src/start_screen.cpp:364
+msgid "Nothing found"
+msgstr "Nic nie znaleziono"
+
+#: taskbar/src/start_screen.cpp:517
+msgid "Remove from Start"
+msgstr "Usuń ze Startu"
+
+#: taskbar/src/start_screen.cpp:517
+msgid "Keep on Start"
+msgstr "Przypnij do Startu"
+
+#: taskbar/src/start_screen.cpp:522
+msgid "Size"
+msgstr "Rozmiar"
+
+#: taskbar/src/start_screen.cpp:525
+msgid "Small"
+msgstr "Mały"
+
+#: taskbar/src/start_screen.cpp:525
+msgid "Medium"
+msgstr "Średni"
+
+#: taskbar/src/start_screen.cpp:526
+msgid "Wide"
+msgstr "Szeroki"
+
+#: taskbar/src/start_screen.cpp:526
+msgid "Large"
+msgstr "Duży"
+
+#: taskbar/src/start_screen.cpp:532 taskbar/src/style_picker.cpp:114
+msgid "Colour"
+msgstr "Kolor"
+
+#: taskbar/src/start_screen.cpp:533
+msgid "Like its icon"
+msgstr "Jak ikona"
+
+#: taskbar/src/style_picker.cpp:28
+msgid "Plain"
+msgstr "Gładki"
+
+#: taskbar/src/style_picker.cpp:29
+msgid "Waves"
+msgstr "Fale"
+
+#: taskbar/src/style_picker.cpp:30
+msgid "Ribbons"
+msgstr "Wstęgi"
+
+#: taskbar/src/style_picker.cpp:31
+msgid "Rings"
+msgstr "Kręgi"
+
+#: taskbar/src/style_picker.cpp:32
+msgid "Triangles"
+msgstr "Trójkąty"
+
+#: taskbar/src/style_picker.cpp:33
+msgid "Hexagons"
+msgstr "Sześciokąty"
+
+#: taskbar/src/style_picker.cpp:34
+msgid "Flowers"
+msgstr "Kwiaty"
+
+#: taskbar/src/style_picker.cpp:35
+msgid "Confetti"
+msgstr "Konfetti"
+
+#: taskbar/src/style_picker.cpp:80
+msgid "No colour"
+msgstr "Bez koloru"
+
+#: taskbar/src/style_picker.cpp:81
+msgid "Blue"
+msgstr "Niebieski"
+
+#: taskbar/src/style_picker.cpp:82
+msgid "Green"
+msgstr "Zielony"
+
+#: taskbar/src/style_picker.cpp:83
+msgid "Amber"
+msgstr "Bursztynowy"
+
+#: taskbar/src/style_picker.cpp:84
+msgid "Orange"
+msgstr "Pomarańczowy"
+
+#: taskbar/src/style_picker.cpp:85
+msgid "Red"
+msgstr "Czerwony"
+
+#: taskbar/src/style_picker.cpp:86
+msgid "Rose"
+msgstr "Różowy"
+
+#: taskbar/src/style_picker.cpp:87
+msgid "Violet"
+msgstr "Fioletowy"
+
+#: taskbar/src/style_picker.cpp:96
+msgid "Pattern"
+msgstr "Wzór"
+
+#: taskbar/src/power.cpp:25
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: taskbar/src/power.cpp:40
+msgid "Sleep"
+msgstr "Uśpij"
+
+#: taskbar/src/power.cpp:41 taskbar/src/power.cpp:42
+msgid "Restart"
+msgstr "Uruchom ponownie"
+
+#: taskbar/src/power.cpp:42
+msgid "Restart the computer? Programs lose what isn't saved."
+msgstr "Uruchomić komputer ponownie? Niezapisane dane w programach przepadną."
+
+#: taskbar/src/power.cpp:45 taskbar/src/power.cpp:46
+msgid "Shut down"
+msgstr "Wyłącz"
+
+#: taskbar/src/power.cpp:46
+msgid "Shut down the computer? Programs lose what isn't saved."
+msgstr "Wyłączyć komputer? Niezapisane dane w programach przepadną."
+
+#: taskbar/src/power.cpp:50 taskbar/src/power.cpp:51
+msgid "Log out"
+msgstr "Wyloguj"
+
+#: taskbar/src/power.cpp:51
+msgid "Log out? Programs lose what isn't saved."
+msgstr "Wylogować? Niezapisane dane w programach przepadną."
+
+#: taskbar/src/power.cpp:62
+msgid "The system refused to do that."
+msgstr "System odmówił wykonania tego."
+
+#: taskbar/src/tray.cpp:159
+msgid "Hide icons"
+msgstr "Ukryj ikony"
+
+#: taskbar/src/tray.cpp:159
+msgid "Show hidden icons"
+msgstr "Pokaż ukryte ikony"

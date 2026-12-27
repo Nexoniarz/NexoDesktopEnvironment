@@ -12,7 +12,6 @@
 
 #include "apps.hpp"
 #include "i18n.hpp"
-#include "icons.hpp"
 
 namespace nde {
 
@@ -27,10 +26,6 @@ std::string label_text(const std::string &text) {
   }
   return out;
 }
-
-struct Category {
-  const char *key, *icon, *name;
-};
 
 }  // namespace
 
@@ -71,52 +66,59 @@ void Menu::end() {
   runs_.emplace_back();
 }
 
-void Menu::show(const N_Widget &at) {
+void Menu::add_check(const std::string &text, bool on, Run run) {
+  add(text, std::move(run));
+  items_.back().flags |= NTK_MENU_TOGGLE | (on ? NTK_MENU_VALUE : 0);
+}
+
+void Menu::disable_last() { items_.back().flags |= NTK_MENU_INACTIVE; }
+
+void Menu::show(int x, int bar_height) { show_at(x, 0, 1, bar_height); }
+
+void Menu::show_at(const N_Widget &at) { show_at(at.x(), at.y(), at.w(), at.h()); }
+
+void Menu::show_at(int x, int y, int w, int h) {
+  if (items_.empty()) return;
   end();
-  const N_Menu_Item *chosen = items_.data()->pulldown(at.x(), 0, at.w(), at.window()->h());
+  const N_Menu_Item *chosen = items_.data()->pulldown(x, y, w, h);
   if (!chosen) return;
   const auto index = static_cast<std::size_t>(chosen - items_.data());
   if (index < runs_.size() && runs_[index]) runs_[index]();
 }
 
-void add_programs(Menu &menu, const Apps &apps, const std::function<void(const App &)> &run) {
+std::vector<std::pair<std::string, std::vector<const App *>>> programs_by_category(
+    const Apps &apps) {
   // The main categories of the Desktop Menu Specification. A program that
   // has several is under the first of them here.
-  const std::array<Category, 11> categories{{
-      {"Settings", "preferences-system", _("Settings")},
-      {"Game", "applications-games", _("Games")},
-      {"Development", "applications-development", _("Development")},
-      {"Education", "applications-education", _("Education")},
-      {"Science", "applications-science", _("Science")},
-      {"Office", "applications-office", _("Office")},
-      {"Graphics", "applications-graphics", _("Graphics")},
-      {"AudioVideo", "applications-multimedia", _("Sound and Video")},
-      {"Network", "applications-internet", _("Internet")},
-      {"System", "applications-system", _("System")},
-      {"Utility", "applications-utilities", _("Accessories")},
+  const std::array<std::pair<const char *, const char *>, 11> categories{{
+      {"Settings", _("Settings")},
+      {"Game", _("Games")},
+      {"Development", _("Development")},
+      {"Education", _("Education")},
+      {"Science", _("Science")},
+      {"Office", _("Office")},
+      {"Graphics", _("Graphics")},
+      {"AudioVideo", _("Sound and Video")},
+      {"Network", _("Internet")},
+      {"System", _("System")},
+      {"Utility", _("Accessories")},
   }};
-  std::array<std::vector<const App *>, std::tuple_size_v<decltype(categories)> + 1> sorted;
+  std::vector<std::pair<std::string, std::vector<const App *>>> out;
+  for (const auto &[key, name] : categories) out.emplace_back(name, std::vector<const App *>{});
+  out.emplace_back(_("Other"), std::vector<const App *>{});
   for (const auto &[id, app] : apps.all()) {
     if (!app.listed) continue;
-    const auto it = std::ranges::find_if(categories, [&](const Category &c) {
-      return std::ranges::find(app.categories, c.key) != app.categories.end();
+    const auto it = std::ranges::find_if(categories, [&](const auto &c) {
+      return std::ranges::find(app.categories, c.first) != app.categories.end();
     });
-    sorted[static_cast<std::size_t>(it - categories.begin())].push_back(&app);
+    out[static_cast<std::size_t>(it - categories.begin())].second.push_back(&app);
   }
-  for (std::size_t i = 0; i < sorted.size(); ++i) {
-    if (sorted[i].empty()) continue;
-    std::ranges::sort(sorted[i], [](const App *a, const App *b) {
+  std::erase_if(out, [](const auto &group) { return group.second.empty(); });
+  for (auto &[name, list] : out)
+    std::ranges::sort(list, [](const App *a, const App *b) {
       return std::strcoll(a->name.c_str(), b->name.c_str()) < 0;
     });
-    const bool other = i == categories.size();
-    menu.begin(other ? _("Other") : categories[i].name,
-               find_icon(other ? "applications-other" : categories[i].icon, kMenuIcon));
-    for (const App *app : sorted[i]) {
-      N_Image *icon = find_icon(app->icon, kMenuIcon);
-      menu.add(app->name, [&run, app] { run(*app); }, icon ? icon : generic_icon(kMenuIcon));
-    }
-    menu.end();
-  }
+  return out;
 }
 
 }  // namespace nde

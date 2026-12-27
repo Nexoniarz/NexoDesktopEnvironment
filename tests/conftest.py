@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from jeepney import DBusAddress, HeaderFields, MatchRule, MessageType, message_bus, new_method_call
 from jeepney.io.blocking import open_dbus_connection
-from Xlib import X, display, error
+from Xlib import XK, X, display, error
 from Xlib.ext import xtest
 
 TIMEOUT = 5
@@ -52,6 +52,8 @@ class Desktop:
             self.env.pop(name, None)
         address = f"unix:path={tmp_path}/bus"
         self.env["DBUS_SESSION_BUS_ADDRESS"] = address
+        self.env["DBUS_SYSTEM_BUS_ADDRESS"] = address  # never the computer's own
+        self.env.pop("XDG_SESSION_ID", None)
         config = tmp_path / "bus.conf"  # nothing can be started through this bus
         config.write_text(f"""<busconfig><type>session</type><listen>{address}</listen>
             <policy context="default"><allow send_destination="*" eavesdrop="true"/>
@@ -200,6 +202,23 @@ class Desktop:
     def move(self, x, y):
         xtest.fake_input(self.dpy, X.MotionNotify, x=x, y=y)
         self.dpy.sync()
+
+    def press_button(self, down):
+        xtest.fake_input(self.dpy, X.ButtonPress if down else X.ButtonRelease, 1)
+        self.dpy.sync()
+
+    def type_key(self, name, shift=False):
+        code = self.dpy.keysym_to_keycode(XK.string_to_keysym(name))
+        held = [self.dpy.keysym_to_keycode(XK.XK_Shift_L)] if shift else []
+        for key in [*held, code]:
+            xtest.fake_input(self.dpy, X.KeyPress, key)
+        for key in [code, *held]:
+            xtest.fake_input(self.dpy, X.KeyRelease, key)
+        self.dpy.sync()
+
+    def type(self, text):
+        for ch in text:
+            self.type_key(ch, shift=ch.isupper())
 
     def window(self, name="work", wm_class=None):
         w = self.root.create_window(0, 0, 400, 300, 0, X.CopyFromParent, background_pixel=0x336699)

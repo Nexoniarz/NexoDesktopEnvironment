@@ -3,6 +3,7 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -10,7 +11,7 @@
 
 #include "apps.hpp"
 #include "launch.hpp"
-#include "pins.hpp"
+#include "settings.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;
@@ -56,6 +57,10 @@ void test_parse() {
   auto app = parse_app(head + "Name[pl]=Pliki\nName[de]=Dateien\n[Desktop Action x]\nName=No\n",
                        "f.desktop", "", pl);
   CHECK(app && app->name == "Pliki" && app->listed && app->command == Words({"f"}));
+  app = parse_app(head + "Actions=new;bad;gone;\n[Desktop Action new]\nName=New\nName[pl]=Nowe\n"
+                         "Exec=f --new %U\n[Desktop Action bad]\nName=Bad\n", "f.desktop", "", pl);
+  CHECK(app && app->actions.size() == 1 && app->actions[0].name == "Nowe" &&
+        app->actions[0].command == Words({"f", "--new"}));
   app = parse_app(head + "Name[pl]=Pliki\nName[pl_PL]=Pliki PL\r\n", "f.desktop", "", pl);
   CHECK(app && app->name == "Pliki PL");
   CHECK(!parse_app(head + "OnlyShowIn=XFCE;\n", "f.desktop", "", pl)->listed);
@@ -106,17 +111,88 @@ void test_apps(const fs::path &dir) {
   CHECK(default_app("inode/directory", apps) == "web.desktop");
 }
 
-void test_pins(const fs::path &dir) {
-  const fs::path file = dir / "new/nde/taskbar.conf";
-  Pins pins(file);
-  CHECK(!pins.load());
-  CHECK(pins.set({"a.desktop", "b.desktop"}));
-  CHECK(pins.toggle("a.desktop") && pins.toggle("c.desktop"));
-  Pins again(file);
-  CHECK(again.load() && again.ids() == Words({"b.desktop", "c.desktop"}));
+void test_settings(const fs::path &dir) {
+  const fs::path file = dir / "new/nexo/taskbar.conf";
+  TaskbarSettings bar(file);
+  CHECK(!bar.load());
+  bar.pinned = {"a.desktop", "b.desktop"};
+  bar.small = true;
+  bar.toggle("a.desktop");
+  bar.toggle("c.desktop");
+  bar.toggle("d.desktop");
+  bar.move("d.desktop", 0);
+  bar.move("b.desktop", 99);
+  bar.move("unknown", 0);
+  CHECK(bar.save());
+  TaskbarSettings again(file);
+  CHECK(again.load() && again.small);
+  CHECK(again.pinned == Words({"d.desktop", "c.desktop", "b.desktop"}));
   write(file, "pinned=x\npinned=x\njunk\npinned=\n");
-  CHECK(again.load() && again.ids() == Words({"x"}));
-  CHECK(!Pins("/proc/none/taskbar.conf").set({"a"}));
+  CHECK(again.load() && again.pinned == Words({"x"}));
+  CHECK(!TaskbarSettings("/proc/none/taskbar.conf").save());
+
+  const fs::path tiles = dir / "new/nexo/start.conf";
+  write(tiles, "tile=a.desktop wide\ntile=b.desktop\ntile=a.desktop small\ntile=c.desktop odd\n");
+  StartSettings start(tiles);
+  CHECK(start.load() && start.tiles.size() == 3);
+  CHECK(start.tiles[0] == (Tile{"a.desktop", TileSize::Wide}));
+  CHECK(!start.find("missing.desktop") && !start.tiles[1].hue);
+  start.find("b.desktop")->size = TileSize::Large;
+  start.find("b.desktop")->hue = Hue::Rose;
+  start.find("a.desktop")->hue = Hue::Plain;  // plain on purpose
+  start.pattern = Pattern::Rings;
+  start.background = Hue::Green;
+  start.toggle("c.desktop");
+  CHECK(start.save());
+  StartSettings start_again(tiles);
+  CHECK(start_again.load() && start_again.tiles == start.tiles && start.tiles.size() == 2);
+  CHECK(start_again.pattern == Pattern::Rings && start_again.background == Hue::Green);
+  write(tiles, "pattern=none such\nbackground=\ntile=my app.desktop red small\ntile=\n");
+  StartSettings odd(tiles);
+  CHECK(odd.load() && odd.pattern == Pattern::Ribbons && odd.background == Hue::Violet);
+  CHECK(odd.tiles.size() == 1);
+  CHECK(odd.tiles[0] == (Tile{"my app.desktop", TileSize::Small, Hue::Red}));
+}
+
+void test_colours() {
+  const auto hue = [](std::vector<unsigned char> pixel, int count = 100) {
+    std::vector<unsigned char> pixels(200 * pixel.size(), 255);  // white
+    for (std::size_t i = 0; i < static_cast<std::size_t>(count) * pixel.size(); ++i)
+      pixels[i] = pixel[i % pixel.size()];
+    return main_hue(pixels, pixel.size());
+  };
+  for (const HueInfo &h : kHues)  // each is nearest to itself
+    CHECK(hue({static_cast<unsigned char>(h.rgb >> 16), static_cast<unsigned char>(h.rgb >> 8),
+               static_cast<unsigned char>(h.rgb)}) == h.hue);
+  CHECK(hue({255, 0, 0}) == Hue::Red && hue({255, 0, 20}) == Hue::Red);
+  CHECK(hue({0, 200, 220}) == Hue::Blue && hue({120, 200, 40}) == Hue::Green);
+  CHECK(hue({80, 82, 85}) == Hue::Plain);
+  CHECK(hue({0, 0, 255, 10}) == Hue::Plain);     // hardly to be seen
+  CHECK(hue({0, 0, 255, 255}, 2) == Hue::Plain);  // a speck
+  CHECK(main_hue({}, 3) == Hue::Plain && main_hue({}, 0) == Hue::Plain);
+  for (const char *name : {"", "a", "ą", "xterm.desktop"}) CHECK(hue_for_name(name) != Hue::Plain);
+  CHECK(hue_for_name("a") == hue_for_name("a"));
+}
+
+void test_places() {
+  std::vector<Tile> tiles;
+  const TileSize sizes[] = {TileSize::Small, TileSize::Medium, TileSize::Wide, TileSize::Large};
+  for (int i = 0; i < 60; ++i) tiles.push_back({std::to_string(i), sizes[i * 7 % 4]});
+  for (const int rows : {-1, 0, 4, 5, 7, 12}) {
+    const std::vector<Place> places = place_tiles(tiles, rows);
+    CHECK(places.size() == tiles.size());
+    for (std::size_t i = 0; i < places.size(); ++i) {
+      const Place &a = places[i];
+      CHECK(a.row >= 0 && a.row + a.height <= std::max(rows, 4));
+      CHECK(a.column / kGroupColumns == (a.column + a.width - 1) / kGroupColumns);
+      for (std::size_t j = 0; j < i; ++j) {
+        const Place &b = places[j];
+        CHECK(a.column >= b.column + b.width || b.column >= a.column + a.width ||
+              a.row >= b.row + b.height || b.row >= a.row + a.height);
+      }
+    }
+  }
+  CHECK(place_tiles({}, 4).empty());
 }
 
 void test_launch(const fs::path &dir) {
@@ -138,7 +214,9 @@ int main() {
   test_command();
   test_parse();
   test_apps(dir / "apps");
-  test_pins(dir);
+  test_settings(dir);
+  test_places();
+  test_colours();
   test_launch(dir);
   fs::remove_all(dir);
   if (failures == 0) std::puts("all unit tests passed");

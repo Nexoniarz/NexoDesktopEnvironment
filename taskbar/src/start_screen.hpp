@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// The start screen: tiles on the whole screen, all programs, and search.
+#pragma once
+
+#include <NTK/N_Shell_Window.H>
+
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "apps.hpp"
+#include "backdrop.hpp"
+#include "settings.hpp"
+
+class N_Box;
+class N_Button;
+class N_Scrollbar;
+class N_Search_Input;
+
+namespace nde {
+
+class AppTile;
+class Menu;
+class StylePicker;
+
+class StartScreen : public N_Shell_Window {
+ public:
+  struct Host {
+    std::function<void(const App &)> start;
+    std::function<void(const App &, Menu &)> add_actions;  // the program's own, and pinning
+    std::function<void(Menu &)> add_power;
+    std::function<void()> shown;                           // it is on the screen now
+  };
+
+  StartScreen(const Apps &apps, std::filesystem::path file, Host host);
+  ~StartScreen() override;
+
+  void open();
+  void close();
+  void toggle();
+  void refresh();  // the programs were read again
+  // The window in use, as the window manager says: when another one is
+  // chosen, the start screen goes.
+  void active_window(unsigned long window);
+
+  StartSettings &settings() { return settings_; }
+  void resize(int x, int y, int w, int h) override;
+  int handle(int event) override;
+
+ protected:
+  void draw() override;
+
+ private:
+  enum class View { Tiles, All, Found };
+
+  void choose_first_tiles();
+  void fill();  // the board, with what the view shows
+  void fill_tiles();
+  void fill_list(const std::vector<std::pair<std::string, std::vector<const App *>>> &groups);
+  void add_heading(const std::string &text, int x, int y, int w);
+  AppTile &add_app(const App &app);
+  void arrange();
+  void scroll_to(int offset);
+  void show_view(View view);
+  void press(const std::string &id, AppTile &tile);
+  void open_context(const std::string &id, AppTile &tile);
+  void open_power();
+  void open_style();
+  void restyle();  // after another pattern or colour
+
+  const Apps &apps_;
+  StartSettings settings_;
+  Host host_;
+  View view_ = View::Tiles;
+  N_Box *title_ = nullptr;
+  N_Button *user_ = nullptr, *power_ = nullptr, *style_ = nullptr, *more_ = nullptr;
+  N_Search_Input *search_ = nullptr;
+  N_Group *board_ = nullptr;
+  N_Scrollbar *bar_ = nullptr;
+  Backdrop backdrop_;
+  std::unique_ptr<StylePicker> picker_;
+  std::vector<int> left_;       // of each child of the board, when not scrolled
+  std::vector<AppTile *> tiles_;
+  int board_width_ = 0, offset_ = 0;
+  unsigned long active_before_ = 0;
+  bool was_active_ = false;
+  bool menu_open_ = false;
+  bool pushed_beside_ = false;
+};
+
+}  // namespace nde

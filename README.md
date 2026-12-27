@@ -23,14 +23,28 @@ the top right corner.
 
 The bar at the bottom of the screen.
 
-- Start has the installed programs by category, until the start screen is there.
+- Start, or the Super key alone, opens the start screen. A right click on it has the desktop,
+  sleep, restart, shut down and the programs in menus.
 - Pinned programs come first, then the others that run. What runs is a key that stands up,
   the one in use is pressed and has a long light. Windows of one program share a button.
 - A click starts, shows or minimizes; the middle key starts another one; the right one opens
-  a menu to pin, unpin and close.
+  a menu with the program's own actions, and to pin, unpin and close. Pinned ones are dragged
+  into another order.
+- A right click on an empty place arranges the windows (cascade, stacked, side by side) and
+  makes the buttons small. A click on the clock opens a calendar.
+- The tray takes both kinds of icons: StatusNotifierItem with its menus, and the older ones that
+  are windows (XEMBED). Icons that ask not to be seen wait behind the arrow.
 - The narrow key at the right edge shows the desktop.
 - Icons come from the icon theme set in your system. The pinned programs are in
   `~/.config/nexo/taskbar.conf`.
+
+The start screen covers the whole screen:
+
+- Tiles in four sizes, coloured like their icons or as you choose with a right click.
+- Typing searches at once, Enter starts the first one found. Below are all programs by category.
+- The button with the circles has patterns and colours for the background.
+- It closes on Escape, Super, a click beside the tiles, or when another window comes up. All of
+  it is in `~/.config/nexo/start.conf`.
 
 ## Build
 

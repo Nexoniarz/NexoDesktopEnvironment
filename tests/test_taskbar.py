@@ -8,7 +8,9 @@ import time
 
 import pytest
 from conftest import SCREEN, Desktop, wait_for
+from tray_programs import BusItem, FakeLogin, embed, pixmap
 from Xlib import X, Xatom
+from Xlib.protocol import event
 
 HEIGHT = 48
 TOP = SCREEN[1] - HEIGHT
@@ -35,7 +37,9 @@ def bar(tmp_path):
     for name, colour in ICONS.items():
         (applications / f"{name}.desktop").write_text(
             f"[Desktop Entry]\nType=Application\nName={name.title()}\nIcon={name}\n"
-            f"Exec=sh -c \"echo x >> {tmp_path}/started-{name}\"\nCategories=Office;\n",
+            f"Exec=sh -c \"echo x >> {tmp_path}/started-{name}\"\nCategories=Office;\n"
+            + (f"Actions=more;\n[Desktop Action more]\nName=More\n"
+               f"Exec=sh -c \"echo x >> {tmp_path}/started-more\"\n" if name == "three" else ""),
             encoding="utf-8")
         (icons / "apps" / f"{name}.svg").write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28">'
@@ -43,6 +47,8 @@ def bar(tmp_path):
     (tmp_path / "nexo").mkdir(exist_ok=True)
     (tmp_path / "nexo" / "taskbar.conf").write_text("pinned=one.desktop\npinned=two.desktop\n",
                                                    encoding="utf-8")
+    (tmp_path / "nexo" / "start.conf").write_text(
+        "pattern=plain\ntile=one.desktop wide\ntile=gone.desktop\ntile=two.desktop\n", encoding="utf-8")
     d = Desktop(tmp_path, env={"XDG_DATA_HOME": str(share), "XDG_DATA_DIRS": "/nonexistent",
                                "XDG_CONFIG_DIRS": "/nonexistent", "XDG_CURRENT_DESKTOP": "NDE",
                                "NTK_ICON_THEME": "Test", "NTK_RELIEF_THEME": "dark"})
@@ -182,25 +188,29 @@ def test_close_from_the_menu(bar):
 
     def asked():
         while bar.dpy.pending_events():
-            event = bar.dpy.next_event()
-            if event.type == X.ClientMessage and event.window == w:
-                return event.data[1][0] == bar.dpy.intern_atom("WM_DELETE_WINDOW")
+            e = bar.dpy.next_event()
+            if e.type == X.ClientMessage and e.window == w:
+                return e.data[1][0] == bar.dpy.intern_atom("WM_DELETE_WINDOW")
         return False
     wait_for(asked, "the request to close")
 
 
-def test_start_menu_starts_programs(bar):
-    bar.click(*START)
-    first = still_menus(bar, 1)[0]
-    assert first[1] + first[3] <= TOP, "it has to open above the bar"
-    bar.move(first[0] + 30, first[1] + first[3] // 2)
-    x, y, w, h = next(m for m in still_menus(bar, 2) if m[0] != first[0])
-    bar.click(x + w // 2, y + h // 2)  # One, Three, Two
+def test_right_click_on_start(bar):
+    login = FakeLogin(bar.env["DBUS_SYSTEM_BUS_ADDRESS"])
+    bar.click(*START, number=3)
+    x, y, w, h = still_menus(bar, 1)[0]  # Office, desktop, sleep, restart, shut down
+    assert y + h <= TOP, "it has to open above the bar"
+    bar.move(x + 30, y + h // 10)
+    x2, y2, w2, h2 = next(m for m in still_menus(bar, 2) if m[0] != x)
+    bar.click(x2 + w2 // 2, y2 + h2 // 2)  # One, Three, Two
     wait_for(lambda: started(bar, "three") == 1, "the program")
+    bar.click(*START, number=3)
+    choose(bar, 2, 5)
+    wait_for(lambda: login.asked() == ["Suspend"], "sleep")
 
 
 def test_ends_with_a_menu_open(bar):
-    bar.click(*START)
+    bar.click(*START, number=3)
     wait_for(lambda: menus(bar), "the menu")
     bar.program.terminate()
     assert bar.program.wait(5) == 0
@@ -266,6 +276,252 @@ def test_first_start_pins_the_users_programs(tmp_path):
     try:
         d.start_taskbar()
         lines = (tmp_path / "nexo/taskbar.conf").read_text(encoding="utf-8").splitlines()
-        assert lines[1:] == [f"pinned={n}.desktop" for n in ("files", "web", "term")]
+        assert lines[2:] == [f"pinned={n}.desktop" for n in ("files", "web", "term")]
     finally:
         d.close()
+
+
+def test_the_programs_own_actions(bar):
+    bar.window("three")
+    wait_for(lambda: icon_at(bar, 2) == "0000ff", "a button")
+    bar.click(*button(2), number=3)
+    choose(bar, 0, 4)  # More, Three, keep, close
+    wait_for(lambda: started(bar, "more") == 1, "the action")
+
+
+def test_drag_moves_a_pinned_program(bar):
+    (x, y), (x2, _) = button(0), button(1)
+    bar.move(x, y)
+    time.sleep(0.05)
+    bar.press_button(True)
+    bar.move(x + 20, y)
+    bar.move(x2 + 5, y)
+    wait_for(lambda: icon_at(bar, 0) == "00ff00", "the other one in its place")
+    bar.press_button(False)
+    conf = bar.tmp_path / "nexo/taskbar.conf"
+    wait_for(lambda: conf.read_text(encoding="utf-8").endswith(
+        "pinned=two.desktop\npinned=one.desktop\n"), "the order saved")
+    assert started(bar, "one") == 0, "a drag is no click"
+
+
+def test_small_buttons_and_window_arrangement(bar):
+    a, b = bar.window("aa"), bar.window("bb")
+    empty = SCREEN[0] // 2, MIDDLE
+    bar.click(*empty, number=3)
+    choose(bar, 2, 5)  # cascade, stack, side by side, desktop, small
+
+    def rect(w):
+        frame = bar.prop(w, "_NET_FRAME_EXTENTS")
+        g, p = w.get_geometry(), bar.root.translate_coords(w, 0, 0)
+        return (p.x - frame[0], p.y - frame[2], g.width + frame[0] + frame[1],
+                g.height + frame[2] + frame[3])
+    half = SCREEN[0] // 2
+    wait_for(lambda: sorted([rect(a), rect(b)]) == [(0, 0, half, TOP), (half, 0, half, TOP)],
+             "the windows side by side")
+    bar.click(*empty, number=3)
+    choose(bar, 4, 5)
+    wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == SCREEN[1] - 36, "a lower bar")
+    assert "small=yes" in (bar.tmp_path / "nexo/taskbar.conf").read_text(encoding="utf-8")
+
+
+def test_calendar(bar):
+    clock, above = (SCREEN[0] - 60, MIDDLE), (SCREEN[0] - 200, TOP - 100, 150, 50)
+    nothing = bar.pixels(*above)
+    bar.click(*clock)
+    wait_for(lambda: len(bar.pixels(*above)) > 3, "the days of the month")
+    bar.click(200, 200)
+    wait_for(lambda: bar.pixels(*above) == nothing, "it closed by a click elsewhere")
+
+
+# --- the tray ------------------------------------------------------------------------
+
+def tray_pixels(d):
+    return d.pixels(SCREEN[0] - 420, TOP + 4, 400, HEIGHT - 8)
+
+
+def place_of(d, colour):
+    """Where in the bar something of this colour is."""
+    x0, y, width = SCREEN[0] - 420, MIDDLE, 400
+    data = d.root.get_image(x0, y, width, 1, X.ZPixmap, 0xFFFFFFFF).data
+    for i in range(width):
+        if data[i * 4:i * 4 + 3][::-1].hex() == colour:
+            return x0 + i + 5, y
+    return None
+
+
+def test_icon_over_the_bus(bar):
+    item = BusItem(bar.env["DBUS_SESSION_BUS_ADDRESS"])
+    x, y = wait_for(lambda: place_of(bar, "00c8ff"), "the icon")
+    bar.click(x, y)
+    wait_for(lambda: item.called("Activate"), "the click")
+    bar.click(x, y, number=2)
+    wait_for(lambda: item.called("SecondaryActivate"), "the middle click")
+    bar.click(x, y, number=4)
+    wait_for(lambda: item.called("Scroll") == [(1, "vertical")], "the wheel")
+
+    bar.click(x, y, number=3)
+    menu = still_menus(bar, 1)[0]
+    bar.click(menu[0] + 40, menu[1] + menu[3] - 15)
+    wait_for(lambda: [b[:2] for b in item.called("Event")] == [(0, "opened"), (9, "clicked")],
+             "the choice from its menu")
+
+    item.change("NewIcon", IconPixmap=pixmap([255, 255, 100, 0]))
+    wait_for(lambda: place_of(bar, "ff6400"), "the new icon")
+    item.close()
+    wait_for(lambda: not place_of(bar, "ff6400"), "no icon after the program ended")
+
+
+def test_item_that_has_only_a_menu(bar):
+    item = BusItem(bar.env["DBUS_SESSION_BUS_ADDRESS"], activate=False)
+    bar.click(*wait_for(lambda: place_of(bar, "00c8ff"), "the icon"))
+    still_menus(bar, 1)
+    item.close()  # with its menu open
+    bar.click(200, 200)
+    wait_for(lambda: not place_of(bar, "00c8ff"), "no icon")
+
+
+def test_calm_icons_hide_behind_the_arrow(bar):
+    item = BusItem(bar.env["DBUS_SESSION_BUS_ADDRESS"], {"Status": ("s", "Passive")})
+    wait_for(lambda: item.called("GetAll"), "the bar asking")
+    time.sleep(0.2)
+    assert not place_of(bar, "00c8ff")
+    # The first thing to the left of the clock.
+    arrow = next(x for x in range(SCREEN[0] - 106, SCREEN[0] - 300, -2)
+                 if len(bar.pixels(x - 4, MIDDLE - 4, 4, 8)) > 1)
+    bar.click(arrow - 2, MIDDLE)
+    wait_for(lambda: place_of(bar, "00c8ff"), "the hidden icon")
+    item.close()
+
+
+def test_hostile_items(bar):
+    address = bar.env["DBUS_SESSION_BUS_ADDRESS"]
+    huge = ("a(iiay)", [(2**31 - 1, 2**31 - 1, b"x"), (-1, 5, b""), (0, 0, b""), (300, 300, b"y")])
+    items = [BusItem(address, p) for p in (
+        {"IconPixmap": huge}, {"IconPixmap": ("s", "no")}, {"Menu": ("s", "not a path")},
+        {"Title": ("i", 5), "Status": ("as", [])}, {"IconName": ("s", "x" * 5000)},
+        {"IconThemePath": ("s", "/" + "y" * 5000), "ToolTip": ("(s)", ("",))})]
+    wait_for(lambda: all(i.called("GetAll") for i in items), "all asked")
+    for i in items:
+        i.change("NewStatus")
+    good = BusItem(address)
+    wait_for(lambda: place_of(bar, "00c8ff"), "a sane icon beside them")
+    for i in [*items, good]:
+        i.close()
+    wait_for(lambda: not place_of(bar, "00c8ff"), "all gone")
+
+
+def test_embedded_icon(bar):
+    w = embed(bar, 0xAA00FF)
+    x, y = wait_for(lambda: place_of(bar, "aa00ff"), "the icon")
+    assert w.get_geometry().width == 20, "it gets the size the bar has for it"
+    w.configure(width=300, height=300)
+    bar.dpy.sync()
+    time.sleep(0.1)
+    assert w.get_geometry().width == 20
+    bar.click(x, y)
+    wait_for(lambda: any(bar.dpy.next_event().type == X.ButtonPress
+                         for _ in range(bar.dpy.pending_events())), "the click in the icon")
+    second = embed(bar, 0x00AA55)
+    wait_for(lambda: place_of(bar, "00aa55") and place_of(bar, "aa00ff"), "both")
+    second.destroy()
+    bar.dpy.sync()
+    wait_for(lambda: not place_of(bar, "00aa55"), "one left")
+    bar.program.terminate()
+    assert bar.program.wait(5) == 0
+    wait_for(lambda: w.query_tree().parent.id not in (0, None), "it to survive the bar")
+
+
+# --- the start screen ------------------------------------------------------------------
+
+def start_open(d):
+    """Whether it covers the whole screen, the taskbar too."""
+    return d.pixels(3, SCREEN[1] - 3, 1, 1) == d.pixels(3, 3, 1, 1) and \
+        d.pixels(3, 3, 1, 1) != {"000000"}
+
+
+@pytest.fixture
+def start(bar):
+    bar.click(*START)
+    wait_for(lambda: start_open(bar), "the start screen")
+    wait_for(lambda: "ff0000" in bar.pixels(64, 128, 304, 148), "its tiles")
+    return bar
+
+
+def test_tiles(start):
+    assert "00ff00" in start.pixels(64, 128 + 156, 148, 148), "below the wide one"
+    start.click(64 + 70, 128 + 156 + 70)
+    wait_for(lambda: started(start, "two") == 1, "the program")
+    wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def test_typing_searches(start):
+    start.type("THR")
+    wait_for(lambda: "0000ff" in start.pixels(64, 128, 264, 48), "the program found")
+    start.type_key("Return")
+    wait_for(lambda: started(start, "three") == 1, "the program")
+    wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def test_all_programs_and_escape(start):
+    start.click(100, SCREEN[1] - 40)
+    wait_for(lambda: "0000ff" in start.pixels(64, 128, 264, 300), "all programs")
+    start.type_key("Escape")
+    wait_for(lambda: not start_open(start), "the start screen gone")
+    start.type_key("Super_L")
+    wait_for(lambda: start_open(start), "the start screen by the key")
+    start.type_key("Super_L")
+    wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def test_unpin_and_resize_tiles(start):
+    conf = start.tmp_path / "nexo/start.conf"
+    start.click(64 + 70, 128 + 156 + 70, number=3)
+    choose(start, 0, 4)  # remove, size, the program, taskbar
+    wait_for(lambda: "two" not in conf.read_text(encoding="utf-8"), "the tile removed")
+    wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "gone")
+    assert start_open(start), "it stays for more"
+
+
+def test_another_window_closes_start(start):
+    wait_for(start.active, "the start screen in use")
+    w = start.root.create_window(0, 0, 200, 200, 0, X.CopyFromParent)
+    w.map()
+    start.root.send_event(event.ClientMessage(
+        window=w, client_type=start.dpy.intern_atom("_NET_ACTIVE_WINDOW"),
+        data=(32, [2, 0, 0, 0, 0])),
+        event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+    wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def test_tiles_have_colours(start):
+    conf = start.tmp_path / "nexo/start.conf"
+    assert "f4212e" in start.pixels(64, 128, 304, 148), "red, as the icon is"
+    assert "00b07a" in start.pixels(64, 128 + 156, 148, 148), "green, as the icon is"
+    start.click(64 + 70, 128 + 70, number=3)
+    x, y, w, h = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + h * 5 // 10)  # remove, size, colour, the program, taskbar
+    x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
+    start.click(x2 + w2 // 2, y2 + h2 * 5 // 18)  # like its icon, none, blue...
+    wait_for(lambda: "one.desktop wide blue" in conf.read_text(encoding="utf-8"), "blue saved")
+    wait_for(lambda: "1d8cf0" in start.pixels(64, 128, 304, 148), "a blue tile")
+
+
+def test_pattern_and_colour(start):
+    conf = start.tmp_path / "nexo/start.conf"
+    style = SCREEN[0] - 64 - 44 - 22, 62
+    before = start.pixels(0, 0, 60, SCREEN[1])
+    assert len(before) == 1, "plain"
+    start.click(*style)
+    left, top = SCREEN[0] - 472, 88
+    wait_for(lambda: "00b07a" in start.pixels(left, top, 470, 290), "the colours")
+    start.click(left + 170, top + 80)  # the second picture
+    wait_for(lambda: "pattern=waves" in conf.read_text(encoding="utf-8"), "the pattern saved")
+    wait_for(lambda: len(start.pixels(0, 0, 60, SCREEN[1])) > 5, "waves")
+    start.click(left + 95, top + 256)  # the second colour
+    wait_for(lambda: "background=blue" in conf.read_text(encoding="utf-8"), "the colour saved")
+    wait_for(lambda: not before & start.pixels(0, 0, 60, SCREEN[1]), "another ground")
+    assert "f4212e" in start.pixels(64, 128, 304, 148), "the tiles are still there"
+    start.click(300, 700)
+    wait_for(lambda: "00b07a" not in start.pixels(left + 200, top, 270, 38), "the choice closed")
+    time.sleep(0.2)
+    assert "f4212e" in start.pixels(64, 128, 304, 148), "that click was only for the choice"

@@ -31,7 +31,8 @@ class Tasks {
  public:
   // `changed` comes from the event loop, once for many changes; `lost` when
   // the X server is gone.
-  Tasks(std::function<void()> changed, std::function<void()> lost);
+  // `start` when the user pressed the key for the start screen.
+  Tasks(std::function<void()> changed, std::function<void()> lost, std::function<void()> start);
   ~Tasks();
   Tasks(const Tasks &) = delete;
   Tasks &operator=(const Tasks &) = delete;
@@ -45,10 +46,18 @@ class Tasks {
   void minimize(xcb_window_t w) const;
   void close(xcb_window_t w) const;
   void toggle_desktop() const;
+  void fullscreen(xcb_window_t w) const;
+  // Puts the windows of this workspace into `area`, in pixels of the screen.
+  enum class Arrangement { Cascade, Stacked, SideBySide };
+  struct Area {
+    int x, y, w, h;
+  };
+  void arrange(Arrangement arrangement, const Area &area) const;
 
  private:
   static void on_readable(int, void *self);
   static void on_changed(void *self);
+  static void on_start(void *self);
   void drain();
   void handle(const xcb_property_notify_event_t &event);
   void read_list();
@@ -58,11 +67,13 @@ class Tasks {
   X11 x_;
   struct {
     xcb_atom_t client_list, active, state, type, name, utf8, desktop_file, gtk_id, icon,
-        change_state, close, showing, skip, attention, hidden, dock, desktop, notification;
+        change_state, close, showing, skip, attention, hidden, dock, desktop, notification,
+        start, fullscreen, maximized_x, maximized_y, workspace, current_workspace, extents,
+        move_resize;
   } a_{};
   std::vector<Task> tasks_;
   xcb_window_t active_ = XCB_WINDOW_NONE;
-  std::function<void()> changed_, lost_;
+  std::function<void()> changed_, lost_, start_;
   bool announced_ = false;
 };
 

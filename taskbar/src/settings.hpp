@@ -1,33 +1,70 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// The programs the user keeps on the taskbar: taskbar.conf in the "nexo" folder
-// of the user's configuration, with one line "pinned=ID.desktop" for each.
+// What the user has set up by using it: taskbar.conf and start.conf in the
+// "nexo" folder of the user's configuration, with lines "name=value".
 #pragma once
 
 #include <filesystem>
-#include <optional>
 #include <string>
 #include <vector>
 
+#include "colours.hpp"
+
 namespace nde {
 
-class Pins {
+class TaskbarSettings {
  public:
-  explicit Pins(std::filesystem::path file) : file_(std::move(file)) {}
+  explicit TaskbarSettings(std::filesystem::path file) : file_(std::move(file)) {}
 
-  // False if there is no file yet, so the caller can choose the first ones.
+  // False if there is no file yet, so the caller can choose the first pins.
   bool load();
-  // Both write the file; false if that failed.
-  bool set(std::vector<std::string> ids);
-  bool toggle(const std::string &id);
-
-  const std::vector<std::string> &ids() const { return ids_; }
+  bool save() const;
   bool contains(const std::string &id) const;
+  void toggle(const std::string &id);
+  void move(const std::string &id, std::size_t to);
+
+  std::vector<std::string> pinned;  // IDs, from left to right
+  bool small = false;               // small buttons
 
  private:
   std::filesystem::path file_;
-  std::vector<std::string> ids_;
 };
+
+enum class TileSize { Small, Medium, Wide, Large };
+
+struct Tile {
+  std::string id;
+  TileSize size = TileSize::Medium;
+  std::optional<Hue> hue{};  // none chosen: one that goes with its icon
+  bool operator==(const Tile &) const = default;
+};
+
+class StartSettings {
+ public:
+  explicit StartSettings(std::filesystem::path file) : file_(std::move(file)) {}
+
+  bool load();
+  bool save() const;
+  bool contains(const std::string &id) const;
+  void toggle(const std::string &id);
+  Tile *find(const std::string &id);  // nullptr if there is none
+
+  std::vector<Tile> tiles;
+  Pattern pattern = Pattern::Ribbons;
+  Hue background = Hue::Violet;
+
+ private:
+  std::filesystem::path file_;
+};
+
+// Where a tile goes, in units of a small one.
+struct Place {
+  int column = 0, row = 0, width = 0, height = 0;
+};
+// Tiles fill groups four units wide from top to bottom, then the next group.
+// Each takes the first room that is large enough.
+constexpr int kGroupColumns = 4;
+std::vector<Place> place_tiles(const std::vector<Tile> &tiles, int rows);
 
 }  // namespace nde
