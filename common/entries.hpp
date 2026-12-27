@@ -25,6 +25,9 @@ std::optional<std::string> read_key(const std::filesystem::path &file, std::stri
 bool save_key(const std::filesystem::path &file, std::string_view group, std::string_view key, const std::string &value);
 
 // Makes the program the one for these types. False if it can't be saved.
+// The terminal to use from now on, in the user's xdg-terminals.list.
+bool set_terminal_app(const std::string &id);
+
 bool set_default_app(const std::vector<std::string> &types, const std::string &id);
 
 struct StartEntry {

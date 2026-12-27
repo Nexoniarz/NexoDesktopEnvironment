@@ -8,6 +8,7 @@
 #include <set>
 #include <system_error>
 
+#include "apps.hpp"
 #include "lines.hpp"
 
 namespace nde {
@@ -114,6 +115,15 @@ std::optional<std::string> read_key(const fs::path &file, std::string_view group
 bool save_key(const fs::path &file, std::string_view group, std::string_view key, const std::string &value) {
   const std::string text = content(file);
   return !lost(file, text) && save(file, with_key(text, group, key, value));
+}
+
+bool set_terminal_app(const std::string &id) {
+  const std::filesystem::path file = config_folders().front() / "xdg-terminals.list";
+  std::string text = id + "\n";  // what was there before comes after it
+  std::ifstream in(file);
+  for (std::string line; std::getline(in, line);)
+    if (line != id) text += line + "\n";
+  return write_file(file, text);
 }
 
 bool set_default_app(const std::vector<std::string> &types, const std::string &id) {

@@ -202,6 +202,11 @@ void test_terminal(const fs::path &folder) {
   CHECK(now() == "org.nexodesktop.Terminal.desktop");
   write(conf / "xdg-terminals.list", "# mine\ngone.desktop\n z.desktop:window \na.desktop\n");
   CHECK(now() == "z.desktop");
+  CHECK(set_terminal_app("a.desktop") && now() == "a.desktop");
+  CHECK(set_terminal_app("z.desktop") && now() == "z.desktop");
+  std::ifstream list(conf / "xdg-terminals.list");
+  const std::string kept((std::istreambuf_iterator<char>(list)), {});
+  CHECK(kept == "z.desktop\na.desktop\n# mine\ngone.desktop\n z.desktop:window \n");
   setenv("XDG_CONFIG_HOME", (folder / "none").c_str(), 1);
 }
 
