@@ -12,16 +12,15 @@ namespace nexo {
 
 namespace {
 
-constexpr std::uint64_t kBiggestFile = 40 * 1024 * 1024;
 constexpr std::size_t kMostKnown = 2000;
 
-std::shared_ptr<N_RGB_Image> make(const Item &item) {
+std::shared_ptr<N_RGB_Image> make(const Item &item, int most_width, int most_height) {
   std::unique_ptr<N_RGB_Image> whole;
   if (item.type == "image/png") whole = std::make_unique<N_PNG_Image>(item.path.c_str());
   else whole = std::make_unique<N_JPEG_Image>(item.path.c_str());
   if (whole->fail() || whole->w() <= 0 || whole->h() <= 0) return nullptr;
-  const double scale = std::min({static_cast<double>(Thumbnails::kWidth) / whole->w(),
-                                 static_cast<double>(Thumbnails::kHeight) / whole->h(), 1.0});
+  const double scale = std::min({static_cast<double>(most_width) / whole->w(),
+                                 static_cast<double>(most_height) / whole->h(), 1.0});
   const int width = std::max(static_cast<int>(whole->w() * scale), 1);
   const int height = std::max(static_cast<int>(whole->h() * scale), 1);
   // By halves, as each step looks only at the nearest points.
@@ -35,8 +34,18 @@ std::shared_ptr<N_RGB_Image> make(const Item &item) {
 
 }  // namespace
 
-N_RGB_Image *Thumbnails::of(const Item &item) {
-  if ((item.type != "image/png" && item.type != "image/jpeg") || item.size == 0 || item.size > kBiggestFile)
+void Thumbnails::room(int width, int height) {
+  if (width == width_ && height == height_) return;
+  width_ = width;
+  height_ = height;
+  task_.cancel();
+  working_ = false;
+  waiting_.clear();
+  known_.clear();
+}
+
+N_RGB_Image *Thumbnails::of(const Item &item, std::uint64_t biggest_file) {
+  if ((item.type != "image/png" && item.type != "image/jpeg") || item.size == 0 || item.size > biggest_file)
     return nullptr;
   const auto it = known_.find(item.path.string());
   if (it != known_.end() && it->second.time == item.time && it->second.size == item.size) return it->second.picture.get();
@@ -58,7 +67,7 @@ void Thumbnails::next() {
   Item item = std::move(waiting_.front());
   waiting_.pop_front();
   const std::string path = item.path.string();
-  task_ = N_Task::run([item = std::move(item)] { return make(item); },
+  task_ = N_Task::run([item = std::move(item), width = width_, height = height_] { return make(item, width, height); },
                       [this, path](std::shared_ptr<N_RGB_Image> picture) {
                         working_ = false;
                         if (const auto it = known_.find(path); it != known_.end() && picture) {

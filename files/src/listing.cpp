@@ -36,6 +36,8 @@ bool read_item(Item &item, const nde::MimeTypes &types, bool look_inside) {
   return true;
 }
 
+bool is_hidden(const std::string &name) { return name.starts_with('.') || name.ends_with('~'); }
+
 bool is_digit(char c) { return c >= '0' && c <= '9'; }
 
 // The digits, or what is none, from there on.
@@ -72,7 +74,7 @@ Listing list_folder(const fs::path &folder, const nde::MimeTypes &types, bool lo
     Item item;
     item.path = it->path();
     item.name = item.path.filename().string();
-    item.hidden = item.name.starts_with('.') || item.name.ends_with('~');
+    item.hidden = is_hidden(item.name);
     if (read_item(item, types, look_inside)) out.items.push_back(std::move(item));
     if (out.items.size() >= kMostItems) break;
   }
@@ -80,20 +82,47 @@ Listing list_folder(const fs::path &folder, const nde::MimeTypes &types, bool lo
   return out;
 }
 
-Listing list_trash(const fs::path &data_home, const nde::MimeTypes &types) {
-  const fs::path trash = data_home / "Trash";
+Listing list_trash(const std::vector<fs::path> &trashes, const nde::MimeTypes &types) {
+  Listing out;
+  for (const fs::path &trash : trashes) {
+    std::error_code error;
+    if (!fs::exists(trash / "files", error)) continue;  // nothing has been thrown away yet
+    Listing one = list_folder(trash / "files", types);
+    if (one.error && !out.error) out.error = one.error;
+    for (Item &item : one.items) {
+      item.hidden = false;
+      nde::read_lines(nde::trash_note(item.path), [&item](std::string_view name, const std::string &value) {
+        if (name == "DeletionDate") item.time = time_of(value);
+      });
+      item.original = nde::original_place(item.path);
+      if (!item.original.empty()) item.name = item.original.filename().string();
+      out.items.push_back(std::move(item));
+    }
+  }
+  return out;
+}
+
+std::vector<Item> find_below(const fs::path &folder, const std::string &wanted, bool hidden,
+                             const std::function<std::string(const std::string &)> &simple,
+                             const nde::MimeTypes &types, const std::atomic<bool> &stop) {
+  constexpr std::size_t kMost = 2000;  // more than one looks through; then a longer word is better
+  std::vector<Item> out;
   std::error_code error;
-  if (!fs::exists(trash / "files", error)) return {};  // nothing has been thrown away yet
-  Listing out = list_folder(trash / "files", types);
-  for (Item &item : out.items) {
-    item.hidden = false;
-    const fs::path note = trash / "info" / (item.name + ".trashinfo");
-    nde::read_lines(note, [&item](std::string_view name, const std::string &value) {
-      if (name == "Path") item.original = nde::unescape_path(value);
-      if (name == "DeletionDate") item.time = time_of(value);
-    });
-    if (!item.original.is_absolute()) item.original.clear();
-    else item.name = item.original.filename().string();
+  constexpr auto kSkip = fs::directory_options::skip_permission_denied;
+  for (fs::recursive_directory_iterator it(folder, kSkip, error);
+       !error && it != fs::recursive_directory_iterator() && !stop && out.size() < kMost; it.increment(error)) {
+    const std::string name = it->path().filename().string();
+    if (!hidden && is_hidden(name)) {
+      it.disable_recursion_pending();
+      continue;
+    }
+    if (it.depth() == 0 || simple(name).find(wanted) == std::string::npos) continue;
+    Item item;
+    item.path = it->path();
+    item.name = name;
+    item.hidden = is_hidden(name);
+    item.note = item.path.parent_path().lexically_relative(folder).string();
+    if (read_item(item, types, true)) out.push_back(std::move(item));
   }
   return out;
 }
@@ -112,7 +141,7 @@ int compare_names(const std::string &a, const std::string &b) {
   return a.compare(b);  // "a1" and "a01"
 }
 
-void sort_items(std::vector<Item> &items, Sort by, bool backwards) {
+void sort_items(std::vector<Item> &items, Sort by, bool backwards, bool folders_first) {
   const auto order = [by](const Item &a, const Item &b) {
     int out = 0;
     if (by == Sort::Size) out = a.size < b.size ? -1 : a.size > b.size;
@@ -121,8 +150,8 @@ void sort_items(std::vector<Item> &items, Sort by, bool backwards) {
     if (out == 0) out = compare_names(a.name, b.name);
     return out != 0 ? out : a.path.compare(b.path);
   };
-  std::ranges::sort(items, [&order, backwards](const Item &a, const Item &b) {
-    if (a.folder != b.folder) return a.folder;
+  std::ranges::sort(items, [&order, backwards, folders_first](const Item &a, const Item &b) {
+    if (folders_first && a.folder != b.folder) return a.folder;
     return backwards ? order(b, a) < 0 : order(a, b) < 0;
   });
 }

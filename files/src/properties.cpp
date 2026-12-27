@@ -85,7 +85,7 @@ class Properties : public N_Double_Window {
  private:
   std::string size_text() const {
     if (!known_) return _("Counting…");
-    const std::string size = nde::size_text(size_.bytes);
+    const std::string size = bytes_text(size_.bytes);
     if (items_.size() == 1 && !items_[0].folder) return size;
     return size + " (" + things_text(size_.files) + ")";
   }

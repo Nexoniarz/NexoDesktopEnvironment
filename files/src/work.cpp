@@ -12,7 +12,6 @@
 #include <system_error>
 
 #include "file_work.hpp"
-#include "lines.hpp"
 
 namespace nexo {
 
@@ -62,7 +61,8 @@ class Worker {
       for (const fs::path &file : work_.files) all += measure(file, progress_.stop).bytes;
       progress_.all = std::max<std::uint64_t>(all, 1);
     }
-    for (const fs::path &file : work_.files) {
+    if (work_.kind == Work::Kind::Undo || work_.kind == Work::Kind::Redo) go_through_changes();
+    else for (const fs::path &file : work_.files) {
       if (stopped()) break;
       progress_.now(file.filename().string());
       if (const int error = one(file)) out_.failed.emplace_back(file, error);
@@ -78,29 +78,74 @@ class Worker {
     switch (work_.kind) {
       case Work::Kind::Copy: return transfer(file, false);
       case Work::Kind::Move: return transfer(file, true);
-      case Work::Kind::Trash: return nde::move_to_trash(file, work_.data_home);
+      case Work::Kind::Trash: return throw_away(file);
       case Work::Kind::Restore: return restore(file);
       case Work::Kind::Delete: return remove(file);
+      case Work::Kind::Undo: case Work::Kind::Redo: break;  // not file by file
     }
     return EINVAL;
   }
 
-  fs::path note_of(const fs::path &file) const {
-    return work_.data_home / "Trash" / "info" / (file.filename().string() + ".trashinfo");
+  int throw_away(const fs::path &file) {
+    fs::path where;
+    if (const int error = nde::move_to_trash(file, work_.data_home, &where)) return error;
+    out_.changes.push_back({Change::Kind::Trashed, file, where});
+    return 0;
+  }
+
+  void go_through_changes() {
+    std::vector<Change> changes = work_.changes;
+    const bool undo = work_.kind == Work::Kind::Undo;
+    if (undo) std::ranges::reverse(changes);  // the last one first
+    for (Change &change : changes) {
+      if (stopped()) break;
+      progress_.now(change.from.filename().string());
+      const int error = undo ? take_back(change) : do_again(change);
+      if (error) out_.failed.emplace_back(change.from, error);
+      else out_.changes.push_back(change);
+    }
+    if (undo) std::ranges::reverse(out_.changes);
+  }
+
+  int take_back(Change &change) {
+    switch (change.kind) {
+      case Change::Kind::Moved: return put_at(change.to, change.from);
+      case Change::Kind::Trashed: return restore(change.to);
+      case Change::Kind::Made: return nde::move_to_trash(change.from, work_.data_home, &change.to);
+    }
+    return EINVAL;
+  }
+
+  int do_again(Change &change) {
+    switch (change.kind) {
+      case Change::Kind::Moved: return put_at(change.from, change.to);
+      case Change::Kind::Trashed: return nde::move_to_trash(change.from, work_.data_home, &change.to);
+      case Change::Kind::Made: return restore(change.to);
+    }
+    return EINVAL;
+  }
+
+  // Moves a file to a certain place, also on another disk.
+  int put_at(const fs::path &file, const fs::path &target) {
+    if (!is_there(file)) return ENOENT;
+    if (is_there(target)) return EEXIST;
+    std::error_code error;
+    fs::create_directories(target.parent_path(), error);
+    if (error) return error.value();
+    if (const int failed = move(file, target)) return failed;
+    if (!stopped()) out_.made.push_back(target);
+    return stopped() ? ECANCELED : 0;
   }
 
   int restore(const fs::path &file) {
-    fs::path original;
-    nde::read_lines(note_of(file), [&original](std::string_view name, const std::string &value) {
-      if (name == "Path") original = nde::unescape_path(value);
-    });
+    const fs::path original = nde::original_place(file);
     if (!original.is_absolute()) return ENOENT;
     std::error_code error;
     fs::create_directories(original.parent_path(), error);
     if (error) return error.value();
     if (is_there(original)) return EEXIST;
     if (rename(file.c_str(), original.c_str()) != 0) return errno;
-    unlink(note_of(file).c_str());  // without its file it means nothing
+    unlink(nde::trash_note(file).c_str());  // without its file it means nothing
     out_.made.push_back(original);
     return 0;
   }
@@ -109,7 +154,7 @@ class Worker {
     std::error_code error;
     fs::remove_all(file, error);  // doesn't follow links
     if (error) return error.value();
-    if (file.parent_path() == work_.data_home / "Trash" / "files") unlink(note_of(file).c_str());
+    if (nde::is_in_trash(file)) unlink(nde::trash_note(file).c_str());
     return 0;
   }
 
@@ -139,24 +184,35 @@ class Worker {
         return 0;
       } else {
         if (is_in(file, target)) return EINVAL;  // it would throw away what is to be moved
-        if (const int failed = nde::move_to_trash(target, work_.data_home)) return failed;
+        if (const int failed = throw_away(target)) return failed;
       }
     }
-    if (move && rename(file.c_str(), target.c_str()) == 0) {
-      out_.made.push_back(target);
-      return 0;
-    }
-    if (move && errno != EXDEV) return errno;
-    keep_safe_ = move;
     const std::size_t failures = out_.failed.size();
-    const int failed = copy(file, target);
-    if (stopped()) {
-      fs::remove_all(target, error);  // half a copy is worse than none
-      return 0;
-    }
-    if (failed) return failed;
+    if (const int failed = move ? this->move(file, target) : copy_all(file, target)) return failed;
+    if (stopped()) return 0;
     out_.made.push_back(target);
-    if (!move || out_.failed.size() != failures) return 0;  // the original stays if something is missing
+    // What was moved only in part is a copy.
+    const bool moved = move && out_.failed.size() == failures;
+    out_.changes.push_back({moved ? Change::Kind::Moved : Change::Kind::Made, moved ? file : target, moved ? target : fs::path()});
+    return 0;
+  }
+
+  // Nothing is left of a copy that was stopped.
+  int copy_all(const fs::path &file, const fs::path &target) {
+    const int failed = copy(file, target);
+    std::error_code error;
+    if (stopped()) fs::remove_all(target, error);
+    return stopped() ? 0 : failed;
+  }
+
+  int move(const fs::path &file, const fs::path &target) {
+    if (rename(file.c_str(), target.c_str()) == 0) return 0;
+    if (errno != EXDEV) return errno;
+    keep_safe_ = true;
+    const std::size_t failures = out_.failed.size();
+    if (const int failed = copy_all(file, target)) return failed;
+    if (stopped() || out_.failed.size() != failures) return 0;  // the original stays if something is missing
+    std::error_code error;
     fs::remove_all(file, error);
     return error.value();
   }
@@ -192,6 +248,16 @@ class Worker {
   }
 
   int copy_file(const fs::path &from, const fs::path &to) {
+    if (!work_.in_parts) return copy_bytes_of(from, to);
+    const fs::path part = to.string() + ".part";
+    if (const int error = copy_bytes_of(from, part)) return error;
+    int error = stopped() ? ECANCELED : is_there(to) ? EEXIST : 0;
+    if (!error && rename(part.c_str(), to.c_str()) != 0) error = errno;
+    if (error) unlink(part.c_str());
+    return stopped() ? 0 : error;
+  }
+
+  int copy_bytes_of(const fs::path &from, const fs::path &to) {
     progress_.now(from.filename().string());
     // Without waiting, should it have become a pipe since we looked.
     const File in(open(from.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC));
@@ -206,13 +272,47 @@ class Worker {
     const auto times = times_of(info);
     if (!error) static_cast<void>(futimens(out.get(), times.data()));
     if (!error && keep_safe_ && fsync(out.get()) != 0) error = errno;  // the original goes next
+    if (!error && work_.verify && !stopped()) error = compare(in.get(), out.get(), to);
     if (const int late = out.finish(); !error) error = late;
     if (error) unlink(to.c_str());
     return error;
   }
 
+  // Reads the copy from the disk itself, where the system lets us, and not
+  // from what it remembers of it. EIO if it is another one.
+  int compare(int in, int out, const fs::path &copy) {
+    if (fsync(out) != 0) return errno;
+#ifdef POSIX_FADV_DONTNEED
+    static_cast<void>(posix_fadvise(out, 0, 0, POSIX_FADV_DONTNEED));
+#endif
+    const File again(open(copy.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC));
+    if (!again.ok()) return errno;
+    if (lseek(in, 0, SEEK_SET) != 0) return errno;
+    std::vector<char> other(kPart);
+    buffer_.resize(kPart);
+    while (!stopped()) {
+      const ssize_t a = read_whole(in, buffer_), b = read_whole(again.get(), other);
+      if (a < 0 || b < 0) return errno;
+      if (a != b || !std::equal(buffer_.begin(), buffer_.begin() + a, other.begin())) return EIO;
+      if (a == 0) return 0;
+    }
+    return 0;
+  }
+
+  // As much as there is room for; less only at the end of the file. -1 and errno.
+  static ssize_t read_whole(int fd, std::vector<char> &room) {
+    std::size_t have = 0;
+    while (have < room.size()) {
+      const ssize_t got = read(fd, room.data() + have, room.size() - have);
+      if (got < 0 && errno == EINTR) continue;
+      if (got < 0) return -1;
+      if (got == 0) break;
+      have += static_cast<std::size_t>(got);
+    }
+    return static_cast<ssize_t>(have);
+  }
+
   int copy_bytes(int in, int out) {
-    constexpr std::size_t kPart = 1024 * 1024;
     buffer_.resize(kPart);
     while (!stopped()) {
       const ssize_t got = read(in, buffer_.data(), buffer_.size());
@@ -229,6 +329,8 @@ class Worker {
     }
     return 0;  // transfer() clears up
   }
+
+  static constexpr std::size_t kPart = 1024 * 1024;  // read at once
 
   const Work &work_;
   Progress &progress_;

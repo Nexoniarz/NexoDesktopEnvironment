@@ -25,10 +25,9 @@ class Thumbnails {
   Thumbnails &operator=(const Thumbnails &) = delete;
 
   // nullptr when it has none, or not yet: `changed` tells when there are more.
-  N_RGB_Image *of(const Item &item);
+  N_RGB_Image *of(const Item &item, std::uint64_t biggest_file);
+  void room(int width, int height);  // for the largest ones
   void forget_waiting();  // another folder is shown
-
-  static constexpr int kWidth = 92, kHeight = 60;
 
  private:
   struct Thumbnail {
@@ -38,6 +37,7 @@ class Thumbnails {
   };
   void next();
 
+  int width_ = 92, height_ = 60;
   std::function<void()> changed_;
   std::map<std::string, Thumbnail> known_;
   std::deque<Item> waiting_;

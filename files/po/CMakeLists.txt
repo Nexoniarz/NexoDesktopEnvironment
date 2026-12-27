@@ -26,10 +26,10 @@ if(XGETTEXT AND MSGMERGE)
       COMMAND ${MSGMERGE} --quiet --update --backup=none po/${language}.po po/nexo-files.pot)
   endforeach()
   add_custom_target(update-translations
-    COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
+    COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=N_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexo-files --copyright-holder=Nexoniarz -o po/nexo-files.pot
       src/main.cpp src/window.cpp src/file_view.cpp src/path_bar.cpp src/properties.cpp
-      src/network_dialogs.cpp
+      src/network_dialogs.cpp src/window_files.cpp src/preferences.cpp src/actions.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()

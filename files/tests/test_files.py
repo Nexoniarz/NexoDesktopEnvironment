@@ -24,7 +24,7 @@ from test_taskbar import still_menus  # noqa: E402
 LEFT, TOP = 234, 60  # of the files, in the window
 CELL, ROW, HEAD = 116, 34, 34
 COLUMNS = 6
-PLACE = 63  # the middle of the first place on the left
+PLACE = 63 + 35  # the middle of Home, below Computer, on the left
 RED = "ff0000"
 
 
@@ -69,8 +69,8 @@ def use_window(d, i):
     rest(d)
 
 
-def start(d, *arguments):
-    d.program = d.start([os.environ["NEXO_FILES"], *map(str, arguments)])
+def start(d, *arguments, before=()):
+    d.program = d.start([*before, os.environ["NEXO_FILES"], *map(str, arguments)])
     use_window(d, wait_for(lambda: clients(d), "the window")[0])
 
 
@@ -470,7 +470,7 @@ def test_list_and_order(desk):
     double_click(desk, LEFT + 60, TOP + HEAD + ROW // 2)
     wait_for(lambda: started(desk)[1:] == [f"edit {desk.docs}/b.txt"], "the smallest one first")
     options = (desk.tmp_path / "nexo" / "files.conf").read_text(encoding="utf-8")
-    assert "list=yes" in options and "sort=size" in options
+    assert "layout=list" in options and "sort=size" in options
 
 
 def test_filter_and_hidden(desk):
@@ -591,7 +591,7 @@ def test_stick(desk):
     rest(desk)
     click(desk, 980 - 12 - 18, 12 + 18)
     x, y, w, h = still_menus(desk, 1)[0]
-    desk.click(x + w // 2, y + h - 32 - 16)
+    desk.click(x + w // 2, y + h - 2 * 32 - 16)
     wait_for(lambda: desk.service.called("Unmount"), "it can be taken out")
     assert desk.service.called("Mount") == [(STICK, ({},))]
 
@@ -642,14 +642,18 @@ def test_network_drive(desk):
     log = (desk.tmp_path / "gio.log").read_text(encoding="utf-8")
     assert "right" not in log and "right" not in drives.read_text(encoding="utf-8")
     click(desk, 60, NETWORK + 35, 3)
-    choose(desk, 3, 5)
+    choose(desk, 4, 6)
     wait_for(lambda: (desk.tmp_path / "unmounted").exists(), "disconnected")
-    wait_for(lambda: title(desk) == "home", "we have left it")
+    wait_for(lambda: title(desk) == "Computer", "we have left it")
 
 
 def test_network_servers(desk):
     (desk.tmp_path / "gvfs" / "smb-share:server=nas,share=music").mkdir(parents=True)
-    start(desk, desk.docs)
+    # Without this computer's network: what is there must not change the test.
+    alone = ("unshare", "--user", "--map-root-user", "--net")
+    if subprocess.run([*alone, "true"], check=False, capture_output=True, timeout=TIMEOUT).returncode != 0:
+        pytest.skip("no namespaces for the network here")
+    start(desk, desk.docs, before=alone)
     click(desk, 60, NETWORK)
     wait_for(lambda: title(desk) == "Network", "the network")
     rest(desk)
@@ -684,8 +688,8 @@ def test_folder_in_the_list(desk):
     start(desk, desk.docs)
     click(desk, *cell(0), 3)
     x, y, w, h = still_menus(desk, 1)[0]
-    # Open, in a new window, a terminal, the list, cut, copy, rename, trash, delete, properties
-    desk.click(x + w // 2, y + int(h * 3.5 / 10))
+    # Open, in a new tab, in a window, a terminal, the list, cut, copy, rename, trash, delete, properties
+    desk.click(x + w // 2, y + int(h * 4.5 / 11))
     bookmarks = desk.tmp_path / "gtk-3.0" / "bookmarks"
     wait_for(lambda: bookmarks.exists() and "docs/inner" in bookmarks.read_text(encoding="utf-8"), "it is kept")
     rest(desk)
@@ -693,7 +697,7 @@ def test_folder_in_the_list(desk):
     wait_for(lambda: title(desk) == "inner", "from the list")
     rest(desk)
     click(desk, 60, PLACE + 35 + 61, 3)
-    choose(desk, 3, 4)
+    choose(desk, 4, 5)
     wait_for(lambda: bookmarks.read_text(encoding="utf-8") == "", "and out of it")
 
 
@@ -706,7 +710,7 @@ def test_terminal_the_user_has_chosen(desk):
     (desk.docs / "inner").mkdir()
     start(desk, desk.docs)
     click(desk, *cell(0), 3)
-    choose(desk, 2, 10)
+    choose(desk, 3, 11)
     wait_for(lambda: started(desk) == [f"two {desk.docs}/inner"], "in the folder")
     click(desk, LEFT + 300, TOP + 300, 3)
     x, y, w, h = still_menus(desk, 1)[0]
@@ -726,6 +730,264 @@ def test_windows(desk):
     use_window(desk, first)
     desk.keys("Control_L", "w")
     assert desk.program.wait(TIMEOUT) == 0
+
+
+def options(d, **chosen):
+    file = d.tmp_path / "nexo" / "files.conf"
+    file.parent.mkdir(exist_ok=True)
+    file.write_text("".join(f"{name.replace('_', '-')}={value}\n" for name, value in chosen.items()), encoding="utf-8")
+
+
+def test_tabs(desk):
+    (desk.docs / "inner").mkdir()
+    start(desk, desk.docs)
+    desk.keys("Control_L", "t")
+    rest(desk)
+    desk.keys("Alt_L", "Home")
+    wait_for(lambda: title(desk) == "home", "the second tab goes elsewhere")
+    rest(desk)
+    desk.keys("Control_L", "Tab")
+    wait_for(lambda: title(desk) == "docs", "the first one is as it was")
+    rest(desk)
+    x, y = cell(0)
+    click(desk, x, y + 40, 2)  # below the row of tabs
+    wait_for(lambda: title(desk) == "inner", "the middle button opens one more")
+    rest(desk)
+    desk.keys("Control_L", "w")
+    wait_for(lambda: title(desk) == "home", "closed")
+    rest(desk)
+    desk.keys("Control_L", "Shift_L", "t")
+    wait_for(lambda: title(desk) == "inner", "and open again")
+    rest(desk)
+    click(desk, LEFT + 60, TOP + 14)  # the first tab
+    wait_for(lambda: title(desk) == "docs", "with the mouse")
+    rest(desk)
+    for left in (2, 1):
+        desk.keys("Control_L", "w")
+        rest(desk)
+        assert len(clients(desk)) == 1, left
+    desk.keys("Control_L", "w")
+    assert desk.program.wait(TIMEOUT) == 0
+
+
+def test_side_by_side(desk):
+    (desk.docs / "to").mkdir()
+    make(desk.docs, "a.txt")
+    start(desk, desk.docs)
+    pick(desk, 1)
+    desk.keys("Control_L", "c")
+    desk.type_key("F3")
+    rest(desk)
+    x, y = cell(0)
+    double_click(desk, x + (980 - LEFT) // 2, y)  # the same folder at the right
+    wait_for(lambda: title(desk) == "to", "only the right one goes there")
+    rest(desk)
+    desk.keys("Control_L", "v")
+    wait_for(lambda: names(desk.docs / "to") == ["a.txt"], "a copy")
+    rest(desk)
+    desk.type_key("F6")
+    rest(desk)
+    desk.type_key("BackSpace")
+    wait_for(lambda: title(desk) == "home", "the left one goes up")
+    desk.type_key("F3")
+    rest(desk)
+    assert title(desk) == "home"
+
+
+def test_undo(desk):
+    make(desk.docs, "a.txt", "b.txt")
+    start(desk, desk.docs)
+    pick(desk, 0)
+    desk.type_key("Delete")
+    wait_for(lambda: names(desk.docs) == ["b.txt"], "in the trash")
+    rest(desk)
+    pick(desk, 0)
+    desk.type_key("F2")
+    rest(desk)
+    desk.type("new")
+    desk.type_key("Return")
+    wait_for(lambda: names(desk.docs) == ["new.txt"], "another name")
+    rest(desk)
+    desk.keys("Control_L", "z")
+    wait_for(lambda: names(desk.docs) == ["b.txt"], "its old name")
+    rest(desk)
+    desk.keys("Control_L", "z")
+    wait_for(lambda: names(desk.docs) == ["a.txt", "b.txt"], "out of the trash")
+    rest(desk)
+    desk.keys("Control_L", "Shift_L", "z")
+    wait_for(lambda: names(desk.docs) == ["b.txt"], "thrown away again")
+    rest(desk)
+    desk.keys("Control_L", "y")
+    wait_for(lambda: names(desk.docs) == ["new.txt"], "and renamed again")
+    rest(desk)
+    desk.keys("Control_L", "y")  # there is nothing more
+    time.sleep(0.2)
+    assert names(desk.docs) == ["new.txt"]
+
+
+def test_computer(desk):
+    stick = desk.tmp_path / "stick"
+    stick.mkdir()
+    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], stick)
+    start(desk, "computer:")
+    assert title(desk) == "Computer"
+    rest(desk)
+    pick(desk, 1)
+    for key in ("Delete", "F2"):  # disks can't be deleted or renamed
+        desk.type_key(key)
+    desk.keys("Control_L", "x")
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "stick", "it is mounted and open")
+    rest(desk)
+    click(desk, 60, PLACE - 35)
+    wait_for(lambda: title(desk) == "Computer", "from the list at the left")
+    rest(desk)
+    click(desk, *cell(1), 3)
+    choose(desk, 3, 4)
+    wait_for(lambda: desk.service.called("Unmount"), "it can be taken out")
+    assert stick.exists()
+
+
+def test_finds_in_folders_below(desk):
+    (desk.docs / "one" / "two").mkdir(parents=True)
+    make(desk.docs / "one" / "two", "deep.txt")
+    make(desk.docs, "other.txt")
+    start(desk, desk.docs)
+    desk.keys("Control_L", "f")
+    desk.type("deep")
+
+    def found():
+        double_click(desk, *cell(0))
+        time.sleep(0.1)
+        return started(desk)
+    wait_for(found, "the file")
+    assert started(desk)[0] == f"edit {desk.docs}/one/two/deep.txt"
+    click(desk, *cell(0), 3)
+    choose(desk, 1, 9)  # to its folder
+    wait_for(lambda: title(desk) == "two", "where it is")
+
+
+def test_preferences(desk):
+    make(desk.docs, "a.txt")
+    start(desk, desk.docs)
+    desk.keys("Control_L", "comma")
+    i = wait_for(lambda: next((i for i in clients(desk) if i != desk.window.id), None), "the window")
+    window = desk.dpy.create_resource_object("window", i)
+    wait_for(lambda: desk.active() == i, "it has the keyboard")
+
+    def at():
+        where = window.translate_coords(desk.root, 0, 0)
+        return -where.x, -where.y
+    desk.settled_pixels(*at(), 720, 620)
+    left, top = at()
+    file = desk.tmp_path / "nexo" / "files.conf"
+    row = 20 + 34 + 10 + 10 + 32 + 2 * 44  # after a heading and two menus: each folder keeps its own view
+    desk.click(left + 40, top + row + 17)
+    wait_for(lambda: file.exists() and "own-looks=yes" in file.read_text(encoding="utf-8"), "it is saved")
+    for page in range(1, 5):
+        desk.click(left + 20 + int(680 * (page + 0.5) / 5), top + 37)
+        desk.settled_pixels(left, top, 720, 620)
+    desk.keys("Alt_L", "F4")
+    wait_for(lambda: clients(desk) == [desk.window.id], "closed")
+    use_window(desk, desk.window.id)
+    desk.keys("Control_L", "2")
+    looks = desk.tmp_path / "nexo" / "folder-looks.conf"
+    wait_for(lambda: looks.exists() and looks.read_text(encoding="utf-8") == f"{desk.docs}=list name no 2\n", "of this folder only")
+    assert "layout=icons" in file.read_text(encoding="utf-8")
+
+
+def test_one_click_and_own_keys(desk):
+    make(desk.docs, "a.txt", "b.txt")
+    options(desk, single_click="yes", key_trash="Ctrl+E")
+    start(desk, desk.docs)
+    click(desk, *cell(1))
+    wait_for(lambda: started(desk) == [f"edit {desk.docs}/b.txt"], "one click opens it")
+    desk.type_key("Delete")  # does nothing now
+    time.sleep(0.2)
+    assert len(names(desk.docs)) == 2
+    desk.keys("Control_L", "e")
+    wait_for(lambda: names(desk.docs) == ["a.txt"], "the user's own key")
+
+
+@pytest.mark.parametrize("choice", ["never", "ask", "run"])
+def test_scripts(desk, choice):
+    script = desk.docs / "do.txt"
+    script.write_text(f"#!/bin/sh\necho \"ran in $PWD\" >> {desk.tmp_path}/started\n", encoding="utf-8")
+    script.chmod(0o755)
+    options(desk, scripts=choice)
+    start(desk, desk.docs)
+    double_click(desk, *cell(0))
+    if choice == "ask":
+        dialog(desk, "Escape")
+        time.sleep(0.2)
+        assert not started(desk)
+        return
+    wanted = f"ran in {desk.docs}" if choice == "run" else f"edit {script}"
+    wait_for(lambda: started(desk) == [wanted], "only what the user wants")
+
+
+@pytest.mark.parametrize("layout", ["icons", "list", "beside"])
+def test_every_size(desk, layout):
+    make(desk.docs, "a.txt", "b.txt")
+    options(desk, layout=layout, dates="relative", side_symbols="no", side_icon=32, binary_sizes="no")
+    start(desk, desk.docs)
+    for key in ("minus", "0", "equal", "equal", "equal", "equal"):
+        desk.keys("Control_L", key)
+        rest(desk)
+    desk.type_key("Home")
+    desk.type_key("Right" if layout == "beside" else "Down" if layout == "list" else "Right")
+    desk.type_key("Return")
+    wait_for(lambda: started(desk) == [f"edit {desk.docs}/b.txt"], "the second one")
+    desk.type_key("F9")
+    rest(desk)
+    assert desk.program.poll() is None
+
+
+def test_tabs_of_the_last_time(desk):
+    options(desk, keep_tabs="yes")
+    start(desk, desk.docs)
+    desk.keys("Control_L", "t")
+    rest(desk)
+    desk.keys("Alt_L", "Home")
+    wait_for(lambda: title(desk) == "home", "another folder")
+    desk.keys("Control_L", "q")
+    assert desk.program.wait(TIMEOUT) == 0
+    start(desk)
+    wait_for(lambda: title(desk) == "home", "the tab one was in")
+    rest(desk)
+    desk.keys("Control_L", "Tab")
+    wait_for(lambda: title(desk) == "docs", "and the other")
+
+
+def ask_files(d, method, *addresses):
+    subprocess.run(["dbus-send", "--session", "--print-reply", "--dest=org.freedesktop.FileManager1",
+                    "/org/freedesktop/FileManager1", f"org.freedesktop.FileManager1.{method}",
+                    "array:string:" + ",".join(addresses), "string:"],
+                   env=d.env, check=True, capture_output=True, timeout=TIMEOUT)
+
+
+def test_asked_by_other_programs(desk):
+    make(desk.docs, "a.txt", "b.txt")
+    start(desk, desk.home)
+    first = desk.window.id
+    ask_files(desk, "ShowItems", f"file://{desk.docs}/b.txt")
+    use_window(desk, wait_for(lambda: next((i for i in clients(desk) if i != first), None), "a window"))
+    assert title(desk) == "docs"
+    desk.type_key("Return")
+    wait_for(lambda: started(desk) == [f"edit {desk.docs}/b.txt"], "the file is selected")
+    ask_files(desk, "ShowFolders", "file:///none", "http://x/", f"file://{desk.docs}")
+    wait_for(lambda: len(clients(desk)) == 3, "one more")
+    ask_files(desk, "ShowItemProperties", f"file://{desk.docs}/a.txt")
+    wait_for(lambda: len(clients(desk)) == 4, "its properties")
+
+
+def test_started_again(desk):
+    options(desk, one_program="yes")
+    start(desk, desk.docs)
+    again = subprocess.run([os.environ["NEXO_FILES"], str(desk.home)], env=desk.env, timeout=TIMEOUT, check=False)
+    assert again.returncode == 0
+    wait_for(lambda: title(desk) == "home", "a tab in the same window")
+    assert len(clients(desk)) == 1
 
 
 def test_ends_with_an_open_menu(desk):

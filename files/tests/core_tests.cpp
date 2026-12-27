@@ -2,7 +2,10 @@
 // Copyright 2026 Nexoniarz
 //
 // The work with files, in a folder of its own that goes away at the end.
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -12,10 +15,13 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <thread>
 
 #include "addresses.hpp"
+#include "discovery.hpp"
 #include "file_work.hpp"
 #include "listing.hpp"
+#include "options.hpp"
 #include "work.hpp"
 
 namespace {
@@ -58,6 +64,11 @@ class Place {
   Place(const Place &) = delete;
   Place &operator=(const Place &) = delete;
 
+  // Undoes the work, or does it again.
+  nexo::Outcome go(Work::Kind kind, const std::vector<nexo::Change> &changes) {
+    nexo::Progress progress;
+    return nexo::do_work({kind, {}, {}, Clash::Skip, root / "data", false, false, changes}, progress);
+  }
   nexo::Outcome run(Work::Kind kind, std::vector<fs::path> files, Clash clash = Clash::Skip, fs::path folder = {}) {
     nexo::Progress progress;
     return nexo::do_work({kind, std::move(files), folder.empty() ? root / "to" : folder, clash, root / "data"}, progress);
@@ -149,7 +160,26 @@ void test_other_disk() {
     p.run(Work::Kind::Move, {p.root / "b"}, Clash::Skip, other);
     CHECK(fs::exists(p.root / "b/secret"));  // not all of it is there, so it stays here
   }
-  CHECK(p.run(Work::Kind::Trash, {fs::path(other) / "a"}).failed.at(0).second == EXDEV);
+  // It has a trash of its own, which goes away again if it wasn't there.
+  const fs::path trash = "/dev/shm/.Trash-" + std::to_string(geteuid());
+  const bool was_there = fs::exists(trash);
+  const auto thrown = p.run(Work::Kind::Trash, {fs::path(other) / "a"});
+  CHECK(thrown.failed.empty() && thrown.changes.size() == 1 && fs::is_empty(p.root / "data/Trash/info"));
+  if (thrown.changes.size() == 1) {
+    const fs::path file = thrown.changes[0].to;
+    CHECK(file.parent_path() == trash / "files" && nde::original_place(file) == fs::path(other) / "a");
+    CHECK(content(nde::trash_note(file)).find("Path=nexo-files-") != std::string::npos);  // from the top of the disk
+    const nde::MimeTypes types;
+    const auto listed = nexo::list_trash(nde::trashes_of_disk("/dev/shm"), types).items;
+    CHECK(std::ranges::find(listed, fs::path(other) / "a", &nexo::Item::original) != listed.end());
+    CHECK(p.go(Work::Kind::Undo, thrown.changes).failed.empty() && content(fs::path(other) / "a/sub/file") == "1");
+    CHECK(!fs::exists(nde::trash_note(file)));
+  }
+  if (!was_there) fs::remove_all(trash);
+  // Undone and done again also between the disks.
+  CHECK(p.go(Work::Kind::Undo, out.changes).failed.empty() && content(p.root / "a/sub/file") == "1");
+  CHECK(!fs::exists(fs::path(other) / "a") && p.go(Work::Kind::Redo, out.changes).failed.empty());
+  CHECK(content(fs::path(other) / "a/sub/file") == "1" && !fs::exists(p.root / "a"));
   fs::remove_all(other);
 }
 
@@ -165,11 +195,11 @@ void test_stop() {
 void test_trash() {
   Place p;
   const nde::MimeTypes types;
-  CHECK(nexo::list_trash(p.root / "data", types).items.empty());
+  CHECK(nexo::list_trash({p.root / "data/Trash"}, types).items.empty());
   write(p.root / "ż %41.txt", "1");
   write(p.root / "gone.txt", "2");
   p.run(Work::Kind::Trash, {p.root / "ż %41.txt", p.root / "gone.txt"});
-  auto listing = nexo::list_trash(p.root / "data", types);
+  auto listing = nexo::list_trash({p.root / "data/Trash"}, types);
   CHECK(listing.items.size() == 2);
   nexo::sort_items(listing.items, nexo::Sort::Name, false);
   const auto item = std::ranges::find(listing.items, "ż %41.txt", &nexo::Item::name);
@@ -182,6 +212,179 @@ void test_trash() {
   CHECK(p.run(Work::Kind::Restore, {item->path}).failed.empty() && content(p.root / "ż %41.txt") == "1");
   p.run(Work::Kind::Delete, {p.root / "data/Trash/files/gone.txt"});
   CHECK(fs::is_empty(p.root / "data/Trash/files") && fs::is_empty(p.root / "data/Trash/info"));
+}
+
+void test_undo() {
+  Place p;
+  write(p.root / "x.txt", "new");
+  write(p.root / "y.txt", "y");
+  write(p.root / "to/x.txt", "old");
+  const auto copied = p.run(Work::Kind::Copy, {p.root / "x.txt", p.root / "y.txt"}, Clash::Replace);
+  CHECK(copied.changes.size() == 3);  // the old one went to the trash
+  const auto back = p.go(Work::Kind::Undo, copied.changes);
+  CHECK(back.failed.empty() && content(p.root / "to/x.txt") == "old" && !fs::exists(p.root / "to/y.txt"));
+  const auto again = p.go(Work::Kind::Redo, back.changes);
+  CHECK(again.failed.empty() && content(p.root / "to/x.txt") == "new" && content(p.root / "to/y.txt") == "y");
+  CHECK(p.go(Work::Kind::Undo, again.changes).failed.empty() && content(p.root / "to/x.txt") == "old");
+
+  const auto moved = p.run(Work::Kind::Move, {p.root / "y.txt"});
+  write(p.root / "y.txt", "another");
+  const auto blocked = p.go(Work::Kind::Undo, moved.changes);  // never over something else
+  CHECK(blocked.failed.size() == 1 && blocked.failed[0].second == EEXIST && blocked.changes.empty());
+  CHECK(content(p.root / "y.txt") == "another" && content(p.root / "to/y.txt") == "y");
+  fs::remove(p.root / "y.txt");
+  fs::remove(p.root / "to/y.txt");
+  CHECK(p.go(Work::Kind::Undo, moved.changes).failed.at(0).second == ENOENT);
+}
+
+void test_careful_copies() {
+  Place p;
+  const std::string big(2 * 1024 * 1024 + 3, 'x');
+  write(p.root / "a/one", big);
+  write(p.root / "a/empty", "");
+  nexo::Progress progress;
+  const auto out = nexo::do_work({Work::Kind::Copy, {p.root / "a"}, p.root / "to", Clash::Skip, p.root / "data", true, true, {}}, progress);
+  CHECK(out.failed.empty() && content(p.root / "to/a/one") == big && content(p.root / "to/a/empty").empty());
+  CHECK(std::distance(fs::directory_iterator(p.root / "to/a"), fs::directory_iterator()) == 2);  // no parts are left
+}
+
+void test_strange_notes() {
+  Place p;
+  write(p.root / ".Trash-1/files/x", "1");
+  write(p.root / ".Trash-1/info/x.trashinfo", "[Trash Info]\nPath=../../etc/x\n");
+  CHECK(nde::original_place(p.root / ".Trash-1/files/x").empty());  // not out of its disk
+  write(p.root / ".Trash-1/info/x.trashinfo", "[Trash Info]\nPath=sub/x%201\n");
+  CHECK(nde::original_place(p.root / ".Trash-1/files/x") == p.root / "sub/x 1");
+  write(p.root / "files/x", "1");
+  write(p.root / "info/x.trashinfo", "mine");
+  p.run(Work::Kind::Delete, {p.root / "files/x"});
+  CHECK(content(p.root / "info/x.trashinfo") == "mine");  // that was no trash
+}
+
+void test_find_below() {
+  Place p;
+  const nde::MimeTypes types;
+  for (const char *name : {"abc", "s/abc.txt", "s/t/xabc", "s/other", ".h/abc", "s/.abc"}) write(p.root / "f" / name, "1");
+  fs::create_directory_symlink(p.root / "f", p.root / "f/s/loop");
+  const auto simple = [](const std::string &name) { return name; };
+  std::atomic<bool> stop = false;
+  auto found = nexo::find_below(p.root / "f", "abc", false, simple, types, stop);
+  CHECK(found.size() == 2 && std::ranges::all_of(found, [](const auto &i) { return i.note.starts_with("s"); }));
+  CHECK(nexo::find_below(p.root / "f", "abc", true, simple, types, stop).size() == 4);
+  stop = true;
+  CHECK(nexo::find_below(p.root / "f", "abc", true, simple, types, stop).empty());
+}
+
+void test_options() {
+  Place p;
+  nexo::Options options;
+  CHECK(nexo::read_options(p.root / "none") == options);
+  options.look = {nexo::Layout::Beside, nexo::Sort::Time, true, 5};
+  options.dates = nexo::Dates::Own;
+  options.own_date = "%d = %m";
+  options.scripts = nexo::Scripts::Ask;
+  options.single_click = options.verify = true;
+  options.side_icon = 24;
+  nde::give_keys(options.shortcuts, static_cast<std::size_t>(nexo::Action::Undo), {{.key = 0xffc6}});
+  nde::give_keys(options.shortcuts, static_cast<std::size_t>(nexo::Action::Split), {});
+  write(p.root / "o", nexo::options_text(options));
+  CHECK(nexo::read_options(p.root / "o") == options);
+  write(p.root / "o", "zoom=99\nside-icon=-5\npicture-size=x\nlayout=round\nlist=yes\nkey-undo=Hyper+Q\n");
+  const nexo::Options wrong = nexo::read_options(p.root / "o");
+  CHECK(wrong.look.zoom == 5 && wrong.side_icon == nexo::Options::kLeastSideIcon && wrong.picture_size == 40);
+  CHECK(wrong.look.layout == nexo::Layout::List);  // as the first version wrote it
+  std::vector<nde::Shortcut> seen;
+  for (const nexo::ActionInfo &info : nexo::actions()) {
+    const auto keys = nde::parse_shortcuts(info.keys);
+    CHECK(nde::text_of(keys) == info.keys);  // so nothing in the table is misspelt
+    for (const nde::Shortcut &key : keys) {
+      CHECK(nde::fits(key, true) && std::ranges::find(seen, key) == seen.end());
+      seen.push_back(key);
+    }
+  }
+  CHECK(nexo::actions().size() == nexo::kActions);
+  const nexo::Looks looks{{"/a b=c/ż", options.look}, {"/x", {}}};
+  write(p.root / "l", nexo::looks_text(looks));
+  CHECK(nexo::read_looks(p.root / "l") == looks);
+}
+
+// A computer with Windows as far as it matters, on this one: answers one
+// question on UDP and one on its web server.
+class PretendedWindows {
+ public:
+  PretendedWindows() : udp_(open_at(SOCK_DGRAM, port)), web_(open_at(SOCK_STREAM, web_port_)) {
+    if (listen(web_, 1) != 0) std::abort();
+    thread_ = std::thread([this] { serve(); });
+  }
+  ~PretendedWindows() {
+    thread_.join();
+    close(udp_);
+    close(web_);
+  }
+  std::uint16_t port = 0;
+  std::string asked;  // of the web server
+
+ private:
+  static int open_at(int type, std::uint16_t &port) {
+    const int fd = socket(AF_INET, type, 0);
+    timeval patience{3, 0};
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t size = sizeof(address);
+    if (fd < 0 || setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &patience, sizeof(patience)) != 0 ||
+        bind(fd, reinterpret_cast<sockaddr *>(&address), size) != 0 ||
+        getsockname(fd, reinterpret_cast<sockaddr *>(&address), &size) != 0)
+      std::abort();
+    port = ntohs(address.sin_port);
+    return fd;
+  }
+  void serve() {
+    std::array<char, 8192> room{};
+    sockaddr_in from{};
+    socklen_t size = sizeof(from);
+    if (recvfrom(udp_, room.data(), room.size(), 0, reinterpret_cast<sockaddr *>(&from), &size) <= 0) return;
+    const std::string answer = "<s:Envelope><s:Body><d:ProbeMatches><d:ProbeMatch><a:EndpointReference><a:Address>urn:uuid:1-2"
+        "</a:Address></a:EndpointReference><d:XAddrs>http://10.0.0.1:80/no http://127.0.0.1:" + std::to_string(web_port_) +
+        "/1-2/</d:XAddrs></d:ProbeMatch></d:ProbeMatches></s:Body></s:Envelope>";
+    for (const std::string &text : {std::string("nonsense <"), answer, answer})
+      if (sendto(udp_, text.data(), text.size(), 0, reinterpret_cast<sockaddr *>(&from), size) < 0) return;
+    const int client = accept(web_, nullptr, nullptr);
+    if (client < 0) return;
+    while (asked.find("</soap:Envelope>") == std::string::npos) {
+      const ssize_t got = recv(client, room.data(), room.size(), 0);
+      if (got <= 0) break;
+      asked.append(room.data(), static_cast<std::size_t>(got));
+    }
+    const std::string facts = "HTTP/1.1 200 OK\r\n\r\n<x><pub:Computer xmlns:pub=\"y\">BIURO-PC/Workgroup:DOM</pub:Computer></x>";
+    static_cast<void>(send(client, facts.data(), facts.size(), MSG_NOSIGNAL));
+    close(client);
+  }
+
+  std::uint16_t web_port_ = 0;
+  int udp_, web_;
+  std::thread thread_;
+};
+
+void test_windows_computers() {
+  const std::atomic<bool> stop = false;
+  {
+    PretendedWindows windows;
+    const auto found = nexo::find_computers(stop, {"127.0.0.1", windows.port, std::chrono::milliseconds(400)});
+    CHECK(found == std::vector<nexo::Computer>{{"127.0.0.1", "BIURO-PC"}});
+    CHECK(windows.asked.starts_with("POST /1-2/ HTTP/1.0\r\n") && windows.asked.find("urn:uuid:1-2<") != std::string::npos);
+  }
+  const auto match = [](const std::string &id, const std::string &addresses) {
+    return nexo::read_match("<ProbeMatch><Address>" + id + "</Address><XAddrs>" + addresses + "</XAddrs></ProbeMatch>", "1.2.3.4");
+  };
+  CHECK(match("a", " http://1.2.3.4:5357/x ").port == 5357 && match("a", "http://1.2.3.4:5357").path == "/");
+  for (const char *wrong : {"", "http://1.2.3.5:80/", "http://1.2.3.4:0/", "http://1.2.3.4:99999/", "http://1.2.3.4:80x/", "http://1.2.3.4:/",
+                            "http://1.2.3.4:80/\xc5"})
+    CHECK(match("a", wrong).id.empty());
+  CHECK(match("a&b", "http://1.2.3.4:80/").id.empty() && match("", "http://1.2.3.4:80/").id.empty());
+  for (const char *wrong : {"", "<", "<Computer>", "<Computer/>", "<Computer></Computer>", "<Computer>/x</Computer>", "<Computer>a b</Computer>"})
+    CHECK(nexo::read_computer_name(wrong).empty());
+  CHECK(nexo::read_computer_name("<p:Computer>PC\\Domain:X</p:Computer>") == "PC");
 }
 
 void test_delete_keeps_what_links_lead_to() {
@@ -262,6 +465,12 @@ int main() {
   test_other_disk();
   test_stop();
   test_trash();
+  test_undo();
+  test_careful_copies();
+  test_strange_notes();
+  test_find_below();
+  test_options();
+  test_windows_computers();
   test_delete_keeps_what_links_lead_to();
   test_listing();
   test_addresses();
