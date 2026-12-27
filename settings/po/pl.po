@@ -1,0 +1,179 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-settings\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 17:46+0100\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:43
+msgid ""
+"Usage: nexo-settings [OPTION]\n"
+"The settings of the Nexo Desktop Environment.\n"
+"\n"
+"  --page=PAGE  open a page: background, network, bluetooth, sound,\n"
+"               night-light, notifications or about\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+"Użycie: nexo-settings [OPCJA]\n"
+"Ustawienia Nexo Desktop Environment.\n"
+"\n"
+"  --page=STRONA  otwórz stronę: background, network, bluetooth, sound,\n"
+"                 night-light, notifications albo about\n"
+"  --version      pokaż wersję i zakończ\n"
+"  --help         pokaż tę pomoc i zakończ\n"
+
+#: src/main.cpp:53
+#, c-format
+msgid "nexo-settings: unknown option \"%s\"\n"
+msgstr "nexo-settings: nieznana opcja \"%s\"\n"
+
+#: src/window.cpp:37 src/pages.cpp:131
+msgid "Background"
+msgstr "Tło"
+
+#: src/window.cpp:38 src/pages.cpp:182
+msgid "Network"
+msgstr "Sieć"
+
+#: src/window.cpp:39 src/pages.cpp:195 src/pages.cpp:197
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: src/window.cpp:40 src/pages.cpp:204
+msgid "Sound"
+msgstr "Dźwięk"
+
+#: src/window.cpp:41 src/pages.cpp:214 src/pages.cpp:217
+msgid "Night light"
+msgstr "Tryb nocny"
+
+#: src/window.cpp:42 src/pages.cpp:229
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+#: src/window.cpp:43
+msgid "About"
+msgstr "O systemie"
+
+#: src/window.cpp:63
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: src/pages.cpp:111
+msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
+msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
+
+#: src/pages.cpp:146
+msgid "Choose a picture…"
+msgstr "Wybierz obraz…"
+
+#: src/pages.cpp:154
+msgid "Without a picture"
+msgstr "Bez obrazu"
+
+#. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
+#: src/pages.cpp:162
+msgid "Fill"
+msgstr "Wypełnij"
+
+#: src/pages.cpp:162
+msgid "Show all"
+msgstr "Cały"
+
+#: src/pages.cpp:162
+msgid "Middle"
+msgstr "Środek"
+
+#: src/pages.cpp:162
+msgid "Stretch"
+msgstr "Rozciągnij"
+
+#: src/pages.cpp:162
+msgid "Tiles"
+msgstr "Kafelki"
+
+#: src/pages.cpp:178
+msgid "Show files on the desktop"
+msgstr "Pokazuj pliki na pulpicie"
+
+#: src/pages.cpp:183
+msgid "NetworkManager isn't running."
+msgstr "NetworkManager nie działa."
+
+#: src/pages.cpp:188
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: src/pages.cpp:191
+msgid "Looking for networks…"
+msgstr "Szukanie sieci…"
+
+#: src/pages.cpp:191
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi jest wyłączone"
+
+#: src/pages.cpp:196
+msgid "There is no Bluetooth adapter."
+msgstr "Nie ma adaptera Bluetooth."
+
+#: src/pages.cpp:199
+msgid "No paired devices"
+msgstr "Brak sparowanych urządzeń"
+
+#: src/pages.cpp:206
+msgid "There is no sound output."
+msgstr "Nie ma wyjścia dźwięku."
+
+#: src/pages.cpp:207
+msgid "Volume"
+msgstr "Głośność"
+
+#: src/pages.cpp:210
+msgid "Mute"
+msgstr "Wycisz"
+
+#: src/pages.cpp:216
+msgid "Warmer colours in the evening are easier on the eyes."
+msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
+
+#: src/pages.cpp:219
+msgid "Warmth"
+msgstr "Ciepło"
+
+#. TRANSLATORS: the temperature of light, in kelvins
+#: src/pages.cpp:222
+#, c-format
+msgid "%d K"
+msgstr "%d K"
+
+#: src/pages.cpp:231
+msgid "Do not disturb"
+msgstr "Nie przeszkadzać"
+
+#: src/pages.cpp:232
+msgid "Only critical notifications are shown then, such as an empty battery."
+msgstr "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej baterii."
+
+#: src/pages.cpp:236
+msgid "Nexo Desktop Environment"
+msgstr "Nexo Desktop Environment"
+
+#: src/pages.cpp:237
+msgid "Made by Nexoniarz."
+msgstr "Autor: Nexoniarz."
+
+#: src/pages.cpp:249
+msgid "Version"
+msgstr "Wersja"
+
+#: src/pages.cpp:251
+msgid "X server"
+msgstr "Serwer X"
+
+#: src/pages.cpp:252
+msgid "License"
+msgstr "Licencja"

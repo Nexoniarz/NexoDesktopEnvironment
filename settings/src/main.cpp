@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include <NTK/N_Shared_Image.H>
+#include <NTK/Ntk.H>
+#include <NTK/platform.H>
+
+#include <clocale>
+#include <cstdio>
+#include <string_view>
+
+#include "i18n.hpp"
+#include "quit_signals.hpp"
+#include "window.hpp"
+
+namespace {
+
+void quit() {
+  while (N_Window *window = Ntk::first_window()) window->hide();
+}
+
+void use_texts(const char *domain) {
+  bindtextdomain(domain, NEXO_LOCALE_DIR);
+  bind_textdomain_codeset(domain, "UTF-8");
+}
+
+}  // namespace
+
+int main(int argc, char **argv) {
+  std::setlocale(LC_ALL, "");
+  use_texts(NDE_TEXT_DOMAIN);
+  use_texts("nde");  // of what the desktop's programs share
+
+  constexpr int kUsageError = 2;
+  constexpr std::string_view kPage = "--page=";
+  std::string_view page;
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view arg = argv[i];
+    if (arg == "--version") {
+      std::printf("nexo-settings %s\n", NEXO_SETTINGS_VERSION);
+      return 0;
+    }
+    if (arg == "--help") {
+      std::fputs(_("Usage: nexo-settings [OPTION]\n"
+                   "The settings of the Nexo Desktop Environment.\n\n"
+                   "  --page=PAGE  open a page: background, network, bluetooth, sound,\n"
+                   "               night-light, notifications or about\n"
+                   "  --version    show the version and exit\n"
+                   "  --help       show this help and exit\n"),
+                 stdout);
+      return 0;
+    }
+    if (!arg.starts_with(kPage)) {
+      std::fprintf(stderr, _("nexo-settings: unknown option \"%s\"\n"), argv[i]);
+      return kUsageError;
+    }
+    page = arg.substr(kPage.size());
+  }
+
+  n_register_images();
+  n_open_display();
+  if (!nde::on_quit_signals(quit)) {
+    std::fputs("nexo-settings: cannot set up signals\n", stderr);
+    return 1;
+  }
+  nexo::SettingsWindow window(nexo::page_by_name(page));
+  window.show();
+  return Ntk::run();
+}

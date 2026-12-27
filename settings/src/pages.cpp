@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// The pages of the settings.
+#include <NTK/N_Box.H>
+#include <NTK/N_Button.H>
+#include <NTK/N_Relief.H>
+#include <NTK/N_Scroll.H>
+#include <NTK/N_Segmented.H>
+#include <NTK/N_Slider.H>
+#include <NTK/N_Switch.H>
+#include <NTK/Ntk.H>
+#include <NTK/n_draw.H>
+#include <NTK/platform.H>
+#include <X11/Xlib.h>
+
+#include <algorithm>
+#include <array>
+#include <utility>
+
+#include "colours.hpp"
+#include "i18n.hpp"
+#include "picture_chooser.hpp"
+#include "style_picker.hpp"
+#include "text.hpp"
+#include "window.hpp"
+
+namespace nexo {
+
+namespace {
+
+constexpr int kKey = 36, kLine = 22, kGap = 12;
+constexpr int kPreviewWidth = 360;
+
+// The screen, small.
+class Preview : public N_Box {
+ public:
+  Preview(int x, int y, int w, int h, const nde::Wallpaper &wallpaper)
+      : N_Box(x, y, w, h), wallpaper_(wallpaper) {}
+
+ protected:
+  void draw() override { wallpaper_.draw(x(), y(), w(), h()); }
+
+ private:
+  const nde::Wallpaper &wallpaper_;
+};
+
+// The slider sends each step while it moves; these are few.
+constexpr int kKelvinStep = 100, kWarmest = 2000, kDaylight = 6500;  // as nexo-settingsd has them
+
+}  // namespace
+
+void SettingsWindow::add_title(const std::string &text) {
+  constexpr int kHeight = 40;
+  auto *title = new N_Box(left(), y_, room(), kHeight);
+  title->copy_label(text.c_str());
+  title->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  title->labelsize(N_Relief::type(RELIEF_TYPE_2XL).size);
+  title->labelfont(NTK_HELVETICA_BOLD);
+  y_ += kHeight + kGap;
+}
+
+void SettingsWindow::add_text(const std::string &text, int lines) {
+  auto *box = new N_Box(left(), y_, room(), lines * kLine);
+  box->copy_label(text.c_str());
+  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_TOP | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
+  box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
+  y_ += lines * kLine + kGap;
+}
+
+void SettingsWindow::add_switch(const std::string &text, bool on, std::function<void(bool)> changed) {
+  auto *key = new N_Switch(left(), y_, room(), kKey);
+  key->copy_label(text.c_str());
+  key->value(on);
+  key->on([key, changed = std::move(changed)] { changed(key->value() != 0); });
+  y_ += kKey + kGap;
+}
+
+void SettingsWindow::add_setting_switch(const std::string &text, const char *setting) {
+  add_switch(text, settings_.on(setting), [this, setting](bool on) { settings_.set(setting, on); });
+}
+
+void SettingsWindow::add_slider(const std::string &text, Range range, int value,
+                                std::function<std::string(int)> shown,
+                                std::function<void(int)> moved) {
+  constexpr int kNumber = 72, kHeight = 28;
+  auto *name = new N_Box(left(), y_, room(), kLine);
+  name->copy_label(text.c_str());
+  name->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  y_ += kLine + 4;
+  auto *number = new N_Box(left() + room() - kNumber, y_, kNumber, kHeight);
+  number->align(NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE);
+  number->copy_label(shown(value).c_str());
+  auto *slider = new N_Slider(left(), y_, room() - kNumber - kGap, kHeight);
+  slider->type(NTK_HOR_FILL_SLIDER);
+  slider->bounds(range.from, range.to);
+  slider->step(range.step);
+  slider->value(std::clamp(value, std::min(range.from, range.to), std::max(range.from, range.to)));
+  slider->copy_tooltip(text.c_str());
+  slider->on([slider, number, shown = std::move(shown), moved = std::move(moved)] {
+    const int now = static_cast<int>(slider->value());
+    number->copy_label(shown(now).c_str());
+    number->parent()->redraw();
+    moved(now);
+  });
+  y_ += kHeight + kGap;
+}
+
+bool SettingsWindow::has_settings() {
+  if (settings_.available()) return true;
+  add_text(_("The settings service, nexo-settingsd, doesn't answer. Is it installed?"), 2);
+  return false;
+}
+
+void SettingsWindow::add_preview() {
+  int x = 0, y = 0, width = 0, height = 0;
+  Ntk::screen_xywh(x, y, width, height, screen_num());
+  if (width <= 0 || height <= 0) return;
+  const double scale = static_cast<double>(kPreviewWidth) / width;
+  const int high = std::max(static_cast<int>(height * scale), 1);
+  if (preview_style_ != style_ || preview_width_ != width) {  // reading a picture takes its time
+    preview_style_ = style_;
+    preview_width_ = width;
+    preview_.prepare(style_, kPreviewWidth, high, scale);
+  }
+  new Preview(left(), y_, kPreviewWidth, high, preview_);
+  y_ += high + kGap;
+}
+
+void SettingsWindow::fill_background() {
+  add_title(_("Background"));
+  if (!has_settings()) return;
+  style_.picture = settings_.text(nde::kWallpaper);
+  style_.fit = settings_.text(nde::kWallpaperFit);
+  style_.pattern = nde::pattern_by_name(settings_.text(nde::kWallpaperPattern)).value_or(style_.pattern);
+  style_.hue = nde::hue_by_name(settings_.text(nde::kWallpaperColour)).value_or(style_.hue);
+  const int top = y_;
+  add_preview();
+
+  constexpr int kChooseWidth = 180;
+  const int below = y_;
+  const bool beside = room() >= kPreviewWidth + kGap + kChooseWidth;
+  const int x = beside ? left() + kPreviewWidth + kGap : left();
+  if (beside) y_ = top;
+  auto *choose = new N_Button(x, y_, kChooseWidth, kKey);
+  choose->copy_label(_("Choose a picture…"));
+  choose->on([this] {
+    const std::string file = nde::choose_picture(style_.picture);
+    if (!file.empty() && shown()) settings_.set(nde::kWallpaper, file);
+  });
+  if (!style_.picture.empty()) {
+    y_ += kKey + kGap;
+    auto *none = new N_Button(x, y_, kChooseWidth, kKey);
+    none->copy_label(_("Without a picture"));
+    none->on([this] { settings_.set(nde::kWallpaper, std::string()); });
+  }
+  y_ = std::max(y_ + kKey + kGap, below);
+  if (!style_.picture.empty()) {
+    static constexpr std::array<const char *, 5> kFits{"fill", "fit", "center", "stretch", "tile"};
+    auto *fit = new N_Segmented(left(), y_, room(), kKey);
+    // TRANSLATORS: how a picture fits the screen; short, as the five are side by side
+    for (const char *name : {_("Fill"), _("Show all"), _("Middle"), _("Stretch"), _("Tiles")})
+      fit->add(name);
+    const auto at = std::ranges::find(kFits, style_.fit) - kFits.begin();
+    fit->value(static_cast<int>(at));
+    fit->on([this, fit] {
+      const auto chosen = static_cast<std::size_t>(fit->value());
+      if (chosen < kFits.size()) settings_.set(nde::kWallpaperFit, std::string(kFits[chosen]));
+    });
+    y_ += kKey + kGap;
+  }
+  nde::add_style_choices(left(), y_, style_.pattern, style_.hue, [this] {
+    settings_.set(nde::kWallpaperPattern, std::string(nde::name_of(style_.pattern)));
+    settings_.set(nde::kWallpaperColour, std::string(nde::info(style_.hue).name));
+    settings_.set(nde::kWallpaper, std::string());
+  });
+  y_ += nde::kStyleHeight + kGap;
+  add_setting_switch(_("Show files on the desktop"), nde::kDesktopIcons);
+}
+
+void SettingsWindow::fill_network() {
+  add_title(_("Network"));
+  if (!network_.available()) return add_text(_("NetworkManager isn't running."));
+  add_text(nde::network_text(network_));
+  if (!network_.has_wifi()) return;
+  // Once for each visit, as soon as the adapter is known.
+  if (network_.wifi_on() && !std::exchange(scanned_, true)) network_.scan();
+  add_switch(_("Wi-Fi"), network_.wifi_on(), [this](bool on) { network_.set_wifi(on); });
+  const int height = std::max(page_group_->y() + page_group_->h() - y_ - 2 * kGap, 2 * kKey);
+  nde::add_list(left(), y_, room(), height, networks_.rows(),
+                network_.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"), list_scrolled_);
+}
+
+void SettingsWindow::fill_bluetooth() {
+  add_title(_("Bluetooth"));
+  if (!bluetooth_.available()) return add_text(_("There is no Bluetooth adapter."));
+  add_switch(_("Bluetooth"), bluetooth_.on(), [this](bool on) { bluetooth_.set_on(on); });
+  const int height = std::max(page_group_->y() + page_group_->h() - y_ - 2 * kGap, 2 * kKey);
+  nde::add_list(left(), y_, room(), height, nde::device_rows(bluetooth_), _("No paired devices"),
+                list_scrolled_);
+}
+
+void SettingsWindow::fill_sound() {
+  add_title(_("Sound"));
+  const nde::Sound::State sound = sound_.state();
+  if (!sound.available) return add_text(_("There is no sound output."));
+  add_slider(_("Volume"), {0, 100, 1}, sound.percent,
+             [](int percent) { return std::to_string(percent) + "%"; },
+             [this](int percent) { sound_.set_percent(percent); });
+  add_switch(_("Mute"), sound.muted, [this](bool on) { sound_.set_muted(on); });
+}
+
+void SettingsWindow::fill_night_light() {
+  add_title(_("Night light"));
+  if (!has_settings()) return;
+  add_text(_("Warmer colours in the evening are easier on the eyes."));
+  add_setting_switch(_("Night light"), nde::kNightLight);
+  // To the right is warmer, which are fewer kelvins.
+  add_slider(_("Warmth"), {0, kDaylight - kWarmest, kKelvinStep},
+             kDaylight - settings_.number(nde::kNightLightTemperature),
+             // TRANSLATORS: the temperature of light, in kelvins
+             [](int warmth) { return nde::format(_("%d K"), kDaylight - warmth); },
+             [this](int warmth) {
+               settings_.set(nde::kNightLightTemperature, std::int64_t{kDaylight - warmth});
+             });
+}
+
+void SettingsWindow::fill_notifications() {
+  add_title(_("Notifications"));
+  if (!has_settings()) return;
+  add_setting_switch(_("Do not disturb"), nde::kDoNotDisturb);
+  add_text(_("Only critical notifications are shown then, such as an empty battery."), 2);
+}
+
+void SettingsWindow::fill_about() {
+  add_title(_("Nexo Desktop Environment"));
+  add_text(_("Made by Nexoniarz."));
+  const auto line = [this](const std::string &name, const std::string &value) {
+    constexpr int kNameWidth = 160;
+    auto *box = new N_Box(left(), y_, kNameWidth, kLine);
+    box->copy_label(name.c_str());
+    box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+    box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
+    auto *text = new N_Box(left() + kNameWidth, y_, room() - kNameWidth, kLine);
+    text->copy_label(value.c_str());
+    text->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    y_ += kLine + 4;
+  };
+  line(_("Version"), NEXO_SETTINGS_VERSION);
+  if (Display *display = n_x11_display())
+    if (const char *vendor = ServerVendor(display)) line(_("X server"), nde::printable(vendor));
+  line(_("License"), "Apache-2.0");
+}
+
+}  // namespace nexo

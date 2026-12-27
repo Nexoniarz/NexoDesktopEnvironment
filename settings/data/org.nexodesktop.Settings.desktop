@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[pl]=Ustawienia
+Comment=Background, networks, sound and more
+Comment[pl]=Tło, sieci, dźwięk i nie tylko
+Exec=nexo-settings
+Icon=preferences-system
+Categories=Settings;DesktopSettings;
+Keywords=wallpaper;wifi;bluetooth;sound;night light;notifications;
+Keywords[pl]=tapeta;wifi;bluetooth;dźwięk;tryb nocny;powiadomienia;
+StartupWMClass=nexo-settings
+StartupNotify=false
+Actions=background;network;
+
+[Desktop Action background]
+Name=Background
+Name[pl]=Tło
+Exec=nexo-settings --page=background
+
+[Desktop Action network]
+Name=Network
+Name[pl]=Sieć
+Exec=nexo-settings --page=network

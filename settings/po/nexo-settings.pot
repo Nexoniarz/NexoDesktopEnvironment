@@ -1,0 +1,181 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexo-settings package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-settings\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 17:46+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:43
+msgid ""
+"Usage: nexo-settings [OPTION]\n"
+"The settings of the Nexo Desktop Environment.\n"
+"\n"
+"  --page=PAGE  open a page: background, network, bluetooth, sound,\n"
+"               night-light, notifications or about\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:53
+#, c-format
+msgid "nexo-settings: unknown option \"%s\"\n"
+msgstr ""
+
+#: src/window.cpp:37 src/pages.cpp:131
+msgid "Background"
+msgstr ""
+
+#: src/window.cpp:38 src/pages.cpp:182
+msgid "Network"
+msgstr ""
+
+#: src/window.cpp:39 src/pages.cpp:195 src/pages.cpp:197
+msgid "Bluetooth"
+msgstr ""
+
+#: src/window.cpp:40 src/pages.cpp:204
+msgid "Sound"
+msgstr ""
+
+#: src/window.cpp:41 src/pages.cpp:214 src/pages.cpp:217
+msgid "Night light"
+msgstr ""
+
+#: src/window.cpp:42 src/pages.cpp:229
+msgid "Notifications"
+msgstr ""
+
+#: src/window.cpp:43
+msgid "About"
+msgstr ""
+
+#: src/window.cpp:63
+msgid "Settings"
+msgstr ""
+
+#: src/pages.cpp:111
+msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
+msgstr ""
+
+#: src/pages.cpp:146
+msgid "Choose a picture…"
+msgstr ""
+
+#: src/pages.cpp:154
+msgid "Without a picture"
+msgstr ""
+
+#. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
+#: src/pages.cpp:162
+msgid "Fill"
+msgstr ""
+
+#: src/pages.cpp:162
+msgid "Show all"
+msgstr ""
+
+#: src/pages.cpp:162
+msgid "Middle"
+msgstr ""
+
+#: src/pages.cpp:162
+msgid "Stretch"
+msgstr ""
+
+#: src/pages.cpp:162
+msgid "Tiles"
+msgstr ""
+
+#: src/pages.cpp:178
+msgid "Show files on the desktop"
+msgstr ""
+
+#: src/pages.cpp:183
+msgid "NetworkManager isn't running."
+msgstr ""
+
+#: src/pages.cpp:188
+msgid "Wi-Fi"
+msgstr ""
+
+#: src/pages.cpp:191
+msgid "Looking for networks…"
+msgstr ""
+
+#: src/pages.cpp:191
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: src/pages.cpp:196
+msgid "There is no Bluetooth adapter."
+msgstr ""
+
+#: src/pages.cpp:199
+msgid "No paired devices"
+msgstr ""
+
+#: src/pages.cpp:206
+msgid "There is no sound output."
+msgstr ""
+
+#: src/pages.cpp:207
+msgid "Volume"
+msgstr ""
+
+#: src/pages.cpp:210
+msgid "Mute"
+msgstr ""
+
+#: src/pages.cpp:216
+msgid "Warmer colours in the evening are easier on the eyes."
+msgstr ""
+
+#: src/pages.cpp:219
+msgid "Warmth"
+msgstr ""
+
+#. TRANSLATORS: the temperature of light, in kelvins
+#: src/pages.cpp:222
+#, c-format
+msgid "%d K"
+msgstr ""
+
+#: src/pages.cpp:231
+msgid "Do not disturb"
+msgstr ""
+
+#: src/pages.cpp:232
+msgid "Only critical notifications are shown then, such as an empty battery."
+msgstr ""
+
+#: src/pages.cpp:236
+msgid "Nexo Desktop Environment"
+msgstr ""
+
+#: src/pages.cpp:237
+msgid "Made by Nexoniarz."
+msgstr ""
+
+#: src/pages.cpp:249
+msgid "Version"
+msgstr ""
+
+#: src/pages.cpp:251
+msgid "X server"
+msgstr ""
+
+#: src/pages.cpp:252
+msgid "License"
+msgstr ""
