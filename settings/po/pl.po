@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:46+0100\n"
+"POT-Creation-Date: 2026-12-27 18:22+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,16 +13,16 @@ msgid ""
 "Usage: nexo-settings [OPTION]\n"
 "The settings of the Nexo Desktop Environment.\n"
 "\n"
-"  --page=PAGE  open a page: background, network, bluetooth, sound,\n"
-"               night-light, notifications or about\n"
+"  --page=PAGE  open a page: appearance, background, network, bluetooth,\n"
+"               sound, night-light, notifications or about\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
 msgstr ""
 "Użycie: nexo-settings [OPCJA]\n"
 "Ustawienia Nexo Desktop Environment.\n"
 "\n"
-"  --page=STRONA  otwórz stronę: background, network, bluetooth, sound,\n"
-"                 night-light, notifications albo about\n"
+"  --page=STRONA  otwórz stronę: appearance, background, network, bluetooth,\n"
+"                 sound, night-light, notifications albo about\n"
 "  --version      pokaż wersję i zakończ\n"
 "  --help         pokaż tę pomoc i zakończ\n"
 
@@ -31,149 +31,221 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr "nexo-settings: nieznana opcja \"%s\"\n"
 
-#: src/window.cpp:37 src/pages.cpp:131
+#: src/window.cpp:46 src/pages.cpp:160
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: src/window.cpp:47 src/pages.cpp:224
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:38 src/pages.cpp:182
+#: src/window.cpp:48 src/pages.cpp:275
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:39 src/pages.cpp:195 src/pages.cpp:197
+#: src/window.cpp:49 src/pages.cpp:288 src/pages.cpp:290
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:40 src/pages.cpp:204
+#: src/window.cpp:50 src/pages.cpp:297
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:41 src/pages.cpp:214 src/pages.cpp:217
+#: src/window.cpp:51 src/pages.cpp:307 src/pages.cpp:310
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:42 src/pages.cpp:229
+#: src/window.cpp:52 src/pages.cpp:322
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:43
+#: src/window.cpp:53
 msgid "About"
 msgstr "O systemie"
 
-#: src/window.cpp:63
+#: src/window.cpp:73
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/pages.cpp:111
+#: src/pages.cpp:132
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:146
+#: src/pages.cpp:165
+msgid "Theme"
+msgstr "Motyw"
+
+#: src/pages.cpp:171
+msgid "Light"
+msgstr "Jasny"
+
+#: src/pages.cpp:172
+msgid "Dark"
+msgstr "Ciemny"
+
+#. TRANSLATORS: the theme with a black ground, for OLED screens
+#: src/pages.cpp:174
+msgid "Black"
+msgstr "Czarny"
+
+#: src/pages.cpp:188
+msgid "Accent colour"
+msgstr "Kolor akcentu"
+
+#: src/pages.cpp:194
+msgid "Plain"
+msgstr "Bez koloru"
+
+#: src/pages.cpp:194
+msgid "Blue"
+msgstr "Niebieski"
+
+#: src/pages.cpp:195
+msgid "Orange"
+msgstr "Pomarańczowy"
+
+#: src/pages.cpp:195
+msgid "Green"
+msgstr "Zielony"
+
+#: src/pages.cpp:196
+msgid "Violet"
+msgstr "Fioletowy"
+
+#: src/pages.cpp:196
+msgid "Rose"
+msgstr "Różowy"
+
+#: src/pages.cpp:209
+msgid "Corners"
+msgstr "Rogi"
+
+#. TRANSLATORS: how round the corners of buttons and windows are
+#: src/pages.cpp:213
+msgid "Square"
+msgstr "Proste"
+
+#: src/pages.cpp:213
+msgid "Soft"
+msgstr "Miękkie"
+
+#: src/pages.cpp:213
+msgid "Round"
+msgstr "Okrągłe"
+
+#: src/pages.cpp:220
+msgid "Floating taskbar"
+msgstr "Pływający pasek zadań"
+
+#: src/pages.cpp:239
 msgid "Choose a picture…"
 msgstr "Wybierz obraz…"
 
-#: src/pages.cpp:154
+#: src/pages.cpp:247
 msgid "Without a picture"
 msgstr "Bez obrazu"
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/pages.cpp:162
+#: src/pages.cpp:255
 msgid "Fill"
 msgstr "Wypełnij"
 
-#: src/pages.cpp:162
+#: src/pages.cpp:255
 msgid "Show all"
 msgstr "Cały"
 
-#: src/pages.cpp:162
+#: src/pages.cpp:255
 msgid "Middle"
 msgstr "Środek"
 
-#: src/pages.cpp:162
+#: src/pages.cpp:255
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: src/pages.cpp:162
+#: src/pages.cpp:255
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: src/pages.cpp:178
+#: src/pages.cpp:271
 msgid "Show files on the desktop"
 msgstr "Pokazuj pliki na pulpicie"
 
-#: src/pages.cpp:183
+#: src/pages.cpp:276
 msgid "NetworkManager isn't running."
 msgstr "NetworkManager nie działa."
 
-#: src/pages.cpp:188
+#: src/pages.cpp:281
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/pages.cpp:191
+#: src/pages.cpp:284
 msgid "Looking for networks…"
 msgstr "Szukanie sieci…"
 
-#: src/pages.cpp:191
+#: src/pages.cpp:284
 msgid "Wi-Fi is off"
 msgstr "Wi-Fi jest wyłączone"
 
-#: src/pages.cpp:196
+#: src/pages.cpp:289
 msgid "There is no Bluetooth adapter."
 msgstr "Nie ma adaptera Bluetooth."
 
-#: src/pages.cpp:199
+#: src/pages.cpp:292
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 
-#: src/pages.cpp:206
+#: src/pages.cpp:299
 msgid "There is no sound output."
 msgstr "Nie ma wyjścia dźwięku."
 
-#: src/pages.cpp:207
+#: src/pages.cpp:300
 msgid "Volume"
 msgstr "Głośność"
 
-#: src/pages.cpp:210
+#: src/pages.cpp:303
 msgid "Mute"
 msgstr "Wycisz"
 
-#: src/pages.cpp:216
+#: src/pages.cpp:309
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:219
+#: src/pages.cpp:312
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:222
+#: src/pages.cpp:315
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:231
+#: src/pages.cpp:324
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:232
+#: src/pages.cpp:325
 msgid "Only critical notifications are shown then, such as an empty battery."
-msgstr "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej baterii."
+msgstr ""
+"Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
+"baterii."
 
-#: src/pages.cpp:236
+#: src/pages.cpp:329
 msgid "Nexo Desktop Environment"
 msgstr "Nexo Desktop Environment"
 
-#: src/pages.cpp:237
+#: src/pages.cpp:330
 msgid "Made by Nexoniarz."
 msgstr "Autor: Nexoniarz."
 
-#: src/pages.cpp:249
+#: src/pages.cpp:342
 msgid "Version"
 msgstr "Wersja"
 
-#: src/pages.cpp:251
+#: src/pages.cpp:344
 msgid "X server"
 msgstr "Serwer X"
 
-#: src/pages.cpp:252
+#: src/pages.cpp:345
 msgid "License"
 msgstr "Licencja"

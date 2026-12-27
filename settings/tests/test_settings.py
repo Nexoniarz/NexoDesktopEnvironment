@@ -162,8 +162,8 @@ def test_sound(desk):
 def test_all_pages_without_any_service(desk):
     """Every page says what is missing; sizes and closing work."""
     open_page(desk, "nonsense")  # the first page
-    for i in range(7):
-        click(desk, 100, 12 + 24 + i * 38)
+    for i in range(8):
+        click(desk, 100, 12 + 8 + 20 + i * 40)
         rest(desk)
     for width, height in ((700, 420), (SCREEN[0], SCREEN[1])):
         desk.window.configure(width=width, height=height)
@@ -180,3 +180,25 @@ def test_options():
     assert run("--version").stdout.startswith("nexo-settings ")
     assert "--page" in run("--help").stdout
     assert run("--wrong").returncode == 2
+
+
+def test_appearance(desk):
+    """The choices change the whole desktop, the title bars included."""
+    desk.start_settings()
+    open_page(desk, "appearance")
+    themes = TOP + 26
+    look = desk.dpy.intern_atom("_NEXO_THEME")
+
+    def shared():
+        return desk.window.query_tree().root.get_full_property(look, 0).value.decode()
+    wait_for(lambda: shared() == "light blue round", "what is there at first")
+    width = min((room(desk) - 24) // 3, 190)
+    click(desk, LEFT + 2 * (width + 12) + 40, themes + 30)
+    wait_for(lambda: shared() == "oled blue round", "the black theme")
+    accents = themes + width * 5 // 8 + 22 + 24 + 26
+    click(desk, LEFT + 4 * 56 + 20, accents + 20)
+    wait_for(lambda: shared() == "oled violet round", "another accent")
+    click(desk, LEFT + 40, accents + 44 + 24 + 26 + 18)
+    wait_for(lambda: shared() == "oled violet square", "other corners")
+    click(desk, LEFT + 20, accents + 44 + 24 + 26 + 36 + 24 + 18)
+    wait_for(lambda: desk.setting("TaskbarFloats") is False, "the taskbar at the edge")

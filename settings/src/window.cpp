@@ -2,16 +2,16 @@
 // Copyright 2026 Nexoniarz
 #include "window.hpp"
 
-#include <NTK/N_Nav.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/Ntk.H>
 
 #include <algorithm>
-#include <array>
 #include <utility>
+#include <vector>
 
 #include "i18n.hpp"
+#include "places.hpp"
 
 namespace nexo {
 
@@ -23,17 +23,27 @@ constexpr int kNavWidth = 220, kGap = 12;
 struct PageInfo {
   Page page;
   std::string_view name;
+  std::vector<std::string> icons;  // the first that the icon theme has
 };
-constexpr std::array<PageInfo, 7> kPages{{{Page::Background, "background"},
-                                          {Page::Network, "network"},
-                                          {Page::Bluetooth, "bluetooth"},
-                                          {Page::Sound, "sound"},
-                                          {Page::NightLight, "night-light"},
-                                          {Page::Notifications, "notifications"},
-                                          {Page::About, "about"}}};
+
+const std::vector<PageInfo> &pages() {
+  static const std::vector<PageInfo> kPages{
+      {Page::Appearance, "appearance", {"preferences-desktop-theme-symbolic", "preferences-color-symbolic",
+                                        "applications-graphics-symbolic"}},
+      {Page::Background, "background", {"preferences-desktop-wallpaper-symbolic", "image-x-generic-symbolic"}},
+      {Page::Network, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
+      {Page::Bluetooth, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
+      {Page::Sound, "sound", {"audio-volume-high-symbolic"}},
+      {Page::NightLight, "night-light", {"night-light-symbolic", "weather-clear-night-symbolic"}},
+      {Page::Notifications, "notifications",
+       {"preferences-system-notifications-symbolic", "notification-symbolic", "mail-unread-symbolic"}},
+      {Page::About, "about", {"help-about-symbolic", "dialog-information-symbolic"}}};
+  return kPages;
+}
 
 std::string page_label(Page page) {
   switch (page) {
+    case Page::Appearance: return _("Appearance");
     case Page::Background: return _("Background");
     case Page::Network: return _("Network");
     case Page::Bluetooth: return _("Bluetooth");
@@ -48,8 +58,8 @@ std::string page_label(Page page) {
 }  // namespace
 
 Page page_by_name(std::string_view name) {
-  const auto it = std::ranges::find(kPages, name, &PageInfo::name);
-  return it == kPages.end() ? Page::Background : it->page;
+  const auto it = std::ranges::find(pages(), name, &PageInfo::name);
+  return it == pages().end() ? pages().front().page : it->page;
 }
 
 SettingsWindow::SettingsWindow(Page page)
@@ -62,14 +72,10 @@ SettingsWindow::SettingsWindow(Page page)
       page_(page) {
   copy_label(_("Settings"));
   xclass("nexo-settings");
-  nav_ = new N_Nav(kGap, kGap, kNavWidth, kHeight - 2 * kGap);
-  for (const PageInfo &info : kPages) nav_->add(page_label(info.page).c_str());
-  const auto at = std::ranges::find(kPages, page, &PageInfo::page) - kPages.begin();
-  nav_->value(static_cast<int>(at));
-  nav_->on([this] {
-    const auto chosen = static_cast<std::size_t>(nav_->value());
-    if (chosen < kPages.size()) show_page(kPages[chosen].page);
-  });
+  places_ = new Places(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
+                       [this](int chosen) { show_page(pages()[static_cast<std::size_t>(chosen)].page); });
+  for (const PageInfo &info : pages()) places_->add_place(page_label(info.page), info.icons);
+  places_->choose(static_cast<int>(std::ranges::find(pages(), page, &PageInfo::page) - pages().begin()));
   page_group_ = new N_Scroll(kNavWidth + 2 * kGap, 0, kWidth - kNavWidth - 2 * kGap, kHeight);
   page_group_->type(N_Scroll::VERTICAL);
   page_group_->end();
@@ -147,6 +153,7 @@ void SettingsWindow::fill() {
   y_ = page_group_->y() + 2 * kGap;
   list_scrolled_ = list;
   switch (page_) {
+    case Page::Appearance: fill_appearance(); break;
     case Page::Background: fill_background(); break;
     case Page::Network: fill_network(); break;
     case Page::Bluetooth: fill_bluetooth(); break;

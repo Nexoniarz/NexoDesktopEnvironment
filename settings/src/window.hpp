@@ -16,12 +16,13 @@
 #include "settings_client.hpp"
 #include "wallpaper.hpp"
 
-class N_Nav;
 class N_Scroll;
 
 namespace nexo {
 
-enum class Page { Background, Network, Bluetooth, Sound, NightLight, Notifications, About };
+class Places;
+
+enum class Page { Appearance, Background, Network, Bluetooth, Sound, NightLight, Notifications, About };
 
 class SettingsWindow : public N_Double_Window {
  public:
@@ -38,6 +39,7 @@ class SettingsWindow : public N_Double_Window {
   static void on_fill(void *self);
 
   // The pages; each adds its parts from the top (in pages.cpp).
+  void fill_appearance();
   void fill_background();
   void fill_network();
   void fill_bluetooth();
@@ -55,6 +57,7 @@ class SettingsWindow : public N_Double_Window {
   };
   void add_slider(const std::string &text, Range range, int value,
                   std::function<std::string(int)> shown, std::function<void(int)> moved);
+  void add_heading(const std::string &text);
   void add_preview();
   bool has_settings();  // says so on the page when there are none
   int left() const;
@@ -72,7 +75,7 @@ class SettingsWindow : public N_Double_Window {
   int preview_width_ = 0;
 
   Page page_;
-  N_Nav *nav_;
+  Places *places_;
   N_Scroll *page_group_;
   int y_ = 0;  // where the next part goes
   int list_scrolled_ = 0;

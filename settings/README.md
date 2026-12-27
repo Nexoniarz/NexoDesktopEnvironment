@@ -6,6 +6,7 @@ One window with a page for each of these:
 
 | Page            | What it changes                                                      |
 |-----------------|----------------------------------------------------------------------|
+| `appearance`    | Theme, accent colour, how round the corners are, floating taskbar    |
 | `background`    | Picture and how it fits, or pattern and colour; files on the desktop |
 | `network`       | Wi-Fi: on and off, networks and their passwords (NetworkManager)     |
 | `bluetooth`     | Bluetooth: on and off, paired devices (BlueZ)                        |

@@ -9,6 +9,7 @@
 #include <NTK/N_Segmented.H>
 #include <NTK/N_Slider.H>
 #include <NTK/N_Switch.H>
+#include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
 #include <NTK/platform.H>
@@ -20,6 +21,7 @@
 
 #include "colours.hpp"
 #include "i18n.hpp"
+#include "look.hpp"
 #include "picture_chooser.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
@@ -39,11 +41,35 @@ class Preview : public N_Box {
       : N_Box(x, y, w, h), wallpaper_(wallpaper) {}
 
  protected:
-  void draw() override { wallpaper_.draw(x(), y(), w(), h()); }
+  void draw() override {
+    wallpaper_.draw(x(), y(), w(), h());
+    nde::round_off(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE), parent()->color());
+  }
 
  private:
   const nde::Wallpaper &wallpaper_;
 };
+
+// A desktop in that theme: its ground, a window with a few lines, the taskbar.
+void draw_theme(Relief_Theme theme, int x, int y, int w, int h) {
+  std::array<unsigned, RELIEF_ROLE_COUNT> roles{};
+  N_Relief::roles_for(theme, N_Relief::accent(), false, roles.data());
+  const auto colour = [&roles](Relief_Role role) {
+    constexpr unsigned kByte = 0xff;
+    const unsigned rgb = roles[role];  // black has a number of its own
+    return n_rgb_color(static_cast<uchar>(rgb >> 16 & kByte), static_cast<uchar>(rgb >> 8 & kByte),
+                       static_cast<uchar>(rgb & kByte));
+  };
+  constexpr int kBar = 10, kLineHeight = 4;
+  n_rectf(x, y, w, h, colour(RELIEF_WELL));
+  const int wx = x + w / 6, wy = y + h / 7, ww = w * 2 / 3, wh = h * 3 / 5;
+  N_Theme::fill_rounded(wx, wy, ww, wh, 6, colour(RELIEF_LINE));
+  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, 5, colour(RELIEF_PLANE));
+  N_Theme::fill_rounded(wx + 10, wy + 10, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
+  N_Theme::fill_rounded(wx + 10, wy + 20, ww / 2.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
+  N_Theme::fill_rounded(wx + 10, wy + wh - 18, ww / 4.0, 9, 4, colour(RELIEF_ACCENT));
+  N_Theme::fill_rounded(x + 6, y + h - kBar - 5, w - 12, kBar, 5, colour(RELIEF_PLANE));
+}
 
 // The slider sends each step while it moves; these are few.
 constexpr int kKelvinStep = 100, kWarmest = 2000, kDaylight = 6500;  // as nexo-settingsd has them
@@ -118,13 +144,85 @@ void SettingsWindow::add_preview() {
   if (width <= 0 || height <= 0) return;
   const double scale = static_cast<double>(kPreviewWidth) / width;
   const int high = std::max(static_cast<int>(height * scale), 1);
-  if (preview_style_ != style_ || preview_width_ != width) {  // reading a picture takes its time
+  if (preview_style_ != style_ || preview_width_ != width || preview_.outdated()) {  // reading a picture takes its time
     preview_style_ = style_;
     preview_width_ = width;
     preview_.prepare(style_, kPreviewWidth, high, scale);
   }
   new Preview(left(), y_, kPreviewWidth, high, preview_);
   y_ += high + kGap;
+}
+
+void SettingsWindow::add_heading(const std::string &text) {
+  auto *box = new N_Box(left(), y_, room(), kLine);
+  box->copy_label(text.c_str());
+  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
+  y_ += kLine + 4;
+}
+
+void SettingsWindow::fill_appearance() {
+  add_title(_("Appearance"));
+  if (!has_settings()) return;
+  const auto chosen = [this](const char *setting, const char *value) {
+    return [this, setting, value] { return settings_.text(setting) == value; };
+  };
+  add_heading(_("Theme"));
+  struct Theme {
+    const char *name;
+    Relief_Theme theme;
+    std::string label;
+  };
+  const std::array<Theme, 3> themes{{{"light", RELIEF_LIGHT, _("Light")},
+                                     {"dark", RELIEF_DARK, _("Dark")},
+                                     // TRANSLATORS: the theme with a black ground, for OLED screens
+                                     {"oled", RELIEF_OLED, _("Black")}}};
+  constexpr int kCount = 3;
+  const int width = std::min((room() - (kCount - 1) * kGap) / kCount, 190), height = width * 5 / 8;
+  int x = left();
+  for (const Theme &t : themes) {
+    nde::add_choice(x, y_, width, height, t.label, chosen(nde::kTheme, t.name),
+                    [theme = t.theme](int px, int py, int pw, int ph) { draw_theme(theme, px, py, pw, ph); })
+        ->on([this, name = t.name] { settings_.set(nde::kTheme, std::string(name)); });
+    auto *label = new N_Box(x, y_ + height + 2, width, kLine);
+    label->copy_label(t.label.c_str());
+    x += width + kGap;
+  }
+  y_ += height + kLine + 2 * kGap;
+
+  add_heading(_("Accent colour"));
+  struct Accent {
+    const char *name;
+    unsigned rgb;  // as in ReliefUI's light theme
+    std::string label;
+  };
+  const std::array<Accent, 6> accents{{{"mono", 0x0F1419, _("Plain")}, {"blue", 0x1D8CF0, _("Blue")},
+                                       {"signal", 0xFF5A1F, _("Orange")}, {"green", 0x00B07A, _("Green")},
+                                       {"violet", 0x8B5CF6, _("Violet")}, {"rose", 0xEE2B7F, _("Rose")}}};
+  constexpr int kDrop = 44;
+  x = left();
+  for (const Accent &a : accents) {
+    nde::add_choice(x, y_, kDrop, kDrop, a.label, chosen(nde::kAccent, a.name),
+                    [rgb = a.rgb](int px, int py, int pw, int ph) {
+                      n_rectf(px, py, pw, ph, static_cast<N_Color>(rgb << 8));
+                    })
+        ->on([this, name = a.name] { settings_.set(nde::kAccent, std::string(name)); });
+    x += kDrop + kGap;
+  }
+  y_ += kDrop + 2 * kGap;
+
+  add_heading(_("Corners"));
+  static constexpr std::array<const char *, 3> kCorners{"square", "soft", "round"};
+  auto *corners = new N_Segmented(left(), y_, std::min(room(), 360), kKey);
+  // TRANSLATORS: how round the corners of buttons and windows are
+  for (const char *name : {_("Square"), _("Soft"), _("Round")}) corners->add(name);
+  corners->value(static_cast<int>(std::ranges::find(kCorners, settings_.text(nde::kCorners)) - kCorners.begin()));
+  corners->on([this, corners] {
+    const auto at = static_cast<std::size_t>(corners->value());
+    if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
+  });
+  y_ += kKey + 2 * kGap;
+  add_setting_switch(_("Floating taskbar"), nde::kTaskbarFloats);
 }
 
 void SettingsWindow::fill_background() {
