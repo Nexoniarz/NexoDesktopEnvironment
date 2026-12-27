@@ -151,16 +151,20 @@ void Wm::set_showing_desktop(bool on) {
 }
 
 // The desktop's start screen owns this selection while it runs.
-void Wm::open_start() {
+void Wm::tell_taskbar(std::uint32_t what) {
   const xcb_atom_t start = x_.atoms()._NEXO_START;
   const Reply<xcb_get_selection_owner_reply_t> reply(
       xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, start), nullptr));
   if (!reply || reply->owner == XCB_WINDOW_NONE) return;
+  // It wants the keyboard, which is ours as long as the shortcut is held.
+  xcb_ungrab_keyboard(x_, XCB_CURRENT_TIME);
   xcb_client_message_event_t message{};
   message.response_type = XCB_CLIENT_MESSAGE;
   message.format = 32;
   message.window = reply->owner;
   message.type = start;
+  message.data.data32[0] = what;
+  message.data.data32[1] = server_time();  // a grab with an older time is refused
   xcb_send_event(x_, 0, reply->owner, 0, reinterpret_cast<const char *>(&message));
 }
 
@@ -188,7 +192,8 @@ void Wm::run_action(const std::string &action) {
     return;
   }
   if (action == "show-desktop") return set_showing_desktop(!showing_desktop_);
-  if (action == "start") return open_start();
+  if (action == "start") return tell_taskbar(kOpenStart);
+  if (action == "quick-settings") return tell_taskbar(kOpenQuickSettings);
   if (action == "reload") return reload();
   if (action == "quit") {
     running_ = false;

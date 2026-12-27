@@ -209,3 +209,23 @@ def test_super_alone_opens_start(wm):
     assert asked() == 0
     wm.keys("Super_L")
     wm.eventually(lambda: asked() == 1, "the start screen")
+
+
+def test_key_for_the_quick_settings(wm):
+    owner = wm.root.create_window(0, 0, 1, 1, 0, X.CopyFromParent)
+    owner.set_selection_owner(wm.atom("_NEXO_START"), X.CurrentTime)
+    wm.key("Super_L", True)
+    wm.key("a", True)
+
+    def asked():
+        wm.dpy.sync()
+        events = [wm.dpy.next_event() for _ in range(wm.dpy.pending_events())]
+        return [e.data[1] for e in events
+                if e.type == X.ClientMessage and e.client_type == wm.atom("_NEXO_START")]
+    what, when = wm.eventually(asked, "the message")[0][:2]
+    assert what == 1, "the panel, not the start screen"
+    owner.map()
+    grabbed = wm.root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync, when)
+    wm.key("a", False)
+    wm.key("Super_L", False)
+    assert grabbed == X.GrabSuccess, "the panel gets the keyboard while the keys are held"

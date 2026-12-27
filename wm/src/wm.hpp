@@ -130,7 +130,10 @@ class Wm {
   void set_workspace_count(std::uint32_t count);
   void set_showing_desktop(bool on);
   void run_action(const std::string &action);
-  void open_start();
+  // What the owner of _NEXO_START, the taskbar, is asked to open: the first
+  // number of the message. The second is the time.
+  static constexpr std::uint32_t kOpenStart = 0, kOpenQuickSettings = 1;
+  void tell_taskbar(std::uint32_t what);
   void watch_super();
   void on_raw_input(const xcb_ge_generic_event_t &event);
 
