@@ -1,0 +1,28 @@
+# NexoWM settings. Copy to ~/.config/nexo/nexowm.conf and change what you like;
+# what is missing keeps its default. "nexowm --check-config" finds mistakes, and
+# "pkill -HUP nexowm" loads the file again.
+
+[general]
+# oled, dark, light
+theme = oled
+# mono, blue, signal, green, violet, rose
+accent = mono
+# click, or sloppy (the window under the pointer)
+focus = click
+font = IBM Plex Sans, Inter, sans-serif
+workspaces = 4
+# Pixels from an edge at which a moved window sticks to it; 0 turns it off.
+snap-distance = 12
+# auto (from Xft.dpi), or percent: 100, 150, 200
+scale = auto
+# The notice shown on the X.Org Server.
+xorg-warning = yes
+
+[keys]
+# KEYS = ACTION. "none" takes a default away. Actions:
+#   close kill minimize maximize fullscreen above sticky raise lower
+#   tile-left tile-right tile-up tile-down
+#   switch-windows switch-windows-back show-desktop
+#   workspace-N workspace-next workspace-previous move-to-workspace-N
+#   exec:COMMAND reload quit none
+Super+Return = exec:xterm

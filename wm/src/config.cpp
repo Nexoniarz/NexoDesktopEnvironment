@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "config.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cerrno>
+#include <charconv>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+
+namespace nexowm {
+
+namespace {
+
+constexpr int kMaxWorkspaces = 32;
+constexpr int kMaxSnapDistance = 200;
+constexpr int kMinScalePercent = 50;
+constexpr int kMaxScalePercent = 400;
+constexpr std::string_view kExecPrefix = "exec:";
+
+constexpr std::array<std::string_view, 21> kActions{
+    "none",          "close",         "kill",           "minimize",
+    "maximize",      "fullscreen",    "tile-left",      "tile-right",
+    "above",         "sticky",        "show-desktop",   "switch-windows",
+    "switch-windows-back",            "workspace-next", "workspace-previous",
+    "raise",         "lower",         "reload",         "quit",
+    "tile-up",       "tile-down"};
+
+std::string_view trim(std::string_view s) {
+  constexpr std::string_view kSpace = " \t\r";
+  const auto first = s.find_first_not_of(kSpace);
+  if (first == std::string_view::npos) return {};
+  return s.substr(first, s.find_last_not_of(kSpace) - first + 1);
+}
+
+std::optional<int> parse_int(std::string_view s, int min, int max) {
+  int value = 0;
+  const auto [end, error] = std::from_chars(s.data(), s.data() + s.size(), value);
+  if (error != std::errc{} || end != s.data() + s.size() || value < min || value > max)
+    return std::nullopt;
+  return value;
+}
+
+template <typename T, std::size_t N>
+bool assign_choice(T &out, std::string_view value,
+                   const std::array<std::pair<std::string_view, T>, N> &choices) {
+  for (const auto &[name, choice] : choices) {
+    if (name == value) {
+      out = choice;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool assign_int(int &out, std::string_view value, int min, int max) {
+  const auto parsed = parse_int(value, min, max);
+  if (parsed) out = *parsed;
+  return parsed.has_value();
+}
+
+enum class Outcome { Ok, UnknownKey, BadValue };
+
+Outcome set_general(Config &c, std::string_view key, std::string_view value) {
+  const auto checked = [](bool ok) { return ok ? Outcome::Ok : Outcome::BadValue; };
+  if (key == "theme") {
+    constexpr std::array<std::pair<std::string_view, ThemeName>, 3> kThemes{
+        {{"oled", ThemeName::Oled}, {"dark", ThemeName::Dark}, {"light", ThemeName::Light}}};
+    return checked(assign_choice(c.theme, value, kThemes));
+  }
+  if (key == "accent") {
+    constexpr std::array<std::pair<std::string_view, Accent>, 6> kAccents{
+        {{"mono", Accent::Mono}, {"blue", Accent::Blue}, {"signal", Accent::Signal},
+         {"green", Accent::Green}, {"violet", Accent::Violet}, {"rose", Accent::Rose}}};
+    return checked(assign_choice(c.accent, value, kAccents));
+  }
+  if (key == "focus") {
+    constexpr std::array<std::pair<std::string_view, FocusMode>, 2> kModes{
+        {{"click", FocusMode::Click}, {"sloppy", FocusMode::Sloppy}}};
+    return checked(assign_choice(c.focus, value, kModes));
+  }
+  if (key == "font") {
+    if (value.empty()) return Outcome::BadValue;
+    c.font = value;
+    return Outcome::Ok;
+  }
+  if (key == "workspaces") return checked(assign_int(c.workspaces, value, 1, kMaxWorkspaces));
+  if (key == "snap-distance")
+    return checked(assign_int(c.snap_distance, value, 0, kMaxSnapDistance));
+  if (key == "scale") {
+    if (value == "auto") {
+      c.scale_percent = 0;
+      return Outcome::Ok;
+    }
+    return checked(assign_int(c.scale_percent, value, kMinScalePercent, kMaxScalePercent));
+  }
+  if (key == "xorg-warning") {
+    constexpr std::array<std::pair<std::string_view, bool>, 2> kBools{
+        {{"yes", true}, {"no", false}}};
+    return checked(assign_choice(c.xorg_warning, value, kBools));
+  }
+  return Outcome::UnknownKey;
+}
+
+Outcome set_key(Config &c, std::string_view key, std::string_view value) {
+  if (!is_known_action(value)) return Outcome::BadValue;
+  c.keys[std::string(key)] = value;
+  return Outcome::Ok;
+}
+
+}  // namespace
+
+Config::Config()
+    : keys{{"Alt+Tab", "switch-windows"},
+           {"Alt+Shift+Tab", "switch-windows-back"},
+           {"Alt+F4", "close"},
+           {"Super+Up", "maximize"},
+           {"Super+Down", "minimize"},
+           {"Super+Left", "tile-left"},
+           {"Super+Right", "tile-right"},
+           {"Super+Shift+Up", "tile-up"},
+           {"Super+Shift+Down", "tile-down"},
+           {"Super+F", "fullscreen"},
+           {"Super+D", "show-desktop"},
+           {"Super+Return", "exec:xterm"},
+           {"Ctrl+Alt+Left", "workspace-previous"},
+           {"Ctrl+Alt+Right", "workspace-next"},
+           {"Super+1", "workspace-1"},
+           {"Super+2", "workspace-2"},
+           {"Super+3", "workspace-3"},
+           {"Super+4", "workspace-4"},
+           {"Super+Shift+1", "move-to-workspace-1"},
+           {"Super+Shift+2", "move-to-workspace-2"},
+           {"Super+Shift+3", "move-to-workspace-3"},
+           {"Super+Shift+4", "move-to-workspace-4"}} {}
+
+bool is_known_action(std::string_view action) {
+  if (action.starts_with(kExecPrefix))
+    return !split_command(action.substr(kExecPrefix.size())).empty();
+  for (const std::string_view prefix : {"workspace-", "move-to-workspace-"}) {
+    if (action.starts_with(prefix) &&
+        parse_int(action.substr(prefix.size()), 1, kMaxWorkspaces))
+      return true;
+  }
+  return std::ranges::find(kActions, action) != kActions.end();
+}
+
+ConfigResult parse_config(std::istream &in) {
+  ConfigResult result;
+  std::string line, section;
+  for (int number = 1; std::getline(in, line); ++number) {
+    const auto warn = [&](std::string_view what) {
+      result.warnings.push_back("line " + std::to_string(number) + ": " + std::string(what));
+    };
+    const std::string_view text = trim(line);
+    if (text.empty() || text.front() == '#' || text.front() == ';') continue;
+    if (text.front() == '[') {
+      section = text.back() == ']' ? trim(text.substr(1, text.size() - 2)) : std::string_view{};
+      if (section != "general" && section != "keys") warn("unknown section");
+      continue;
+    }
+    const auto equals = text.find('=');
+    if (equals == std::string_view::npos) {
+      warn("expected \"name = value\"");
+      continue;
+    }
+    const std::string_view key = trim(text.substr(0, equals));
+    const std::string_view value = trim(text.substr(equals + 1));
+    if (section != "general" && section != "keys") continue;  // warned at its header
+    switch (section == "keys" ? set_key(result.config, key, value)
+                              : set_general(result.config, key, value)) {
+      case Outcome::Ok: break;
+      case Outcome::UnknownKey: warn("unknown setting \"" + std::string(key) + "\""); break;
+      case Outcome::BadValue:
+        warn("bad value \"" + std::string(value) + "\" for \"" + std::string(key) + "\"");
+        break;
+    }
+  }
+  return result;
+}
+
+ConfigResult load_config(const std::string &path) {
+  if (path.empty()) return {};
+  errno = 0;
+  std::ifstream file(path);
+  if (!file) {
+    const int error = errno;
+    ConfigResult result;
+    if (error != ENOENT)
+      result.warnings.push_back("cannot read " + path + ": " + std::strerror(error));
+    return result;
+  }
+  return parse_config(file);
+}
+
+std::string default_config_path() {
+  std::filesystem::path base;
+  // The XDG specification says to ignore relative paths here.
+  if (const char *xdg = std::getenv("XDG_CONFIG_HOME"); xdg && xdg[0] == '/') {
+    base = xdg;
+  } else if (const char *home = std::getenv("HOME"); home && home[0] != '\0') {
+    base = std::filesystem::path(home) / ".config";
+  } else {
+    return {};
+  }
+  return (base / "nexo" / "nexowm.conf").string();
+}
+
+std::vector<std::string> split_command(std::string_view s) {
+  std::vector<std::string> args;
+  std::string current;
+  bool in_word = false;
+  char quote = '\0';
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const char ch = s[i];
+    if (ch == '\\' && quote != '\'' && i + 1 < s.size()) {
+      current += s[++i];
+      in_word = true;
+    } else if (quote != '\0') {
+      if (ch == quote) quote = '\0';
+      else current += ch;
+    } else if (ch == '"' || ch == '\'') {
+      quote = ch;
+      in_word = true;
+    } else if (ch == ' ' || ch == '\t') {
+      if (in_word) args.push_back(std::move(current));
+      current.clear();
+      in_word = false;
+    } else {
+      current += ch;
+      in_word = true;
+    }
+  }
+  if (quote != '\0') return {};
+  if (in_word) args.push_back(std::move(current));
+  return args;
+}
+
+}  // namespace nexowm

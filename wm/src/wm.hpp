@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// The window manager. Events change the state here; what follows from the
+// state (redraws, stacking, lists on the root window) is brought up to date
+// once per batch of events, in settle().
+#pragma once
+
+#include <cairo.h>
+#include <xcb/xcb_cursor.h>
+
+#include <array>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "client.hpp"
+#include "config.hpp"
+#include "decoration.hpp"
+#include "keys.hpp"
+#include "x11.hpp"
+
+namespace nexowm {
+
+// What we listen for on frames; SubstructureRedirect makes the client inside ask
+// us before it moves or maps itself.
+inline constexpr std::uint32_t kFrameEvents =
+    XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY |
+    XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_BUTTON_RELEASE | XCB_EVENT_MASK_POINTER_MOTION |
+    XCB_EVENT_MASK_ENTER_WINDOW | XCB_EVENT_MASK_LEAVE_WINDOW | XCB_EVENT_MASK_EXPOSURE;
+
+// The pointer events a drag needs.
+inline constexpr std::uint16_t kDragEvents = XCB_EVENT_MASK_BUTTON_PRESS |
+                                             XCB_EVENT_MASK_BUTTON_RELEASE |
+                                             XCB_EVENT_MASK_POINTER_MOTION;
+
+// Edges of a window being resized, as bits.
+enum Edge : unsigned { kNoEdge = 0, kLeft = 1, kRight = 2, kTop = 4, kBottom = 8 };
+
+// The client area for the position a client asked for, by its window gravity
+// (sign 1), or the position to give back for a client area (sign -1).
+Rect apply_gravity(Rect r, int gravity, const Extents &e, int sign);
+
+class Wm {
+ public:
+  // Becomes the window manager of the screen; throws std::runtime_error when
+  // another one is running and `replace` is false.
+  Wm(X11 &x, std::string config_path, bool replace);
+  ~Wm();
+  Wm(const Wm &) = delete;
+  Wm &operator=(const Wm &) = delete;
+
+  // Handles events until quit. Returns false when the X connection was lost.
+  bool run(int signal_fd);
+
+ private:
+  // --- wm.cpp: start, stop, managing windows ------------------------------
+  void acquire_selection(bool replace);
+  void redirect_root();
+  void announce();
+  void manage_existing();
+  void manage(xcb_window_t w, bool existing);
+  // `gone`: the window no longer exists. `withdrawn`: its owner hid it for
+  // good; false when we are leaving and another window manager may take over.
+  void unmanage(Client &c, bool gone, bool withdrawn);
+  void create_frame(Client &c, const xcb_get_window_attributes_reply_t &attributes);
+  void initial_position(Client &c, const Rect &requested, bool existing);
+  void reload();
+  void apply_config();
+  double detect_scale() const;
+  void spawn(const std::string &command);
+
+  // --- properties.cpp: what clients say, and what we tell them --------------
+  void read_title(Client &c);
+  void read_protocols(Client &c);
+  void read_size_hints(Client &c);
+  void read_wm_hints(Client &c);
+  void read_transient(Client &c);
+  void read_type(Client &c);
+  void read_motif_hints(Client &c);
+  void read_csd(Client &c);
+  void read_strut(Client &c);
+  void read_initial_state(Client &c);
+  std::optional<std::uint32_t> user_time(const Client &c) const;
+  void write_state(const Client &c);
+  void write_workspace(const Client &c);
+  void write_wm_state(const Client &c, std::uint32_t state);
+  void write_extents(const Client &c);
+  void write_client_lists();
+  void write_workspaces();
+  void send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t time);
+  Extents extents_for(const Client &c) const;
+
+  // --- layout.cpp: where windows are ----------------------------------------
+  void refresh_monitors();
+  void refresh_workareas();
+  std::size_t monitor_of(const Client &c) const;
+  Rect target_client_rect(const Client &c) const;
+  void layout(Client &c);
+  void layout_all();
+  void update_shape(Client &c);
+  void restack();
+  int layer(const Client &c) const;
+  Client *top_parent(Client *c) const;
+  void raise(Client &c);
+  void lower(Client &c);
+  bool should_show(const Client &c) const;
+  void update_visibility(Client &c);
+  void update_all_visibility();
+  void show_window(Client &c);
+  void hide_window(Client &c);
+
+  // --- actions.cpp: what the user can do --------------------------------------
+  void focus(Client *c);
+  void focus_best();
+  void activate(Client &c);
+  void close(Client &c);
+  void set_minimized(Client &c, bool on);
+  void set_maximized(Client &c, bool horz, bool vert);
+  void set_fullscreen(Client &c, bool on);
+  void set_tile(Client &c, Tile tile);
+  void move_to_workspace(Client &c, std::uint32_t workspace);
+  void switch_workspace(std::uint32_t workspace);
+  void set_workspace_count(std::uint32_t count);
+  void set_showing_desktop(bool on);
+  void run_action(const std::string &action);
+
+  // --- drag.cpp: moving and resizing with the pointer --------------------------
+  // `pointer_held`: a button press on our own window or grab started this, so
+  // the server already sends us everything until the release. Otherwise a
+  // program asked, and the pointer has to be taken from it.
+  void begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::uint8_t button,
+                  bool pointer_held);
+  bool grab_pointer();
+  void update_drag();
+  void end_drag();
+  void drag_move();
+  void drag_resize();
+  void show_outline(const std::optional<Rect> &area);
+  unsigned edges_at(const Client &c, int root_x, int root_y) const;
+  void set_cursor(xcb_window_t w, unsigned edges);
+
+  // --- events.cpp ----------------------------------------------------------------
+  Event next_event();
+  void dispatch(const xcb_generic_event_t &event);
+  void settle();
+  void on_button_press(const xcb_button_press_event_t &e);
+  void on_button_release(const xcb_button_release_event_t &e);
+  void on_motion(const xcb_motion_notify_event_t &e);
+  void on_key_press(const xcb_key_press_event_t &e);
+  void on_key_release(const xcb_key_release_event_t &e);
+  void on_map_request(const xcb_map_request_event_t &e);
+  void on_unmap(const xcb_unmap_notify_event_t &e);
+  void on_configure_request(const xcb_configure_request_event_t &e);
+  void on_property(const xcb_property_notify_event_t &e);
+  void on_client_message(const xcb_client_message_event_t &e);
+  void on_state_message(Client &c, const std::uint32_t *data);
+  void on_moveresize_message(Client &c, const std::uint32_t *data);
+  void on_focus_in(const xcb_focus_in_event_t &e);
+  void on_enter(const xcb_enter_notify_event_t &e);
+
+  // --- overlay.cpp: switcher, notice, frames --------------------------------------
+  void draw(Client &c);
+  FrameLook look_of(const Client &c) const;
+  void begin_switch(const Binding &binding, int step);
+  void step_switch(int step);
+  void end_switch(bool accept);
+  void show_switcher();
+  void draw_switcher_window();
+  void show_server_notice();
+  void draw_notice_window();
+  void close_notice();
+  xcb_window_t create_overlay(const Rect &r, std::uint32_t background);
+  void paint(xcb_drawable_t target, xcb_visualid_t visual, Size size,
+             const std::function<void(cairo_t *)> &draw_contents);
+
+  // --- helpers ------------------------------------------------------------------
+  Client *find(xcb_window_t w) const;  // by client window, frame or handle
+  xcb_timestamp_t server_time();
+  Rect screen_rect() const;
+
+  X11 &x_;
+  std::string config_path_;
+  Config config_;
+  Style style_;
+  Keys keys_;
+
+  xcb_window_t support_ = XCB_WINDOW_NONE;  // _NET_SUPPORTING_WM_CHECK; holds the focus if none
+  xcb_atom_t selection_ = XCB_ATOM_NONE;    // WM_Sn
+  bool has_shape_ = false;
+  std::uint8_t shape_event_ = 0;
+  std::uint8_t randr_event_ = 0;
+  bool has_randr_ = false;
+
+  std::vector<std::unique_ptr<Client>> clients_;  // in the order they came
+  std::unordered_map<xcb_window_t, Client *> by_window_;
+  std::vector<Client *> stack_;     // bottom to top, before layers are applied
+  std::vector<Client *> recent_;    // most recently focused first
+  std::vector<xcb_window_t> stacked_;  // what restack() last sent
+  Client *active_ = nullptr;
+  std::uint32_t focus_sequence_ = 0;  // focus events older than this are stale
+
+  Size screen_size_;
+  std::vector<Rect> monitors_;
+  std::vector<Rect> workareas_;
+  std::uint32_t workspace_ = 0;
+  std::uint32_t workspace_count_ = 1;
+  bool showing_desktop_ = false;
+
+  struct Drag {
+    Client *client = nullptr;
+    bool resize = false;
+    bool moved = false;
+    unsigned edges = kNoEdge;
+    std::uint8_t button = 0;
+    int start_x = 0, start_y = 0;
+    int x = 0, y = 0;
+    Rect start_frame;
+    DropZone zone;
+    bool dirty = false;
+  };
+  std::optional<Drag> drag_;
+  xcb_window_t outline_ = XCB_WINDOW_NONE;
+
+  struct Switch {
+    std::uint16_t modifiers = 0;
+    std::vector<Client *> clients;
+    std::size_t selected = 0;
+    xcb_window_t window = XCB_WINDOW_NONE;
+  };
+  std::optional<Switch> switch_;
+
+  struct Notice {
+    xcb_window_t window = XCB_WINDOW_NONE;
+    Size size;
+    std::string title, body;
+  };
+  std::optional<Notice> notice_;
+
+  // The last press on a title bar, to recognize a double click.
+  xcb_window_t last_click_window_ = XCB_WINDOW_NONE;
+  xcb_timestamp_t last_click_time_ = 0;
+
+  xcb_cursor_context_t *cursor_context_ = nullptr;
+  std::map<unsigned, xcb_cursor_t> cursors_;
+
+  std::deque<Event> pending_;  // read while waiting for something else
+  bool lists_dirty_ = true;
+  bool stack_dirty_ = true;
+  bool workareas_dirty_ = false;
+  bool monitors_dirty_ = false;
+  bool running_ = true;
+};
+
+}  // namespace nexowm

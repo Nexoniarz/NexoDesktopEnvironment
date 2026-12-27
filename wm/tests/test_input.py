@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""The pointer and the keyboard, through XTEST."""
+
+import pytest
+from conftest import SCREEN
+from Xlib import X
+
+TITLE_Y = 17  # the middle of the title bar at scale 1
+
+
+def title(wm, w, dx=80):
+    x, y, _, _ = wm.frame_rect(w)
+    return x + dx, y + TITLE_Y
+
+
+def test_click_focuses_raises_and_reaches_the_window(wm):
+    a = wm.window("a", at=(100, 100))
+    b = wm.window("b", at=(200, 150))
+    a.change_attributes(event_mask=X.ButtonPressMask)
+    wm.eventually(lambda: wm.active() == b.id, "b active")
+    wm.click(120, 200)
+    wm.eventually(lambda: wm.active() == a.id and wm.stacking()[-1] == a.id, "a on top")
+    wm.eventually(lambda: any(wm.dpy.next_event().type == X.ButtonPress
+                              for _ in range(wm.dpy.pending_events())), "the click in a")
+
+
+def test_drag_title_bar(wm):
+    w = wm.window(at=(300, 300))
+    x, y = title(wm, w)
+    wm.drag((x, y), (x + 50, y + 20), (x + 100, y + 60))
+    wm.eventually(lambda: wm.frame_rect(w)[:2] == (400, 360), "the window moved")
+
+
+def test_drag_sticks_to_the_edge(wm):
+    w = wm.window(at=(300, 300))
+    x, y = title(wm, w)
+    wm.drag((x, y), (x - 200, y), (x - 292, y))
+    wm.eventually(lambda: wm.frame_rect(w)[:2] == (0, 300), "the window at the edge")
+
+
+def test_drop_on_the_side_tiles_and_pulling_off_restores(wm):
+    w = wm.window(at=(300, 300))
+    size = wm.rect(w)[2:]
+    wm.drag(title(wm, w), (100, 400), (0, 400))
+    wm.eventually(lambda: wm.frame_rect(w) == (0, 0, SCREEN[0] // 2, SCREEN[1]), "the left half")
+    wm.drag(title(wm, w, 200), (300, 100), (500, 300))
+    wm.eventually(lambda: wm.rect(w)[2:] == size, "its own size")
+    x, y, width, _ = wm.frame_rect(w)
+    assert x <= 500 < x + width and y <= 300 < y + 2 * TITLE_Y, "the pointer left the title bar"
+
+
+def test_double_click_maximizes(wm):
+    w = wm.window(at=(300, 300))
+    point = title(wm, w)
+    wm.click(*point)
+    wm.click(*point)
+    wm.eventually(lambda: wm.frame_rect(w) == (0, 0, *SCREEN), "maximized")
+
+
+def test_resize_by_the_area_outside_the_corner(wm):
+    w = wm.window(at=(300, 300))
+    x, y, width, height = wm.frame_rect(w)
+    corner = (x + width + 2, y + height + 2)
+    wm.drag(corner, (corner[0] + 30, corner[1] + 40), (corner[0] + 60, corner[1] + 50))
+    wm.eventually(lambda: wm.rect(w)[2:] == (360, 250), "the new size")
+    assert wm.frame_rect(w)[:2] == (300, 300), "the opposite corner has to stay"
+
+
+def test_super_drag_moves_from_anywhere(wm):
+    w = wm.window(at=(300, 300))
+    wm.key("Super_L", True)
+    wm.drag((400, 450), (420, 460), (450, 500))
+    wm.key("Super_L", False)
+    wm.eventually(lambda: wm.frame_rect(w)[:2] == (350, 350), "the window moved")
+
+
+@pytest.mark.parametrize("from_right,check", [
+    (0, lambda wm, w: wm.prop(wm.root, "_NET_CLIENT_LIST") == [w.id]),
+    (1, lambda wm, w: wm.frame_rect(w) == (0, 0, *SCREEN)),
+    (2, lambda wm, w: not wm.visible(w)),
+], ids=["close", "maximize", "minimize"])
+def test_title_bar_buttons(wm, from_right, check):
+    w = wm.window(at=(300, 300))
+    x, y, width, _ = wm.frame_rect(w)
+    wm.click(x + width - 17 - from_right * 30, y + TITLE_Y)
+    if from_right == 0:
+        def asked():
+            return any(wm.dpy.next_event().type == X.ClientMessage
+                       for _ in range(wm.dpy.pending_events()))
+        wm.eventually(asked, "the request to close")
+    wm.eventually(lambda: check(wm, w), "the button's effect")
+
+
+def test_alt_tab(wm):
+    a, b, c = (wm.window(n) for n in "abc")
+    wm.eventually(lambda: wm.active() == c.id, "c active")
+    wm.keys("Alt_L+Tab")
+    wm.eventually(lambda: wm.active() == b.id, "the previous window")
+    wm.key("Alt_L", True)
+    wm.keys("Tab")
+    wm.settled()  # nobody releases Alt within a millisecond
+    wm.keys("Tab")
+    wm.settled()
+    assert wm.active() == b.id, "nothing may change before Alt is released"
+    wm.key("Alt_L", False)
+    wm.eventually(lambda: wm.active() == a.id, "two steps back")
+    assert wm.stacking()[-1] == a.id
+
+
+def test_alt_tab_escape_and_a_window_closing_meanwhile(wm):
+    a, b, c = (wm.window(n) for n in "abc")
+    wm.key("Alt_L", True)
+    wm.keys("Tab")
+    wm.settled()
+    b.destroy()
+    wm.eventually(lambda: b.id not in wm.stacking(), "b gone")
+    wm.keys("Escape")
+    wm.key("Alt_L", False)
+    wm.eventually(lambda: wm.active() == c.id, "c still active")
+    wm.keys("Alt_L+Tab")
+    wm.eventually(lambda: wm.active() == a.id, "a")
+
+
+def test_keys_work_with_caps_lock_and_without_windows(wm):
+    wm.keys("Caps_Lock")
+    try:
+        wm.keys("Super_L+2")
+        wm.eventually(lambda: wm.prop(wm.root, "_NET_CURRENT_DESKTOP") == [1], "workspace 2")
+    finally:
+        wm.keys("Caps_Lock")
+
+
+def test_tiling_keys(wm):
+    w = wm.window()
+    before = wm.rect(w)
+    half = SCREEN[0] // 2
+    wm.keys("Super_L+Right")
+    wm.eventually(lambda: wm.frame_rect(w) == (half, 0, half, SCREEN[1]), "the right half")
+    wm.keys("Super_L+Shift_L+Down")
+    wm.eventually(lambda: wm.frame_rect(w) == (half, SCREEN[1] // 2, half, SCREEN[1] // 2),
+                  "the bottom right quarter")
+    wm.keys("Super_L+Shift_L+Up")
+    wm.keys("Super_L+Right")
+    wm.eventually(lambda: wm.rect(w) == before, "its own place")
+
+
+@pytest.mark.config("[keys]\nSuper+Return = exec:sh -c 'echo \"$1\" > \"$HOME/ran\"' x 'a b'\n")
+def test_exec_runs_without_leaving_zombies(wm):
+    wm.keys("Super_L+Return")
+    ran = wm.config.parent / "ran"
+    wm.eventually(lambda: ran.exists() and ran.read_text() == "a b\n", "the program")
+    children = f"/proc/{wm.wm.pid}/task/{wm.wm.pid}/children"
+    wm.eventually(lambda: open(children, encoding="ascii").read() == "", "the child reaped")
+
+
+@pytest.mark.config("[general]\nfocus = sloppy\n")
+def test_focus_follows_the_pointer(wm):
+    a = wm.window("a", at=(50, 100))
+    b = wm.window("b", at=(600, 100))
+    wm.move_pointer(150, 200)
+    wm.eventually(lambda: wm.active() == a.id, "a under the pointer")
+    wm.move_pointer(700, 200)
+    wm.eventually(lambda: wm.active() == b.id, "b under the pointer")

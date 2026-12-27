@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#pragma once
+
+#include <xcb/xcb.h>
+
+#include <cstdint>
+#include <optional>
+#include <string>
+
+#include "decoration.hpp"
+#include "geometry.hpp"
+
+namespace nexowm {
+
+inline constexpr std::uint32_t kAllWorkspaces = 0xFFFFFFFF;  // EWMH's value
+
+// Values of WM_STATE (ICCCM 4.1.3.1).
+inline constexpr std::uint32_t kWithdrawnState = 0;
+inline constexpr std::uint32_t kNormalState = 1;
+inline constexpr std::uint32_t kIconicState = 3;
+
+enum class WindowType { Normal, Dialog, Utility, Splash, Dock, Desktop, Notification };
+
+// A window we manage, with the frame around it.
+//
+// `floating` is the truth about where the window goes when it is neither
+// tiled, maximized nor fullscreen; the geometry on screen is always worked out
+// from it and those states, so leaving a state needs no saved copy.
+struct Client {
+  xcb_window_t window = XCB_WINDOW_NONE;
+  xcb_window_t frame = XCB_WINDOW_NONE;
+  xcb_window_t handle = XCB_WINDOW_NONE;  // input-only, just below the frame: grabs its edges
+
+  Rect floating;      // the client area, in root coordinates
+  Rect frame_rect;    // as last sent to the server
+  Rect client_rect;   // likewise, in root coordinates
+  Extents extents;    // likewise
+  bool laid_out = false;
+
+  WindowType type = WindowType::Normal;
+  std::string title;
+  std::string sandbox;
+  xcb_window_t transient_for = XCB_WINDOW_NONE;
+  SizeLimits limits;
+  int gravity = 1;  // NorthWest
+  xcb_visualid_t visual = 0;  // the frame's
+  Extents csd;  // invisible shadow of windows that decorate themselves
+  std::optional<Strut> strut;
+  std::uint32_t workspace = 0;
+  std::uint16_t original_border = 0;
+
+  bool wants_decoration = true;
+  bool accepts_input = true;
+  bool takes_focus = false;  // WM_TAKE_FOCUS
+  bool can_delete = false;   // WM_DELETE_WINDOW
+  bool shaped = false;
+  bool frame_shaped = false;
+
+  bool mapped = false;
+  bool minimized = false;
+  bool fullscreen = false;
+  bool max_horz = false;
+  bool max_vert = false;
+  bool above = false;
+  bool below = false;
+  bool modal = false;
+  bool skip_taskbar = false;
+  bool skip_pager = false;
+  bool urgent = false;
+  Tile tile = Tile::None;
+
+  Button hover = Button::None;
+  Button pressed = Button::None;
+  unsigned cursor_edges = 0;  // the resize cursor shown now
+  bool needs_redraw = true;
+
+  bool is_floating() const {
+    return !fullscreen && !max_horz && !max_vert && tile == Tile::None;
+  }
+  bool maximized() const { return max_horz && max_vert; }
+  bool decorated() const { return wants_decoration && !fullscreen; }
+  bool resizable() const { return !limits.fixed_size(); }
+  // Panels and the desktop are part of the furniture: never focused by
+  // switching, never moved.
+  bool is_furniture() const { return type == WindowType::Dock || type == WindowType::Desktop; }
+};
+
+}  // namespace nexowm

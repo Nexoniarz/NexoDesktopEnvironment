@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=XSession
+Name=NexoWM
+Comment=Only the window manager of the Nexo Desktop Environment
+Comment[pl]=Sam menedżer okien środowiska Nexo Desktop Environment
+Exec=nexowm
+TryExec=nexowm
+DesktopNames=NDE

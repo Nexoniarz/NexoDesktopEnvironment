@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// What the window manager draws itself, in ReliefUI: keys stand up, planes
+// are flat, colour appears only where it means something.
+#pragma once
+
+#include <cairo.h>
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "config.hpp"
+#include "geometry.hpp"
+
+namespace nexowm {
+
+enum class Button { None, Minimize, Maximize, Close };
+
+struct Style {
+  struct Palette {
+    std::uint32_t plane, line, line_active, hover;
+    std::uint32_t key, key_edge, key_lip;
+    std::uint32_t text, text_muted, accent, accent_on, led_off, warning, danger, danger_lip;
+  };
+
+  Palette colors{};
+  std::string font;
+  double scale = 1.0;
+  int title_height = 0;
+  int button = 0;      // side of a title bar button
+  int radius = 0;
+  int border = 0;
+  int grab_width = 0;  // how far outside the frame its edges can be grabbed
+  int corner = 0;      // how far along an edge a corner reaches
+  int row = 0;         // a line in the window switcher
+
+  int px(double units) const;
+};
+
+Style make_style(const Config &config, double scale);
+
+struct FrameLook {
+  int width = 0;
+  int height = 0;
+  std::string title;
+  std::string sandbox;  // the namespace the program is confined to, or empty
+  bool active = false;
+  bool urgent = false;
+  bool rounded = true;
+  bool maximized = false;
+  bool can_minimize = true;
+  bool can_maximize = true;
+  Button hover = Button::None;
+  Button pressed = Button::None;
+};
+
+struct ButtonPlace {
+  Button button;
+  Rect rect;
+};
+
+std::vector<ButtonPlace> button_places(const Style &style, const FrameLook &look);
+Button button_at(const Style &style, const FrameLook &look, int x, int y);
+
+// The title bar and the thin lines around the rest are drawn separately: a
+// client can make its window huge, and only the title bar needs a buffer.
+void draw_title_bar(cairo_t *cr, const Style &style, const FrameLook &look);
+void draw_edges(cairo_t *cr, const Style &style, const FrameLook &look);
+
+struct SwitcherRow {
+  std::string title;
+  std::string sandbox;
+  bool minimized = false;
+};
+Size switcher_size(const Style &style, std::size_t rows);
+void draw_switcher(cairo_t *cr, const Style &style, const std::vector<SwitcherRow> &rows,
+                   std::size_t selected);
+
+Size notice_size(cairo_t *cr, const Style &style, const std::string &title,
+                 const std::string &body);
+void draw_notice(cairo_t *cr, const Style &style, Size size, const std::string &title,
+                 const std::string &body);
+
+// Rectangles that cover a w x h area with rounded top corners (for SHAPE).
+std::vector<Rect> rounded_top(int w, int h, int radius);
+
+}  // namespace nexowm

@@ -1,0 +1,393 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "decoration.hpp"
+
+#include <pango/pangocairo.h>
+#include <reliefui_tokens.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <memory>
+#include <numbers>
+
+namespace nexowm {
+
+namespace {
+
+// Sizes in ReliefUI units (pixels at scale 1) that the tokens don't name.
+constexpr double kTitleHeight = 34;
+constexpr double kGrabWidth = 6;
+constexpr double kCorner = 18;
+constexpr double kGlyph = 9;
+constexpr double kGlyphStroke = 1.5;
+constexpr double kNoticeWidth = 420;
+
+struct GObjectDeleter {
+  void operator()(PangoLayout *p) const noexcept { g_object_unref(p); }
+};
+struct FontDeleter {
+  void operator()(PangoFontDescription *p) const noexcept { pango_font_description_free(p); }
+};
+using Layout = std::unique_ptr<PangoLayout, GObjectDeleter>;
+
+void set_color(cairo_t *cr, std::uint32_t argb) {
+  constexpr double kMax = 255.0;
+  cairo_set_source_rgba(cr, ((argb >> 16) & 0xFF) / kMax, ((argb >> 8) & 0xFF) / kMax,
+                        (argb & 0xFF) / kMax, ((argb >> 24) & 0xFF) / kMax);
+}
+
+void round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {
+  constexpr double kQuarter = std::numbers::pi / 2;
+  r = std::min({r, w / 2, h / 2});
+  cairo_new_sub_path(cr);
+  cairo_arc(cr, x + w - r, y + r, r, -kQuarter, 0);
+  cairo_arc(cr, x + w - r, y + h - r, r, 0, kQuarter);
+  cairo_arc(cr, x + r, y + h - r, r, kQuarter, 2 * kQuarter);
+  cairo_arc(cr, x + r, y + r, r, 2 * kQuarter, 3 * kQuarter);
+  cairo_close_path(cr);
+}
+
+Layout make_layout(cairo_t *cr, const Style &s, const std::string &text, double size,
+                   PangoWeight weight) {
+  Layout layout(pango_cairo_create_layout(cr));
+  const std::unique_ptr<PangoFontDescription, FontDeleter> font(pango_font_description_new());
+  pango_font_description_set_family(font.get(), s.font.c_str());
+  pango_font_description_set_weight(font.get(), weight);
+  pango_font_description_set_absolute_size(font.get(), size * s.scale * PANGO_SCALE);
+  pango_layout_set_font_description(layout.get(), font.get());
+  pango_layout_set_text(layout.get(), text.data(), static_cast<int>(text.size()));
+  return layout;
+}
+
+Size layout_size(const Layout &layout) {
+  Size size;
+  pango_layout_get_pixel_size(layout.get(), &size.w, &size.h);
+  return size;
+}
+
+// Text on one line, cut with "…" at `width`, centred in `height`.
+void draw_line(cairo_t *cr, const Layout &layout, double x, double y, int width, int height) {
+  if (width <= 0) return;
+  pango_layout_set_single_paragraph_mode(layout.get(), TRUE);
+  pango_layout_set_ellipsize(layout.get(), PANGO_ELLIPSIZE_END);
+  pango_layout_set_width(layout.get(), width * PANGO_SCALE);
+  cairo_move_to(cr, x, y + (height - layout_size(layout).h) / 2.0);
+  pango_cairo_show_layout(cr, layout.get());
+}
+
+// The name of a sandbox in a small outlined tag. Returns its width.
+int draw_tag(cairo_t *cr, const Style &s, const std::string &text, int right, int y, int height,
+             int max_width) {
+  const Layout layout = make_layout(cr, s, text, RF_FONT_SIZE_XS, PANGO_WEIGHT_SEMIBOLD);
+  const int pad = s.px(7);
+  const int text_width = std::min(layout_size(layout).w, max_width - 2 * pad);
+  if (text_width <= 0) return 0;
+  const int w = text_width + 2 * pad, h = s.px(18);
+  const double line = std::max(1.0, s.scale);
+  const double top = y + (height - h) / 2;
+  round_rect(cr, right - w + line / 2, top + line / 2, w - line, h - line, h / 2.0);
+  set_color(cr, s.colors.warning);
+  cairo_set_line_width(cr, line);
+  cairo_stroke(cr);
+  draw_line(cr, layout, right - w + pad, top, text_width, h);
+  return w;
+}
+
+void draw_glyph(cairo_t *cr, const Style &s, Button button, bool maximized, double cx,
+                double cy) {
+  const double r = kGlyph * s.scale / 2;
+  cairo_set_line_width(cr, kGlyphStroke * s.scale);
+  cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+  cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+  switch (button) {
+    case Button::Minimize:
+      cairo_move_to(cr, cx - r, cy);
+      cairo_line_to(cr, cx + r, cy);
+      break;
+    case Button::Maximize:
+      if (maximized) {
+        const double o = r * 0.55;
+        cairo_rectangle(cr, cx - r, cy - r + o, 2 * r - o, 2 * r - o);
+        cairo_move_to(cr, cx - r + o, cy - r);
+        cairo_line_to(cr, cx + r, cy - r);
+        cairo_line_to(cr, cx + r, cy + r - o);
+      } else {
+        cairo_rectangle(cr, cx - r, cy - r, 2 * r, 2 * r);
+      }
+      break;
+    case Button::Close:
+      cairo_move_to(cr, cx - r, cy - r);
+      cairo_line_to(cr, cx + r, cy + r);
+      cairo_move_to(cr, cx + r, cy - r);
+      cairo_line_to(cr, cx - r, cy + r);
+      break;
+    case Button::None: return;
+  }
+  cairo_stroke(cr);
+}
+
+// A quiet key: flat at rest, up under the pointer, sunk into its lip when
+// pressed.
+void draw_button(cairo_t *cr, const Style &s, const FrameLook &look, const ButtonPlace &place) {
+  const bool pressed = look.pressed == place.button && look.hover == place.button;
+  const bool raised = look.hover == place.button &&
+                      (look.pressed == Button::None || look.pressed == place.button);
+  const bool danger = place.button == Button::Close;
+  const double lip = s.px(RF_COMPACT_LIP);
+  const Rect &r = place.rect;
+  const double face_height = r.h - lip;
+  double top = r.y;
+  std::uint32_t glyph = look.active ? s.colors.text : s.colors.text_muted;
+
+  if (raised) {
+    const double radius = s.px(RF_COMPACT_RADIUS);
+    if (pressed) {
+      top += lip;
+    } else {
+      set_color(cr, danger ? s.colors.danger_lip : s.colors.key_lip);
+      round_rect(cr, r.x, r.y + lip, r.w, face_height, radius);
+      cairo_fill(cr);
+    }
+    set_color(cr, danger ? s.colors.danger : s.colors.key);
+    round_rect(cr, r.x, top, r.w, face_height, radius);
+    cairo_fill(cr);
+    if (!danger) {
+      const double line = std::max(1.0, s.scale);
+      set_color(cr, s.colors.key_edge);
+      cairo_set_line_width(cr, line);
+      round_rect(cr, r.x + line / 2, top + line / 2, r.w - line, face_height - line, radius);
+      cairo_stroke(cr);
+    }
+    glyph = danger ? RF_OLED_ACCENT_BLUE_ON : s.colors.text;  // white on the danger colour
+  }
+  set_color(cr, glyph);
+  draw_glyph(cr, s, place.button, look.maximized, r.x + r.w / 2.0, top + face_height / 2);
+}
+
+void draw_led(cairo_t *cr, double cx, double cy, double size, std::uint32_t color) {
+  set_color(cr, color);
+  cairo_arc(cr, cx, cy, size / 2, 0, 2 * std::numbers::pi);
+  cairo_fill(cr);
+}
+
+// A floating plane: the switcher and the notice.
+void draw_panel(cairo_t *cr, const Style &s, Size size) {
+  set_color(cr, s.colors.plane);
+  cairo_paint(cr);
+  const double line = std::max(1.0, s.scale);
+  set_color(cr, s.colors.line_active);
+  cairo_set_line_width(cr, line);
+  cairo_rectangle(cr, line / 2, line / 2, size.w - line, size.h - line);
+  cairo_stroke(cr);
+}
+
+}  // namespace
+
+int Style::px(double units) const {
+  return std::max(1, static_cast<int>(std::lround(units * scale)));
+}
+
+Style make_style(const Config &config, double scale) {
+  Style s;
+  s.scale = scale;
+  s.font = config.font;
+  s.title_height = s.px(kTitleHeight);
+  s.button = s.px(RF_COMPACT_CONTROL_SM);
+  s.radius = s.px(RF_COMFORTABLE_RADIUS);
+  s.border = s.px(1);
+  s.grab_width = s.px(kGrabWidth);
+  s.corner = s.px(kCorner);
+  s.row = s.px(RF_COMFORTABLE_CONTROL);
+
+  Style::Palette &c = s.colors;
+  c.warning = RF_STATUS_WARNING;
+  c.danger = RF_STATUS_DANGER;
+  c.danger_lip = RF_STATUS_DANGER_LIP;
+
+// The token header has one set of names per theme; this picks a set.
+#define NEXOWM_PALETTE(T)                                                                  \
+  c.plane = RF_##T##_PLANE_FACE;                                                           \
+  c.line = RF_##T##_PLANE_LINE;                                                            \
+  c.line_active = RF_##T##_TEXT_MUTED;                                                     \
+  c.hover = RF_##T##_SURFACE_HOVER;                                                        \
+  c.key = RF_##T##_KEY_HOVER;                                                              \
+  c.key_edge = RF_##T##_KEY_EDGE;                                                          \
+  c.key_lip = RF_##T##_KEY_LIP;                                                            \
+  c.text = RF_##T##_TEXT_PRIMARY;                                                          \
+  c.text_muted = RF_##T##_TEXT_MUTED;                                                      \
+  c.led_off = RF_##T##_LED_OFF;                                                            \
+  switch (config.accent) {                                                                 \
+    case Accent::Mono: c.accent = RF_##T##_ACCENT_MONO; c.accent_on = RF_##T##_ACCENT_MONO_ON; break; \
+    case Accent::Blue: c.accent = RF_##T##_ACCENT_BLUE; c.accent_on = RF_##T##_ACCENT_BLUE_ON; break; \
+    case Accent::Signal: c.accent = RF_##T##_ACCENT_SIGNAL; c.accent_on = RF_##T##_ACCENT_SIGNAL_ON; break; \
+    case Accent::Green: c.accent = RF_##T##_ACCENT_GREEN; c.accent_on = RF_##T##_ACCENT_GREEN_ON; break; \
+    case Accent::Violet: c.accent = RF_##T##_ACCENT_VIOLET; c.accent_on = RF_##T##_ACCENT_VIOLET_ON; break; \
+    case Accent::Rose: c.accent = RF_##T##_ACCENT_ROSE; c.accent_on = RF_##T##_ACCENT_ROSE_ON; break; \
+  }
+  switch (config.theme) {
+    case ThemeName::Oled: NEXOWM_PALETTE(OLED) break;
+    case ThemeName::Dark: NEXOWM_PALETTE(DARK) break;
+    case ThemeName::Light: NEXOWM_PALETTE(LIGHT) break;
+  }
+#undef NEXOWM_PALETTE
+  return s;
+}
+
+std::vector<ButtonPlace> button_places(const Style &s, const FrameLook &look) {
+  std::vector<ButtonPlace> places;
+  const int gap = s.px(4);
+  const int y = (s.title_height - s.button) / 2;
+  int x = look.width - y - s.button;
+  const auto add = [&](Button b) {
+    if (x < s.radius) return;  // a very narrow window keeps the close button only
+    places.push_back({b, {x, y, s.button, s.button}});
+    x -= s.button + gap;
+  };
+  add(Button::Close);
+  if (look.can_maximize) add(Button::Maximize);
+  if (look.can_minimize) add(Button::Minimize);
+  return places;
+}
+
+Button button_at(const Style &s, const FrameLook &look, int x, int y) {
+  for (const ButtonPlace &p : button_places(s, look))
+    if (p.rect.contains(x, y)) return p.button;
+  return Button::None;
+}
+
+void draw_edges(cairo_t *cr, const Style &s, const FrameLook &look) {
+  const double line = s.border, top = s.title_height, below = look.height - top;
+  set_color(cr, look.active && look.rounded ? s.colors.line_active : s.colors.line);
+  cairo_rectangle(cr, 0, top, line, below);
+  cairo_rectangle(cr, look.width - line, top, line, below);
+  cairo_rectangle(cr, 0, look.height - line, look.width, line);
+  cairo_fill(cr);
+}
+
+void draw_title_bar(cairo_t *cr, const Style &s, const FrameLook &look) {
+  const double line = s.border;
+  set_color(cr, s.colors.plane);
+  cairo_paint(cr);
+
+  if (look.rounded) {
+    set_color(cr, look.active ? s.colors.line_active : s.colors.line);
+    cairo_set_line_width(cr, line);
+    // Taller than the bar, so only the top corners are round.
+    round_rect(cr, line / 2, line / 2, look.width - line, s.title_height + 2.0 * s.radius,
+               s.radius);
+    cairo_stroke(cr);
+  } else {
+    set_color(cr, s.colors.line);
+    cairo_rectangle(cr, 0, s.title_height - line, look.width, line);
+    cairo_fill(cr);
+  }
+
+  const std::vector<ButtonPlace> places = button_places(s, look);
+  for (const ButtonPlace &p : places) draw_button(cr, s, look, p);
+
+  const int pad = s.px(RF_COMPACT_PAD), led = s.px(RF_LED_SIZE);
+  const std::uint32_t light =
+      look.urgent ? s.colors.warning : look.active ? s.colors.accent : s.colors.led_off;
+  draw_led(cr, pad + led / 2.0, s.title_height / 2.0, led, light);
+
+  int right = (places.empty() ? look.width : places.back().rect.x) - s.px(10);
+  const int left = pad + led + s.px(10);
+  if (!look.sandbox.empty() && right > left)
+    right -= draw_tag(cr, s, look.sandbox, right, 0, s.title_height, (right - left) / 2) + s.px(10);
+
+  const Layout title = make_layout(cr, s, look.title, RF_FONT_SIZE_SM, PANGO_WEIGHT_SEMIBOLD);
+  set_color(cr, look.active ? s.colors.text : s.colors.text_muted);
+  draw_line(cr, title, left, 0, right - left, s.title_height);
+}
+
+Size switcher_size(const Style &s, std::size_t rows) {
+  const int pad = s.px(8);
+  return {s.px(460), static_cast<int>(rows) * s.row + 2 * pad};
+}
+
+void draw_switcher(cairo_t *cr, const Style &s, const std::vector<SwitcherRow> &rows,
+                   std::size_t selected) {
+  const Size size = switcher_size(s, rows.size());
+  draw_panel(cr, s, size);
+  const int pad = s.px(8), inner = s.px(RF_COMPACT_PAD), led = s.px(RF_LED_SIZE);
+  for (std::size_t i = 0; i < rows.size(); ++i) {
+    const int y = pad + static_cast<int>(i) * s.row;
+    const bool current = i == selected;
+    if (current) {
+      set_color(cr, s.colors.accent);
+      round_rect(cr, pad, y, size.w - 2 * pad, s.row, s.radius);
+      cairo_fill(cr);
+    }
+    const std::uint32_t text = current             ? s.colors.accent_on
+                               : rows[i].minimized ? s.colors.text_muted
+                                                   : s.colors.text;
+    draw_led(cr, pad + inner + led / 2.0, y + s.row / 2.0, led,
+             rows[i].minimized ? s.colors.led_off : text);
+    const int left = pad + inner + led + s.px(10);
+    int right = size.w - pad - inner;
+    if (!rows[i].sandbox.empty())
+      right -= draw_tag(cr, s, rows[i].sandbox, right, y, s.row, (right - left) / 2) + s.px(10);
+    const Layout title = make_layout(cr, s, rows[i].title, RF_COMFORTABLE_FONT_SIZE,
+                                     PANGO_WEIGHT_MEDIUM);
+    set_color(cr, text);
+    draw_line(cr, title, left, y, right - left, s.row);
+  }
+}
+
+namespace {
+
+struct NoticeText {
+  Layout title, body;
+  Size title_size, body_size;
+};
+
+NoticeText layout_notice(cairo_t *cr, const Style &s, const std::string &title,
+                         const std::string &body) {
+  NoticeText t{make_layout(cr, s, title, RF_FONT_SIZE_LG, PANGO_WEIGHT_SEMIBOLD),
+               make_layout(cr, s, body, RF_FONT_SIZE_SM, PANGO_WEIGHT_NORMAL), {}, {}};
+  for (PangoLayout *layout : {t.title.get(), t.body.get()}) {
+    pango_layout_set_width(layout, (s.px(kNoticeWidth) - 2 * s.px(RF_COMFORTABLE_PAD)) * PANGO_SCALE);
+    pango_layout_set_wrap(layout, PANGO_WRAP_WORD_CHAR);
+  }
+  t.title_size = layout_size(t.title);
+  t.body_size = layout_size(t.body);
+  return t;
+}
+
+}  // namespace
+
+Size notice_size(cairo_t *cr, const Style &s, const std::string &title, const std::string &body) {
+  const NoticeText t = layout_notice(cr, s, title, body);
+  return {s.px(kNoticeWidth),
+          t.title_size.h + t.body_size.h + s.px(8) + 2 * s.px(RF_COMFORTABLE_PAD)};
+}
+
+void draw_notice(cairo_t *cr, const Style &s, Size size, const std::string &title,
+                 const std::string &body) {
+  draw_panel(cr, s, size);
+  set_color(cr, s.colors.warning);
+  cairo_rectangle(cr, 0, 0, s.px(4), size.h);
+  cairo_fill(cr);
+  const NoticeText t = layout_notice(cr, s, title, body);
+  const int pad = s.px(RF_COMFORTABLE_PAD);
+  set_color(cr, s.colors.text);
+  cairo_move_to(cr, pad, pad);
+  pango_cairo_show_layout(cr, t.title.get());
+  cairo_move_to(cr, pad, pad + t.title_size.h + s.px(8));
+  pango_cairo_show_layout(cr, t.body.get());
+}
+
+std::vector<Rect> rounded_top(int w, int h, int radius) {
+  std::vector<Rect> rects;
+  const int r = std::min({radius, w / 2, h});
+  for (int row = 0; row < r; ++row) {
+    const double dy = r - row - 0.5;  // from the corner's centre to the row's middle
+    const int inset = r - static_cast<int>(std::lround(std::sqrt(r * r - dy * dy)));
+    rects.push_back({inset, row, w - 2 * inset, 1});
+  }
+  if (h > r) rects.push_back({0, r, w, h - r});
+  return rects;
+}
+
+}  // namespace nexowm
