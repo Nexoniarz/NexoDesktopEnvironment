@@ -37,8 +37,9 @@ endif()
 include(CTest)
 add_subdirectory(${NDE_DIR}/common nde-common)
 
-add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/places.cpp)
-target_link_libraries(nexo-settings PRIVATE nde_devices)
+add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/places.cpp
+  src/hardware_pages.cpp src/system_pages.cpp src/display_map.cpp)
+target_link_libraries(nexo-settings PRIVATE nde_devices nde_displays nde_programs)
 target_compile_definitions(nexo-settings PRIVATE
   NDE_TEXT_DOMAIN="nexo-settings" NEXO_SETTINGS_VERSION="${NEXO_SETTINGS_VERSION}"
   NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")

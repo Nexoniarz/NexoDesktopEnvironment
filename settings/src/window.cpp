@@ -17,39 +17,68 @@ namespace nexo {
 
 namespace {
 
-constexpr int kWidth = 860, kHeight = 660, kLeastWidth = 700, kLeastHeight = 420;
+constexpr int kWidth = 880, kHeight = 720, kLeastWidth = 700, kLeastHeight = 420;
 constexpr int kNavWidth = 220, kGap = 12;
+
+enum class Section { Personal, Hardware, System };
 
 struct PageInfo {
   Page page;
+  Section section;
   std::string_view name;
   std::vector<std::string> icons;  // the first that the icon theme has
 };
 
 const std::vector<PageInfo> &pages() {
+  using enum Section;
   static const std::vector<PageInfo> kPages{
-      {Page::Appearance, "appearance", {"preferences-desktop-theme-symbolic", "preferences-color-symbolic",
-                                        "applications-graphics-symbolic"}},
-      {Page::Background, "background", {"preferences-desktop-wallpaper-symbolic", "image-x-generic-symbolic"}},
-      {Page::Network, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
-      {Page::Bluetooth, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
-      {Page::Sound, "sound", {"audio-volume-high-symbolic"}},
-      {Page::NightLight, "night-light", {"night-light-symbolic", "weather-clear-night-symbolic"}},
-      {Page::Notifications, "notifications",
+      {Page::Appearance, Personal, "appearance", {"preferences-desktop-appearance-symbolic", "preferences-desktop-theme-symbolic",
+                                                  "preferences-color-symbolic", "applications-graphics-symbolic"}},
+      {Page::Background, Personal, "background", {"preferences-desktop-wallpaper-symbolic", "image-x-generic-symbolic"}},
+      {Page::Windows, Personal, "windows", {"focus-windows-symbolic", "preferences-system-windows-symbolic",
+                                            "window-restore-symbolic", "view-grid-symbolic"}},
+      {Page::Notifications, Personal, "notifications",
        {"preferences-system-notifications-symbolic", "notification-symbolic", "mail-unread-symbolic"}},
-      {Page::About, "about", {"help-about-symbolic", "dialog-information-symbolic"}}};
+      {Page::Displays, Hardware, "displays", {"video-display-symbolic"}},
+      {Page::NightLight, Hardware, "night-light", {"night-light-symbolic", "weather-clear-night-symbolic"}},
+      {Page::Sound, Hardware, "sound", {"audio-volume-high-symbolic"}},
+      {Page::Mouse, Hardware, "mouse", {"input-mouse-symbolic"}},
+      {Page::Keyboard, Hardware, "keyboard", {"input-keyboard-symbolic"}},
+      {Page::Devices, Hardware, "devices", {"battery-symbolic", "battery-full-symbolic", "input-gaming-symbolic"}},
+      {Page::Network, Hardware, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
+      {Page::Bluetooth, Hardware, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
+      {Page::DefaultApps, System, "default-apps",
+       {"preferences-desktop-apps-symbolic", "application-x-executable-symbolic", "view-app-grid-symbolic"}},
+      {Page::Startup, System, "startup", {"system-run-symbolic", "media-playback-start-symbolic"}},
+      {Page::About, System, "about", {"help-about-symbolic", "dialog-information-symbolic"}}};
   return kPages;
+}
+
+std::string section_label(Section section) {
+  switch (section) {
+    case Section::Personal: return _("Personal");
+    case Section::Hardware: return _("Hardware");
+    case Section::System: return _("System");
+  }
+  return {};
 }
 
 std::string page_label(Page page) {
   switch (page) {
     case Page::Appearance: return _("Appearance");
     case Page::Background: return _("Background");
+    case Page::Windows: return _("Windows");
+    case Page::Notifications: return _("Notifications");
+    case Page::Displays: return _("Displays");
+    case Page::NightLight: return _("Night light");
+    case Page::Sound: return _("Sound");
+    case Page::Mouse: return _("Mouse and touchpad");
+    case Page::Keyboard: return _("Keyboard");
+    case Page::Devices: return _("Devices");
     case Page::Network: return _("Network");
     case Page::Bluetooth: return _("Bluetooth");
-    case Page::Sound: return _("Sound");
-    case Page::NightLight: return _("Night light");
-    case Page::Notifications: return _("Notifications");
+    case Page::DefaultApps: return _("Default programs");
+    case Page::Startup: return _("Startup");
     case Page::About: return _("About");
   }
   return {};
@@ -64,17 +93,24 @@ Page page_by_name(std::string_view name) {
 
 SettingsWindow::SettingsWindow(Page page)
     : N_Double_Window(kWidth, kHeight),
+      page_(page),
       network_([this] { refresh(); }),
       bluetooth_([this] { refresh(); }),
       sound_([this] { refresh(); }),
+      batteries_([this] { if (page_ == Page::Devices) refresh(); }),
+      camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
-      networks_(network_, [this] { fill(); }, nullptr),
-      page_(page) {
+      networks_(network_, [this] { fill(); }, nullptr) {
   copy_label(_("Settings"));
   xclass("nexo-settings");
   places_ = new Places(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
                        [this](int chosen) { show_page(pages()[static_cast<std::size_t>(chosen)].page); });
-  for (const PageInfo &info : pages()) places_->add_place(page_label(info.page), info.icons);
+  const Section *section = nullptr;
+  for (const PageInfo &info : pages()) {
+    if (!section || *section != info.section) places_->add_heading(section_label(info.section));
+    section = &info.section;
+    places_->add_place(page_label(info.page), info.icons);
+  }
   places_->choose(static_cast<int>(std::ranges::find(pages(), page, &PageInfo::page) - pages().begin()));
   page_group_ = new N_Scroll(kNavWidth + 2 * kGap, 0, kWidth - kNavWidth - 2 * kGap, kHeight);
   page_group_->type(N_Scroll::VERTICAL);
@@ -83,10 +119,16 @@ SettingsWindow::SettingsWindow(Page page)
   resizable(page_group_);
   size_range(kLeastWidth, kLeastHeight);
   ready_ = true;
+  if (page_ == Page::DefaultApps || page_ == Page::Startup) load_apps();
   fill();
 }
 
-SettingsWindow::~SettingsWindow() { Ntk::remove_timeout(on_fill, this); }
+SettingsWindow::~SettingsWindow() {
+  Ntk::remove_timeout(on_fill, this);
+  Ntk::remove_timeout(on_second, this);
+  // Closed without an answer: nobody may be able to see anything.
+  if (seconds_left_ > 0) displays_.apply(before_);
+}
 
 int SettingsWindow::left() const { return page_group_->x() + 2 * kGap; }
 
@@ -129,6 +171,7 @@ void SettingsWindow::show_page(Page page) {
   page_ = page;
   networks_.stop_asking();
   scanned_ = false;
+  if (page == Page::DefaultApps || page == Page::Startup) load_apps();
   page_group_->scroll_to(0, 0);
   fill();
 }
@@ -161,6 +204,13 @@ void SettingsWindow::fill() {
     case Page::NightLight: fill_night_light(); break;
     case Page::Notifications: fill_notifications(); break;
     case Page::About: fill_about(); break;
+    case Page::Windows: fill_windows(); break;
+    case Page::DefaultApps: fill_default_apps(); break;
+    case Page::Startup: fill_startup(); break;
+    case Page::Displays: fill_displays(); break;
+    case Page::Mouse: fill_mouse(); break;
+    case Page::Keyboard: fill_keyboard(); break;
+    case Page::Devices: fill_devices(); break;
   }
   page_group_->end();
   N_Group::current(before);

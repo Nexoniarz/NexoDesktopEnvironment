@@ -42,8 +42,9 @@ int main(int argc, char **argv) {
     if (arg == "--help") {
       std::fputs(_("Usage: nexo-settings [OPTION]\n"
                    "The settings of the Nexo Desktop Environment.\n\n"
-                   "  --page=PAGE  open a page: appearance, background, network, bluetooth,\n"
-                   "               sound, night-light, notifications or about\n"
+                   "  --page=PAGE  open a page: appearance, background, windows, notifications,\n"
+                   "               displays, night-light, sound, mouse, keyboard, devices,\n"
+                   "               network, bluetooth, default-apps, startup or about\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),
                  stdout);

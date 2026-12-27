@@ -11,18 +11,28 @@
 #include <functional>
 #include <string>
 #include <string_view>
+#include <vector>
 
+#include "apps.hpp"
+#include "batteries.hpp"
+#include "camera.hpp"
 #include "device_lists.hpp"
+#include "displays.hpp"
 #include "settings_client.hpp"
 #include "wallpaper.hpp"
 
+class N_Button;
 class N_Scroll;
 
 namespace nexo {
 
 class Places;
 
-enum class Page { Appearance, Background, Network, Bluetooth, Sound, NightLight, Notifications, About };
+enum class Page {
+  Appearance, Background, Windows, Notifications,
+  Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
+  DefaultApps, Startup, About
+};
 
 class SettingsWindow : public N_Double_Window {
  public:
@@ -47,6 +57,22 @@ class SettingsWindow : public N_Double_Window {
   void fill_night_light();
   void fill_notifications();
   void fill_about();
+  void fill_windows();  // these are in system_pages.cpp
+  void fill_default_apps();
+  void fill_startup();
+  void fill_displays();  // and these in hardware_pages.cpp
+  void fill_mouse();
+  void fill_keyboard();
+  void fill_devices();
+
+  void add_microphone();
+  void look_at_displays();
+  void ask_about_displays();
+  void add_display_choices(nde::Display &display);
+  void try_displays();
+  void keep_displays(bool keep);
+  static void on_second(void *self);
+  void load_apps();
 
   void add_title(const std::string &text);
   void add_text(const std::string &text, int lines = 1);
@@ -57,16 +83,25 @@ class SettingsWindow : public N_Double_Window {
   };
   void add_slider(const std::string &text, Range range, int value,
                   std::function<std::string(int)> shown, std::function<void(int)> moved);
+  // A line with a list to choose from; `current` is -1 for none of them.
+  void add_menu(const std::string &text, const std::vector<std::string> &names, int current,
+                std::function<void(int)> chosen);
+  N_Button *add_key(const std::string &text, int x);  // beside others; y_ stays
+  void add_setting_slider(const std::string &text, const char *setting, Range range,
+                          std::function<std::string(int)> shown);
   void add_heading(const std::string &text);
   void add_preview();
   bool has_settings();  // says so on the page when there are none
   int left() const;
   int room() const;     // the width for the parts
 
-  bool ready_ = false;  // first: the sources below may already report while they are made
+  Page page_;           // these two first:
+  bool ready_ = false;  // the sources below may already report while they are made
   nde::Network network_;
   nde::Bluetooth bluetooth_;
   nde::Sound sound_;
+  nde::Batteries batteries_;
+  nde::Camera camera_;
   nde::SettingsClient settings_;
   nde::NetworkRows networks_;
   nde::WallpaperStyle style_;  // what the background page shows
@@ -74,7 +109,16 @@ class SettingsWindow : public N_Double_Window {
   nde::Wallpaper preview_;
   int preview_width_ = 0;
 
-  Page page_;
+  nde::Displays displays_;
+  std::string displays_seen_;            // as they were when `wanted_` was made of them
+  std::vector<nde::Display> wanted_;     // what the page shows
+  std::vector<nde::Display> before_;     // to go back to
+  std::size_t display_ = 0;              // the one that is being changed
+  int seconds_left_ = 0;                 // to say that the new ones are fine
+  bool refused_ = false;
+
+  nde::Apps apps_;  // loaded for the pages that need them
+
   Places *places_;
   N_Scroll *page_group_;
   int y_ = 0;  // where the next part goes

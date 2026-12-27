@@ -4,6 +4,7 @@
 // The pages of the settings.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_Choice.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/N_Segmented.H>
@@ -17,6 +18,7 @@
 
 #include <algorithm>
 #include <array>
+#include <set>
 #include <utility>
 
 #include "colours.hpp"
@@ -130,6 +132,44 @@ void SettingsWindow::add_slider(const std::string &text, Range range, int value,
     moved(now);
   });
   y_ += kHeight + kGap;
+}
+
+void SettingsWindow::add_setting_slider(const std::string &text, const char *setting, Range range,
+                                        std::function<std::string(int)> shown) {
+  add_slider(text, range, settings_.number(setting), std::move(shown),
+             [this, setting](int value) { settings_.set(setting, std::int64_t{value}); });
+}
+
+void SettingsWindow::add_menu(const std::string &text, const std::vector<std::string> &names, int current,
+                              std::function<void(int)> chosen) {
+  const int width = room() / 2;
+  auto *name = new N_Box(left(), y_, room() - width - kGap, kKey);
+  name->copy_label(text.c_str());
+  name->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+  auto *menu = new N_Choice(left() + room() - width, y_, width, kKey);
+  std::set<std::string> known;
+  for (const std::string &original : names) {
+    std::string unique = original;  // the menu puts lines with the same text into one
+    for (int i = 2; !known.insert(unique).second; ++i) unique = original + " (" + std::to_string(i) + ")";
+    std::string line;  // "/" would make a menu in the menu, "&" underline the next letter
+    for (const char c : unique) {
+      if (c == '/' || c == '\\' || c == '_') line += '\\';
+      if (c == '&') line += '&';
+      line += c;
+    }
+    menu->add(line.c_str(), 0, nullptr);
+  }
+  menu->value(current);
+  menu->copy_tooltip(text.c_str());
+  menu->on([menu, chosen = std::move(chosen)] { chosen(menu->value()); });
+  y_ += kKey + kGap;
+}
+
+N_Button *SettingsWindow::add_key(const std::string &text, int x) {
+  constexpr int kWidth = 170;
+  auto *key = new N_Button(x, y_, kWidth, kKey);
+  key->copy_label(text.c_str());
+  return key;
 }
 
 bool SettingsWindow::has_settings() {
@@ -301,11 +341,12 @@ void SettingsWindow::fill_bluetooth() {
 void SettingsWindow::fill_sound() {
   add_title(_("Sound"));
   const nde::Sound::State sound = sound_.state();
-  if (!sound.available) return add_text(_("There is no sound output."));
-  add_slider(_("Volume"), {0, 100, 1}, sound.percent,
+  if (!sound.available) add_text(_("There is no sound output."));
+  else add_slider(_("Volume"), {0, 100, 1}, sound.percent,
              [](int percent) { return std::to_string(percent) + "%"; },
              [this](int percent) { sound_.set_percent(percent); });
-  add_switch(_("Mute"), sound.muted, [this](bool on) { sound_.set_muted(on); });
+  if (sound.available) add_switch(_("Mute"), sound.muted, [this](bool on) { sound_.set_muted(on); });
+  add_microphone();
 }
 
 void SettingsWindow::fill_night_light() {

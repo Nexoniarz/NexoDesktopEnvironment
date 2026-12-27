@@ -6,13 +6,16 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
+from Xlib import X
 
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for  # noqa: E402
-from system_services import ADAPTER, NM, NM_PATH, PSK, BlueZ, NetworkManager  # noqa: E402
+from system_services import (ADAPTER, NM, NM_PATH, PSK, BlueZ, NetworkManager,  # noqa: E402
+                             UPower, mouse)
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
 LIST = TOP + 34 + 48  # the lists, below a line of text and a switch
@@ -51,7 +54,8 @@ def corner(d):
 
 def rest(d):
     x, y = corner(d)
-    d.settled_pixels(x + 244, y, 600, 640)
+    width, height = size(d)  # some tests change it
+    d.settled_pixels(x + 244, y, min(600, width - x - 244), min(640, height - y))
 
 
 def click(d, x, y):
@@ -162,9 +166,14 @@ def test_sound(desk):
 def test_all_pages_without_any_service(desk):
     """Every page says what is missing; sizes and closing work."""
     open_page(desk, "nonsense")  # the first page
-    for i in range(8):
-        click(desk, 100, 12 + 8 + 20 + i * 40)
+    pictures = set()
+    click(desk, 100, 12 + 8 + 26 + 18)  # the first page, and the keyboard to the list
+    for _ in range(15):
         rest(desk)
+        x, y = corner(desk)
+        pictures.add(desk.root.get_image(x + LEFT, y + 30, 300, 32, X.ZPixmap, 0xffffffff).data)
+        desk.type_key("Down")
+    assert len(pictures) == 15, "each page has its own title"
     for width, height in ((700, 420), (SCREEN[0], SCREEN[1])):
         desk.window.configure(width=width, height=height)
         desk.dpy.sync()
@@ -202,3 +211,132 @@ def test_appearance(desk):
     wait_for(lambda: shared() == "oled violet square", "other corners")
     click(desk, LEFT + 20, accents + 44 + 24 + 26 + 36 + 24 + 18)
     wait_for(lambda: desk.setting("TaskbarFloats") is False, "the taskbar at the edge")
+
+
+def pick(d, y, downs):
+    """Opens the list in the line at y, and takes the entry that many below the current one."""
+    click(d, LEFT + room(d) - 60, y)
+    rest(d)
+    for _ in range(downs):
+        d.type_key("Down")
+    d.type_key("Return")
+    rest(d)
+
+
+def xrandr(d, *command):
+    return subprocess.run(["xrandr", *command], env=d.env, check=True, capture_output=True, text=True,
+                          timeout=TIMEOUT).stdout
+
+
+def size(d):
+    g = d.dpy.screen().root.get_geometry()
+    return g.width, g.height
+
+
+def test_displays(desk):
+    """New displays have to be confirmed, or they go back."""
+    before = size(desk)
+    name = next(line.split()[0] for line in xrandr(desk).splitlines() if " connected" in line)
+    xrandr(desk, "--newmode", "small", "63.50", *"1024 1072 1176 1328 768 771 775 798".split())
+    xrandr(desk, "--addmode", name, "small")
+    desk.start_settings()
+    open_page(desk, "displays")
+    resolution = TOP + 220 + 12 + 18
+    apply = TOP + 220 + 12 + 3 * 48 + 18
+    question = TOP + 2 * 34 + 18
+
+    def change():
+        pick(desk, resolution, 1)
+        assert size(desk) == before, "not before it is applied"
+        click(desk, LEFT + 40, apply)
+        wait_for(lambda: size(desk) == (1024, 768), "the other resolution")
+        rest(desk)
+    change()
+    click(desk, LEFT + 170 + 12 + 40, question)
+    wait_for(lambda: size(desk) == before, "back when asked")
+    assert desk.setting("Displays") == ""
+    rest(desk)
+    change()
+    time.sleep(12)
+    wait_for(lambda: size(desk) == before, "back without an answer")
+    rest(desk)
+    change()
+    click(desk, LEFT + 40, question)
+    wait_for(lambda: desk.setting("Displays").startswith(f"{name}=1024x768@"), "kept")
+    assert size(desk) == (1024, 768)
+
+
+def test_displays_go_back_with_the_window(desk):
+    before = size(desk)
+    name = next(line.split()[0] for line in xrandr(desk).splitlines() if " connected" in line)
+    xrandr(desk, "--newmode", "small", "63.50", *"1024 1072 1176 1328 768 771 775 798".split())
+    xrandr(desk, "--addmode", name, "small")
+    open_page(desk, "displays")
+    pick(desk, TOP + 220 + 12 + 18, 1)
+    click(desk, LEFT + 40, TOP + 220 + 12 + 3 * 48 + 18)
+    wait_for(lambda: size(desk) == (1024, 768), "the other resolution")
+    desk.program.terminate()
+    assert desk.program.wait(TIMEOUT) == 0
+    wait_for(lambda: size(desk) == before, "back")
+
+
+def test_mouse_and_keyboard(desk):
+    desk.start_settings()
+    open_page(desk, "mouse")
+    click(desk, LEFT + 20, TOP + 26 + 40 + 18)
+    wait_for(lambda: desk.setting("MouseAcceleration") is False, "no acceleration")
+    click(desk, LEFT + 60, TOP + 26 + 14)
+    wait_for(lambda: desk.setting("MouseSpeed") < 60, "a slower pointer")
+    desk.program.terminate()
+    desk.program.wait(TIMEOUT)
+    wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")
+    open_page(desk, "keyboard")
+    pick(desk, TOP + 18, 1)
+    wait_for(lambda: desk.setting("KeyboardLayout"), "the first layout of the list")
+
+
+def test_windows(desk):
+    """Goes to the window manager's own file, and it takes it at once."""
+    conf = desk.tmp_path / "nexo" / "nexowm.conf"
+    conf.write_text("# mine\n[general]\nxorg-warning = no\n", encoding="utf-8")
+    open_page(desk, "windows")
+    click(desk, LEFT + room(desk) - 80, TOP + 26 + 18)
+    wait_for(lambda: "focus=sloppy" in conf.read_text(encoding="utf-8"), "the focus")
+    click(desk, LEFT + 60, TOP + 26 + 60 + 26 + 14)
+    wait_for(lambda: desk.prop(desk.root, "_NET_NUMBER_OF_DESKTOPS")[0] == 2, "two workspaces")
+    text = conf.read_text(encoding="utf-8")
+    assert "# mine\n" in text and "xorg-warning = no\n" in text, "the rest stays"
+
+
+PROGRAM = "[Desktop Entry]\nType=Application\nName={}\nExec=sh\nMimeType=text/plain;\n"
+
+
+def test_programs(desk):
+    folder = desk.tmp_path / "data" / "applications"
+    folder.mkdir(parents=True)
+    for name in ("Anna", "Berta"):
+        (folder / f"{name}.desktop").write_text(PROGRAM.format(name), encoding="utf-8")
+    open_page(desk, "default-apps")
+    pick(desk, TOP + 34 + 18, 1)
+    wait_for(lambda: "text/plain=Berta.desktop;" in
+             (desk.tmp_path / "mimeapps.list").read_text(encoding="utf-8"), "the other editor")
+    desk.program.terminate()
+    desk.program.wait(TIMEOUT)
+    wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")
+    open_page(desk, "startup")
+    pick(desk, TOP + 34 + 18, 1)
+    entry = next(iter(wait_for(lambda: list((desk.tmp_path / "autostart").glob("*.desktop")), "a new entry")))
+    assert "Hidden" not in entry.read_text(encoding="utf-8")
+    click(desk, LEFT + 20, TOP + 34 + 48 + 18)
+    wait_for(lambda: "Hidden=true" in entry.read_text(encoding="utf-8"), "switched off")
+
+
+def test_devices(desk):
+    open_page(desk, "devices")
+    x, y = corner(desk)
+
+    def line():
+        return desk.pixels(x + LEFT, y + TOP + 26 + 28, 200, 6)
+    before = line()
+    service(desk, UPower, devices={"mouse": mouse(82.4)})
+    wait_for(lambda: line() != before, "how full the mouse is")

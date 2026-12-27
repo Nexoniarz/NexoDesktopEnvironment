@@ -2,8 +2,10 @@
 // Copyright 2026 Nexoniarz
 #include "places.hpp"
 
+#include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
+#include <NTK/N_Scroll.H>
 #include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
@@ -17,7 +19,9 @@ namespace nexo {
 
 namespace {
 
-constexpr int kPad = 8, kRow = 40, kIcon = 18;
+constexpr int kPad = 8, kRow = 36, kHeading = 26, kIcon = 18;
+
+}  // namespace
 
 class Place : public N_Button {
  public:
@@ -63,30 +67,50 @@ class Place : public N_Button {
   bool current_ = false;
 };
 
-}  // namespace
-
 Places::Places(int x, int y, int w, int h, std::function<void(int)> chosen)
     : N_Group(x, y, w, h), chosen_(std::move(chosen)) {
+  list_ = new N_Scroll(x + kPad, y + kPad, w - 2 * kPad, h - 2 * kPad);
+  list_->type(N_Scroll::VERTICAL);
+  list_->box(NTK_FLAT_BOX);
+  list_->end();
   end();
-  resizable(nullptr);
+  resizable(list_);
 }
 
 void Places::add_place(const std::string &name, const std::vector<std::string> &icons) {
-  const int place = children();
-  auto *line = new Place(x() + kPad, y() + kPad + place * kRow, w() - 2 * kPad, name, icons);
+  const int place = static_cast<int>(places_.size());
+  auto *line = new Place(list_->x(), list_->y() + below_, list_->w(), name, icons);
+  below_ += kRow;
   line->current(place == current_);
   line->on([this, place] { go(place); });
-  add(line);
+  list_->add(line);
+  places_.push_back(line);
+}
+
+void Places::add_heading(const std::string &text) {
+  constexpr int kInset = 14;
+  auto *box = new N_Box(list_->x() + kInset, list_->y() + below_, list_->w() - kInset, kHeading);
+  box->copy_label(text.c_str());
+  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+  box->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
+  box->labelfont(NTK_HELVETICA_BOLD);
+  headings_.push_back(box);
+  list_->add(box);
+  below_ += kHeading;
 }
 
 void Places::choose(int place) {
   current_ = place;
-  for (int i = 0; i < children(); ++i)
-    if (auto *line = dynamic_cast<Place *>(child(i))) line->current(i == place);
+  for (std::size_t i = 0; i < places_.size(); ++i) places_[i]->current(static_cast<int>(i) == place);
+  if (place < 0 || static_cast<std::size_t>(place) >= places_.size()) return;
+  const Place &line = *places_[static_cast<std::size_t>(place)];
+  const int above = list_->y() - line.y(), under = line.y() + line.h() - list_->y() - list_->h();
+  if (above > 0) list_->scroll_to(0, list_->yposition() - above);
+  else if (under > 0) list_->scroll_to(0, list_->yposition() + under);
 }
 
 void Places::go(int place) {
-  place = std::clamp(place, 0, children() - 1);
+  place = std::clamp(place, 0, static_cast<int>(places_.size()) - 1);
   if (place == current_) return;
   choose(place);
   chosen_(place);
@@ -101,7 +125,7 @@ int Places::handle(int event) {
       case NTK_Down: go(current_ + 1); return 1;
       case NTK_Up: go(current_ - 1); return 1;
       case NTK_Home: go(0); return 1;
-      case NTK_End: go(children() - 1); return 1;
+      case NTK_End: go(static_cast<int>(places_.size()) - 1); return 1;
       default: break;
     }
   }
@@ -109,6 +133,8 @@ int Places::handle(int event) {
 }
 
 void Places::draw() {
+  list_->color(N_Relief::color(RELIEF_PLANE));  // each time, as the theme can change
+  for (N_Box *box : headings_) box->labelcolor(N_Relief::color(RELIEF_TEXT_MUTED));
   if (damage() & ~NTK_DAMAGE_CHILD) {
     n_rectf(x(), y(), w(), h(), parent()->color());
     N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE), N_Relief::color(RELIEF_PLANE));
