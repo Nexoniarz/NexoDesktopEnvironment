@@ -5,6 +5,7 @@
 // files, and what starts with the session.
 #pragma once
 
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,6 +19,10 @@ namespace nde {
 // All the rest stays, comments too.
 std::string with_key(std::string_view text, std::string_view group, std::string_view key,
                      const std::optional<std::string> &value);
+
+std::optional<std::string> read_key(const std::filesystem::path &file, std::string_view group, std::string_view key);
+// False if it can't be saved, or if what is there can't be read.
+bool save_key(const std::filesystem::path &file, std::string_view group, std::string_view key, const std::string &value);
 
 // Makes the program the one for these types. False if it can't be saved.
 bool set_default_app(const std::vector<std::string> &types, const std::string &id);

@@ -54,6 +54,8 @@ std::string displays_text(const std::vector<Display> &displays);
 // Changes the displays to what the text says. False if it is about other
 // monitors or says something wrong; then nothing is changed.
 bool read_displays(std::string_view text, std::vector<Display> &displays);
+// Moves this one to the nearest place where it touches another and covers none.
+void attach(std::vector<Display> &displays, std::size_t moved);
 // Moves them so that none is left of or above the corner of the screen.
 void settle(std::vector<Display> &displays);
 

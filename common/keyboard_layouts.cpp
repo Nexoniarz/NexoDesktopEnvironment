@@ -9,7 +9,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <system_error>
 
 #include "apps.hpp"
 
@@ -53,9 +52,9 @@ std::vector<KeyboardLayout> keyboard_layouts() {
       std::vector<KeyboardLayout> out = parse_layouts(std::string(std::istreambuf_iterator<char>(in), {}));
       if (out.empty()) continue;
       // Its translations are beside it: share/X11/xkb and share/locale.
-      std::error_code error;
-      const fs::path here = fs::weakly_canonical(root / ".." / ".." / "locale", error);
-      if (!error) bindtextdomain(kDomain, here.c_str());
+      // By name, as xkb may be a link to a folder elsewhere.
+      const fs::path here = root.lexically_normal().parent_path().parent_path() / "locale";
+      bindtextdomain(kDomain, here.c_str());
       bind_textdomain_codeset(kDomain, "UTF-8");
       for (KeyboardLayout &layout : out) layout.name = dgettext(kDomain, layout.name.c_str());
       std::ranges::sort(out, {}, &KeyboardLayout::name);

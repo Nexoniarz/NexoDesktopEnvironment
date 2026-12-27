@@ -50,6 +50,14 @@ fs::path own_folder() {
   return folders.empty() ? fs::path() : folders.front();
 }
 
+// Something is there that we couldn't read, and must not write over.
+bool lost(const fs::path &file, const std::string &read) {
+  std::error_code error;
+  if (!read.empty() || !fs::exists(file, error)) return false;
+  const auto size = fs::file_size(file, error);
+  return error || size > 0;
+}
+
 bool save(const fs::path &file, const std::string &text) {
   std::error_code error;
   fs::create_directories(file.parent_path(), error);
@@ -86,13 +94,34 @@ std::string with_key(std::string_view text, std::string_view group, std::string_
   return out;
 }
 
+std::optional<std::string> read_key(const fs::path &file, std::string_view group, std::string_view key) {
+  const std::string all = content(file);
+  std::string_view text = all;
+  std::optional<std::string> out;  // the last one, as programs read it
+  bool inside = false;
+  while (!text.empty()) {
+    const std::size_t end = text.find('\n');
+    const std::string_view line = trim(text.substr(0, end));
+    text.remove_prefix(end == std::string_view::npos ? text.size() : end + 1);
+    if (line.starts_with('[')) inside = line.size() > 2 && line.back() == ']' && line.substr(1, line.size() - 2) == group;
+    const std::size_t equals = line.find('=');
+    if (inside && !line.starts_with('#') && equals != std::string_view::npos && trim(line.substr(0, equals)) == key)
+      out = trim(line.substr(equals + 1));
+  }
+  return out;
+}
+
+bool save_key(const fs::path &file, std::string_view group, std::string_view key, const std::string &value) {
+  const std::string text = content(file);
+  return !lost(file, text) && save(file, with_key(text, group, key, value));
+}
+
 bool set_default_app(const std::vector<std::string> &types, const std::string &id) {
   const fs::path folder = own_folder();
   if (folder.empty()) return false;
   const fs::path file = folder / "mimeapps.list";
   std::string text = content(file);
-  std::error_code error;
-  if (text.empty() && fs::exists(file, error) && fs::file_size(file, error) > 0) return false;  // not to lose it
+  if (lost(file, text)) return false;
   for (const std::string &type : types) text = with_key(text, "Default Applications", type, id + ";");
   return save(file, text);
 }

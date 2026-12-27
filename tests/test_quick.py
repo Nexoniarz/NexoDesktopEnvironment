@@ -9,9 +9,11 @@ import time
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from jeepney import DBusAddress, new_method_return, new_signal
-from system_services import ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service
+from system_services import (ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service,
+                             UPower, mouse)
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
+from Xlib import X
 
 MARGIN = 8
 LEFT, BOTTOM = SCREEN[0] - 360 - MARGIN, TOP - MARGIN
@@ -344,29 +346,6 @@ def test_player_keys(desk):
     assert not quiet.called("Next") and not quiet.called("PlayPause")
 
 
-class UPower(Service):
-    PATH = "/org/freedesktop/UPower"
-
-    def __init__(self, address, devices):
-        self.devices = devices  # name: properties
-        super().__init__(address, "org.freedesktop.UPower", {})
-
-    def path(self, name):
-        return f"{self.PATH}/devices/{name}"
-
-    def answer(self, message, name, path):
-        if name == "EnumerateDevices":
-            return new_method_return(message, "ao", ([self.path(d) for d in self.devices],))
-        if name == "GetAll":
-            return new_method_return(message, "a{sv}", (self.devices[path.rsplit("/", 1)[1]],))
-        return new_method_return(message)
-
-
-def mouse(percent, **more):
-    return {"Type": ("u", 5), "Model": ("s", "Test Mouse"), "Percentage": ("d", percent),
-            "State": ("u", 2), "IsPresent": ("b", True), "PowerSupply": ("b", False), **more}
-
-
 def test_battery_of_the_mouse(desk):
     desk.start_taskbar()
     desk.settled_pixels(SCREEN[0] - 190, TOP + 4, 40, 40)
@@ -425,3 +404,21 @@ def test_camera_in_use(tmp_path):
         wait_for(lambda: look() == before, "no sign any more")
     finally:
         d.close()
+
+
+def test_bluetooth_beside_the_clock(desk):
+    """Only while it is on; without anything else it takes the place of the general sign."""
+    bluez = service(desk, BlueZ)
+    desk.start_taskbar()
+
+    def sign():
+        desk.click(300, 300)  # closes the panel, and the pointer is away from the button
+        area = (SCREEN[0] - 140, TOP + 8, 36, 32)
+        desk.settled_pixels(*area)
+        return desk.root.get_image(*area, X.ZPixmap, 0xffffffff).data
+    before = sign()
+    assert sign() == before, "it stays while nothing happens"
+    open_panel(desk)
+    desk.click(*key(desk, 0))
+    wait_for(lambda: bluez.objects[ADAPTER]["org.bluez.Adapter1"]["Powered"][1] is True, "on")
+    wait_for(lambda: sign() != before, "the sign")

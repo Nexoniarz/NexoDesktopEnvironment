@@ -133,3 +133,26 @@ class BlueZ(Service):
             ADAPTER + "/dev_1": {**device("Headset", True),
                                  "org.bluez.Battery1": {"Percentage": ("y", 70)}},
             ADAPTER + "/dev_2": device("Somebody else's", False)})
+
+
+class UPower(Service):
+    PATH = "/org/freedesktop/UPower"
+
+    def __init__(self, address, devices):
+        self.devices = devices  # name: properties
+        super().__init__(address, "org.freedesktop.UPower", {})
+
+    def path(self, name):
+        return f"{self.PATH}/devices/{name}"
+
+    def answer(self, message, name, path):
+        if name == "EnumerateDevices":
+            return new_method_return(message, "ao", ([self.path(d) for d in self.devices],))
+        if name == "GetAll":
+            return new_method_return(message, "a{sv}", (self.devices[path.rsplit("/", 1)[1]],))
+        return new_method_return(message)
+
+
+def mouse(percent, **more):
+    return {"Type": ("u", 5), "Model": ("s", "Test Mouse"), "Percentage": ("d", percent),
+            "State": ("u", 2), "IsPresent": ("b", True), "PowerSupply": ("b", False), **more}

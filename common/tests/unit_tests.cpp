@@ -169,6 +169,12 @@ void test_entries(const fs::path &folder) {
   CHECK(!set_start_entry("../one.desktop", true) && !set_start_entry("none.desktop", true));
   CHECK(set_default_app({"text/plain", "text/html"}, "x.desktop"));
   CHECK(content(own / "mimeapps.list").find("text/html=x.desktop;") != std::string::npos);
+  const fs::path conf = own / "wm.conf";
+  CHECK(!read_key(conf, "general", "focus") && save_key(conf, "general", "focus", "sloppy"));
+  CHECK(save_key(conf, "keys", "focus", "x") && read_key(conf, "general", "focus") == "sloppy");
+  write(conf, "[general]\n# focus = a\nfocus = click\n");
+  CHECK(read_key(conf, "general", "focus") == "click" && !read_key(conf, "keys", "focus"));
+  CHECK(!save_key(own, "general", "focus", "x"));  // a folder
   setenv("XDG_CONFIG_HOME", (folder / "none").c_str(), 1);
   setenv("XDG_CONFIG_DIRS", (folder / "none").c_str(), 1);
 }
@@ -196,6 +202,28 @@ void test_displays() {
                             "DP-1=2560x1440@143912+0+0t0q;HDMI-1=off", "DP-1=2560x1440@143912+-5+0t0;HDMI-1=off"})
     CHECK(!read_displays(wrong, all) && all == before);
   CHECK(read_displays("DP-1=2560x1440@143912+0+0t0p;HDMI-1=off", all) && !all[1].on);
+  std::vector<Display> three(3);
+  for (Display &d : three) {
+    d.on = true;
+    d.mode = small;
+  }
+  three[1].x = 1920;
+  three[2].x = 2000;  // over the second one
+  three[2].y = 900;
+  attach(three, 2);
+  CHECK(three[2].x == 1920 && three[2].y == 1080);
+  three[2].x = 9000;
+  three[2].y = 30;
+  attach(three, 2);
+  CHECK(three[2].x == 3840 && three[2].y == 0);
+  three[2].x = 3840;
+  three[2].y = -5000;
+  attach(three, 2);
+  CHECK(three[2].y == -1080 || three[2].x == 3840);
+  const auto same = three;
+  attach(three, 2);
+  attach(three, 7);
+  CHECK(three == same);
   all[0].x = -300;
   all[0].y = 40;
   settle(all);

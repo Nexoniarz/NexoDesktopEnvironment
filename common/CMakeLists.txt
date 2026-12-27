@@ -16,6 +16,7 @@ add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_wo
   entries.cpp keyboard_layouts.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # Where the server's keyboard layouts are; found at run time too.
+pkg_check_modules(XKB_CONFIG REQUIRED xkeyboard-config)
 pkg_get_variable(NDE_XKB_BASE xkeyboard-config xkb_base)
 target_compile_definitions(nde_programs PRIVATE NDE_XKB_BASE="${NDE_XKB_BASE}")
 

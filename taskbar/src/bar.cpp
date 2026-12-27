@@ -132,6 +132,8 @@ class StatusButton : public N_Button {
         else add_first({"audio-input-microphone-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
         tip += "\n" + format(_("Uses the microphone: %s"), names(mic.users));
       }
+      if (s->bluetooth.available() && s->bluetooth.on())
+        add_first({"bluetooth-active-symbolic", "bluetooth-symbolic"}, 0, {});
       if (s->network.available()) {
         add(network_icon(s->network));
         tip += "\n" + network_text(s->network);

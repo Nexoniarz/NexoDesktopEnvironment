@@ -3,8 +3,11 @@
 #include "displays.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
+#include <cstdlib>
 #include <limits>
+#include <utility>
 
 namespace nde {
 
@@ -82,6 +85,45 @@ bool read_displays(std::string_view text, std::vector<Display> &displays) {
   if (read != now.size() || std::ranges::none_of(now, &Display::on)) return false;
   displays = std::move(now);
   return true;
+}
+
+void attach(std::vector<Display> &displays, std::size_t moved) {
+  if (moved >= displays.size() || !displays[moved].on) return;
+  Display &d = displays[moved];
+  const int w = d.width(), h = d.height();
+  const auto covers = [&](int x, int y) {
+    for (std::size_t i = 0; i < displays.size(); ++i) {
+      const Display &o = displays[i];
+      if (i != moved && o.on && x < o.x + o.width() && o.x < x + w && y < o.y + o.height() && o.y < y + h) return true;
+    }
+    return false;
+  };
+  // Along an edge: a quarter stays beside it, and ends that nearly meet do.
+  const auto slide = [](int at, int size, int other, int other_size) {
+    constexpr int kPart = 4, kNear = 10;
+    const int share = std::min(size, other_size) / kPart;
+    for (const int end : {other, other + other_size - size})
+      if (std::abs(at - end) < std::min(size, other_size) / kNear) return end;
+    return std::clamp(at, other - size + share, other + other_size - share);
+  };
+  int best_x = d.x, best_y = d.y;
+  long best = std::numeric_limits<long>::max();
+  for (std::size_t i = 0; i < displays.size(); ++i) {
+    const Display &o = displays[i];
+    if (i == moved || !o.on) continue;
+    const int x = slide(d.x, w, o.x, o.width()), y = slide(d.y, h, o.y, o.height());
+    const std::array<std::pair<int, int>, 4> places{
+        {{x, o.y - h}, {x, o.y + o.height()}, {o.x - w, y}, {o.x + o.width(), y}}};
+    for (const auto &[px, py] : places) {
+      const long far = std::labs(static_cast<long>(px) - d.x) + std::labs(static_cast<long>(py) - d.y);
+      if (far >= best || covers(px, py)) continue;
+      best = far;
+      best_x = px;
+      best_y = py;
+    }
+  }
+  d.x = best_x;
+  d.y = best_y;
 }
 
 void settle(std::vector<Display> &displays) {

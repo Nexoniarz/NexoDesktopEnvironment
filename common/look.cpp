@@ -109,7 +109,9 @@ void round_off(int x, int y, int w, int h, int radius, unsigned colour) {
   n_color(colour);
   for (const int right : {0, 1})
     for (const int below : {0, 1}) {
-      const double corner_x = right ? x + w : x, corner_y = below ? y + h : y;
+      // NTK's paths count from the middle of a pixel, and we from its edge.
+      constexpr double kHalf = 0.5;
+      const double corner_x = (right ? x + w : x) - kHalf, corner_y = (below ? y + h : y) - kHalf;
       const double to_x = right ? -1 : 1, to_y = below ? -1 : 1;
       constexpr int kSteps = 12;
       n_begin_complex_polygon();
