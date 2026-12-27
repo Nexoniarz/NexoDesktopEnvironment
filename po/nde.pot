@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 22:26+0100\n"
+"POT-Creation-Date: 2026-12-27 22:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -55,46 +55,31 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:618
-#, c-format
-msgid "There is no terminal to run %s in."
-msgstr ""
-
-#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:625
-#, c-format
-msgid "%s could not be started: %s"
-msgstr ""
-
-#: desktop/src/main.cpp:181
-#, c-format
-msgid "There is no program that opens %s."
-msgstr ""
-
-#: desktop/src/main.cpp:190
+#: desktop/src/main.cpp:174
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
-#: desktop/src/main.cpp:191
+#: desktop/src/main.cpp:175
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr ""
 
-#: desktop/src/main.cpp:192
+#: desktop/src/main.cpp:176
 #, c-format
 msgid "There is a file named %s already."
 msgstr ""
 
-#: desktop/src/main.cpp:193
+#: desktop/src/main.cpp:177
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:205 desktop/src/screen.cpp:348
+#: desktop/src/main.cpp:189 desktop/src/screen.cpp:348
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:279
+#: desktop/src/main.cpp:263
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -103,7 +88,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:286
+#: desktop/src/main.cpp:270
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -208,8 +193,8 @@ msgstr ""
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:98 taskbar/src/start_screen.cpp:195
-#: taskbar/src/start_screen.cpp:360
+#: taskbar/src/bar.cpp:98 taskbar/src/start_screen.cpp:172
+#: taskbar/src/start_screen.cpp:337
 msgid "Start"
 msgstr ""
 
@@ -293,6 +278,16 @@ msgstr ""
 msgid "Floating taskbar"
 msgstr ""
 
+#: taskbar/src/bar.cpp:618 common/run_app.cpp:19
+#, c-format
+msgid "There is no terminal to run %s in."
+msgstr ""
+
+#: taskbar/src/bar.cpp:625 common/run_app.cpp:25
+#, c-format
+msgid "%s could not be started: %s"
+msgstr ""
+
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
 #: taskbar/src/bar.cpp:645
 #, no-c-format
@@ -327,51 +322,51 @@ msgstr ""
 msgid "Sound: %d%%"
 msgstr ""
 
-#: common/menus.cpp:112 taskbar/src/weather_view.cpp:212
+#: common/menus.cpp:114 taskbar/src/weather_view.cpp:212
 msgid "Settings"
 msgstr ""
 
-#: common/menus.cpp:113
+#: common/menus.cpp:115
 msgid "Games"
 msgstr ""
 
-#: common/menus.cpp:114
+#: common/menus.cpp:116
 msgid "Development"
 msgstr ""
 
-#: common/menus.cpp:115
+#: common/menus.cpp:117
 msgid "Education"
 msgstr ""
 
-#: common/menus.cpp:116
+#: common/menus.cpp:118
 msgid "Science"
 msgstr ""
 
-#: common/menus.cpp:117
+#: common/menus.cpp:119
 msgid "Office"
 msgstr ""
 
-#: common/menus.cpp:118
+#: common/menus.cpp:120
 msgid "Graphics"
 msgstr ""
 
-#: common/menus.cpp:119
+#: common/menus.cpp:121
 msgid "Sound and Video"
 msgstr ""
 
-#: common/menus.cpp:120
+#: common/menus.cpp:122
 msgid "Internet"
 msgstr ""
 
-#: common/menus.cpp:121
+#: common/menus.cpp:123
 msgid "System"
 msgstr ""
 
-#: common/menus.cpp:122
+#: common/menus.cpp:124
 msgid "Accessories"
 msgstr ""
 
-#: common/menus.cpp:126
+#: common/menus.cpp:128
 msgid "Other"
 msgstr ""
 
@@ -488,71 +483,71 @@ msgstr ""
 msgid "%d km/h"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:210
+#: taskbar/src/start_screen.cpp:187
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:222 taskbar/src/quick_panel.cpp:361
+#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:361
 msgid "Power"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:226
+#: taskbar/src/start_screen.cpp:203
 msgid "Pattern and colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:324
+#: taskbar/src/start_screen.cpp:301
 msgid "All programs  ↓"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:324
+#: taskbar/src/start_screen.cpp:301
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:364
+#: taskbar/src/start_screen.cpp:341
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:368
+#: taskbar/src/start_screen.cpp:345
 msgid "Search"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:382
+#: taskbar/src/start_screen.cpp:359
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:535
+#: taskbar/src/start_screen.cpp:512
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:535
+#: taskbar/src/start_screen.cpp:512
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:540
+#: taskbar/src/start_screen.cpp:517
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:543
+#: taskbar/src/start_screen.cpp:520
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:543
+#: taskbar/src/start_screen.cpp:520
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:544
+#: taskbar/src/start_screen.cpp:521
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:544
+#: taskbar/src/start_screen.cpp:521
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:550 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:527 common/style_picker.cpp:132
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:551
+#: taskbar/src/start_screen.cpp:528
 msgid "Like its icon"
 msgstr ""
 
@@ -721,6 +716,11 @@ msgstr ""
 
 #: taskbar/src/power.cpp:77
 msgid "The system refused to do that."
+msgstr ""
+
+#: common/run_app.cpp:31
+#, c-format
+msgid "There is no program that opens %s."
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"

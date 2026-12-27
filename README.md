@@ -87,7 +87,7 @@ The wallpaper and the files on the desktop.
 - Files can be dragged to other places, where they stay (`~/.config/nexo/desktop.conf`); "Arrange
   the icons" puts them in order again.
 - F2 changes a name in its place, Delete moves the file to the trash, and the menu makes a new
-  folder. Nothing is ever overwritten. Copying is for the file manager to come.
+  folder. Nothing is ever overwritten. Copying is for the file manager, NexoFiles.
 
 ## nexo-session
 

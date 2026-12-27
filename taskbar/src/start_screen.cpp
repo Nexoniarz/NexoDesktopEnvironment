@@ -45,29 +45,6 @@ std::string user_name() {
   return name.empty() ? user->pw_name : name;
 }
 
-// Finds "zol" in "Żółty": people type names as they come.
-std::string plain(const std::string &text) {
-  static const std::vector<std::pair<std::string_view, char>> kLetters{
-      {"ą", 'a'}, {"ć", 'c'}, {"ę", 'e'}, {"ł", 'l'}, {"ń", 'n'}, {"ó", 'o'}, {"ś", 's'},
-      {"ź", 'z'}, {"ż", 'z'}, {"Ą", 'a'}, {"Ć", 'c'}, {"Ę", 'e'}, {"Ł", 'l'}, {"Ń", 'n'},
-      {"Ó", 'o'}, {"Ś", 's'}, {"Ź", 'z'}, {"Ż", 'z'}, {"ä", 'a'}, {"ö", 'o'}, {"ü", 'u'},
-      {"é", 'e'}, {"è", 'e'}, {"á", 'a'}, {"í", 'i'}, {"č", 'c'}, {"š", 's'}, {"ž", 'z'}};
-  std::string out;
-  for (std::size_t i = 0; i < text.size();) {
-    const std::string_view rest = std::string_view(text).substr(i);
-    const auto it = std::ranges::find_if(kLetters,
-                                         [&](const auto &l) { return rest.starts_with(l.first); });
-    if (it != kLetters.end()) {
-      out += it->second;
-      i += it->first.size();
-    } else {
-      const char ch = text[i++];
-      out += ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch - 'A' + 'a') : ch;
-    }
-  }
-  return out;
-}
-
 // Quiet things don't paint what is behind them; with a pattern there, they have to.
 class QuietButton : public N_Button {
  public:

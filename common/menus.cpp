@@ -76,7 +76,9 @@ void Menu::check_last(bool on) { items_.back().flags |= NTK_MENU_TOGGLE | (on ? 
 void Menu::show_key(int shortcut) {
   items_.back().shortcut_ = shortcut;
   texts_.back() += "    ";  // NTK leaves hardly any room before the key
-  items_.back().label(texts_.back().c_str());
+  // With a picture the label is a pair, and its text is in there.
+  if (items_.back().labeltype() == NTK_MULTI_LABEL) labels_.back().labelb = texts_.back().c_str();
+  else items_.back().label(texts_.back().c_str());
 }
 
 void Menu::disable_last() { items_.back().flags |= NTK_MENU_INACTIVE; }

@@ -6,8 +6,10 @@
 #include <array>
 #include <charconv>
 #include <fstream>
+#include <iterator>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 namespace nde {
 
@@ -29,9 +31,41 @@ bool looks_like_text(const fs::path &file) {
   return std::find(start.begin(), start.begin() + in.gcount(), '\0') == start.begin() + in.gcount();
 }
 
+// The text of <comment xml:lang="pl">, or of the one without a language. These
+// files are made by update-mime-database, always in the same way.
+std::string comment_in(const std::string &xml, std::string_view language) {
+  const std::string tag = language.empty() ? "<comment>" : "<comment xml:lang=\"" + std::string(language) + "\">";
+  auto start = xml.find(tag);
+  if (start == std::string::npos) return {};
+  start += tag.size();
+  const auto end = xml.find('<', start);
+  if (end == std::string::npos) return {};
+  std::string text = xml.substr(start, end - start);
+  constexpr std::array<std::pair<std::string_view, char>, 5> kEntities{
+      {{"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}, {"&apos;", '\''}, {"&amp;", '&'}}};  // the last one last
+  for (const auto &[entity, letter] : kEntities)
+    for (auto at = text.find(entity); at != std::string::npos; at = text.find(entity, at + 1))
+      text.replace(at, entity.size(), 1, letter);
+  return text;
+}
+
 }  // namespace
 
+std::string MimeTypes::name_of(const std::string &type, std::string_view locale) const {
+  if (type.find("..") != std::string::npos) return type;
+  const std::string_view full = locale.substr(0, locale.find_first_of(".@")), language = full.substr(0, full.find('_'));
+  for (const fs::path &folder : folders_) {
+    std::ifstream in(folder / "mime" / (type + ".xml"), std::ios::binary);
+    if (!in) continue;
+    const std::string xml{std::istreambuf_iterator<char>(in), {}};
+    for (const std::string_view wanted : {full, language, std::string_view()})
+      if (std::string text = comment_in(xml, wanted); !text.empty()) return text;
+  }
+  return type;
+}
+
 void MimeTypes::load(const std::vector<fs::path> &folders) {
+  folders_ = folders;
   endings_.clear();
   names_.clear();
   generic_icons_.clear();

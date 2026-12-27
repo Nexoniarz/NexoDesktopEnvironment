@@ -5,8 +5,12 @@
 #include <NTK/n_draw.H>
 #include <NTK/n_utf8.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace nde {
 
@@ -50,6 +54,28 @@ std::string format(const char *text, const std::string &word) {
   // By hand: a translation with another placeholder must not read what isn't there.
   std::string out = text;
   if (const std::size_t at = out.find("%s"); at != std::string::npos) out.replace(at, 2, word);
+  return out;
+}
+
+std::string plain(const std::string &text) {
+  static const std::vector<std::pair<std::string_view, char>> kLetters{
+      {"ą", 'a'}, {"ć", 'c'}, {"ę", 'e'}, {"ł", 'l'}, {"ń", 'n'}, {"ó", 'o'}, {"ś", 's'},
+      {"ź", 'z'}, {"ż", 'z'}, {"Ą", 'a'}, {"Ć", 'c'}, {"Ę", 'e'}, {"Ł", 'l'}, {"Ń", 'n'},
+      {"Ó", 'o'}, {"Ś", 's'}, {"Ź", 'z'}, {"Ż", 'z'}, {"ä", 'a'}, {"ö", 'o'}, {"ü", 'u'},
+      {"é", 'e'}, {"è", 'e'}, {"á", 'a'}, {"í", 'i'}, {"č", 'c'}, {"š", 's'}, {"ž", 'z'}};
+  std::string out;
+  for (std::size_t i = 0; i < text.size();) {
+    const std::string_view rest = std::string_view(text).substr(i);
+    const auto it = std::ranges::find_if(kLetters,
+                                         [&](const auto &l) { return rest.starts_with(l.first); });
+    if (it != kLetters.end()) {
+      out += it->second;
+      i += it->first.size();
+    } else {
+      const char ch = text[i++];
+      out += ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch - 'A' + 'a') : ch;
+    }
+  }
   return out;
 }
 

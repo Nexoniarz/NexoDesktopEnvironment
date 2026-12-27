@@ -19,11 +19,11 @@
 
 #include "file_work.hpp"
 #include "i18n.hpp"
-#include "launch.hpp"
 #include "lines.hpp"
 #include "picture_chooser.hpp"
 #include "places.hpp"
 #include "quit_signals.hpp"
+#include "run_app.hpp"
 #include "screen.hpp"
 #include "text.hpp"
 
@@ -155,31 +155,15 @@ class Desktop {
 
   void load_apps() { apps_.load(data_folders(), context_); }
 
-  void run(const App &app, const std::vector<std::string> &wanted) {
-    std::vector<std::string> command = wanted;
-    if (app.terminal) {
-      const App *terminal = terminal_app(apps_);
-      if (!terminal) return n_alert(_("There is no terminal to run %s in."), app.name.c_str());
-      command = terminal->command;
-      command.emplace_back("-e");
-      command.insert(command.end(), wanted.begin(), wanted.end());
-    }
-    if (const int error = launch(command, app.folder))
-      n_alert(_("%s could not be started: %s"), app.name.c_str(), std::strerror(error));
-  }
-
   void open(const Entry &entry) {
     if (!entry.app) return open_file(entry.path);
     load_apps();
-    run(*entry.app, entry.app->command);
+    run_app(apps_, *entry.app, entry.app->command);
   }
 
   void open_file(const fs::path &file) {
     load_apps();
-    const App *app = app_for_type(types_.type_of(file), apps_);
-    if (!app)
-      return n_alert(_("There is no program that opens %s."), file.filename().string().c_str());
-    run(*app, split_command(app->exec, *app, app->file, file.string()));
+    nde::open_file(apps_, file, types_.type_of(file));
   }
 
   // Shows what has come of work with a file.
@@ -218,7 +202,7 @@ class Desktop {
     if (!app) return;
     std::vector<std::string> command = app->command;
     command.emplace_back("--page=background");
-    run(*app, command);
+    run_app(apps_, *app, command);
   }
 
   void choose_picture() {

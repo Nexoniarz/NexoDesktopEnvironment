@@ -33,7 +33,7 @@ if(XGETTEXT AND MSGMERGE)
       taskbar/src/main.cpp taskbar/src/bar.cpp taskbar/src/bar_buttons.cpp common/menus.cpp
       taskbar/src/weather_view.cpp common/weather.cpp
       taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/device_lists.cpp
-      taskbar/src/power.cpp
+      taskbar/src/power.cpp common/run_app.cpp
       taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp taskbar/src/battery_alert.cpp common/batteries.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)

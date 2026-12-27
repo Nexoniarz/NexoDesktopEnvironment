@@ -31,7 +31,7 @@ target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::n
 
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
-  wallpaper.cpp picture_chooser.cpp)
+  wallpaper.cpp picture_chooser.cpp side_list.cpp facts.cpp run_app.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
 # What computer and system this is; without the toolkit.
@@ -53,7 +53,7 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
-  batteries.cpp camera.cpp)
+  batteries.cpp camera.cpp drives.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)

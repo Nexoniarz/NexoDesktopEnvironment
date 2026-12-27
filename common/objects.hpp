@@ -17,6 +17,7 @@ namespace nde {
 
 // Whole numbers of every size are int64, and others are rounded to it; paths and byte arrays are strings.
 // Lists of dictionaries become the "address" of each, with its "prefix": NetworkManager has such.
+// Lists of byte arrays are lists of strings, up to their NUL.
 // What we have no use for is monostate.
 using Value = std::variant<std::monostate, bool, std::int64_t, std::string, std::vector<std::string>>;
 Value read_value(DBusMessageIter *it);

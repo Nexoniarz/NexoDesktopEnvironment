@@ -11,3 +11,6 @@
 #define NDE_TEXT_DOMAIN "nde"
 #endif
 #define _(text) dgettext(NDE_TEXT_DOMAIN, text)
+// The library's own looks only into the domain of textdomain(), which we don't set.
+#undef ngettext
+#define ngettext(one, many, count) dngettext(NDE_TEXT_DOMAIN, one, many, count)

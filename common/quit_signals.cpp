@@ -36,7 +36,15 @@ bool on_quit_signals(void (*quit)()) {
   sigemptyset(&action.sa_mask);
   for (const int number : {SIGINT, SIGTERM, SIGHUP})
     if (sigaction(number, &action, nullptr) != 0) return false;
-  Ntk::add_fd(signal_pipe[0], NTK_READ, [](int, void *) { quit_callback(); }, nullptr);
+  Ntk::add_fd(signal_pipe[0], NTK_READ, [](int, void *) {
+    // An open menu has an event loop of its own, which would go on: leave it first.
+    if (N_Window *menu = Ntk::grab()) {
+      Ntk::e_keysym = NTK_Escape;
+      Ntk::e_length = 0;
+      Ntk::handle(NTK_KEYBOARD, menu);
+    }
+    quit_callback();
+  }, nullptr);
   return true;
 }
 

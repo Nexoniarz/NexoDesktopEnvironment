@@ -20,4 +20,7 @@ std::string format(const char *text, int number);
 // The same with one text, for "%s".
 std::string format(const char *text, const std::string &word);
 
+// For searching: finds "zol" in "Żółty", as people type names as they come.
+std::string plain(const std::string &text);
+
 }  // namespace nde

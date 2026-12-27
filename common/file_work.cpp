@@ -10,6 +10,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <ctime>
+#include <sstream>
 #include <string_view>
 #include <system_error>
 
@@ -68,6 +69,51 @@ std::string escape_path(const std::string &path) {
   return out;
 }
 
+std::string file_address(const fs::path &file) { return "file://" + escape_path(file.string()); }
+
+std::string unescape_path(const std::string &escaped) {
+  const auto digit = [](char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+  };
+  std::string out;
+  for (std::size_t i = 0; i < escaped.size(); ++i) {
+    const int high = escaped[i] == '%' && i + 2 < escaped.size() ? digit(escaped[i + 1]) : -1;
+    const int low = high >= 0 ? digit(escaped[i + 2]) : -1;
+    if (low >= 0) i += 2;
+    out += low >= 0 ? static_cast<char>(high * 16 + low) : escaped[i];
+  }
+  return out;
+}
+
+std::vector<fs::path> files_from_addresses(const std::string &text) {
+  std::vector<fs::path> out;
+  std::istringstream lines(text);
+  for (std::string line; std::getline(lines, line);) {
+    while (!line.empty() && (line.back() == '\r' || line.back() == '\0')) line.pop_back();
+    constexpr std::string_view kScheme = "file://";
+    if (!line.starts_with(kScheme)) continue;
+    line.erase(0, kScheme.size());
+    const std::size_t slash = line.find('/');  // before it is a computer's name, or nothing
+    if (slash == std::string::npos) continue;
+    if (const std::string host = line.substr(0, slash); !host.empty() && host != "localhost") continue;
+    const std::string path = unescape_path(line.substr(slash));
+    if (path.find('\0') == std::string::npos) out.emplace_back(path);
+  }
+  return out;
+}
+
+std::string free_name(const fs::path &folder, const std::string &name) {
+  const std::string ending = fs::path(name).extension().string(), stem = fs::path(name).stem().string();
+  for (int number = 1; number < kMostTries; ++number) {
+    std::string wanted = number == 1 ? name : numbered(stem, number) + ending;
+    if (!is_taken(folder / wanted)) return wanted;
+  }
+  return {};
+}
+
 int move_to_trash(const fs::path &file, const fs::path &data_home) {
   const fs::path trash = data_home / "Trash";
   for (const fs::path &folder : {trash, trash / "info", trash / "files"})
@@ -82,8 +128,16 @@ int move_to_trash(const fs::path &file, const fs::path &data_home) {
   const std::string text = "[Trash Info]\nPath=" + escape_path(file.string()) +
                            "\nDeletionDate=" + date.data() + "\n";
 
+  // The note's name is longer, and there may be a number; it keeps the whole one.
+  constexpr std::size_t kLongest = 230;  // of the 255 bytes that file systems have
+  std::string short_name = file.filename().string();
+  if (short_name.size() > kLongest) {
+    std::size_t end = kLongest;
+    while (end > 0 && (static_cast<unsigned char>(short_name[end]) & 0xC0U) == 0x80U) --end;  // whole letters
+    short_name.resize(end > 0 ? end : kLongest);
+  }
   for (int number = 1; number < kMostTries; ++number) {
-    const std::string name = numbered(file.filename().string(), number);
+    const std::string name = numbered(short_name, number);
     const fs::path info = trash / "info" / (name + ".trashinfo"), target = trash / "files" / name;
     // The note comes first: whoever makes it has the name.
     const int fd = open(info.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);

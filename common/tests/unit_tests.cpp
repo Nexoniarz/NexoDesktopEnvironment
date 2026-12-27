@@ -47,6 +47,29 @@ void test_files_to_open() {
   CHECK(split_command("\"edit", app, "", file).empty());
 }
 
+void test_addresses(const fs::path &dir) {
+  using Files = std::vector<fs::path>;
+  CHECK((files_from_addresses("file:///a%20b/%C5%BC\r\n# no\nfile://localhost/c\nfile://other/d\nhttp://x/\nfile:///f%00g") ==
+         Files{"/a b/ż", "/c"}));
+  CHECK(file_address("/a b/ż%") == "file:///a%20b/%C5%BC%25");
+  CHECK(unescape_path("%41%zz%4") == "A%zz%4");
+  write(dir / "names/a.txt", "");
+  write(dir / "names/a 2.txt", "");
+  write(dir / "names/.hidden", "");
+  CHECK(free_name(dir / "names", "a.txt") == "a 3.txt");
+  CHECK(free_name(dir / "names", "b.txt") == "b.txt");
+  CHECK(free_name(dir / "names", ".hidden") == ".hidden 2");
+  // As long as names can be: the note about it needs more.
+  std::string longest;
+  while (longest.size() < 254) longest += "ż";
+  longest += "x";
+  for (const char *text : {"1", "2"}) {
+    write(dir / "names" / longest, text);
+    CHECK(move_to_trash(dir / "names" / longest, dir / "long") == 0);
+  }
+  CHECK(std::distance(fs::directory_iterator(dir / "long/Trash/files"), fs::directory_iterator()) == 2);
+}
+
 void test_types(const fs::path &dir) {
   write(dir / "one/mime/globs2", "# comment\n50:text/x-python:*.py\n80:application/gzip:*.gz\n"
                                  "50:application/x-tar-gz:*.tar.gz\n50:text/x-makefile:makefile\n"
@@ -69,6 +92,13 @@ void test_types(const fs::path &dir) {
   CHECK(types.icons_of("application/gzip")[0] == "application-gzip");
   CHECK(types.icons_of("application/gzip")[1] == "package-x-generic");
   CHECK(types.icons_of("inode/directory") == std::vector<std::string>{"folder"});
+  write(dir / "one/mime/text/x-c.xml", "<?xml?><mime-type type=\"text/x-c\"><comment>C &amp;lt; code</comment>\n"
+                                       "<comment xml:lang=\"pl\">kod C &lt;&amp;&gt;</comment></mime-type>");
+  write(dir / "one/mime/text/x-broken.xml", "<comment>no end");
+  CHECK(types.name_of("text/x-c", "pl_PL.UTF-8") == "kod C <&>");
+  CHECK(types.name_of("text/x-c", "C") == "C &lt; code");
+  CHECK(types.name_of("text/x-broken", "pl") == "text/x-broken");
+  CHECK(types.name_of("text/../x", "pl") == "text/../x");
 }
 
 void test_app_for_type(const fs::path &dir) {
@@ -333,6 +363,7 @@ int main() {
   for (const char *variable : {"XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_DATA_HOME", "XDG_DATA_DIRS"})
     setenv(variable, (name + "/none").c_str(), 1);
   test_files_to_open();
+  test_addresses(name);
   test_types(name);
   test_app_for_type(name);
   test_autostart(name);

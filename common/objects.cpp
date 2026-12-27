@@ -45,6 +45,16 @@ void read_entries(DBusMessageIter *array,
   }
 }
 
+// The paths in UDisks' mount points, which are bytes with a NUL at the end.
+std::vector<std::string> read_bytes(DBusMessageIter *item) {
+  std::vector<std::string> out;
+  for (; dbus_message_iter_get_arg_type(item) == DBUS_TYPE_ARRAY; dbus_message_iter_next(item)) {
+    const Value one = read_value(item);
+    if (const auto *text = std::get_if<std::string>(&one)) out.emplace_back(text->c_str());
+  }
+  return out;
+}
+
 // aa{sv}: { address: "192.0.2.7", prefix: 24 }, ...
 std::vector<std::string> read_addresses(DBusMessageIter *item) {
   std::vector<std::string> out;
@@ -59,6 +69,13 @@ std::vector<std::string> read_addresses(DBusMessageIter *item) {
   return out;
 }
 
+std::vector<std::string> read_nested(DBusMessageIter *item) {
+  if (dbus_message_iter_get_arg_type(item) == DBUS_TYPE_ARRAY &&
+      dbus_message_iter_get_element_type(item) == DBUS_TYPE_BYTE)
+    return read_bytes(item);
+  return read_addresses(item);
+}
+
 }  // namespace
 
 Value read_value(DBusMessageIter *it) {
@@ -70,6 +87,7 @@ Value read_value(DBusMessageIter *it) {
     case DBUS_TYPE_INT32: return whole<dbus_int32_t>(it);
     case DBUS_TYPE_UINT32: return whole<dbus_uint32_t>(it);
     case DBUS_TYPE_INT64: return whole<dbus_int64_t>(it);
+    case DBUS_TYPE_UINT64: return whole<dbus_uint64_t>(it);  // sizes; none reaches the half
     case DBUS_TYPE_DOUBLE: {
       constexpr double kMost = 1e15;  // all whole numbers up to it are exact
       const double number = read_basic<double>(it, DBUS_TYPE_DOUBLE).value_or(0);
@@ -89,7 +107,7 @@ Value read_value(DBusMessageIter *it) {
         return bytes && count > 0 ? std::string(bytes, static_cast<std::size_t>(count))
                                   : std::string();
       }
-      if (type == DBUS_TYPE_ARRAY) return read_addresses(&item);
+      if (type == DBUS_TYPE_ARRAY) return read_nested(&item);
       if (type != DBUS_TYPE_STRING && type != DBUS_TYPE_OBJECT_PATH) return {};
       std::vector<std::string> list;
       for (; dbus_message_iter_get_arg_type(&item) == type; dbus_message_iter_next(&item))
