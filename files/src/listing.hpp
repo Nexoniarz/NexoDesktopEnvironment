@@ -21,16 +21,18 @@ struct Item {
   std::uint64_t size = 0;
   std::int64_t time = 0;  // of the last change; in the trash when it was thrown away
   bool folder = false, link = false, hidden = false;
+  std::string address;             // of a place in the network; then the path is no path
   std::filesystem::path original;  // in the trash: where it was
   bool operator==(const Item &) const = default;
 };
 
 struct Listing {
   std::vector<Item> items;
+  std::uint64_t free = 0;  // room on this disk
   int error = 0;  // an errno when it can't be read
 };
 
-Listing list_folder(const std::filesystem::path &folder, const nde::MimeTypes &types);
+Listing list_folder(const std::filesystem::path &folder, const nde::MimeTypes &types, bool look_inside = true);
 Listing list_trash(const std::filesystem::path &data_home, const nde::MimeTypes &types);
 
 enum class Sort { Name, Size, Type, Time };

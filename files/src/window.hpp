@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "connection.hpp"
 #include "file_view.hpp"
 #include "jobs.hpp"
 #include "shared.hpp"
@@ -39,10 +40,14 @@ class FilesWindow : public N_Double_Window {
   void resize(int x, int y, int w, int h) override;
   int handle(int event) override;
 
+  void go_to(const std::filesystem::path &path);  // of something typed: a file is shown in its folder
+
  private:
   struct SidePlace {
     Place place;
-    std::string drive;  // to mount first
+    std::string drive{};    // to mount first
+    std::string address{};  // to connect first
+    enum class Kind { Fixed, Bookmark, Drive, Network, AddNetwork } kind = Kind::Fixed;
   };
   void arrange();
   void fill_places();
@@ -50,8 +55,17 @@ class FilesWindow : public N_Double_Window {
   N_Button *add_key(const char *icon, const char *name, std::function<void()> press);
 
   void go(const Place &place);           // and remembers the way back
-  void go_to(const std::filesystem::path &path);  // of something typed: a file is shown in its folder
   void go_side(int index);
+  void side_menu(int index, int x, int y);
+  void open_address(const std::string &address, const std::string &name);
+  void connect(const std::string &address, const std::string &name, std::function<void()> then = {});
+  void add_network_drive();
+  void leave_drive(const std::filesystem::path &root, std::function<void()> then);
+  void unmount(const std::string &id, const std::filesystem::path &root);
+  void disconnect_drive(const std::filesystem::path &root);
+  void list_servers();
+  void show_title();
+  std::string name_of_side(const std::string &address) const;
   void step(std::vector<Place> &from, std::vector<Place> &to);
   void go_up();
   void visit(const Place &place);
@@ -77,6 +91,7 @@ class FilesWindow : public N_Double_Window {
   void transfer(Work::Kind kind, std::vector<std::filesystem::path> files, const std::filesystem::path &folder);
   void dropped(const std::vector<std::filesystem::path> &files, const std::filesystem::path &folder);
   void make_folder();
+  void make_file();
   void rename(const Item &item, const std::string &name);
   void rename_selected();
   void trash_selected();
@@ -85,9 +100,9 @@ class FilesWindow : public N_Double_Window {
   void work_on(Work::Kind kind, const std::vector<Item> &items);
   void finished(const Work &work, const Outcome &outcome);
   void report(const Work &work, const Outcome &outcome);
-  void open_terminal();
-  void set_bookmark(bool on);
-  bool is_bookmark() const;
+  void open_terminal(const std::filesystem::path &folder);
+  void set_bookmark(const std::filesystem::path &folder, bool on);
+  bool is_bookmark(const std::filesystem::path &folder) const;
   void close();
   bool shortcut();
 
@@ -103,6 +118,12 @@ class FilesWindow : public N_Double_Window {
   std::filesystem::path name_next_;
   std::filesystem::file_time_type time_{};
   N_Task loading_;
+  std::uint64_t free_ = 0;
+  bool tried_ = false;  // to connect the server that is shown
+  std::string trouble_;   // why the network can't be shown
+  std::string busy_with_;  // the drive we are connecting
+  std::unique_ptr<Connection> connection_;
+  std::unique_ptr<Command> listing_, leaving_;
   Sort sort_ = Sort::Name;
   std::vector<SidePlace> side_places_;
   bool jobs_shown_ = false;

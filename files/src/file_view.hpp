@@ -44,6 +44,7 @@ class FileView : public N_Group {
   void set_list(bool on);
   void set_sort(Sort by, bool backwards);
   void set_trash(bool on) { trash_ = on; }  // then it shows where things were
+  void set_far(bool on) { far_ = on; }  // the files are in the network
   const std::vector<Item> &items() const { return items_; }
 
   std::vector<Item> selected() const;
@@ -109,7 +110,7 @@ class FileView : public N_Group {
   std::vector<Item> items_;
   std::string nothing_;
   Paths selected_;
-  bool list_ = false, trash_ = false, backwards_ = false;
+  bool list_ = false, trash_ = false, far_ = false, backwards_ = false;
   Sort sort_ = Sort::Name;
   int top_ = 0;                    // how far it is scrolled
   int cursor_ = -1, anchor_ = -1;  // where the keys are, and where a range begins

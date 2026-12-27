@@ -23,7 +23,7 @@ namespace {
 
 constexpr std::size_t kMostItems = 500'000;  // far beyond what one looks through
 
-bool read_item(Item &item, const nde::MimeTypes &types) {
+bool read_item(Item &item, const nde::MimeTypes &types, bool look_inside) {
   struct stat info {};
   if (lstat(item.path.c_str(), &info) != 0) return false;  // it has just gone
   item.link = S_ISLNK(info.st_mode);
@@ -32,7 +32,7 @@ bool read_item(Item &item, const nde::MimeTypes &types) {
   item.folder = S_ISDIR(info.st_mode);
   item.size = S_ISREG(info.st_mode) ? static_cast<std::uint64_t>(info.st_size) : 0;
   item.time = static_cast<std::int64_t>(info.st_mtime);
-  item.type = types.type_of(item.path);
+  item.type = item.folder ? "inode/directory" : look_inside ? types.type_of(item.path) : types.type_by_name(item.path);
   return true;
 }
 
@@ -63,15 +63,17 @@ std::int64_t time_of(const std::string &date) {
 
 }  // namespace
 
-Listing list_folder(const fs::path &folder, const nde::MimeTypes &types) {
+Listing list_folder(const fs::path &folder, const nde::MimeTypes &types, bool look_inside) {
   Listing out;
   std::error_code error;
+  if (const fs::space_info space = fs::space(folder, error); !error) out.free = space.available;
+  error.clear();
   for (fs::directory_iterator it(folder, error); !error && it != fs::directory_iterator(); it.increment(error)) {
     Item item;
     item.path = it->path();
     item.name = item.path.filename().string();
     item.hidden = item.name.starts_with('.') || item.name.ends_with('~');
-    if (read_item(item, types)) out.items.push_back(std::move(item));
+    if (read_item(item, types, look_inside)) out.items.push_back(std::move(item));
     if (out.items.size() >= kMostItems) break;
   }
   out.error = error.value();

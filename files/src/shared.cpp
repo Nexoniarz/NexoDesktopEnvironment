@@ -16,6 +16,7 @@ namespace nexo {
 
 namespace {
 constexpr const char *kOptions = "files.conf";
+constexpr const char *kNetworkDrives = "network-drives.conf";
 }  // namespace
 
 Shared::Shared()
@@ -27,6 +28,7 @@ Shared::Shared()
   data_home = nde::data_folders().front();
   bookmarks_file = nde::config_folders().front() / "gtk-3.0" / "bookmarks";  // where most programs have them
   types.load(nde::data_folders());
+  network_drives = read_network_drives(nde::config_file(kNetworkDrives));
   nde::read_lines(nde::config_file(kOptions), [this](std::string_view name, const std::string &value) {
     if (name == "list") options.list = value == "yes";
     if (name == "hidden") options.hidden = value == "yes";
@@ -50,10 +52,11 @@ nde::Apps &Shared::fresh_apps() {
   return apps_;
 }
 
-void Shared::open_window(const Place &place, const std::filesystem::path &select) {
+void Shared::open_window(const Place &place, const std::filesystem::path &select, const std::string &address) {
   N_Group::current(nullptr);
   windows_.push_back(std::make_unique<FilesWindow>(*this, place, select));
   windows_.back()->show();
+  if (!address.empty()) windows_.back()->go_to(address);
 }
 
 void Shared::close_window(FilesWindow *window) {
@@ -63,6 +66,11 @@ void Shared::close_window(FilesWindow *window) {
   closed_.push_back(std::move(*it));
   windows_.erase(it);
   Ntk::add_timeout(0, [](void *self) { static_cast<Shared *>(self)->closed_.clear(); }, this);
+}
+
+bool Shared::save_network_drives() {
+  changed();
+  return nde::write_file(nde::config_file(kNetworkDrives), network_drives_text(network_drives));
 }
 
 void Shared::changed() {

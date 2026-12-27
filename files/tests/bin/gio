@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""Pretends to be gvfs: one server with a share that wants a password."""
+
+import os
+import sys
+from pathlib import Path
+
+SHARE = "smb://nas/music"
+root = Path(os.environ["XDG_RUNTIME_DIR"]) / "gvfs"
+drive = root / "smb-share:server=nas,share=music"
+
+
+def ask(prompt):
+    print(prompt, end="", flush=True)
+    return sys.stdin.readline().rstrip("\n")
+
+
+def fail(address, text):
+    print(f"gio: {address}: {text}", file=sys.stderr)
+    sys.exit(2)
+
+
+command, address = sys.argv[1], sys.argv[-1]
+with open(root.parent / "gio.log", "a", encoding="utf-8") as log:
+    log.write(" ".join(sys.argv[1:]) + "\n")
+if command == "list" and address == "network:///":
+    print("network:///nas\t0\t(shortcut)\tstandard::display-name=The NAS standard::target-uri=smb://nas/")
+elif command == "list" and address == "smb://nas/":
+    print("smb://nas/music\t0\t(mountable)\tstandard::display-name=Music here standard::target-uri=smb://nas/music")
+elif address not in (SHARE, str(drive)):
+    fail(address, "Connection refused")
+elif command == "info":
+    if not drive.exists():
+        fail(address, "The specified location is not mounted")
+    print(f"display name: music\nlocal path: {drive}\nuri: {SHARE}")
+elif command == "mount" and "-u" in sys.argv:
+    drive.rename(root.parent / "unmounted")
+else:
+    while True:
+        print("Authentication Required\nEnter user and password for share “music” on “nas”:")
+        login = ask("User [me]: "), ask("Domain [WORKGROUP]: "), ask("Password: ")
+        print()
+        if login == ("jan", "", "right"):
+            break
+    drive.mkdir(parents=True)
+    (drive / "song.txt").write_text("la la", encoding="utf-8")

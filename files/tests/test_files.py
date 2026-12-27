@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import zlib
+from pathlib import Path
 
 import pytest
 from jeepney import new_method_return
@@ -39,7 +40,8 @@ def desk(tmp_path):
             f"Exec=sh -c \"echo {name} \\\"\\$1\\\" >> {tmp_path}/started\" x %f\n", encoding="utf-8")
     (tmp_path / "mimeapps.list").write_text(
         "[Default Applications]\ntext/plain=edit.desktop\n", encoding="utf-8")
-    d = Desktop(tmp_path, env={"HOME": str(home), "XDG_DATA_HOME": str(tmp_path / "data"),
+    fake = Path(__file__).with_name("bin")  # another gvfs than the computer's own
+    d = Desktop(tmp_path, env={"PATH": f"{fake}:{os.environ['PATH']}", "HOME": str(home), "XDG_DATA_HOME": str(tmp_path / "data"),
                                "XDG_DATA_DIRS": str(tmp_path / "none"),
                                "XDG_CONFIG_DIRS": str(tmp_path / "none"), "NTK_RELIEF_THEME": "dark"})
     d.home, d.docs = home, home / "docs"
@@ -589,9 +591,127 @@ def test_stick(desk):
     rest(desk)
     click(desk, 980 - 12 - 18, 12 + 18)
     x, y, w, h = still_menus(desk, 1)[0]
-    desk.click(x + w // 2, y + h - 16)
+    desk.click(x + w // 2, y + h - 32 - 16)
     wait_for(lambda: desk.service.called("Unmount"), "it can be taken out")
     assert desk.service.called("Mount") == [(STICK, ({},))]
+
+
+NETWORK = PLACE + 2 * 35 + 2 * 26 + 35  # below Home, Trash and the file system
+
+
+def fill_form(d, *texts):
+    """Waits for a form, goes through its fields and accepts it."""
+    i = wait_for(lambda: next((i for i in clients(d) if d.active() == i != d.window.id), None), "the form")
+    d.settled_pixels(200, 200, 880, 400)
+    for number, text in enumerate(texts):
+        if number:
+            d.type_key("Tab")
+        d.type(text)
+    d.type_key("Return")
+    wait_for(lambda: i not in clients(d), "it is filled")
+
+
+def test_network_drive(desk):
+    start(desk, desk.docs)
+    click(desk, 60, NETWORK + 35)  # to add one
+    fill_form(desk, "nas", "music")
+    fill_form(desk, "x", "", "wrong")  # the user is there already: "me"
+    i = wait_for(lambda: next((i for i in clients(desk) if desk.active() == i != desk.window.id), None), "again")
+    desk.settled_pixels(200, 200, 880, 400)
+    desk.type_key("Tab")  # from the password to the start again
+    assert i in clients(desk)
+    desk.type_key("Escape")
+    wait_for(lambda: clients(desk) == [desk.window.id], "never mind")
+    drives = desk.tmp_path / "nexo" / "network-drives.conf"
+    assert drives.read_text(encoding="utf-8").splitlines()[1:] == ["smb://nas/music music (nas)"]
+    rest(desk)
+    click(desk, 60, NETWORK + 35)  # it is in the list now
+    i = wait_for(lambda: next((i for i in clients(desk) if desk.active() == i != desk.window.id), None), "the login")
+    desk.settled_pixels(200, 200, 880, 400)
+    desk.type("right")
+    desk.keys("Shift_L", "Tab")
+    desk.keys("Shift_L", "Tab")
+    desk.keys("Control_L", "a")
+    desk.type("jan")
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "music (nas)", "the drive is open")
+    rest(desk)
+    pick(desk, 0)
+    desk.type_key("Return")
+    wait_for(lambda: started(desk) and started(desk)[0].endswith("share=music/song.txt"), "a file on it")
+    log = (desk.tmp_path / "gio.log").read_text(encoding="utf-8")
+    assert "right" not in log and "right" not in drives.read_text(encoding="utf-8")
+    click(desk, 60, NETWORK + 35, 3)
+    choose(desk, 3, 5)
+    wait_for(lambda: (desk.tmp_path / "unmounted").exists(), "disconnected")
+    wait_for(lambda: title(desk) == "home", "we have left it")
+
+
+def test_network_servers(desk):
+    (desk.tmp_path / "gvfs" / "smb-share:server=nas,share=music").mkdir(parents=True)
+    start(desk, desk.docs)
+    click(desk, 60, NETWORK)
+    wait_for(lambda: title(desk) == "Network", "the network")
+    rest(desk)
+    double_click(desk, *cell(0))
+    wait_for(lambda: title(desk) == "nas", "a server")
+    rest(desk)
+    pick(desk, 0)
+    desk.type_key("Delete")  # nothing here can be deleted or renamed
+    desk.type_key("F2")
+    desk.keys("Control_L", "x")
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "music (nas)", "a share")
+    desk.keys("Alt_L", "Left")
+    wait_for(lambda: title(desk) == "nas", "back")
+    desk.keys("Control_L", "l")
+    rest(desk)
+    for key in "s f t p colon slash slash n o w h e r e".split():
+        desk.type_key(key, shift=key == "colon")
+    desk.type_key("Return")
+    dialog(desk, "Return")  # there is no connection
+    assert title(desk) == "nas"
+
+
+def test_address_as_an_option(desk):
+    (desk.tmp_path / "gvfs" / "smb-share:server=nas,share=music").mkdir(parents=True)
+    start(desk, "smb://nas/music")
+    wait_for(lambda: title(desk) == "music (nas)", "the drive")
+
+
+def test_folder_in_the_list(desk):
+    (desk.docs / "inner").mkdir()
+    start(desk, desk.docs)
+    click(desk, *cell(0), 3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    # Open, in a new window, a terminal, the list, cut, copy, rename, trash, delete, properties
+    desk.click(x + w // 2, y + int(h * 3.5 / 10))
+    bookmarks = desk.tmp_path / "gtk-3.0" / "bookmarks"
+    wait_for(lambda: bookmarks.exists() and "docs/inner" in bookmarks.read_text(encoding="utf-8"), "it is kept")
+    rest(desk)
+    click(desk, 60, PLACE + 35 + 61)
+    wait_for(lambda: title(desk) == "inner", "from the list")
+    rest(desk)
+    click(desk, 60, PLACE + 35 + 61, 3)
+    choose(desk, 3, 4)
+    wait_for(lambda: bookmarks.read_text(encoding="utf-8") == "", "and out of it")
+
+
+def test_terminal_the_user_has_chosen(desk):
+    for name in ("one", "two"):
+        (desk.tmp_path / "data" / "applications" / f"{name}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={name}\nCategories=TerminalEmulator;\n"
+            f"Exec=sh -c \"echo {name} \\$PWD >> {desk.tmp_path}/started\"\n", encoding="utf-8")
+    (desk.tmp_path / "xdg-terminals.list").write_text("two.desktop\n", encoding="utf-8")
+    (desk.docs / "inner").mkdir()
+    start(desk, desk.docs)
+    click(desk, *cell(0), 3)
+    choose(desk, 2, 10)
+    wait_for(lambda: started(desk) == [f"two {desk.docs}/inner"], "in the folder")
+    click(desk, LEFT + 300, TOP + 300, 3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + w // 2, y + h - 16)
+    wait_for(lambda: started(desk)[1:] == [f"two {desk.docs}"], "in this one")
 
 
 def test_windows(desk):

@@ -41,12 +41,13 @@ include(CTest)
 add_subdirectory(${NDE_DIR}/common nde-common)
 
 # The work with files, without windows, for the unit tests.
-add_library(nexo_files_core STATIC src/listing.cpp src/work.cpp)
+add_library(nexo_files_core STATIC src/listing.cpp src/work.cpp src/addresses.cpp)
 target_include_directories(nexo_files_core PUBLIC src)
 target_link_libraries(nexo_files_core PUBLIC nde_programs Threads::Threads)
 
 add_executable(nexo-files src/main.cpp src/shared.cpp src/window.cpp src/file_view.cpp src/path_bar.cpp
-  src/properties.cpp src/clipboard.cpp src/thumbnails.cpp src/jobs.cpp)
+  src/properties.cpp src/clipboard.cpp src/thumbnails.cpp src/jobs.cpp
+  src/command.cpp src/connection.cpp src/network_dialogs.cpp)
 target_link_libraries(nexo-files PRIVATE nexo_files_core nde_devices nde_system)
 target_compile_definitions(nexo-files PRIVATE
   NDE_TEXT_DOMAIN="nexo-files" NEXO_FILES_VERSION="${NEXO_FILES_VERSION}" NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")

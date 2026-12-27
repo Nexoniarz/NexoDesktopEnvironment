@@ -27,6 +27,7 @@
 #include "launch.hpp"
 #include "lines.hpp"
 #include "menus.hpp"
+#include "network_dialogs.hpp"
 #include "path_bar.hpp"
 #include "properties.hpp"
 #include "run_app.hpp"
@@ -46,11 +47,18 @@ constexpr int kGap = 12, kKey = 36, kSide = 210, kStatus = 24, kJob = 40;
 constexpr double kLookAgain = 1;
 constexpr double kProgressAgain = 0.15;
 
+constexpr const char *kWholeNetwork = "network:///";
+
 constexpr std::array<std::pair<Sort, const char *>, 4> kSorts{
     {{Sort::Name, "name"}, {Sort::Size, "size"}, {Sort::Type, "type"}, {Sort::Time, "time"}}};
 
 std::string shown_name(const fs::path &path) {
   return nde::printable(path.has_filename() ? path.filename().string() : path.string());
+}
+
+// gvfs calls its folders "smb-share:server=nas,share=music".
+std::string title_of(const fs::path &folder) {
+  return folder.parent_path() == mounts_folder() ? nde::printable(name_of_mount(folder.filename().string())) : shown_name(folder);
 }
 
 // GTK's list: "file:///home/me/Music Songs", the name if it has one.
@@ -128,6 +136,7 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
     if (shared_.options.sort == name) sort_ = sort;
 
   side_ = new nde::SideList(kGap, kGap, kSide, kHeight - 2 * kGap, [this](int index) { go_side(index); });
+  side_->on_menu([this](int index, int x, int y) { side_menu(index, x, y); });
   back_key_ = add_key("go-previous-symbolic", _("Back"), [this] { step(back_, forward_); });
   forward_key_ = add_key("go-next-symbolic", _("Forward"), [this] { step(forward_, back_); });
   up_key_ = add_key("go-up-symbolic", _("To the folder above"), [this] { go_up(); });
@@ -230,26 +239,48 @@ void FilesWindow::fill_places() {
     side_places_.push_back(std::move(place));
   };
   side_->add_heading(_("Places"));
-  add(_("Home"), {"user-home-symbolic", "go-home-symbolic"}, {{shared_.home}, {}});
+  add(_("Home"), {"user-home-symbolic", "go-home-symbolic"}, {{shared_.home}});
   for (const UserFolder &folder : user_folders(nde::config_folders().front() / "user-dirs.dirs", shared_.home))
-    add(folder_name(folder.kind), {folder_icon(folder.kind)}, {{folder.path}, {}});
-  add(_("Trash"), {"user-trash-symbolic"}, {{{}, true}, {}});
+    add(folder_name(folder.kind), {folder_icon(folder.kind)}, {{folder.path}});
+  add(_("Trash"), {"user-trash-symbolic"}, {{{}, true}});
   const auto bookmarks = read_bookmarks(shared_.bookmarks_file);
   if (!bookmarks.empty()) side_->add_heading(_("Bookmarks"));
   for (const auto &[path, name] : bookmarks)
-    add(name.empty() ? shown_name(path) : nde::printable(name), {"folder-symbolic"}, {{path}, {}});
+    add(name.empty() ? shown_name(path) : nde::printable(name), {"folder-symbolic"}, {{path}, {}, {}, SidePlace::Kind::Bookmark});
   side_->add_heading(_("Devices"));
-  add(_("File system"), {"drive-harddisk-symbolic"}, {{"/"}, {}});
+  add(_("File system"), {"drive-harddisk-symbolic"}, {{"/"}});
   for (const nde::Drive &drive : shared_.drives.all())
     // TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
     add(drive.name.empty() ? nde::format(_("Disk, %s"), nde::size_text(drive.size)) : nde::printable(drive.name),
         {drive.removable ? "drive-removable-media-symbolic" : "drive-harddisk-symbolic"},
-        {{drive.place}, drive.place.empty() ? drive.id : std::string()});
+        {{drive.place}, drive.id, {}, SidePlace::Kind::Drive});
+  if (has_network()) {
+    side_->add_heading(_("Network"));
+    add(_("Whole network"), {"network-workgroup-symbolic"}, {{{}, false, kWholeNetwork}});
+    std::vector<fs::path> connected = connected_drives();
+    for (const NetworkDrive &drive : shared_.network_drives) {
+      SidePlace place{{}, {}, drive.address, SidePlace::Kind::Network};
+      const auto it = std::ranges::find_if(connected, [&drive](const fs::path &folder) {
+        return is_mount_of(folder.filename().string(), drive.address);
+      });
+      if (it != connected.end()) {
+        place.place.folder = *it;
+        connected.erase(it);
+      }
+      add(nde::printable(drive.name), {"folder-remote-symbolic", "network-server-symbolic"}, std::move(place));
+    }
+    for (const fs::path &folder : connected)  // by other programs, or without keeping them
+      add(nde::printable(name_of_mount(folder.filename().string())), {"folder-remote-symbolic", "network-server-symbolic"},
+          {{folder}, {}, {}, SidePlace::Kind::Network});
+    add(_("Add a network drive…"), {"list-add-symbolic"}, {{}, {}, {}, SidePlace::Kind::AddNetwork});
+  }
   choose_place();
 }
 
 void FilesWindow::choose_place() {
-  const auto it = std::ranges::find_if(side_places_, [this](const SidePlace &p) { return p.drive.empty() && p.place == place_; });
+  const auto it = std::ranges::find_if(side_places_, [this](const SidePlace &p) { 
+    return p.kind != SidePlace::Kind::AddNetwork && (!p.place.is_folder() || !p.place.folder.empty()) && p.place == place_;
+  });
   side_->choose(it == side_places_.end() ? -1 : static_cast<int>(it - side_places_.begin()));
 }
 
@@ -259,13 +290,158 @@ void FilesWindow::go_side(int index) {
   if (index < 0 || static_cast<std::size_t>(index) >= side_places_.size()) return;
   const SidePlace chosen = side_places_[static_cast<std::size_t>(index)];
   view_->take_focus();
-  if (chosen.drive.empty()) return go(chosen.place);
+  if (chosen.kind == SidePlace::Kind::AddNetwork) {
+    choose_place();
+    return add_network_drive();
+  }
+  if (!chosen.place.is_folder() || !chosen.place.folder.empty()) {
+    // The drive itself says which folder of it to begin with.
+    if (chosen.address.empty()) return go(chosen.place);
+  }
+  if (!chosen.address.empty()) {
+    choose_place();
+    return open_address(chosen.address, name_of_side(chosen.address));
+  }
   shared_.drives.mount(chosen.drive, [this, alive = std::weak_ptr<int>(alive_)](const std::string &place) {
     if (alive.expired()) return;
-    if (!place.empty()) return go({place, false});
+    if (!place.empty()) return go({place});
     choose_place();
     n_alert(_("This disk can't be mounted."));
   });
+}
+
+std::string FilesWindow::name_of_side(const std::string &address) const {
+  const auto it = std::ranges::find(shared_.network_drives, address, &NetworkDrive::address);
+  return it == shared_.network_drives.end() ? name_of_address(address) : it->name;
+}
+
+void FilesWindow::side_menu(int index, int x, int y) {
+  const SidePlace chosen = side_places_[static_cast<std::size_t>(index)];
+  if (chosen.kind == SidePlace::Kind::AddNetwork) return;
+  nde::Menu menu;
+  menu.add(_("Open"), [this, index] { go_side(index); });
+  const bool there = !chosen.place.is_folder() || !chosen.place.folder.empty();
+  if (there) menu.add(_("Open in a new window"), [this, place = chosen.place] { shared_.open_window(place); });
+  const fs::path folder = chosen.place.folder;
+  if (!folder.empty()) menu.add(_("Open a terminal here"), [this, folder] { open_terminal(folder); });
+  menu.divider();
+  if (chosen.kind == SidePlace::Kind::Bookmark)
+    menu.add(_("Remove from this list"), [this, folder] { set_bookmark(folder, false); });
+  if (chosen.kind == SidePlace::Kind::Drive && there && folder != "/")
+    menu.add(_("Unmount this disk"), [this, id = chosen.drive, folder] { unmount(id, folder); });
+  if (chosen.kind == SidePlace::Kind::Network && there)
+    menu.add(_("Disconnect"), [this, folder] { disconnect_drive(folder); });
+  if (!chosen.address.empty())
+    menu.add(_("Remove from this list"), [this, address = chosen.address] {
+      std::erase_if(shared_.network_drives, [&address](const NetworkDrive &d) { return d.address == address; });
+      if (!shared_.save_network_drives()) n_alert(_("The network drives can't be saved."));
+    });
+  menu.show_at(x, y, 0, 0);
+}
+
+// --- the network ---------------------------------------------------------------
+
+void FilesWindow::open_address(const std::string &address, const std::string &name) {
+  if (is_server(address)) return go({{}, false, address});
+  connect(address, name);
+}
+
+void FilesWindow::connect(const std::string &address, const std::string &name, std::function<void()> then) {
+  if (connection_) return n_alert(_("Still connecting to %s."), nde::printable(busy_with_).c_str());
+  busy_with_ = name;
+  connection_ = std::make_unique<Connection>(
+      address, network_questions(name),
+      [this, name, then = std::move(then)](const fs::path &folder, const std::string &error) {
+        // By value: they go with the connection.
+        const std::string drive = name, trouble = error;
+        const fs::path path = folder;
+        const auto next = then;
+        const auto old = std::move(connection_);
+        busy_with_.clear();
+        show_status();
+        if (!trouble.empty())
+          return n_alert(_("There is no connection to %s: %s"), nde::printable(drive).c_str(), nde::printable(trouble).c_str());
+        if (path.empty()) return;  // never mind
+        shared_.changed();
+        if (next) next();
+        else go({path});
+      });
+  show_status();
+}
+
+void FilesWindow::add_network_drive() {
+  const std::optional<NetworkDrive> drive = ask_network_drive();
+  if (!drive) return;
+  const auto keep = [this, drive = *drive] {
+    std::erase_if(shared_.network_drives, [&drive](const NetworkDrive &d) { return d.address == drive.address; });
+    shared_.network_drives.push_back(drive);
+    if (!shared_.save_network_drives()) n_alert(_("The network drives can't be saved."));
+  };
+  keep();  // also when the server is off just now
+  open_address(drive->address, drive->name);
+}
+
+// We must not be in the way of a drive that goes.
+void FilesWindow::leave_drive(const fs::path &root, std::function<void()> then) {
+  if (place_.is_folder() && std::ranges::mismatch(root, place_.folder).in1 == root.end()) visit({shared_.home});
+  then();
+}
+
+void FilesWindow::unmount(const std::string &id, const fs::path &root) {
+  leave_drive(root, [this, id] {
+    shared_.drives.unmount(id, [alive = std::weak_ptr<int>(alive_)](bool worked) {
+      if (alive.expired()) return;
+      if (worked) n_message(_("The disk can be taken out now."));
+      else n_alert(_("The disk can't be unmounted. Is a program still using it?"));
+    });
+  });
+}
+
+void FilesWindow::disconnect_drive(const fs::path &root) {
+  leave_drive(root, [this, root] {
+    leaving_ = disconnect(root, [this](const std::string &error) {
+      const std::string trouble = error;
+      const auto old = std::move(leaving_);
+      shared_.changed();
+      if (!trouble.empty()) n_alert(_("The drive can't be disconnected: %s"), nde::printable(trouble).c_str());
+    });
+  });
+}
+
+void FilesWindow::list_servers() {
+  view_->set_nothing(_("Looking around…"));
+  view_->set_items({});
+  listing_ = list_network(place_.network, [this](const std::vector<NetworkDrive> &found, const std::string &error) {
+    const auto old = std::move(listing_);
+    // A server that wants to be connected before it says what it has.
+    if (error.find("not mounted") != std::string::npos && !connection_ && !tried_) {
+      tried_ = true;
+      return connect(place_.network, name_of_address(place_.network), [this] { load(); });
+    }
+    all_.clear();
+    for (const NetworkDrive &drive : found) {
+      Item item;
+      item.path = item.address = drive.address;
+      item.name = drive.name;
+      item.folder = true;
+      item.type = is_server(drive.address) ? "network-server" : "folder-remote";  // the names of its icon
+      all_.push_back(std::move(item));
+    }
+    trouble_ = error;
+    error_ = 0;
+    free_ = 0;
+    sort_items(all_, sort_, shared_.options.backwards);
+    show_title();
+    show_items();
+  });
+}
+
+void FilesWindow::show_title() {
+  const std::string name = place_.trash                       ? _("Trash")
+                           : place_.network == kWholeNetwork  ? _("Network")
+                           : !place_.network.empty()          ? nde::printable(name_of_address(place_.network))
+                                                              : title_of(place_.folder);
+  copy_label(name.c_str());
 }
 
 void FilesWindow::go(const Place &place) {
@@ -276,14 +452,21 @@ void FilesWindow::go(const Place &place) {
 }
 
 void FilesWindow::go_to(const fs::path &typed) {
+  if (typed.string().find("://") != std::string::npos) {
+    if (typed.string().starts_with("network:")) return go({{}, false, kWholeNetwork});
+    if (const std::string address = clean_address(typed.string()); !address.empty())
+      return open_address(address, name_of_address(address));
+    const auto files = nde::files_from_addresses(typed.string());
+    if (!files.empty()) return go_to(files[0]);
+  }
   std::error_code error;
   fs::path path = (typed.is_absolute() ? typed : place_.folder / typed).lexically_normal();
   if (!path.has_filename() && path.has_relative_path()) path = path.parent_path();
   if (!fs::exists(path, error)) return n_alert(_("There is no %s."), nde::printable(path.string()).c_str());
   view_->take_focus();
-  if (fs::is_directory(path, error)) return go({path, false});
+  if (fs::is_directory(path, error)) return go({path});
   select_next_ = {path};
-  go({path.parent_path(), false});
+  go({path.parent_path()});
 }
 
 void FilesWindow::step(std::vector<Place> &from, std::vector<Place> &to) {
@@ -291,49 +474,59 @@ void FilesWindow::step(std::vector<Place> &from, std::vector<Place> &to) {
   const Place place = from.back();
   from.pop_back();
   to.push_back(place_);
-  if (place_.folder.parent_path() == place.folder) select_next_ = {place_.folder};
+  if (place_.is_folder() && place.is_folder() && place_.folder.parent_path() == place.folder) select_next_ = {place_.folder};
   visit(place);
 }
 
 void FilesWindow::go_up() {
-  if (place_.trash || place_.folder == place_.folder.root_path()) return;
+  if (!place_.is_folder() || place_.folder == place_.folder.root_path()) return;
+  if (place_.folder.parent_path() == mounts_folder()) return;  // the drive is all there is
   select_next_ = {place_.folder};  // where one comes from
-  go({place_.folder.parent_path(), false});
+  go({place_.folder.parent_path()});
 }
 
 void FilesWindow::visit(const Place &place) {
   place_ = place;
+  tried_ = false;
+  trouble_.clear();
   filter_->value("");
   all_.clear();
   view_->set_trash(place.trash);
+  view_->set_far(is_remote(place.folder));
   view_->set_nothing("");
   view_->set_items({});
   view_->to_top();
   if (place.trash) path_->show_name(_("Trash"));
+  else if (place.network == kWholeNetwork) path_->show_name(_("Network"));
+  else if (!place.network.empty()) path_->show_name(place.network);
   else path_->show_folder(place.folder);
   const auto set = [](N_Button *key, bool on) { on ? key->activate() : key->deactivate(); };
   set(back_key_, !back_.empty());
   set(forward_key_, !forward_.empty());
-  set(up_key_, !place.trash && place.folder != place.folder.root_path());
+  set(up_key_, place.is_folder() && place.folder != place.folder.root_path() && place.folder.parent_path() != mounts_folder());
   choose_place();
   load();
 }
 
 void FilesWindow::load() {
   loading_.cancel();
+  listing_ = nullptr;
+  if (!place_.network.empty()) return list_servers();
   std::error_code error;
+  const bool far = is_remote(place_.folder);  // where even a look at the time may take long
   // Before it is read: what changes meanwhile is seen at the next look.
-  time_ = fs::last_write_time(place_.trash ? shared_.data_home / "Trash" / "files" : place_.folder, error);
+  if (!far) time_ = fs::last_write_time(place_.trash ? shared_.data_home / "Trash" / "files" : place_.folder, error);
   loading_ = N_Task::run(
-      [place = place_, data = shared_.data_home, &types = shared_.types, sort = sort_, backwards = shared_.options.backwards] {
-        Listing listing = place.trash ? list_trash(data, types) : list_folder(place.folder, types);
+      [far, place = place_, data = shared_.data_home, &types = shared_.types, sort = sort_, backwards = shared_.options.backwards] {
+        Listing listing = place.trash ? list_trash(data, types) : list_folder(place.folder, types, !far);
         sort_items(listing.items, sort, backwards);
         return listing;
       },
       [this](Listing listing) {
         all_ = std::move(listing.items);
         error_ = listing.error;
-        copy_label((place_.trash ? std::string(_("Trash")) : shown_name(place_.folder)).c_str());  // of what is shown
+        free_ = listing.free;
+        show_title();  // of what is shown
         show_items();
         if (auto next = std::exchange(select_next_, {}); !next.empty()) view_->select(std::move(next));
         if (const auto name = std::exchange(name_next_, {}); !name.empty()) view_->ask_name(name);
@@ -350,6 +543,8 @@ void FilesWindow::show_items() {
     items.push_back(item);
   }
   if (error_) view_->set_nothing(nde::format(_("This folder can't be read: %s"), std::string(std::strerror(error_))));
+  else if (!trouble_.empty()) view_->set_nothing(nde::format(_("The network can't be shown: %s"), nde::printable(trouble_)));
+  else if (!place_.network.empty() && all_.empty()) view_->set_nothing(_("Nothing was found in the network."));
   else if (!all_.empty() && !wanted.empty()) view_->set_nothing(_("Nothing has this in its name."));
   else view_->set_nothing(place_.trash ? _("The trash is empty.") : _("This folder is empty."));
   view_->set_items(std::move(items));
@@ -366,15 +561,15 @@ void FilesWindow::show_status() {
     text = nde::format(ngettext("%d selected", "%d selected", static_cast<unsigned long>(count)), count);
     if (size) text += " (" + nde::size_text(size) + ")";
   }
-  std::error_code error;
-  const fs::space_info space = fs::space(place_.trash ? shared_.home : place_.folder, error);
-  if (!error) text += " · " + nde::format(_("%s free"), nde::size_text(space.available));
+  if (free_ > 0) text += " · " + nde::format(_("%s free"), nde::size_text(free_));
+  if (!busy_with_.empty()) text = nde::format(_("Connecting to %s…"), nde::printable(busy_with_));
   status_->copy_label(text.c_str());
   status_->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
   redraw();
 }
 
 void FilesWindow::look() {
+  if (!place_.network.empty() || is_remote(place_.folder)) return;
   std::error_code error;
   const auto time = fs::last_write_time(place_.trash ? shared_.data_home / "Trash" / "files" : place_.folder, error);
   if (!error && time != time_) return load();
@@ -382,7 +577,7 @@ void FilesWindow::look() {
   if (error == std::errc::no_such_file_or_directory && !place_.trash) {
     fs::path up = place_.folder;
     while (up != up.root_path() && !fs::exists(up, error)) up = up.parent_path();
-    visit({up, false});
+    visit({up});
   }
 }
 
@@ -399,7 +594,8 @@ void FilesWindow::open_selected() {
     if (!items.empty()) show_properties(items, shared_.types);
     return;
   }
-  if (items.size() == 1 && items[0].folder) return go({items[0].path, false});
+  if (!items.empty() && !items[0].address.empty()) return open_address(items[0].address, items[0].name);
+  if (items.size() == 1 && items[0].folder) return go({items[0].path});
   constexpr std::size_t kMany = 10;
   if (items.size() > kMany &&
       n_choice("%s", _("Cancel"), _("Open all"), nullptr,
@@ -407,8 +603,9 @@ void FilesWindow::open_selected() {
     return;
   const nde::Apps &apps = shared_.fresh_apps();
   for (const Item &item : items) {
-    if (item.folder) shared_.open_window({item.path, false});
-    else nde::open_file(apps, item.path, item.type);
+    if (item.folder) shared_.open_window({item.path});
+    // In the network it is only known by its name so far.
+    else nde::open_file(apps, item.path, is_remote(item.path) ? shared_.types.type_of(item.path) : item.type);
   }
 }
 
@@ -458,8 +655,10 @@ void FilesWindow::add_folder_choices(nde::Menu &menu) {
     menu.divider();
     return;
   }
+  if (!place_.is_folder()) return;
   menu.add(_("New folder"), [this] { make_folder(); }, nde::find_icon("folder-new", nde::kMenuIcon));
   menu.show_key(NTK_CTRL | NTK_SHIFT | 'n');
+  menu.add(_("New empty file"), [this] { make_file(); }, nde::find_icon("document-new", nde::kMenuIcon));
   menu.add(_("Paste"), [this] { paste(); });
   menu.show_key(NTK_CTRL | 'v');
   menu.add(_("Select all"), [this] { view_->select_all(); });
@@ -476,8 +675,20 @@ void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &ite
     return;
   }
   menu.add(_("Open"), [this] { open_selected(); });
-  if (items.size() == 1 && items[0].folder)
-    menu.add(_("Open in a new window"), [this, path = items[0].path] { shared_.open_window({path, false}); });
+  if (!items[0].address.empty()) {
+    menu.add(_("Keep in the list at the left"), [this, item = items[0]] {
+      std::erase_if(shared_.network_drives, [&item](const NetworkDrive &d) { return d.address == item.address; });
+      shared_.network_drives.push_back({item.address, item.name});
+      if (!shared_.save_network_drives()) n_alert(_("The network drives can't be saved."));
+    });
+    return;
+  }
+  if (items.size() == 1 && items[0].folder) {
+    const fs::path path = items[0].path;
+    menu.add(_("Open in a new window"), [this, path] { shared_.open_window({path}); });
+    menu.add(_("Open a terminal here"), [this, path] { open_terminal(path); });
+    menu.add_check(_("In the list at the left"), is_bookmark(path), [this, path] { set_bookmark(path, !is_bookmark(path)); });
+  }
   add_open_with(menu, items);
   menu.divider();
   menu.add(_("Cut"), [this] { copy(true); });
@@ -506,9 +717,9 @@ void FilesWindow::show_menu(int x, int y) {
   } else {
     add_folder_choices(menu);
     add_view_choices(menu);
-    if (!place_.trash) {
+    if (place_.is_folder()) {
       menu.divider();
-      menu.add(_("Open a terminal here"), [this] { open_terminal(); });
+      menu.add(_("Open a terminal here"), [this] { open_terminal(place_.folder); }, nde::find_icon("utilities-terminal", nde::kMenuIcon));
     }
   }
   menu.show_at(x, y, 0, 0);
@@ -521,26 +732,19 @@ void FilesWindow::show_main_menu() {
   add_folder_choices(menu);
   add_view_choices(menu);
   menu.divider();
-  if (!place_.trash) {
-    menu.add_check(_("Bookmark"), is_bookmark(), [this] { set_bookmark(!is_bookmark()); });
+  if (place_.is_folder()) {
+    menu.add_check(_("In the list at the left"), is_bookmark(place_.folder),
+                   [this] { set_bookmark(place_.folder, !is_bookmark(place_.folder)); });
     menu.show_key(NTK_CTRL | 'd');
-    menu.add(_("Open a terminal here"), [this] { open_terminal(); });
+    menu.add(_("Open a terminal here"), [this] { open_terminal(place_.folder); });
     for (const nde::Drive &drive : shared_.drives.all()) {
       const fs::path root = drive.place;
       if (root.empty() || root == "/" || std::ranges::mismatch(root, place_.folder).in1 != root.end()) continue;
-      menu.add(_("Unmount this disk"), [this, id = drive.id] {
-        const Place before = place_;
-        visit({shared_.home, false});  // we must not be in its way
-        shared_.drives.unmount(id, [this, before, alive = std::weak_ptr<int>(alive_)](bool worked) {
-          if (alive.expired()) return;
-          if (worked) return n_message(_("The disk can be taken out now."));
-          visit(before);
-          n_alert(_("The disk can't be unmounted. Is a program still using it?"));
-        });
-      });
+      menu.add(_("Unmount this disk"), [this, id = drive.id, root] { unmount(id, root); });
       break;
     }
   }
+  if (has_network()) menu.add(_("Add a network drive…"), [this] { add_network_drive(); });
   menu.show_at(*menu_key_);
 }
 
@@ -569,11 +773,11 @@ void FilesWindow::set_hidden(bool on) {
 
 void FilesWindow::copy(bool cut) {
   const std::vector<Item> items = view_->selected();
-  if (!items.empty() && !place_.trash) shared_.clipboard.put(paths_of(items), cut);
+  if (!items.empty() && place_.is_folder()) shared_.clipboard.put(paths_of(items), cut);
 }
 
 void FilesWindow::paste() {
-  if (place_.trash) return;
+  if (!place_.is_folder()) return;
   shared_.clipboard.take([this, alive = std::weak_ptr<int>(alive_), folder = place_.folder](
                              const FileClipboard::Files &files, bool cut) {
     if (alive.expired() || files.empty()) return;
@@ -607,6 +811,7 @@ void FilesWindow::transfer(Work::Kind kind, std::vector<fs::path> files, const f
 
 void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &folder) {
   if (place_.trash) return jobs_.add({Work::Kind::Trash, files, {}, Clash::Skip, shared_.data_home});
+  if (!place_.is_folder()) return;
   const fs::path to = folder.empty() ? place_.folder : folder;
   if (std::ranges::all_of(files, [&to](const fs::path &f) { return f.parent_path() == to || f == to; })) return;
   nde::Menu menu;
@@ -618,7 +823,7 @@ void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &fo
 }
 
 void FilesWindow::make_folder() {
-  if (place_.trash) return;
+  if (!place_.is_folder()) return;
   std::string name = _("New folder");
   if (const int error = nde::make_folder(place_.folder, name))
     return n_alert(_("That didn't work with %s: %s"), name.c_str(), std::strerror(error));
@@ -626,9 +831,18 @@ void FilesWindow::make_folder() {
   load();
 }
 
+void FilesWindow::make_file() {
+  if (!place_.is_folder()) return;
+  std::string name = _("New file");
+  if (const int error = nde::make_file(place_.folder, name))
+    return n_alert(_("That didn't work with %s: %s"), name.c_str(), std::strerror(error));
+  name_next_ = place_.folder / name;
+  load();
+}
+
 void FilesWindow::rename_selected() {
   const std::vector<Item> items = view_->selected();
-  if (items.size() == 1 && !place_.trash) view_->ask_name(items[0].path);
+  if (items.size() == 1 && place_.is_folder()) view_->ask_name(items[0].path);
 }
 
 void FilesWindow::rename(const Item &item, const std::string &name) {
@@ -642,7 +856,7 @@ void FilesWindow::rename(const Item &item, const std::string &name) {
 }
 
 void FilesWindow::work_on(Work::Kind kind, const std::vector<Item> &items) {
-  if (items.empty()) return;
+  if (items.empty() || !place_.network.empty()) return;
   jobs_.add({kind, paths_of(items), {}, Clash::Skip, shared_.data_home});
   Ntk::remove_timeout(on_progress, this);
   Ntk::add_timeout(kProgressAgain, on_progress, this);
@@ -655,7 +869,7 @@ void FilesWindow::trash_selected() {
 
 void FilesWindow::delete_selected() {
   const std::vector<Item> items = view_->selected();
-  if (items.empty()) return;
+  if (items.empty() || !place_.network.empty()) return;
   const auto count = static_cast<int>(items.size());
   const std::string question =
       count == 1 ? nde::format(_("Delete %s forever?"), nde::printable(items[0].name))
@@ -725,28 +939,27 @@ void FilesWindow::on_progress(void *data) {
   Ntk::add_timeout(kProgressAgain, on_progress, data);
 }
 
-void FilesWindow::open_terminal() {
+void FilesWindow::open_terminal(const fs::path &folder) {
   const nde::App *terminal = nde::terminal_app(shared_.fresh_apps());
   if (!terminal) return n_alert(_("There is no terminal."));
-  if (const int error = nde::launch(terminal->command, place_.folder.string()))
+  if (const int error = nde::launch(terminal->command, folder.string()))
     n_alert(_("That didn't work with %s: %s"), nde::printable(terminal->name).c_str(), std::strerror(error));
 }
 
-bool FilesWindow::is_bookmark() const {
-  return std::ranges::any_of(read_bookmarks(shared_.bookmarks_file), [this](const auto &b) { return b.first == place_.folder; });
+bool FilesWindow::is_bookmark(const fs::path &folder) const {
+  return std::ranges::any_of(read_bookmarks(shared_.bookmarks_file), [&folder](const auto &b) { return b.first == folder; });
 }
 
-void FilesWindow::set_bookmark(bool on) {
-  if (place_.trash) return;
+void FilesWindow::set_bookmark(const fs::path &folder, bool on) {
   std::string text;
   std::ifstream in(shared_.bookmarks_file);
   for (std::string line; std::getline(in, line);) {  // those of other kinds stay
     const auto files = nde::files_from_addresses(line.substr(0, line.find(' ')));
-    if (files.empty() || files[0] != place_.folder) text += line + "\n";
+    if (files.empty() || files[0] != folder) text += line + "\n";
   }
-  if (on) text += nde::file_address(place_.folder) + "\n";
+  if (on) text += nde::file_address(folder) + "\n";
   if (!nde::write_file(shared_.bookmarks_file, text)) n_alert(_("The bookmark can't be saved."));
-  fill_places();
+  shared_.changed();
 }
 
 void FilesWindow::close() {
@@ -766,7 +979,7 @@ bool FilesWindow::shortcut() {
       case NTK_Left: step(back_, forward_); return true;
       case NTK_Right: step(forward_, back_); return true;
       case NTK_Up: go_up(); return true;
-      case NTK_Home: go({shared_.home, false}); return true;
+      case NTK_Home: go({shared_.home}); return true;
       case NTK_Enter: case NTK_KP_Enter: show_properties(view_->selected(), shared_.types); return true;
       default: return false;
     }
@@ -784,7 +997,7 @@ bool FilesWindow::shortcut() {
       case 'h': set_hidden(!shared_.options.hidden); return true;
       case 'l': path_->edit(); return true;
       case 'f': filter_->take_focus(); return true;
-      case 'd': if (!place_.trash) set_bookmark(!is_bookmark()); return true;
+      case 'd': if (place_.is_folder()) set_bookmark(place_.folder, !is_bookmark(place_.folder)); return true;
       case 'n': shift ? make_folder() : shared_.open_window(place_); return true;
       case 'w': close(); return true;
       case '1': set_list(false); return true;

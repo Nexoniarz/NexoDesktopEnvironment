@@ -48,20 +48,23 @@ int main(int argc, char **argv) {
 
   constexpr int kUsageError = 2;
   std::vector<fs::path> paths;
+  std::vector<std::string> addresses;  // of drives in the network
   bool trash = false, only_paths = false;
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg = argv[i];
     if (only_paths || !arg.starts_with('-')) {
       if (arg == "trash:" || arg == "trash:/" || arg == "trash:///") trash = true;
+      else if (arg.find("://") != std::string_view::npos && !arg.starts_with("file:")) addresses.emplace_back(arg);
       else paths.push_back(path_of(argv[i]));
     } else if (arg == "--version") {
       std::printf("nexo-files %s\n", NEXO_FILES_VERSION);
       return 0;
     } else if (arg == "--help") {
-      std::fputs(_("Usage: nexo-files [OPTION] [FOLDER | FILE]...\n"
+      std::fputs(_("Usage: nexo-files [OPTION] [FOLDER | FILE | ADDRESS]...\n"
                    "The file manager of the Nexo Desktop Environment.\n\n"
                    "Opens a window for each folder; a file is shown in its folder, and\n"
-                   "\"trash:\" is the trash.\n\n"
+                   "\"trash:\" is the trash. An address is one of a drive in the network,\n"
+                   "such as \"smb://nas/music\".\n\n"
                    "  --version  show the version and exit\n"
                    "  --help     show this help and exit\n"),
                  stdout);
@@ -88,11 +91,12 @@ int main(int argc, char **argv) {
   nexo::Shared shared;
   for (const fs::path &path : paths) {
     std::error_code error;
-    if (fs::is_directory(path, error)) shared.open_window({path, false});
-    else if (fs::exists(path, error)) shared.open_window({path.parent_path(), false}, path);
+    if (fs::is_directory(path, error)) shared.open_window({path});
+    else if (fs::exists(path, error)) shared.open_window({path.parent_path()}, path);
     else std::fprintf(stderr, _("nexo-files: there is no \"%s\"\n"), path.c_str());
   }
   if (trash) shared.open_window({{}, true});
-  if (!Ntk::first_window()) shared.open_window({shared.home, false});
+  for (const std::string &address : addresses) shared.open_window({shared.home}, {}, address);
+  if (!Ntk::first_window()) shared.open_window({shared.home});
   return Ntk::run();
 }

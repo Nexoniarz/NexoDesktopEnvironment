@@ -29,6 +29,7 @@ if(XGETTEXT AND MSGMERGE)
     COMMAND ${XGETTEXT} --c++ --keyword=_ --keyword=ngettext:1,2 --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexo-files --copyright-holder=Nexoniarz -o po/nexo-files.pot
       src/main.cpp src/window.cpp src/file_view.cpp src/path_bar.cpp src/properties.cpp
+      src/network_dialogs.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()

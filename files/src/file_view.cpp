@@ -71,6 +71,7 @@ std::string things_text(std::uint64_t count) {
 }
 
 std::string kind_text(const Item &item, const nde::MimeTypes &types) {
+  if (!item.address.empty()) return _("Network");
   if (item.folder) return _("Folder");
   static std::map<std::string, std::string> known;  // it is asked for with each drawing
   const auto [it, is_new] = known.try_emplace(item.type);
@@ -299,7 +300,8 @@ void FileView::draw_head() {
 }
 
 void FileView::draw_picture(int i, int px, int py, int pw, int ph, int size) {
-  N_Image *icon = size >= kIcon ? thumbnails_.of(item(i)) : nullptr;
+  // Not of files in the network, which it would have to fetch whole.
+  N_Image *icon = size >= kIcon && !far_ ? thumbnails_.of(item(i)) : nullptr;
   for (const std::string &name : types_.icons_of(item(i).type))
     if (!icon) icon = nde::find_icon(name, size);
   if (!icon) icon = nde::generic_icon(size);
@@ -415,6 +417,7 @@ bool FileView::drag() {
   if (held_ == Held::Item) {
     if (Ntk::event_is_click() || selected_.empty()) return true;
     held_ = Held::Nothing;
+    if (!item(cursor_).address.empty()) return true;  // a server is no file
     std::string addresses;
     for (const Item &i : selected()) addresses += nde::file_address(i.path) + "\r\n";
     Ntk::copy(addresses.data(), static_cast<int>(addresses.size()), 0);

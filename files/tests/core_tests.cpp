@@ -13,6 +13,7 @@
 #include <iterator>
 #include <string>
 
+#include "addresses.hpp"
 #include "file_work.hpp"
 #include "listing.hpp"
 #include "work.hpp"
@@ -226,6 +227,31 @@ void test_user_folders() {
   CHECK(found.size() == 1 && found[0].kind == "MUSIC" && found[0].path == p.root / "Muzyka");
 }
 
+void test_network_addresses() {
+  using namespace nexo;
+  CHECK(clean_address("SMB://Nas/Music") == "smb://nas/Music");
+  CHECK(clean_address("sftp://jan:secret@host:2222/a") == "sftp://jan@host:2222/a");  // never a password
+  CHECK(clean_address("ftp://host") == "ftp://host/");
+  for (const char *wrong : {"", "nas", "file:///x", "http://x/", "smb://", "smb:///x", "smb://a b/", "sftp://-oProxy/", "smb://x/\n"})
+    CHECK(clean_address(wrong).empty());
+  CHECK(make_address("smb", "nas", "/My Music", "") == "smb://nas/My%20Music");
+  CHECK(make_address("sftp", "host", "", "a@b") == "sftp://a%40b@host/");
+  CHECK(make_address("smb", "nas/x", "", "").empty() && make_address("smb", "", "x", "").empty());
+  CHECK(is_server("smb://nas/") && is_server("network:///") && !is_server("smb://nas/x") && !is_server("ftp://h/"));
+  CHECK(name_of_address("smb://nas/My%20Music/") == "My Music (nas)" && name_of_address("ftp://h/") == "h");
+  CHECK(is_mount_of("smb-share:server=nas,share=my%20music", "smb://nas/My%20Music/sub"));
+  CHECK(!is_mount_of("smb-share:server=nas,share=other", "smb://nas/music"));
+  CHECK(is_mount_of("sftp:host=h,user=jan", "sftp://jan@h:22/") && !is_mount_of("sftp:host=h", "sftp://jan@h/"));
+  CHECK(is_mount_of("dav:host=h,ssl=true", "davs://h/x") && !is_mount_of("ftp:host=h", "sftp://h/"));
+  CHECK(name_of_mount("smb-share:server=nas,share=music") == "music (nas)" && name_of_mount("strange") == "strange");
+  const auto found = read_listing("network:///a\t0\t(shortcut)\tstandard::display-name=My NAS standard::target-uri=smb://nas/\n"
+                                  "junk\n\nsmb://nas/x\t0\t(mountable)\tstandard::display-name=X\n");
+  CHECK(found == std::vector<NetworkDrive>{{"smb://nas/", "My NAS"}, {"smb://nas/x", "X"}});
+  Place p;
+  write(p.root / "drives", network_drives_text({{"smb://nas/x", "a\nftp://evil/ b"}, {"ftp://h/", "My server"}}) + "nonsense\n");
+  CHECK(read_network_drives(p.root / "drives") == std::vector<NetworkDrive>{{"smb://nas/x", "a ftp://evil/ b"}, {"ftp://h/", "My server"}});
+}
+
 }  // namespace
 
 int main() {
@@ -240,6 +266,7 @@ int main() {
   test_listing();
   test_addresses();
   test_user_folders();
+  test_network_addresses();
   std::puts(failures ? "some tests failed" : "all tests of the core passed");
   return failures ? 1 : 0;
 }
