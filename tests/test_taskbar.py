@@ -385,8 +385,8 @@ def test_calm_icons_hide_behind_the_arrow(bar):
     wait_for(lambda: item.called("GetAll"), "the bar asking")
     time.sleep(0.2)
     assert not place_of(bar, "00c8ff")
-    # The first thing to the left of the clock.
-    arrow = next(x for x in range(SCREEN[0] - 106, SCREEN[0] - 300, -2)
+    # To the left of the clock and the quick settings.
+    arrow = next(x for x in range(SCREEN[0] - 106 - 40, SCREEN[0] - 300, -2)
                  if len(bar.pixels(x - 4, MIDDLE - 4, 4, 8)) > 1)
     bar.click(arrow - 2, MIDDLE)
     wait_for(lambda: place_of(bar, "00c8ff"), "the hidden icon")

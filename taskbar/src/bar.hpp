@@ -17,6 +17,7 @@
 #include "power.hpp"
 #include "settings.hpp"
 #include "start_screen.hpp"
+#include "quick_panel.hpp"
 #include "tasks.hpp"
 
 class N_Popover;
@@ -24,6 +25,7 @@ class N_Popover;
 namespace nde {
 
 class TaskButton;
+class StatusButton;
 class Tray;
 class Menu;
 
@@ -53,6 +55,9 @@ class Bar : public N_Shell_Window {
   void open_start();
   void open_start_menu();
   void open_calendar();
+  void open_quick();
+  void open_settings_program(const std::string &page);
+  void sources_changed();
   void open_settings();
   void press(TaskButton &button);
   void open_windows(TaskButton &button);
@@ -72,13 +77,16 @@ class Bar : public N_Shell_Window {
   Power power_;
   std::unique_ptr<StartScreen> start_screen_;
   std::unique_ptr<N_Popover> calendar_;
+  std::unique_ptr<QuickPanel> quick_;
   N_Button *start_ = nullptr, *clock_ = nullptr, *desktop_ = nullptr;
+  StatusButton *status_ = nullptr;
   Tray *tray_ = nullptr;
   std::vector<TaskButton *> buttons_;
   std::string time_;
   int programs_end_ = 0;      // where the buttons have to stop
   bool menu_open_ = false;    // the buttons stay as they are while it is
   bool update_later_ = false;
+  std::unique_ptr<Sources> sources_;  // last: they call the others
 };
 
 }  // namespace nde

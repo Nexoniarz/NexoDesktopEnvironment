@@ -22,8 +22,10 @@ bool contains(const std::vector<std::uint32_t> &list, std::uint32_t value) {
 }  // namespace
 
 Tasks::Tasks(std::function<void()> changed, std::function<void()> lost,
-             std::function<void()> start)
-    : changed_(std::move(changed)), lost_(std::move(lost)), start_(std::move(start)) {
+             std::function<void()> start,
+             std::function<void()> quick)
+    : changed_(std::move(changed)), lost_(std::move(lost)), start_(std::move(start)),
+      quick_(std::move(quick)) {
   if (!x_.ok()) return;
   a_ = {.client_list = x_.atom("_NET_CLIENT_LIST"),
         .active = x_.atom("_NET_ACTIVE_WINDOW"),
@@ -66,6 +68,7 @@ Tasks::Tasks(std::function<void()> changed, std::function<void()> lost,
 Tasks::~Tasks() {
   Ntk::remove_timeout(on_changed, this);
   Ntk::remove_timeout(on_start, this);
+  Ntk::remove_timeout(on_quick, this);
   Ntk::remove_fd(xcb_get_file_descriptor(x_.conn()));
 }
 
@@ -86,8 +89,14 @@ void Tasks::drain() {
     if (type == XCB_PROPERTY_NOTIFY)
       handle(*reinterpret_cast<const xcb_property_notify_event_t *>(event.get()));
     else if (type == XCB_CLIENT_MESSAGE &&
-             reinterpret_cast<const xcb_client_message_event_t *>(event.get())->type == a_.start)
-      Ntk::add_timeout(0, on_start, this);  // not while events are read
+             reinterpret_cast<const xcb_client_message_event_t *>(event.get())->type == a_.start) {
+      constexpr std::uint32_t kQuickSettings = 1;  // as NexoWM's actions.cpp has it
+      const std::uint32_t *data =
+          reinterpret_cast<const xcb_client_message_event_t *>(event.get())->data.data32;
+      const bool quick = data[0] == kQuickSettings;
+      asked_at_ = data[1];
+      Ntk::add_timeout(0, quick ? on_quick : on_start, this);  // not while events are read
+    }
   }
 }
 
@@ -153,6 +162,8 @@ void Tasks::on_changed(void *data) {
 }
 
 void Tasks::on_start(void *self) { static_cast<Tasks *>(self)->start_(); }
+
+void Tasks::on_quick(void *self) { static_cast<Tasks *>(self)->quick_(); }
 
 IconPixels Tasks::icon(xcb_window_t w, int size) {
   // Several pictures: width, height, then the pixels as 0xAARRGGBB.

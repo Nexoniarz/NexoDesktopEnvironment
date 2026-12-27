@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// Small helpers for texts on the screen.
+#pragma once
+
+#include <string>
+
+namespace nde {
+
+// The text, or as much of it as fits, in the font in use.
+std::string shortened(const std::string &text, int width);
+
+// Names from outside may have any bytes; only what can be shown.
+std::string printable(const std::string &text);
+
+// A translated text with one number in it.
+std::string format(const char *text, int number);
+
+}  // namespace nde

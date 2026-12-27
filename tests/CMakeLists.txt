@@ -5,7 +5,7 @@
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(NEXOWM "${CMAKE_SOURCE_DIR}/../NexoWindowManager-X11/build/default/nexowm"
   CACHE FILEPATH "The window manager to test with")
-foreach(name IN ITEMS popups taskbar settings)
+foreach(name IN ITEMS popups taskbar settings quick)
   add_test(NAME ${name}
     COMMAND ${Python3_EXECUTABLE} -m pytest -q -n 4 -p no:cacheprovider
       ${CMAKE_CURRENT_SOURCE_DIR}/test_${name}.py)

@@ -21,6 +21,7 @@
 #include "icons.hpp"
 #include "menus.hpp"
 #include "style_picker.hpp"
+#include "text.hpp"
 
 namespace nde {
 
@@ -65,19 +66,6 @@ std::string plain(const std::string &text) {
     }
   }
   return out;
-}
-
-// The text, or as much of it as fits, in the font in use.
-std::string shortened(const std::string &text, int width) {
-  constexpr const char *kMore = "…";
-  if (n_width(text.c_str()) <= width) return text;
-  std::string part = text;
-  while (!part.empty() && n_width((part + kMore).c_str()) > width) {
-    while (!part.empty() && (static_cast<unsigned char>(part.back()) & 0xC0) == 0x80)
-      part.pop_back();  // the rest of a letter in UTF-8
-    if (!part.empty()) part.pop_back();
-  }
-  return part + kMore;
 }
 
 // Quiet things don't paint what is behind them; with a pattern there, they have to.

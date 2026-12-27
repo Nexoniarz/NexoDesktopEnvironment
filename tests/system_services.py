@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""Pretended NetworkManager and BlueZ, on the test's own bus."""
+
+import threading
+
+from conftest import TIMEOUT
+from jeepney import (DBusAddress, HeaderFields, MessageType, message_bus, new_method_return,
+                     new_signal)
+from jeepney.io.blocking import open_dbus_connection
+
+PROPERTIES = "org.freedesktop.DBus.Properties"
+
+
+class Service:
+    """Objects behind an ObjectManager; writes down what it is asked for."""
+
+    def __init__(self, address, name, objects):
+        self.objects = objects  # path: {interface: {property: (type, value)}}
+        self.calls = []
+        self.bus = open_dbus_connection(address)
+        self.bus.send_and_get_reply(message_bus.RequestName(name), timeout=TIMEOUT)
+        self.running = True
+        self.thread = threading.Thread(target=self.serve, daemon=True)
+        self.thread.start()
+
+    def serve(self):
+        while self.running:
+            try:
+                message = self.bus.receive(timeout=0.05)
+            except TimeoutError:
+                continue
+            except (OSError, ConnectionError):
+                return
+            if message.header.message_type != MessageType.method_call:
+                continue
+            fields = message.header.fields
+            name, path = fields[HeaderFields.member], fields[HeaderFields.path]
+            if name == "GetManagedObjects":
+                self.bus.send(new_method_return(message, "a{oa{sa{sv}}}", (self.objects,)))
+                continue
+            self.calls.append((name, path, message.body))
+            if name == "Set":
+                interface, prop, value = message.body
+                self.bus.send(new_method_return(message))
+                self.change(path, interface, **{prop: value})
+            else:
+                self.bus.send(self.answer(message, name, path))
+
+    def answer(self, message, name, path):
+        return new_method_return(message)
+
+    def change(self, path, interface, **properties):
+        self.objects[path][interface].update(properties)
+        self.bus.send(new_signal(DBusAddress(path, interface=PROPERTIES), "PropertiesChanged",
+                                 "sa{sv}as", (interface, properties, [])))
+
+    def called(self, name):
+        return [(path, body) for call, path, body in self.calls if call == name]
+
+    def close(self):
+        self.running = False
+        self.thread.join(TIMEOUT)
+        self.bus.close()
+
+
+NM = "org.freedesktop.NetworkManager"
+NM_PATH = "/org/freedesktop/NetworkManager"
+WIFI = NM_PATH + "/Devices/3"
+PSK, SAE, EAP = 0x100, 0x400, 0x200
+
+
+class NetworkManager(Service):
+    def __init__(self, address, points=(("Home", 80, PSK), ("Cafe", 60, 0), ("Office", 40, EAP)),
+                 saved=("Home",)):
+        self.saved = {f"{NM_PATH}/Settings/{i}": name for i, name in enumerate(saved)}
+        objects = {
+            NM_PATH: {NM: {"WirelessEnabled": ("b", True), "PrimaryConnection": ("o", "/"),
+                           "ActivatingConnection": ("o", "/")}},
+            WIFI: {f"{NM}.Device": {"State": ("u", 30), "DeviceType": ("u", 2)},
+                   f"{NM}.Device.Wireless": {
+                       "AccessPoints": ("ao", [self.point(i) for i in range(len(points))]),
+                       "ActiveAccessPoint": ("o", "/")}},
+            f"{NM_PATH}/ActiveConnection/1": {f"{NM}.Connection.Active": {
+                "State": ("u", 2), "Type": ("s", "802-11-wireless")}}}
+        for i, (name, strength, keys) in enumerate(points):
+            ssid = name if isinstance(name, bytes) else name.encode()
+            objects[self.point(i)] = {f"{NM}.AccessPoint": {
+                "Ssid": ("ay", ssid), "Strength": ("y", strength), "Flags": ("u", 1 if keys else 0),
+                "WpaFlags": ("u", 0), "RsnFlags": ("u", keys)}}
+        for path in self.saved:
+            objects[path] = {f"{NM}.Settings.Connection": {"Unsaved": ("b", False)}}
+        super().__init__(address, NM, objects)
+
+    @staticmethod
+    def point(number):
+        return f"{NM_PATH}/AccessPoint/{number}"
+
+    def answer(self, message, name, path):
+        if name == "GetSettings":
+            ssid = self.saved[path].encode()
+            return new_method_return(message, "a{sa{sv}}", ({
+                "connection": {"id": ("s", "x")},
+                "802-11-wireless": {"ssid": ("ay", ssid)}},))
+        if name == "AddAndActivateConnection":
+            return new_method_return(message, "oo", (NM_PATH + "/Settings/9",
+                                                     NM_PATH + "/ActiveConnection/9"))
+        if name == "ActivateConnection":
+            return new_method_return(message, "o", (NM_PATH + "/ActiveConnection/1",))
+        return new_method_return(message)
+
+    def connected(self, number):
+        self.change(WIFI, f"{NM}.Device.Wireless", ActiveAccessPoint=("o", self.point(number)))
+        self.change(WIFI, f"{NM}.Device", State=("u", 100))
+        self.change(NM_PATH, NM, PrimaryConnection=("o", NM_PATH + "/ActiveConnection/1"))
+
+    def failed(self):
+        self.change(WIFI, f"{NM}.Device", State=("u", 120))
+        self.change(WIFI, f"{NM}.Device", State=("u", 30))
+
+
+ADAPTER = "/org/bluez/hci0"
+
+
+class BlueZ(Service):
+    def __init__(self, address):
+        def device(name, paired, connected=False):
+            return {"org.bluez.Device1": {"Alias": ("s", name), "Paired": ("b", paired),
+                                          "Connected": ("b", connected),
+                                          "Icon": ("s", "audio-headset")}}
+        super().__init__(address, "org.bluez", {
+            ADAPTER: {"org.bluez.Adapter1": {"Powered": ("b", False)}},
+            ADAPTER + "/dev_1": {**device("Headset", True),
+                                 "org.bluez.Battery1": {"Percentage": ("y", 70)}},
+            ADAPTER + "/dev_2": device("Somebody else's", False)})

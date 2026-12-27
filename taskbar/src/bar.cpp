@@ -26,6 +26,7 @@
 #include "launch.hpp"
 #include "lines.hpp"
 #include "menus.hpp"
+#include "text.hpp"
 #include "tray.hpp"
 
 namespace nde {
@@ -80,7 +81,77 @@ class StartButton : public N_Button {
   }
 };
 
+// NTK takes the keyboard with the time of its last event. The key went to
+// NexoWM, and with an older time the server refuses.
+void take_time(xcb_timestamp_t time) {
+  const auto ahead = static_cast<std::int32_t>(time - static_cast<xcb_timestamp_t>(n_event_time));
+  if (time != XCB_CURRENT_TIME && ahead > 0) n_event_time = time;
+}
+
+constexpr const char *kSettingsProgram = "org.nexodesktop.Settings.desktop";
+
 }  // namespace
+
+// The network and the sound as they are, and the way to the quick settings.
+class StatusButton : public N_Button {
+ public:
+  explicit StatusButton(std::function<Sources *()> sources)
+      : N_Button(0, 0, 10, kHeight), sources_(std::move(sources)) {
+    refresh();
+  }
+
+  void refresh() {
+    icons_.clear();
+    std::string tip = _("Quick settings");
+    if (const Sources *s = sources_()) {
+      const auto add = [this](const std::string &name) {
+        if (N_Image *icon = find_icon(name, kStatusIcon)) icons_.push_back(icon);
+      };
+      if (s->network.available()) {
+        add(network_icon(s->network));
+        tip += "\n" + network_text(s->network);
+      }
+      if (const Sound::State sound = s->sound.state(); sound.available) {
+        add(sound_icon(sound));
+        tip += "\n" + (sound.muted ? std::string(_("Sound (muted)"))
+                                   : format(_("Sound: %d%%"), sound.percent));
+      }
+    }
+    if (icons_.empty())
+      if (N_Image *icon = find_icon("emblem-system-symbolic", kStatusIcon)) icons_.push_back(icon);
+    copy_tooltip(tip.c_str());
+  }
+
+  int wanted_width() const {
+    const auto count = std::max(static_cast<int>(icons_.size()), 1);
+    return count * (kStatusIcon + kSpace) + kSpace;
+  }
+
+  int handle(int event) override {
+    if (event == NTK_MOUSEWHEEL)
+      if (Sources *s = sources_()) {
+        constexpr int kStep = 5;
+        s->sound.set_percent(s->sound.state().percent - Ntk::event_dy() * kStep);
+        return 1;
+      }
+    return N_Button::handle(event);
+  }
+
+ protected:
+  void draw() override {
+    N_Button::draw();
+    int at = x() + kSpace;
+    for (N_Image *icon : icons_) {
+      icon->draw(at, y() + (h() - icon->h()) / 2 + (value() ? 1 : 0));
+      at += kStatusIcon + kSpace;
+    }
+  }
+
+ private:
+  static constexpr int kStatusIcon = 18, kSpace = 8;
+  std::function<Sources *()> sources_;
+  std::vector<N_Image *> icons_;  // kept by find_icon()
+};
 
 // One program: pinned, running, or both.
 class TaskButton : public N_Button {
@@ -184,7 +255,15 @@ class TaskButton : public N_Button {
 Bar::Bar(std::function<void()> quit)
     : N_Shell_Window(800, kHeight),
       settings_(config_file("taskbar.conf")),
-      tasks_([this] { update(); }, std::move(quit), [this] { open_start(); }) {
+      tasks_([this] { update(); }, std::move(quit),
+             [this] {
+               take_time(tasks_.asked_at());
+               open_start();
+             },
+             [this] {
+               take_time(tasks_.asked_at());
+               open_quick();
+             }) {
   copy_label(_("Taskbar"));
   layer(TOP);
   edges(EDGE_BOTTOM | EDGE_LEFT | EDGE_RIGHT);
@@ -208,6 +287,9 @@ Bar::Bar(std::function<void()> quit)
     arrange();
     redraw();
   });
+  status_ = new StatusButton([this] { return sources_.get(); });
+  prepare(status_);
+  status_->on([this] { open_quick(); });
   clock_ = new N_Button(0, 0, 10, kHeight);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
@@ -230,6 +312,7 @@ Bar::Bar(std::function<void()> quit)
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           }});
+  sources_ = std::make_unique<Sources>([this] { sources_changed(); });
   if (settings_.small) set_small(true);
   on_tick(this);
   update();
@@ -341,6 +424,8 @@ void Bar::arrange() {
   width += 2 * kClockPad;
   right -= width + kBetween;
   clock_->resize(right, kPad, width, height);
+  right -= status_->wanted_width() + kBetween;
+  status_->resize(right, kPad, status_->wanted_width(), height);
   right -= tray_->wanted_width() + kBetween;
   tray_->arrange(right, kPad, height);
   programs_end_ = right;
@@ -491,6 +576,39 @@ void Bar::open_start_menu() {
   show_menu(menu, *start_);
 }
 
+void Bar::open_quick() {
+  if (menu_open_) return;
+  if (!quick_) {
+    N_Group::current(nullptr);
+    std::function<void(const std::string &)> settings;
+    load_apps();
+    if (apps_.get(kSettingsProgram))
+      settings = [this](const std::string &page) { open_settings_program(page); };
+    quick_ = std::make_unique<QuickPanel>(
+        *sources_, QuickPanel::Host{.open_settings = std::move(settings),
+                                    .add_power = [this](Menu &menu) { power_.add_to(menu); }});
+  }
+  if (!quick_->shown() && Ntk::grab()) return;  // a menu is open
+  quick_->toggle(*status_);
+}
+
+// The settings program is told which page: --page=network, bluetooth...
+void Bar::open_settings_program(const std::string &page) {
+  const App *app = apps_.get(kSettingsProgram);
+  if (!app) return;
+  std::vector<std::string> command = app->command;
+  if (!page.empty()) command.push_back("--page=" + page);
+  start(*app, command);
+}
+
+void Bar::sources_changed() {
+  if (!sources_) return;  // the first ones are still being made
+  status_->refresh();
+  arrange();
+  redraw();
+  if (quick_) quick_->refresh();
+}
+
 void Bar::open_calendar() {
   if (!calendar_) {
     constexpr int kSide = 300, kEdge = 12;
@@ -577,6 +695,7 @@ void Bar::tick() {
       (settings_.small ? "" : "\n" + format_time("%x", local));
   if (text == time_) return;
   time_ = text;
+  if (quick_) quick_->refresh();
   clock_->copy_label(text.c_str());
   // TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
   clock_->copy_tooltip(format_time(_("%A, %B %e, %Y"), local).c_str());

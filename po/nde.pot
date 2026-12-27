@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 15:54+0100\n"
+"POT-Creation-Date: 2026-12-27 16:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: notifications/src/main.cpp:41
+#: notifications/src/main.cpp:42
 msgid ""
 "Usage: nexo-notify [OPTION]...\n"
 "Shows the notifications of the Nexo Desktop Environment.\n"
@@ -27,7 +27,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: notifications/src/main.cpp:49
+#: notifications/src/main.cpp:50
 #, c-format
 msgid "nexo-notify: unknown option \"%s\"\n"
 msgstr ""
@@ -38,6 +38,21 @@ msgstr ""
 
 #: notifications/src/popup.cpp:129
 msgid "Open"
+msgstr ""
+
+#: settings/src/main.cpp:36
+msgid ""
+"Usage: nexo-settingsd [OPTION]\n"
+"Keeps the settings of the Nexo Desktop Environment and puts them into "
+"effect.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: settings/src/main.cpp:43
+#, c-format
+msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
 #: taskbar/src/main.cpp:44
@@ -54,63 +69,76 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr ""
 
-#: taskbar/src/bar.cpp:192
+#: taskbar/src/bar.cpp:98 taskbar/src/quick_panel.cpp:190
+msgid "Quick settings"
+msgstr ""
+
+#: taskbar/src/bar.cpp:109 taskbar/src/quick_panel.cpp:391
+msgid "Sound (muted)"
+msgstr ""
+
+#: taskbar/src/bar.cpp:110
+#, c-format
+msgid "Sound: %d%%"
+msgstr ""
+
+#: taskbar/src/bar.cpp:253
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:206 taskbar/src/start_screen.cpp:178
-#: taskbar/src/start_screen.cpp:342
+#: taskbar/src/bar.cpp:267 taskbar/src/start_screen.cpp:181
+#: taskbar/src/start_screen.cpp:345
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:221 taskbar/src/bar.cpp:492 taskbar/src/bar.cpp:526
+#: taskbar/src/bar.cpp:285 taskbar/src/bar.cpp:559 taskbar/src/bar.cpp:626
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:445
+#: taskbar/src/bar.cpp:512
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:445
+#: taskbar/src/bar.cpp:512
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:460
+#: taskbar/src/bar.cpp:527
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:460
+#: taskbar/src/bar.cpp:527
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:521
+#: taskbar/src/bar.cpp:621
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:523
+#: taskbar/src/bar.cpp:623
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:524
+#: taskbar/src/bar.cpp:624
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:533
+#: taskbar/src/bar.cpp:633
 msgid "Small buttons"
 msgstr ""
 
-#: taskbar/src/bar.cpp:557
+#: taskbar/src/bar.cpp:657
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:564
+#: taskbar/src/bar.cpp:664
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:586
+#: taskbar/src/bar.cpp:687
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -162,71 +190,71 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:193
+#: taskbar/src/start_screen.cpp:196
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:205
+#: taskbar/src/start_screen.cpp:208 taskbar/src/quick_panel.cpp:410
 msgid "Power"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:209
+#: taskbar/src/start_screen.cpp:212
 msgid "Pattern and colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:307
+#: taskbar/src/start_screen.cpp:310
 msgid "All programs  ↓"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:307
+#: taskbar/src/start_screen.cpp:310
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:346
+#: taskbar/src/start_screen.cpp:349
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:350
+#: taskbar/src/start_screen.cpp:353
 msgid "Search"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:364
+#: taskbar/src/start_screen.cpp:367
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:517
+#: taskbar/src/start_screen.cpp:520
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:517
+#: taskbar/src/start_screen.cpp:520
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:522
+#: taskbar/src/start_screen.cpp:525
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:525
+#: taskbar/src/start_screen.cpp:528
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:525
+#: taskbar/src/start_screen.cpp:528
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:526
+#: taskbar/src/start_screen.cpp:529
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:526
+#: taskbar/src/start_screen.cpp:529
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:532 taskbar/src/style_picker.cpp:114
+#: taskbar/src/start_screen.cpp:535 taskbar/src/style_picker.cpp:114
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:533
+#: taskbar/src/start_screen.cpp:536
 msgid "Like its icon"
 msgstr ""
 
@@ -332,6 +360,117 @@ msgstr ""
 
 #: taskbar/src/power.cpp:62
 msgid "The system refused to do that."
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:180
+msgid "Connected by cable"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:182 taskbar/src/quick_panel.cpp:444
+msgid "Connecting…"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:185 taskbar/src/quick_panel.cpp:465
+msgid "Not connected"
+msgstr ""
+
+#. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
+#: taskbar/src/quick_panel.cpp:301
+msgid "%A, %B %e"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:313
+msgid "On"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:313
+msgid "Off"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:319 taskbar/src/quick_panel.cpp:438
+msgid "Wi-Fi"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:319
+msgid "Network"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:338 taskbar/src/quick_panel.cpp:462
+msgid "Bluetooth"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:354
+msgid "Night light"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:356
+msgid "Do not disturb"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:391
+msgid "Sound"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:395
+msgid "Brightness"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:403
+msgid "All settings"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:420 taskbar/src/quick_panel.cpp:422
+msgid "Back"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:444 taskbar/src/quick_panel.cpp:465
+msgid "Connected"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:445 taskbar/src/quick_panel.cpp:470
+msgid "Couldn't connect"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:446
+msgid "Saved"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:447
+msgid "Open: others can listen"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:448
+msgid "Needs more than a password"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:449
+msgid "Secured"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:454
+msgid "Looking for networks…"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:454
+msgid "Wi-Fi is off"
+msgstr ""
+
+#. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
+#: taskbar/src/quick_panel.cpp:469
+#, c-format
+msgid "Battery %d%%"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:475
+msgid "No paired devices"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:500
+msgid "Password"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:504
+msgid "Connect"
 msgstr ""
 
 #: taskbar/src/tray.cpp:159

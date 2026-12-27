@@ -52,6 +52,7 @@ int main(int argc, char **argv) {
     return kUsageError;
   }
 
+  Ntk::lock();  // other threads (sound) will wake us
   n_register_images();
   n_open_display();
   if (!nde::on_quit_signals(quit)) {

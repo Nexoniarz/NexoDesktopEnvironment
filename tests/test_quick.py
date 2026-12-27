@@ -1,0 +1,295 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+"""The quick settings: networks, Bluetooth, sound, brightness, night light."""
+
+import shutil
+import subprocess
+
+import pytest
+from conftest import SCREEN, TIMEOUT, Desktop, wait_for
+from system_services import ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service
+from test_taskbar import MIDDLE, TOP, still_menus
+from tray_programs import FakeLogin
+
+LEFT = SCREEN[0] - 360
+BLUE, VIOLET, AMBER, ROSE = "1d8cf0", "8b5cf6", "ffad1f", "ee2b7f"
+WIDTH, HEIGHT, GAP = 160, 84, 8  # of the keys that are on or off
+
+
+@pytest.fixture
+def desk(tmp_path):
+    (tmp_path / "nexo").mkdir()
+    (tmp_path / "nexo/taskbar.conf").write_text("small=no\n", encoding="utf-8")
+    d = Desktop(tmp_path, env={"XDG_DATA_HOME": str(tmp_path / "data"),
+                               "XDG_DATA_DIRS": str(tmp_path / "none"),
+                               "NDE_BACKLIGHT_DIR": str(tmp_path / "backlight"),
+                               "NTK_RELIEF_THEME": "dark"})
+    d.services = []
+    yield d
+    d.close()
+    for s in d.services:
+        s.close()
+
+
+def service(d, cls, *args, **kwargs):
+    s = cls(d.env["DBUS_SYSTEM_BUS_ADDRESS"], *args, **kwargs)
+    d.services.append(s)
+    return s
+
+
+def is_open(d):
+    """Its ground is another colour than the empty desktop's."""
+    return d.pixels(SCREEN[0] - 4, 200, 1, 1) != {"000000"}
+
+
+def at_rest(d):
+    return d.pixels(LEFT + 3, 200, 1, 1) != {"000000"}
+
+
+def open_panel(d):
+    # The button is the first thing to the left of the clock.
+    d.click(SCREEN[0] - 122, MIDDLE)
+    wait_for(lambda: at_rest(d), "the panel")
+
+
+def key(number):
+    """The middle of the first line of a key."""
+    return (LEFT + 16 + number % 2 * (WIDTH + GAP) + WIDTH // 2,
+            116 + number // 2 * (HEIGHT + GAP) + 24)
+
+
+def colour(d, number):
+    x, y = key(number)
+    return next(iter(d.pixels(x, y - 18, 1, 1)))
+
+
+def row(number):
+    return LEFT + 150, 64 + 26 + number * 56
+
+
+def more(number):
+    x, y = key(number)
+    return x + WIDTH // 2 - 14, y
+
+
+def test_opens_and_closes(desk):
+    desk.start_taskbar()
+    open_panel(desk)
+    assert desk.pixels(LEFT + 100, TOP - 3, 1, 1) != {"000000"}, "down to the bar"
+    desk.click(200, 200)
+    wait_for(lambda: not is_open(desk), "closed by a click beside it")
+    desk.keys("Super_L", "a")
+    wait_for(lambda: at_rest(desk), "opened by the key")
+    desk.type_key("Escape")
+    wait_for(lambda: not is_open(desk), "closed by Escape")
+
+
+def test_night_light_and_do_not_disturb(desk):
+    desk.start_settings()
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.settled_pixels(LEFT, 0, 340, 300)
+    desk.click(*key(0))
+    wait_for(lambda: colour(desk, 0) == AMBER, "night light on")
+    assert desk.setting("NightLight") is True
+    desk.setting("DoNotDisturb", ("b", True))  # as the settings program would
+    wait_for(lambda: colour(desk, 1) == ROSE, "the change from elsewhere")
+    desk.click(*key(1))
+    wait_for(lambda: desk.setting("DoNotDisturb") is False, "off again")
+
+
+def test_wifi_on_and_off(desk):
+    nm = service(desk, NetworkManager)
+    desk.start_taskbar()
+    open_panel(desk)
+    wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
+    desk.click(*key(0))
+    wait_for(lambda: nm.objects[NM_PATH]["org.freedesktop.NetworkManager"]["WirelessEnabled"][1]
+             is False, "Wi-Fi off")
+    wait_for(lambda: colour(desk, 0) != BLUE, "the key off")
+
+
+def test_join_networks(desk):
+    nm = service(desk, NetworkManager)
+    desk.start_taskbar()
+    open_panel(desk)
+    wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
+    wait_for(lambda: nm.called("GetSettings"), "what is saved")
+    desk.click(*more(0))
+    wait_for(lambda: nm.called("RequestScan"), "a look for networks")
+    desk.click(*row(0))  # Home, as it is saved
+    wait_for(lambda: nm.called("ActivateConnection"), "joining")
+    assert nm.called("ActivateConnection")[0][1] == (NM_PATH + "/Settings/0", WIFI, nm.point(0))
+    nm.connected(0)
+    desk.click(*row(1))  # Cafe is open
+    wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
+    assert nm.called("AddAndActivateConnection")[0][1] == ({}, WIFI, nm.point(1))
+    nm.connected(1)
+    wait_for(lambda: desk.settled_pixels(LEFT, 64, 340, 200), "the list at rest")
+    desk.click(*row(0))
+    wait_for(lambda: nm.called("Disconnect"), "leaving the one in use, now the first")
+
+
+def test_password(desk):
+    nm = service(desk, NetworkManager, points=(("New", 90, PSK),), saved=())
+    desk.start_taskbar()
+    open_panel(desk)
+    wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
+    desk.click(*more(0))
+    wait_for(lambda: nm.called("RequestScan"), "the list")
+    desk.click(*row(0))
+    desk.settled_pixels(LEFT, 64, 340, 200)
+    desk.type("short")
+    desk.type_key("Return")
+    desk.type("butlonger")
+    nm.change(nm.point(0), "org.freedesktop.NetworkManager.AccessPoint", Strength=("y", 20))
+    desk.settled_pixels(LEFT, 64, 340, 200)
+    desk.type("still")  # a change doesn't take away what was typed
+    desk.type_key("Return")
+    wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
+    settings, device, point = nm.called("AddAndActivateConnection")[0][1]
+    assert settings == {"802-11-wireless-security": {"key-mgmt": ("s", "wpa-psk"),
+                                                     "psk": ("s", "shortbutlongerstill")}}
+    assert (device, point) == (WIFI, nm.point(0))
+    nm.failed()
+    wait_for(lambda: nm.called("Delete") == [(NM_PATH + "/Settings/9", ())],
+             "the connection with the wrong password forgotten")
+    assert "shortbutlonger" not in desk.output(), "passwords don't belong into logs"
+
+
+def test_hostile_networks(desk):
+    points = [(b"\xff\xfe\n@&%s" + bytes([65 + i % 26, 65 + i // 26]), 255 - i % 256, PSK)
+              for i in range(300)]
+    nm = service(desk, NetworkManager, points=points, saved=())
+    nm.objects[WIFI]["org.freedesktop.NetworkManager.Device.Wireless"]["AccessPoints"][1].append("/none")
+    desk.start_taskbar()
+    open_panel(desk)
+    wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
+    desk.click(*more(0))
+    wait_for(lambda: nm.called("RequestScan"), "the list")
+    for change in ({"WirelessEnabled": ("s", "x")}, {"PrimaryConnection": ("i", 5)},
+                   {"WirelessEnabled": ("b", True)}):
+        nm.change(NM_PATH, "org.freedesktop.NetworkManager", **change)
+    nm.close()
+    desk.services.remove(nm)
+    desk.type_key("Escape")
+    wait_for(lambda: at_rest(desk) and colour(desk, 0) != BLUE, "no Wi-Fi without the service")
+
+
+def test_bluetooth(desk):
+    bluez = service(desk, BlueZ)
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.settled_pixels(LEFT, 0, 340, 300)
+    desk.click(*key(0))
+    wait_for(lambda: colour(desk, 0) == VIOLET, "Bluetooth on")
+    desk.click(*more(0))
+    desk.settled_pixels(LEFT, 0, 340, 300)
+    desk.click(*row(1))  # nothing is there: the other device isn't paired
+    desk.click(*row(0))
+    wait_for(lambda: bluez.called("Connect"), "the headset")
+    assert bluez.called("Connect") == [(ADAPTER + "/dev_1", ())]
+
+
+def test_brightness(desk):
+    screen = desk.tmp_path / "backlight/panel0"
+    screen.mkdir(parents=True)
+    (screen / "max_brightness").write_text("400\n", encoding="ascii")
+    (screen / "brightness").write_text("100\n", encoding="ascii")
+    login = service(desk, Service, "org.freedesktop.login1", {})
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.click(LEFT + 16 + 48 + 110, 116 + GAP + 20)  # about the middle of the line
+    wait_for(lambda: login.called("SetBrightness"), "a new brightness")
+    path, (subsystem, name, value) = login.called("SetBrightness")[-1]
+    assert (path, subsystem, name) == ("/org/freedesktop/login1/session/auto", "backlight", "panel0")
+    assert 150 < value < 250
+
+
+@pytest.fixture
+def sound(desk):
+    program = shutil.which("pulseaudio")
+    if not program:
+        pytest.skip("pulseaudio is needed to test the sound")
+
+    def start():
+        desk.pulse = desk.start([
+            program, "-n", "--daemonize=no", "--exit-idle-time=-1", "--use-pid-file=no",
+            "--disable-shm=yes", "--load=module-null-sink sink_name=test",
+            f"--load=module-native-protocol-unix auth-anonymous=1 socket={desk.tmp_path}/pulse-socket"])
+        wait_for((desk.tmp_path / "pulse-socket").exists, "the sound server")
+    desk.start_pulse = start
+    start()
+    return desk
+
+
+def pactl(d, *command):
+    return subprocess.run(["pactl", *command], env=d.env, check=True, capture_output=True,
+                          text=True, timeout=TIMEOUT).stdout
+
+
+def test_sound(sound):
+    pactl(sound, "set-sink-volume", "test", "50%", "25%")
+    sound.start_taskbar()
+    open_panel(sound)
+    sound.settled_pixels(LEFT, 0, 340, 300)
+    line = 116 + GAP + 20
+    sound.click(LEFT + 16 + 20, line)
+    wait_for(lambda: "yes" in pactl(sound, "get-sink-mute", "test"), "silence")
+    sound.click(LEFT + 16 + 48 + 214, line)  # near the end
+    wait_for(lambda: "no" in pactl(sound, "get-sink-mute", "test"), "sound again")
+
+    def volumes():
+        return [int(w[:-1]) for w in pactl(sound, "get-sink-volume", "test").split()
+                if w.endswith("%")]
+    left, right = wait_for(lambda: volumes() if volumes()[0] > 85 else None, "louder")
+    assert abs(left - 2 * right) <= 2, "the balance has to stay"
+    sound.type_key("Escape")
+    wait_for(lambda: not is_open(sound), "closed")
+    for _ in range(4):
+        sound.click(SCREEN[0] - 122, MIDDLE, number=5)
+    wait_for(lambda: volumes()[0] <= left - 19, "quieter by the wheel")
+
+
+def test_sound_server_comes_back(sound):
+    sound.start_taskbar()
+    sound.pulse.terminate()
+    sound.pulse.wait(TIMEOUT)
+    sound.start_pulse()
+    open_panel(sound)
+    line = 116 + GAP + 20
+    wait_for(lambda: len(sound.pixels(LEFT + 70, line - 4, 200, 8)) > 1, "its slider", timeout=8)
+
+
+def test_power(desk):
+    login = FakeLogin(desk.env["DBUS_SYSTEM_BUS_ADDRESS"])
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.click(SCREEN[0] - 16 - 20, TOP - 16 - 20)
+    x, y, w, h = still_menus(desk, 2)[1]  # the panel is the first
+    desk.click(x + w // 2, y + h // 6)  # sleep, restart, shut down
+    wait_for(lambda: login.asked() == ["Suspend"], "sleep")
+
+
+def test_settings_program(desk):
+    """The panel tells it which page is wanted."""
+    said = desk.tmp_path / "said"
+    program = desk.tmp_path / "settings.sh"
+    program.write_text(f'#!/bin/sh\necho "page:$*" >> "{said}"\n', encoding="utf-8")
+    program.chmod(0o755)
+    folder = desk.tmp_path / "data/applications"
+    folder.mkdir(parents=True)
+    (folder / "org.nexodesktop.Settings.desktop").write_text(
+        f"[Desktop Entry]\nType=Application\nName=Settings\nExec={program}\n", encoding="utf-8")
+    nm = service(desk, NetworkManager, points=(("Office", 40, EAP),), saved=())
+    desk.start_taskbar()
+    open_panel(desk)
+    wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
+    desk.click(LEFT + 60, TOP - 16 - 20)  # all settings
+    wait_for(lambda: said.exists() and said.read_text(encoding="utf-8") == "page:\n", "the program")
+    wait_for(lambda: not is_open(desk), "the panel out of the way")
+    open_panel(desk)
+    desk.click(*more(0))
+    wait_for(lambda: nm.called("RequestScan"), "the list")
+    desk.click(*row(0))  # wants a user name as well
+    wait_for(lambda: said.read_text(encoding="utf-8").endswith("page:--page=network\n"), "its page")

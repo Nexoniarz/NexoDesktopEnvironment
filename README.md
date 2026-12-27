@@ -46,6 +46,30 @@ The start screen covers the whole screen:
 - It closes on Escape, Super, a click beside the tiles, or when another window comes up. All of
   it is in `~/.config/nexo/start.conf`.
 
+The quick settings are a panel at the right edge. The network and sound icons beside the clock
+open it, and so does Super+A; the wheel over them changes the volume.
+
+- Wi-Fi (NetworkManager): on and off, and the list of networks, with a password where one is
+  needed. Bluetooth (BlueZ): on and off, and the paired devices with their batteries.
+- Night light and "do not disturb", kept by nexo-settingsd.
+- The volume (PulseAudio or PipeWire), and the brightness of a laptop's screen (logind).
+- What the computer doesn't have isn't shown. "All settings" appears when the settings program is
+  installed (`org.nexodesktop.Settings.desktop`; it is given a page, such as `--page=network`).
+
+## nexo-settingsd
+
+Keeps the settings that several programs share, on the session bus as `org.nexodesktop.Settings`,
+so that the quick settings, the settings program and whoever else always show the same. They are
+ordinary D-Bus properties, with a signal for each change:
+
+| Property                | Type | Meaning                                        |
+|-------------------------|------|------------------------------------------------|
+| `NightLight`            | `b`  | Warmer colours on all monitors                 |
+| `NightLightTemperature` | `u`  | How warm, 2000 to 6500 kelvins (default: 4000) |
+| `DoNotDisturb`          | `b`  | Only critical notifications are shown          |
+
+It is started when it is needed. The file is `~/.config/nexo/settings.conf`.
+
 ## Build
 
 NTK is taken from an installation, or from `../../novatoolkit/build`; build it first.

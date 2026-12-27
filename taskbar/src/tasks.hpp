@@ -32,7 +32,8 @@ class Tasks {
   // `changed` comes from the event loop, once for many changes; `lost` when
   // the X server is gone.
   // `start` when the user pressed the key for the start screen.
-  Tasks(std::function<void()> changed, std::function<void()> lost, std::function<void()> start);
+  Tasks(std::function<void()> changed, std::function<void()> lost, std::function<void()> start,
+        std::function<void()> quick);
   ~Tasks();
   Tasks(const Tasks &) = delete;
   Tasks &operator=(const Tasks &) = delete;
@@ -54,10 +55,14 @@ class Tasks {
   };
   void arrange(Arrangement arrangement, const Area &area) const;
 
+  // When the key was pressed that asked for the start screen or the quick settings.
+  xcb_timestamp_t asked_at() const { return asked_at_; }
+
  private:
   static void on_readable(int, void *self);
   static void on_changed(void *self);
   static void on_start(void *self);
+  static void on_quick(void *self);
   void drain();
   void handle(const xcb_property_notify_event_t &event);
   void read_list();
@@ -73,7 +78,8 @@ class Tasks {
   } a_{};
   std::vector<Task> tasks_;
   xcb_window_t active_ = XCB_WINDOW_NONE;
-  std::function<void()> changed_, lost_, start_;
+  xcb_timestamp_t asked_at_ = XCB_CURRENT_TIME;
+  std::function<void()> changed_, lost_, start_, quick_;
   bool announced_ = false;
 };
 

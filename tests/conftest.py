@@ -54,7 +54,7 @@ class Desktop:
         self.env["DBUS_SESSION_BUS_ADDRESS"] = address
         self.env["DBUS_SYSTEM_BUS_ADDRESS"] = address  # never the computer's own
         self.env.pop("XDG_SESSION_ID", None)
-        self.env["PULSE_SERVER"] = f"unix:{tmp_path}/pulse"  # nor its sound
+        self.env["PULSE_SERVER"] = f"unix:{tmp_path}/pulse-socket"  # nor its sound
         config = tmp_path / "bus.conf"  # nothing can be started through this bus
         config.write_text(f"""<busconfig><type>session</type><listen>{address}</listen>
             <policy context="default"><allow send_destination="*" eavesdrop="true"/>
@@ -237,6 +237,28 @@ class Desktop:
         for key in [code, *held]:
             xtest.fake_input(self.dpy, X.KeyRelease, key)
         self.dpy.sync()
+
+    def keys(self, *names):
+        """All of them held at once."""
+        codes = [self.dpy.keysym_to_keycode(XK.string_to_keysym(n)) for n in names]
+        for code in codes:
+            xtest.fake_input(self.dpy, X.KeyPress, code)
+        for code in reversed(codes):
+            xtest.fake_input(self.dpy, X.KeyRelease, code)
+        self.dpy.sync()
+
+    def settled_pixels(self, x, y, w, h):
+        """Waits until nothing changes in this place for a moment."""
+        last, since = None, time.monotonic()
+
+        def still():
+            nonlocal last, since
+            now = self.root.get_image(x, y, w, h, X.ZPixmap, 0xFFFFFFFF).data
+            if now != last:
+                last, since = now, time.monotonic()
+            return time.monotonic() - since > 0.15
+        wait_for(still, "a picture at rest")
+        return True
 
     def type(self, text):
         for ch in text:
