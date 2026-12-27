@@ -188,7 +188,7 @@ void Options::load() {
     if (!name.starts_with(kKeyPrefix)) return;
     for (const ActionInfo &info : actions())
       if (name.substr(kKeyPrefix.size()) == info.name)
-        shortcuts[static_cast<std::size_t>(info.action)] = parse_shortcuts(value);
+        shortcuts[static_cast<std::size_t>(info.action)] = nde::parse_shortcuts(value);
   });
 }
 
@@ -198,8 +198,8 @@ bool Options::save() const {
   // Only those that are different: others may get better keys in a later version.
   for (const ActionInfo &info : actions()) {
     const std::vector<Shortcut> &keys = shortcuts[static_cast<std::size_t>(info.action)];
-    if (keys != parse_shortcuts(info.keys))
-      out += std::string(kKeyPrefix) + info.name + " = " + nexo::text_of(keys) + "\n";
+    if (keys != nde::parse_shortcuts(info.keys))
+      out += std::string(kKeyPrefix) + info.name + " = " + nde::text_of(keys) + "\n";
   }
   return nde::write_file(nde::config_file(kFile), out);
 }

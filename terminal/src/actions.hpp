@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// What the window can do, and the keys for it. Without the toolkit; the
-// numbers of the keys are those of X, which NTK uses too.
+// What the window can do, and the keys for it. Without the toolkit.
 #pragma once
 
 #include <array>
 #include <optional>
-#include <string>
-#include <string_view>
 #include <vector>
+
+#include "shortcuts.hpp"
 
 namespace nexo {
 
@@ -27,16 +26,7 @@ enum class Action {
 };
 constexpr std::size_t kActions = static_cast<std::size_t>(Action::Count);
 
-struct Shortcut {
-  int key = 0;  // a keysym, small letters
-  bool control = false, shift = false, alt = false;
-  bool operator==(const Shortcut &) const = default;
-};
-// "Ctrl+Shift+T"; nullopt if it isn't one. Not translated: it is for the configuration.
-std::optional<Shortcut> parse_shortcut(std::string_view text);
-std::string text_of(const Shortcut &shortcut);
-// Not a key that is needed for writing.
-bool fits(const Shortcut &shortcut);
+using nde::Shortcut;
 
 struct ActionInfo {
   Action action;
@@ -49,10 +39,8 @@ const std::vector<ActionInfo> &actions();
 
 using Shortcuts = std::array<std::vector<Shortcut>, kActions>;
 Shortcuts first_shortcuts();
-std::vector<Shortcut> parse_shortcuts(std::string_view text);
-std::string text_of(const std::vector<Shortcut> &shortcuts);
-std::optional<Action> action_for(const Shortcuts &shortcuts, Shortcut pressed);
-// An action gets this key, and every other one loses it.
-void give(Shortcuts &shortcuts, Action action, Shortcut key);
+std::optional<Action> action_for(const Shortcuts &shortcuts, const Shortcut &pressed);
+// An action gets these keys, and every other one loses them.
+void give(Shortcuts &shortcuts, Action action, const std::vector<Shortcut> &keys);
 
 }  // namespace nexo

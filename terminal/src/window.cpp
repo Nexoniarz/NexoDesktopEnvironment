@@ -88,7 +88,7 @@ TerminalWindow::TerminalWindow(Start start)
   color(N_Relief::color(RELIEF_GROUND));
   border(options_.border);
   menu_bar_ = new MenuBar(0, 0, w(), kMenuBar, [this](nde::Menu &menu) { fill_menu_bar(menu); });
-  tabs_ = new Tabs(0, 0, w(), kTabs,
+  tabs_ = new nde::Tabs(0, 0, w(), kTabs,
                    {.choose = [this](int tab) { show_tab(tab); },
                     .close = [this](int tab) { close_tab(tab, true); },
                     .move = [this](int from, int to) { move_tab(from, to); },
@@ -269,7 +269,7 @@ std::string TerminalWindow::title_of(const TabPage &page) const {
 }
 
 void TerminalWindow::tabs_changed() {
-  std::vector<Tabs::Tab> tabs;
+  std::vector<nde::Tabs::Tab> tabs;
   for (const auto &page : pages_) {
     const bool wants = std::ranges::any_of(page->sessions, [](const auto &one) { return one.second->wants_look; });
     tabs.push_back({.title = title_of(*page), .wants_look = wants});

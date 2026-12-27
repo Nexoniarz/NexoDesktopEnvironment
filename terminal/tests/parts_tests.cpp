@@ -30,32 +30,32 @@ void check(bool good, const char *what, int line) {
 #define CHECK(what) check((what), #what, __LINE__)
 
 void test_shortcuts() {
-  const auto key = parse_shortcut("Ctrl+Shift+T");
+  const auto key = nde::parse_shortcut("Ctrl+Shift+T");
   CHECK(key && key->key == 't' && key->control && key->shift && !key->alt);
   CHECK(text_of(*key) == "Ctrl+Shift+T");
-  CHECK(parse_shortcut("ctrl+plus") == (Shortcut{.key = '+', .control = true}));
-  CHECK(parse_shortcut("Ctrl++") == (Shortcut{.key = '+', .control = true}));
-  CHECK(parse_shortcut("F11") == (Shortcut{.key = 0xffc8}));
+  CHECK(nde::parse_shortcut("ctrl+plus") == (Shortcut{.key = '+', .control = true}));
+  CHECK(nde::parse_shortcut("Ctrl++") == (Shortcut{.key = '+', .control = true}));
+  CHECK(nde::parse_shortcut("F11") == (Shortcut{.key = 0xffc8}));
   for (const char *wrong : {"", "Ctrl+", "Ctrl", "Super+T", "F0", "F25", "F1x", "Ctrl+Nothing", "Ctrl+\xc4\x85"})
-    CHECK(!parse_shortcut(wrong));
+    CHECK(!nde::parse_shortcut(wrong));
 
   std::set<Action> seen;
   std::set<std::string> names, keys;
   for (const ActionInfo &info : actions()) {
     CHECK(seen.insert(info.action).second && names.insert(info.name).second);
-    const std::vector<Shortcut> parsed = parse_shortcuts(info.keys);
+    const std::vector<Shortcut> parsed = nde::parse_shortcuts(info.keys);
     CHECK(text_of(parsed) == info.keys);  // so nothing in the table is misspelt
-    for (const Shortcut &one : parsed) CHECK(fits(one) && keys.insert(text_of(one)).second);
+    for (const Shortcut &one : parsed) CHECK(nde::fits(one) && keys.insert(nde::text_of(one)).second);
   }
   CHECK(seen.size() == kActions);
 
   Shortcuts all = first_shortcuts();
   CHECK(action_for(all, {.key = 'T', .control = true, .shift = true}) == Action::NewTab);
   CHECK(!action_for(all, {.key = 't', .control = true}));
-  give(all, Action::Reset, *key);
+  give(all, Action::Reset, {*key});
   CHECK(action_for(all, *key) == Action::Reset && all[static_cast<std::size_t>(Action::NewTab)].empty());
-  CHECK(!fits({.key = 'a'}) && !fits({.key = 'a', .shift = true}) && !fits({.key = 0xffe3, .control = true}));
-  CHECK(!fits({.key = 0xff0d}) && fits({.key = 0xffbe}) && fits({.key = 0xff63, .shift = true}));
+  CHECK(!nde::fits({.key = 'a'}) && !nde::fits({.key = 'a', .shift = true}) && !nde::fits({.key = 0xffe3, .control = true}));
+  CHECK(!nde::fits({.key = 0xff0d}) && nde::fits({.key = 0xffbe}) && nde::fits({.key = 0xff63, .shift = true}));
 }
 
 // The parts and the borders fill the area, each place once.
@@ -145,7 +145,7 @@ void test_options() {
   options.habits.ambiguous_wide = true;
   options.backspace = EraseKey::ControlH;
   options.shortcuts[static_cast<std::size_t>(Action::Copy)].clear();
-  give(options.shortcuts, Action::Reset, {.key = 0xffbe, .control = true});
+  give(options.shortcuts, Action::Reset, {{.key = 0xffbe, .control = true}});
   CHECK(options.save());
   Options read;
   read.load();

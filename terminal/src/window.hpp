@@ -93,7 +93,7 @@ class TerminalWindow : public N_Double_Window {
   std::vector<std::string> closed_;  // the folders of tabs, to open them again
   std::string shown_title_, picture_;
   N_Menu_Bar *menu_bar_ = nullptr;
-  Tabs *tabs_ = nullptr;
+  nde::Tabs *tabs_ = nullptr;
   SplitView *view_ = nullptr;
   SearchBar *search_ = nullptr;
   std::unique_ptr<Preferences> preferences_;

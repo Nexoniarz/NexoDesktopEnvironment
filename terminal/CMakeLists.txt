@@ -49,9 +49,9 @@ add_library(nexo_vt STATIC src/vt/cell.cpp src/vt/terminal.cpp src/vt/parser.cpp
   src/vt/images.cpp src/vt/decoding.cpp src/actions.cpp src/splits.cpp src/keys.cpp)
 target_include_directories(nexo_vt PUBLIC src)
 target_compile_definitions(nexo_vt PUBLIC NEXO_TERMINAL_VERSION="${NEXO_TERMINAL_VERSION}")
-target_link_libraries(nexo_vt PUBLIC nde_options PRIVATE PkgConfig::PICTURES)
+target_link_libraries(nexo_vt PUBLIC nde_lines PRIVATE PkgConfig::PICTURES)
 
-add_executable(nexo-terminal src/main.cpp src/window.cpp src/screen.cpp src/split_view.cpp src/tabs.cpp src/search_bar.cpp src/picture_file.cpp
+add_executable(nexo-terminal src/main.cpp src/window.cpp src/screen.cpp src/split_view.cpp src/search_bar.cpp src/picture_file.cpp
   src/preferences.cpp src/session.cpp src/child.cpp src/options.cpp src/colours.cpp src/font.cpp
   src/drawings.cpp src/picture.cpp src/gl_painter.cpp src/soft_painter.cpp)
 target_link_libraries(nexo-terminal PRIVATE nexo_vt nde_ui ntk::gl PkgConfig::FONTS PkgConfig::EPOXY
