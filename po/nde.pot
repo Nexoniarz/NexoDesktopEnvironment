@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:43+0100\n"
+"POT-Creation-Date: 2026-12-27 15:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: notifications/src/main.cpp:65
+#: notifications/src/main.cpp:41
 msgid ""
 "Usage: nexo-notify [OPTION]...\n"
 "Shows the notifications of the Nexo Desktop Environment.\n"
@@ -27,7 +27,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: notifications/src/main.cpp:73
+#: notifications/src/main.cpp:49
 #, c-format
 msgid "nexo-notify: unknown option \"%s\"\n"
 msgstr ""
@@ -38,4 +38,109 @@ msgstr ""
 
 #: notifications/src/popup.cpp:129
 msgid "Open"
+msgstr ""
+
+#: taskbar/src/main.cpp:44
+msgid ""
+"Usage: nexo-taskbar [OPTION]\n"
+"Shows the taskbar of the Nexo Desktop Environment.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: taskbar/src/main.cpp:51
+#, c-format
+msgid "nexo-taskbar: unknown option \"%s\"\n"
+msgstr ""
+
+#: taskbar/src/bar.cpp:149
+msgid "Taskbar"
+msgstr ""
+
+#: taskbar/src/bar.cpp:163
+msgid "Start"
+msgstr ""
+
+#: taskbar/src/bar.cpp:170
+msgid "Show the desktop"
+msgstr ""
+
+#: taskbar/src/bar.cpp:324
+msgid "Remove from the taskbar"
+msgstr ""
+
+#: taskbar/src/bar.cpp:324
+msgid "Keep on the taskbar"
+msgstr ""
+
+#: taskbar/src/bar.cpp:333
+msgid "Close the window"
+msgstr ""
+
+#: taskbar/src/bar.cpp:333
+msgid "Close all windows"
+msgstr ""
+
+#: taskbar/src/bar.cpp:364
+#, c-format
+msgid "There is no terminal to run %s in."
+msgstr ""
+
+#: taskbar/src/bar.cpp:371
+#, c-format
+msgid "%s could not be started: %s"
+msgstr ""
+
+#. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
+#: taskbar/src/bar.cpp:392
+msgid "%A, %B %e, %Y"
+msgstr ""
+
+#: taskbar/src/menus.cpp:86
+msgid "Settings"
+msgstr ""
+
+#: taskbar/src/menus.cpp:87
+msgid "Games"
+msgstr ""
+
+#: taskbar/src/menus.cpp:88
+msgid "Development"
+msgstr ""
+
+#: taskbar/src/menus.cpp:89
+msgid "Education"
+msgstr ""
+
+#: taskbar/src/menus.cpp:90
+msgid "Science"
+msgstr ""
+
+#: taskbar/src/menus.cpp:91
+msgid "Office"
+msgstr ""
+
+#: taskbar/src/menus.cpp:92
+msgid "Graphics"
+msgstr ""
+
+#: taskbar/src/menus.cpp:93
+msgid "Sound and Video"
+msgstr ""
+
+#: taskbar/src/menus.cpp:94
+msgid "Internet"
+msgstr ""
+
+#: taskbar/src/menus.cpp:95
+msgid "System"
+msgstr ""
+
+#: taskbar/src/menus.cpp:96
+msgid "Accessories"
+msgstr ""
+
+#: taskbar/src/menus.cpp:112
+msgid "Other"
 msgstr ""

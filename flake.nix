@@ -18,7 +18,7 @@
           buildInputs = with pkgs; [ dbus libxcb libxi ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [
-            xorg-server gdb
+            xorg-server xrandr gdb
             (python3.withPackages (p: [ p.xlib p.pytest p.pytest-xdist p.jeepney ]))
           ];
         };

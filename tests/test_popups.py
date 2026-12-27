@@ -8,8 +8,7 @@ import time
 
 from conftest import SCREEN, wait_for
 from jeepney import MessageType
-from Xlib import X, Xatom
-from Xlib.ext import xtest
+from Xlib import Xatom
 
 EXPIRED, DISMISSED, CLOSED = 1, 2, 3
 MARGIN = 16
@@ -82,12 +81,10 @@ def test_close_key_and_right_click(desktop):
 def test_time_runs_out_but_not_under_the_pointer(desktop):
     i = desktop.notify(timeout=1000)
     x, y = middle(desktop.settled(1)[0])
-    xtest.fake_input(desktop.dpy, X.MotionNotify, x=x, y=y)
-    desktop.dpy.sync()
+    desktop.move(x, y)
     time.sleep(1.5)
     assert len(desktop.popups()) == 1, "it vanished while being read"
-    xtest.fake_input(desktop.dpy, X.MotionNotify, x=10, y=700)
-    desktop.dpy.sync()
+    desktop.move(10, 700)
     assert desktop.signal("NotificationClosed") == (i, EXPIRED)
 
 
@@ -161,8 +158,8 @@ def test_hostile_text_and_types(desktop):
 def test_second_one_is_refused_and_replace_takes_over(desktop):
     binary = os.environ["NEXO_NOTIFY"]
     assert desktop.start([binary]).wait(5) == 1
-    first = desktop.notify_process
-    desktop.notify_process = desktop.start([binary, "--replace"])
+    first = desktop.program
+    desktop.program = desktop.start([binary, "--replace"])
     assert first.wait(5) == 0
     wait_for(desktop.has_owner, "the new one")
     desktop.notify()

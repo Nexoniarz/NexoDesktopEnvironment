@@ -4,11 +4,7 @@
 #include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
-#include <fcntl.h>
-#include <signal.h>
-#include <unistd.h>
 
-#include <cerrno>
 #include <clocale>
 #include <cstdio>
 #include <cstdlib>
@@ -18,31 +14,11 @@
 #include "bus.hpp"
 #include "center.hpp"
 #include "i18n.hpp"
+#include "quit_signals.hpp"
 
 namespace {
 
 bool running = true;
-int signal_pipe[2] = {-1, -1};  // a signal becomes a byte that wakes the event loop
-
-extern "C" void on_signal(int) {
-  const int saved = errno;
-  [[maybe_unused]] const ssize_t written = write(signal_pipe[1], "q", 1);
-  errno = saved;
-}
-
-bool install_signals() {
-  if (pipe(signal_pipe) != 0) return false;
-  for (const int fd : signal_pipe)
-    if (fcntl(fd, F_SETFD, FD_CLOEXEC) == -1 || fcntl(fd, F_SETFL, O_NONBLOCK) == -1) return false;
-  struct sigaction action {};
-  action.sa_handler = on_signal;
-  action.sa_flags = SA_RESTART;
-  sigemptyset(&action.sa_mask);
-  for (const int number : {SIGINT, SIGTERM, SIGHUP})
-    if (sigaction(number, &action, nullptr) != 0) return false;
-  Ntk::add_fd(signal_pipe[0], NTK_READ, [](int, void *) { running = false; }, nullptr);
-  return true;
-}
 
 }  // namespace
 
@@ -79,7 +55,7 @@ int main(int argc, char **argv) {
   if (!std::getenv("NTK_RELIEF_THEME")) N_Relief::theme(RELIEF_LIGHT);
   n_register_images();
   n_open_display();
-  if (!install_signals()) {
+  if (!nde::on_quit_signals([] { running = false; })) {
     std::fputs("nexo-notify: cannot set up signals\n", stderr);
     return 1;
   }

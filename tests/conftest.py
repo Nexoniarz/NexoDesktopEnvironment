@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
-"""An X server without a screen, a bus of its own, NexoWM and nexo-notify."""
+"""An X server without a screen, a bus of its own, NexoWM and the program to test."""
 
 import os
 import random
@@ -48,7 +48,7 @@ class Desktop:
                     "ASAN_OPTIONS": "detect_leaks=1",
                     "LSAN_OPTIONS": f"suppressions={SUPPRESSIONS}:print_suppressions=0",
                     **(env or {})}
-        for name in ("WAYLAND_DISPLAY", "XAUTHORITY", "NTK_RELIEF_THEME", "SESSION_MANAGER"):
+        for name in ("WAYLAND_DISPLAY", "XAUTHORITY", "SESSION_MANAGER"):
             self.env.pop(name, None)
         address = f"unix:path={tmp_path}/bus"
         self.env["DBUS_SESSION_BUS_ADDRESS"] = address
@@ -62,14 +62,24 @@ class Desktop:
         self.dpy = display.Display(self.display)
         self.dpy.set_error_handler(lambda *_: None)
         self.root = self.dpy.screen().root
+        (tmp_path / "nexo").mkdir(exist_ok=True)
+        (tmp_path / "nexo" / "nexowm.conf").write_text("[general]\nxorg-warning = no\n",
+                                                         encoding="utf-8")
         self.start([os.environ["NEXOWM"]])
         wait_for(lambda: self.prop(self.root, "_NET_SUPPORTING_WM_CHECK"), "the window manager")
-        self.notify_process = self.start([os.environ["NEXO_NOTIFY"]])
+        self.program = None  # the one under test
         self.bus = open_dbus_connection(address)
         self.bus.send_and_get_reply(message_bus.AddMatch(
             MatchRule(type="signal", interface=SERVICE.interface)))
         self.signals = []
+
+    def start_notify(self):
+        self.program = self.start([os.environ["NEXO_NOTIFY"]])
         wait_for(self.has_owner, "nexo-notify")
+
+    def start_taskbar(self):
+        self.program = self.start([os.environ["NEXO_TASKBAR"]])
+        wait_for(lambda: self.prop(self.root, "_NET_WORKAREA")[3] < SCREEN[1], "the taskbar")
 
     def start_x(self):
         binary = os.environ.get("NDE_TEST_XSERVER") or shutil.which("Xvfb")
@@ -164,7 +174,7 @@ class Desktop:
             except error.XError:
                 continue
             found.append((p.y, p.x, g.width, g.height))
-        assert self.notify_process.poll() is None, f"nexo-notify ended:\n{self.output()}"
+        assert self.program.poll() is None, f"the program ended:\n{self.output()}"
         return [(x, y, w, h) for y, x, w, h in sorted(found)]
 
     def settled(self, count):
@@ -187,6 +197,10 @@ class Desktop:
         xtest.fake_input(self.dpy, X.ButtonRelease, number)
         self.dpy.sync()
 
+    def move(self, x, y):
+        xtest.fake_input(self.dpy, X.MotionNotify, x=x, y=y)
+        self.dpy.sync()
+
     def window(self, name="work", wm_class=None):
         w = self.root.create_window(0, 0, 400, 300, 0, X.CopyFromParent, background_pixel=0x336699)
         w.set_wm_name(name)
@@ -202,9 +216,9 @@ class Desktop:
     def close(self):
         self.bus.close()
         code = None
-        if self.notify_process.poll() is None:
-            self.notify_process.send_signal(signal.SIGTERM)
-            code = self.notify_process.wait(TIMEOUT)
+        if self.program and self.program.poll() is None:
+            self.program.send_signal(signal.SIGTERM)
+            code = self.program.wait(TIMEOUT)
         self.dpy.close()
         for process in reversed(self.processes):
             if process.poll() is None:
@@ -212,12 +226,13 @@ class Desktop:
                 process.wait(TIMEOUT)
         self.log.close()
         text = self.output()
-        assert code in (0, None), f"nexo-notify ended with {code}:\n{text}"
+        assert code in (0, None), f"the program ended with {code}:\n{text}"
         assert not re.search(r"runtime error|AddressSanitizer|LeakSanitizer", text), text
 
 
 @pytest.fixture
 def desktop(tmp_path):
     d = Desktop(tmp_path)
+    d.start_notify()
     yield d
     d.close()

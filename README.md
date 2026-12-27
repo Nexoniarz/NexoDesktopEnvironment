@@ -19,6 +19,19 @@ the top right corner.
 - Critical ones have a red light and stay until they are closed.
 - Up to four show at a time; the others wait for their turn.
 
+## nexo-taskbar
+
+The bar at the bottom of the screen.
+
+- Start has the installed programs by category, until the start screen is there.
+- Pinned programs come first, then the others that run. What runs is a key that stands up,
+  the one in use is pressed and has a long light. Windows of one program share a button.
+- A click starts, shows or minimizes; the middle key starts another one; the right one opens
+  a menu to pin, unpin and close.
+- The narrow key at the right edge shows the desktop.
+- Icons come from the icon theme set in your system. The pinned programs are in
+  `~/.config/nexo/taskbar.conf`.
+
 ## Build
 
 NTK is taken from an installation, or from `../../novatoolkit/build`; build it first.
@@ -33,9 +46,10 @@ ctest --preset default
 The tests need NexoWM, built in `../NexoWindowManager-X11` (or `-DNEXOWM=/path/to/nexowm`).
 They run on an X server and a bus of their own. The `sanitize` preset uses ASan and UBSan.
 
-To try it in the session you use, until you press Ctrl+C:
+To try one in the session you use, until you press Ctrl+C:
 
 ```sh
+build/default/taskbar/nexo-taskbar
 build/default/notifications/nexo-notify --replace
 notify-send "Hello" "It works" --action=yes=Yes --action=no=No
 ```

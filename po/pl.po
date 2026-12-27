@@ -2,13 +2,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:43+0100\n"
+"POT-Creation-Date: 2026-12-27 15:00+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: notifications/src/main.cpp:65
+#: notifications/src/main.cpp:41
 msgid ""
 "Usage: nexo-notify [OPTION]...\n"
 "Shows the notifications of the Nexo Desktop Environment.\n"
@@ -24,7 +24,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: notifications/src/main.cpp:73
+#: notifications/src/main.cpp:49
 #, c-format
 msgid "nexo-notify: unknown option \"%s\"\n"
 msgstr "nexo-notify: nieznana opcja \"%s\"\n"
@@ -36,3 +36,113 @@ msgstr "Zamknij"
 #: notifications/src/popup.cpp:129
 msgid "Open"
 msgstr "Otwórz"
+
+#: taskbar/src/main.cpp:44
+msgid ""
+"Usage: nexo-taskbar [OPTION]\n"
+"Shows the taskbar of the Nexo Desktop Environment.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+"Użycie: nexo-taskbar [OPCJA]\n"
+"Pokazuje pasek zadań środowiska Nexo Desktop Environment.\n"
+"\n"
+"  --version    pokaż wersję i zakończ\n"
+"  --help       pokaż tę pomoc i zakończ\n"
+
+#: taskbar/src/main.cpp:51
+#, c-format
+msgid "nexo-taskbar: unknown option \"%s\"\n"
+msgstr "nexo-taskbar: nieznana opcja \"%s\"\n"
+
+#: taskbar/src/bar.cpp:149
+msgid "Taskbar"
+msgstr "Pasek zadań"
+
+#: taskbar/src/bar.cpp:163
+msgid "Start"
+msgstr "Start"
+
+#: taskbar/src/bar.cpp:170
+msgid "Show the desktop"
+msgstr "Pokaż pulpit"
+
+#: taskbar/src/bar.cpp:324
+msgid "Remove from the taskbar"
+msgstr "Usuń z paska zadań"
+
+#: taskbar/src/bar.cpp:324
+msgid "Keep on the taskbar"
+msgstr "Zachowaj na pasku zadań"
+
+#: taskbar/src/bar.cpp:333
+msgid "Close the window"
+msgstr "Zamknij okno"
+
+#: taskbar/src/bar.cpp:333
+msgid "Close all windows"
+msgstr "Zamknij wszystkie okna"
+
+#: taskbar/src/bar.cpp:364
+#, c-format
+msgid "There is no terminal to run %s in."
+msgstr "Nie ma terminala, w którym można uruchomić %s."
+
+#: taskbar/src/bar.cpp:371
+#, c-format
+msgid "%s could not be started: %s"
+msgstr "Nie udało się uruchomić programu %s: %s"
+
+#. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
+#: taskbar/src/bar.cpp:392
+msgid "%A, %B %e, %Y"
+msgstr "%A, %e %B %Y"
+
+#: taskbar/src/menus.cpp:86
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: taskbar/src/menus.cpp:87
+msgid "Games"
+msgstr "Gry"
+
+#: taskbar/src/menus.cpp:88
+msgid "Development"
+msgstr "Programowanie"
+
+#: taskbar/src/menus.cpp:89
+msgid "Education"
+msgstr "Edukacja"
+
+#: taskbar/src/menus.cpp:90
+msgid "Science"
+msgstr "Nauka"
+
+#: taskbar/src/menus.cpp:91
+msgid "Office"
+msgstr "Biuro"
+
+#: taskbar/src/menus.cpp:92
+msgid "Graphics"
+msgstr "Grafika"
+
+#: taskbar/src/menus.cpp:93
+msgid "Sound and Video"
+msgstr "Dźwięk i wideo"
+
+#: taskbar/src/menus.cpp:94
+msgid "Internet"
+msgstr "Internet"
+
+#: taskbar/src/menus.cpp:95
+msgid "System"
+msgstr "System"
+
+#: taskbar/src/menus.cpp:96
+msgid "Accessories"
+msgstr "Akcesoria"
+
+#: taskbar/src/menus.cpp:112
+msgid "Other"
+msgstr "Inne"

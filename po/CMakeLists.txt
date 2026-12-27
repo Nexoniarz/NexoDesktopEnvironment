@@ -29,6 +29,7 @@ if(XGETTEXT AND MSGMERGE)
     COMMAND ${XGETTEXT} --c++ --keyword=_ --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nde --copyright-holder=Nexoniarz -o po/nde.pot
       notifications/src/main.cpp notifications/src/popup.cpp
+      taskbar/src/main.cpp taskbar/src/bar.cpp taskbar/src/menus.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()
