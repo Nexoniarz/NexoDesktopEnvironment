@@ -178,7 +178,7 @@ void draw_panel(cairo_t *cr, const Style &s, Size size) {
   const double line = std::max(1.0, s.scale);
   set_color(cr, s.colors.line_active);
   cairo_set_line_width(cr, line);
-  cairo_rectangle(cr, line / 2, line / 2, size.w - line, size.h - line);
+  round_rect(cr, line / 2, line / 2, size.w - line, size.h - line, s.radius);
   cairo_stroke(cr);
 }
 
@@ -366,11 +366,10 @@ Size notice_size(cairo_t *cr, const Style &s, const std::string &title, const st
 void draw_notice(cairo_t *cr, const Style &s, Size size, const std::string &title,
                  const std::string &body) {
   draw_panel(cr, s, size);
-  set_color(cr, s.colors.warning);
-  cairo_rectangle(cr, 0, 0, s.px(4), size.h);
-  cairo_fill(cr);
   const NoticeText t = layout_notice(cr, s, title, body);
   const int pad = s.px(RF_COMFORTABLE_PAD);
+  const double led = s.px(RF_LED_SIZE + 2);
+  draw_led(cr, pad / 2.0 + 1, pad + t.title_size.h / 2.0, led, s.colors.warning);
   set_color(cr, s.colors.text);
   cairo_move_to(cr, pad, pad);
   pango_cairo_show_layout(cr, t.title.get());
@@ -378,15 +377,18 @@ void draw_notice(cairo_t *cr, const Style &s, Size size, const std::string &titl
   pango_cairo_show_layout(cr, t.body.get());
 }
 
-std::vector<Rect> rounded_top(int w, int h, int radius) {
+std::vector<Rect> rounded(int w, int h, int radius, Corners corners) {
   std::vector<Rect> rects;
-  const int r = std::min({radius, w / 2, h});
+  const bool all = corners == Corners::All;
+  const int r = std::min({radius, w / 2, all ? h / 2 : h});
   for (int row = 0; row < r; ++row) {
     const double dy = r - row - 0.5;  // from the corner's centre to the row's middle
     const int inset = r - static_cast<int>(std::lround(std::sqrt(r * r - dy * dy)));
     rects.push_back({inset, row, w - 2 * inset, 1});
+    if (all) rects.push_back({inset, h - 1 - row, w - 2 * inset, 1});
   }
-  if (h > r) rects.push_back({0, r, w, h - r});
+  const int middle = h - (all ? 2 * r : r);
+  if (middle > 0) rects.push_back({0, r, w, middle});
   return rects;
 }
 

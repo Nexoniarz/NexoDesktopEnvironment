@@ -4,7 +4,7 @@
 
 import pytest
 from conftest import SCREEN
-from Xlib import X
+from Xlib import X, Xatom
 
 TITLE_Y = 17  # the middle of the title bar at scale 1
 
@@ -162,3 +162,24 @@ def test_focus_follows_the_pointer(wm):
     wm.eventually(lambda: wm.active() == a.id, "a under the pointer")
     wm.move_pointer(700, 200)
     wm.eventually(lambda: wm.active() == b.id, "b under the pointer")
+
+
+def test_click_on_a_notification_keeps_the_focus(wm):
+    w = wm.window("work", at=(100, 300))
+    popup = wm.window("popup", (200, 80), at=(500, 20), setup=lambda p: p.change_property(
+        wm.atom("_NET_WM_WINDOW_TYPE"), Xatom.ATOM, 32,
+        [wm.atom("_NET_WM_WINDOW_TYPE_NOTIFICATION")]))
+    popup.change_attributes(event_mask=X.ButtonPressMask)
+    wm.click(550, 50)
+    wm.eventually(lambda: any(wm.dpy.next_event().type == X.ButtonPress
+                              for _ in range(wm.dpy.pending_events())), "the click in the popup")
+    wm.settled()
+    assert wm.active() == w.id
+
+
+def test_corners_are_round(wm):
+    w = wm.window(at=(100, 100))
+    x, y, width, height = wm.frame_rect(w)
+    for corner in ((x, y), (x + width - 1, y), (x, y + height - 1), (x + width - 1, y + height - 1)):
+        wm.move_pointer(*corner)
+        assert wm.root.query_pointer().child != wm.frame(w), f"square at {corner}"

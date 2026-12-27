@@ -178,7 +178,7 @@ void Wm::on_button_press(const xcb_button_press_event_t &e) {
       return;
     }
     const bool scroll = button > XCB_BUTTON_INDEX_3;
-    if (!scroll && c->type != WindowType::Dock) {
+    if (!scroll && c->type != WindowType::Dock && c->type != WindowType::Notification) {
       if (active_ != c) focus(c);
       if (c->type != WindowType::Desktop) raise(*c);
     }

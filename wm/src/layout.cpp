@@ -167,10 +167,19 @@ void Wm::layout_all() {
   }
 }
 
+void Wm::round_overlay(xcb_window_t w, Size size) {
+  if (!has_shape_) return;
+  std::vector<xcb_rectangle_t> rects;
+  for (const Rect &r : rounded(size.w, size.h, style_.radius, Corners::All))
+    rects.push_back(to_xcb(r));
+  xcb_shape_rectangles(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, XCB_CLIP_ORDERING_UNSORTED,
+                       w, 0, 0, static_cast<std::uint32_t>(rects.size()), rects.data());
+}
+
 void Wm::update_shape(Client &c) {
   if (!has_shape_) return;
-  const bool rounded = c.decorated() && c.is_floating();
-  if (!rounded && !c.shaped) {
+  const bool rounded_corners = c.decorated() && c.is_floating();
+  if (!rounded_corners && !c.shaped) {
     if (c.frame_shaped)
       xcb_shape_mask(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, c.frame, 0, 0, XCB_PIXMAP_NONE);
     c.frame_shaped = false;
@@ -181,7 +190,8 @@ void Wm::update_shape(Client &c) {
   const int height = c.shaped ? c.extents.top : c.frame_rect.h;
   std::vector<xcb_rectangle_t> rects;
   if (height > 0)
-    for (const Rect &r : rounded_top(c.frame_rect.w, height, rounded ? style_.radius : 0))
+    for (const Rect &r : rounded(c.frame_rect.w, height, rounded_corners ? style_.radius : 0,
+                                 c.shaped ? Corners::Top : Corners::All))
       rects.push_back(to_xcb(r));
   xcb_shape_rectangles(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, XCB_CLIP_ORDERING_UNSORTED,
                        c.frame, 0, 0, static_cast<std::uint32_t>(rects.size()), rects.data());

@@ -176,6 +176,8 @@ class Wm {
   void show_server_notice();
   void draw_notice_window();
   void close_notice();
+  void round_overlay(xcb_window_t w, Size size);
+  Style notice_style() const;
   xcb_window_t create_overlay(const Rect &r, std::uint32_t background);
   void paint(xcb_drawable_t target, xcb_visualid_t visual, Size size,
              const std::function<void(cairo_t *)> &draw_contents);

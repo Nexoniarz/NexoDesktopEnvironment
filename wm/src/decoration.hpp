@@ -83,7 +83,9 @@ Size notice_size(cairo_t *cr, const Style &style, const std::string &title,
 void draw_notice(cairo_t *cr, const Style &style, Size size, const std::string &title,
                  const std::string &body);
 
-// Rectangles that cover a w x h area with rounded top corners (for SHAPE).
-std::vector<Rect> rounded_top(int w, int h, int radius);
+// Rectangles that cover a w x h area with round corners (for SHAPE): all four,
+// or only the top ones.
+enum class Corners { All, Top };
+std::vector<Rect> rounded(int w, int h, int radius, Corners corners);
 
 }  // namespace nexowm

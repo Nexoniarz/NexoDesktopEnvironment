@@ -147,6 +147,7 @@ void Wm::show_switcher() {
                              XCB_CONFIG_WINDOW_HEIGHT,
                          values);
   }
+  round_overlay(switch_->window, {r.w, r.h});
   draw_switcher_window();
 }
 
@@ -157,7 +158,15 @@ void Wm::draw_switcher_window() {
         [&](cairo_t *cr) { draw_switcher(cr, style_, rows, switch_->selected); });
 }
 
+// Messages are white in every theme, like the desktop's notifications.
+Style Wm::notice_style() const {
+  Config light = config_;
+  light.theme = ThemeName::Light;
+  return make_style(light, style_.scale);
+}
+
 void Wm::show_server_notice() {
+  const Style style = notice_style();
   Notice n;
   n.title = _("This session runs on the X.Org Server");
   n.body = _("NDE works on it, but does not recommend it: it gets fewer security fixes than "
@@ -168,12 +177,13 @@ void Wm::show_server_notice() {
   {
     const Surface probe(cairo_xcb_surface_create(x_, x_.root(), visual, 1, 1));
     const Context cr(cairo_create(probe.get()));
-    n.size = notice_size(cr.get(), style_, n.title, n.body);
+    n.size = notice_size(cr.get(), style, n.title, n.body);
   }
   const Rect &wa = workareas_.front();
   const int margin = style_.px(16);
   n.window = create_overlay(
-      {wa.right() - n.size.w - margin, wa.y + margin, n.size.w, n.size.h}, style_.colors.plane);
+      {wa.right() - n.size.w - margin, wa.y + margin, n.size.w, n.size.h}, style.colors.plane);
+  round_overlay(n.window, n.size);
   xcb_map_window(x_, n.window);
   notice_ = std::move(n);
   stack_dirty_ = true;
@@ -181,7 +191,7 @@ void Wm::show_server_notice() {
 
 void Wm::draw_notice_window() {
   paint(notice_->window, x_.screen()->root_visual, notice_->size, [&](cairo_t *cr) {
-    draw_notice(cr, style_, notice_->size, notice_->title, notice_->body);
+    draw_notice(cr, notice_style(), notice_->size, notice_->title, notice_->body);
   });
 }
 

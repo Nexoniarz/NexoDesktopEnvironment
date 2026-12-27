@@ -42,8 +42,8 @@ def test_server_is_announced(wm):
 
 
 def test_notice_only_on_xorg(wm):
-    """The notice has a warning-coloured edge in the top right corner."""
-    area = (SCREEN[0] - 440, 10, 40, 60)
+    """The notice has a warning-coloured light in the top right corner."""
+    area = (SCREEN[0] - 440, 16, 30, 40)
     if "X.Org" not in vendor(wm):
         wm.window()
         assert not colour_visible(wm, WARNING_COLOR, *area)
