@@ -358,6 +358,19 @@ const App *app_for_type(const std::string &type, const Apps &apps) {
   return nullptr;
 }
 
+const App *terminal_app(const Apps &apps) {
+  for (const fs::path &folder : config_folders()) {
+    std::string text = read_file(folder / "xdg-terminals.list");
+    for (std::string &line : split(text, '\n')) {
+      // An entry may name an action after a colon; "-" and "/" are for other things.
+      const std::string id(trim(std::string_view(line).substr(0, line.find(':'))));
+      if (const App *app = id.starts_with('#') ? nullptr : apps.get(id)) return app;
+    }
+  }
+  if (const App *own = apps.get("org.nexodesktop.Terminal.desktop")) return own;
+  return apps.with_category("TerminalEmulator");
+}
+
 std::vector<App> autostart_programs(const std::vector<fs::path> &folders,
                                     const AppContext &context) {
   std::map<std::string, std::optional<App>> found;  // the first folder with a name wins

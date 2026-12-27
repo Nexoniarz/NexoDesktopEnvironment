@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "battery_alert.hpp"
 #include "apps.hpp"
 #include "media_keys.hpp"
 #include "power.hpp"
@@ -56,6 +57,7 @@ class Bar : public N_Shell_Window {
   void set_floating(bool floating);
   void take_place();
   void take_shape();
+  void pass_click(const N_Widget *anchor);
   void open_start();
   void open_start_menu();
   void open_calendar();
@@ -93,6 +95,7 @@ class Bar : public N_Shell_Window {
   bool update_later_ = false;
   std::unique_ptr<Sources> sources_;  // they call the others
   std::unique_ptr<MediaKeys> media_keys_;
+  BatteryAlert battery_alert_;
 };
 
 }  // namespace nde

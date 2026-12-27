@@ -14,6 +14,7 @@ from system_services import (ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkMan
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
 from Xlib import X
+from Xlib.error import XError
 
 MARGIN = 8
 LEFT, BOTTOM = SCREEN[0] - 360 - MARGIN, TOP - MARGIN
@@ -422,3 +423,48 @@ def test_bluetooth_beside_the_clock(desk):
     desk.click(*key(desk, 0))
     wait_for(lambda: bluez.objects[ADAPTER]["org.bluez.Adapter1"]["Powered"][1] is True, "on")
     wait_for(lambda: sign() != before, "the sign")
+
+
+def test_warns_once_about_an_empty_battery(desk):
+    said = Service(desk.env["DBUS_SESSION_BUS_ADDRESS"], "org.freedesktop.Notifications", {})
+    desk.services.append(said)
+    power = service(desk, UPower, devices={"mouse": mouse(4, WarningLevel=("u", 3)), "other": mouse(80)})
+    desk.start_taskbar()
+    wait_for(lambda: said.called("Notify"), "the warning")
+
+    def percent(value, **more):
+        power.bus.send(new_signal(
+            DBusAddress(power.path("mouse"), interface="org.freedesktop.DBus.Properties"), "PropertiesChanged",
+            "sa{sv}as", ("org.freedesktop.UPower.Device", {"Percentage": ("d", value), **more}, [])))
+    percent(3.0)
+    percent(50.0, State=("u", 1), WarningLevel=("u", 1))
+    percent(4.0, State=("u", 2), WarningLevel=("u", 3))
+    wait_for(lambda: len(said.called("Notify")) == 2, "again after it was charged")
+    body = said.called("Notify")[0][1]
+    assert "Test Mouse" in body[3] and "4%" in body[4] and body[6]["urgency"] == ("y", 2)
+
+
+def test_click_beside_the_panel_counts(desk):
+    """On the bar one click closes the panel and presses the button, not only the first."""
+    service(desk, BlueZ)
+    desk.start_taskbar()
+
+    def covers(window):
+        try:
+            g = window.get_geometry()
+            return (g.width, g.height) == SCREEN[:2] and window.get_attributes().map_state == X.IsViewable
+        except XError:
+            return False  # it went away meanwhile
+
+    def start_is_open():
+        return any(covers(w) for w in desk.root.query_tree().children)
+    base = start_is_open()
+    open_panel(desk)
+    desk.click(24, MIDDLE)
+    wait_for(lambda: start_is_open() and not base, "the start screen after one click")
+    desk.type_key("Escape")
+    wait_for(lambda: not start_is_open(), "closed")
+    open_panel(desk)
+    desk.click(SCREEN[0] - 122, MIDDLE)  # its own button only closes it
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    assert len(desk.pixels(LEFT + 20, 760 - 200, 100, 20)) == 1, "the panel is closed"

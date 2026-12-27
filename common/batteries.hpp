@@ -17,6 +17,7 @@ namespace nde {
 struct Battery {
   enum class Kind { Computer, Mouse, Keyboard, Touchpad, Headset, Phone, Tablet, Gamepad, Pen, Speaker, Other };
 
+  std::string id;  // tells two of the same model apart
   Kind kind = Kind::Other;
   std::string name;  // the maker's; may be empty
   int percent = 0;

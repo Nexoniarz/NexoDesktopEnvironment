@@ -179,6 +179,32 @@ void test_entries(const fs::path &folder) {
   setenv("XDG_CONFIG_DIRS", (folder / "none").c_str(), 1);
 }
 
+void test_terminal(const fs::path &folder) {
+  const fs::path data = folder / "terminals", conf = folder / "terminals-conf";
+  fs::create_directories(conf);
+  setenv("XDG_CONFIG_HOME", conf.c_str(), 1);
+  const auto put = [&](const char *id, const char *category) {
+    write(data / "applications" / id, std::string("[Desktop Entry]\nType=Application\nName=x\nExec=sh\nCategories=") + category + ";\n");
+  };
+  AppContext context;
+  Apps apps;
+  const auto now = [&] {
+    apps.load({data}, context);
+    const App *app = terminal_app(apps);
+    return app ? app->id : std::string();
+  };
+  put("editor.desktop", "TextEditor");
+  CHECK(now().empty());
+  put("a.desktop", "TerminalEmulator");
+  put("z.desktop", "TerminalEmulator");
+  CHECK(now() == "a.desktop");
+  put("org.nexodesktop.Terminal.desktop", "TerminalEmulator");
+  CHECK(now() == "org.nexodesktop.Terminal.desktop");
+  write(conf / "xdg-terminals.list", "# mine\ngone.desktop\n z.desktop:window \na.desktop\n");
+  CHECK(now() == "z.desktop");
+  setenv("XDG_CONFIG_HOME", (folder / "none").c_str(), 1);
+}
+
 void test_layouts() {
   const auto all = parse_layouts("! model\n  pc101 Generic\n! layout\n  pl              Polish\n"
                                  "  custom  A user-defined one\n  us\n! variant\n  x  pl: Other\n");
@@ -245,6 +271,7 @@ int main() {
   test_file_work(name);
   test_entries(name);
   test_layouts();
+  test_terminal(name);
   test_displays();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");

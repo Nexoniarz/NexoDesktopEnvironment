@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:05+0100\n"
+"POT-Creation-Date: 2026-12-27 20:23+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -57,12 +57,12 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:754
+#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:772
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:761
+#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:779
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
@@ -235,70 +235,70 @@ msgstr "Kamery używa: %s"
 msgid "Uses the microphone: %s"
 msgstr "Mikrofonu używa: %s"
 
-#: taskbar/src/bar.cpp:141 taskbar/src/quick_panel.cpp:313
+#: taskbar/src/bar.cpp:143 taskbar/src/quick_panel.cpp:313
 msgid "Sound (muted)"
 msgstr "Dźwięk (wyciszony)"
 
-#: taskbar/src/bar.cpp:142
+#: taskbar/src/bar.cpp:144
 #, c-format
 msgid "Sound: %d%%"
 msgstr "Dźwięk: %d%%"
 
-#: taskbar/src/bar.cpp:316
+#: taskbar/src/bar.cpp:318
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: taskbar/src/bar.cpp:330 taskbar/src/start_screen.cpp:195
+#: taskbar/src/bar.cpp:332 taskbar/src/start_screen.cpp:195
 #: taskbar/src/start_screen.cpp:360
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:348 taskbar/src/bar.cpp:647 taskbar/src/bar.cpp:716
+#: taskbar/src/bar.cpp:350 taskbar/src/bar.cpp:649 taskbar/src/bar.cpp:734
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
-#: taskbar/src/bar.cpp:600
+#: taskbar/src/bar.cpp:602
 msgid "Remove from the taskbar"
 msgstr "Usuń z paska zadań"
 
-#: taskbar/src/bar.cpp:600
+#: taskbar/src/bar.cpp:602
 msgid "Keep on the taskbar"
 msgstr "Zachowaj na pasku zadań"
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:617
 msgid "Close the window"
 msgstr "Zamknij okno"
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:617
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:711
+#: taskbar/src/bar.cpp:729
 msgid "Cascade windows"
 msgstr "Ułóż okna kaskadowo"
 
-#: taskbar/src/bar.cpp:713
+#: taskbar/src/bar.cpp:731
 msgid "Stack windows"
 msgstr "Ułóż okna jedno pod drugim"
 
-#: taskbar/src/bar.cpp:714
+#: taskbar/src/bar.cpp:732
 msgid "Windows side by side"
 msgstr "Ułóż okna obok siebie"
 
-#: taskbar/src/bar.cpp:723
+#: taskbar/src/bar.cpp:741
 msgid "Small buttons"
 msgstr "Małe przyciski"
 
-#: taskbar/src/bar.cpp:728
+#: taskbar/src/bar.cpp:746
 msgid "Floating taskbar"
 msgstr "Pływający pasek zadań"
 
-#: taskbar/src/bar.cpp:732
+#: taskbar/src/bar.cpp:750
 msgid "Personalize…"
 msgstr "Personalizuj…"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:784
+#: taskbar/src/bar.cpp:802
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
@@ -658,56 +658,66 @@ msgstr "Pokaż ukryte ikony"
 msgid "Level"
 msgstr "Poziom"
 
-#: common/batteries.cpp:181
+#: taskbar/src/battery_alert.cpp:65
+#, c-format
+msgid "%s: the battery is nearly empty"
+msgstr "%s: bateria jest prawie pusta"
+
+#: taskbar/src/battery_alert.cpp:65
+#, c-format
+msgid "%d%% are left."
+msgstr "Zostało %d%%."
+
+#: common/batteries.cpp:182
 msgid "Battery"
 msgstr "Bateria"
 
-#: common/batteries.cpp:182
+#: common/batteries.cpp:183
 msgid "Mouse"
 msgstr "Mysz"
 
-#: common/batteries.cpp:183
+#: common/batteries.cpp:184
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: common/batteries.cpp:184
+#: common/batteries.cpp:185
 msgid "Touchpad"
 msgstr "Panel dotykowy"
 
-#: common/batteries.cpp:185
+#: common/batteries.cpp:186
 msgid "Headphones"
 msgstr "Słuchawki"
 
-#: common/batteries.cpp:186
+#: common/batteries.cpp:187
 msgid "Phone"
 msgstr "Telefon"
 
-#: common/batteries.cpp:187
+#: common/batteries.cpp:188
 msgid "Tablet"
 msgstr "Tablet"
 
-#: common/batteries.cpp:188
+#: common/batteries.cpp:189
 msgid "Gamepad"
 msgstr "Pad"
 
-#: common/batteries.cpp:189
+#: common/batteries.cpp:190
 msgid "Pen"
 msgstr "Pióro"
 
-#: common/batteries.cpp:190
+#: common/batteries.cpp:191
 msgid "Speaker"
 msgstr "Głośnik"
 
-#: common/batteries.cpp:193
+#: common/batteries.cpp:194
 msgid "Device"
 msgstr "Urządzenie"
 
-#: common/batteries.cpp:197
+#: common/batteries.cpp:198
 #, c-format
 msgid "%d%%, charging"
 msgstr "%d%%, ładuje się"
 
-#: common/batteries.cpp:197
+#: common/batteries.cpp:198
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"

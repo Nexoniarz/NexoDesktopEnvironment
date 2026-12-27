@@ -135,7 +135,8 @@ std::vector<Battery> Batteries::all() const {
     if (type == kLinePower || type == 0 || !get<bool>(p, "IsPresent", true)) continue;
     const std::int64_t state = get<std::int64_t>(p, "State");
     constexpr std::int64_t kWhole = 100;
-    Battery battery{.kind = kind_of(type),
+    Battery battery{.id = path,
+                    .kind = kind_of(type),
                     .name = get<std::string>(p, "Model"),
                     .percent = static_cast<int>(std::clamp<std::int64_t>(get<std::int64_t>(p, "Percentage"), 0, kWhole)),
                     .charging = state == kCharging || state == kFull || state == kPendingCharge,

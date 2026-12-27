@@ -158,7 +158,7 @@ class Desktop {
   void run(const App &app, const std::vector<std::string> &wanted) {
     std::vector<std::string> command = wanted;
     if (app.terminal) {
-      const App *terminal = apps_.with_category("TerminalEmulator");
+      const App *terminal = terminal_app(apps_);
       if (!terminal) return n_alert(_("There is no terminal to run %s in."), app.name.c_str());
       command = terminal->command;
       command.emplace_back("-e");

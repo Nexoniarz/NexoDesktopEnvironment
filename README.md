@@ -59,6 +59,7 @@ open it, and so does Super+A; the wheel over them changes the volume.
 - The volume (PulseAudio or PipeWire), and the brightness of a laptop's screen (logind).
 - The microphone, and the batteries of the computer, mice, keyboards, headsets and so on (UPower).
   The first two are also beside the clock, with their percentage.
+- A battery that is nearly empty is told about once, with a notification.
 - Red signs beside the clock tell that a program uses the microphone (PulseAudio) or the camera
   (the open files in `/proc`, so only on Linux and only the user's own programs). Who looks at the
   screen can't be shown: X11 has no record of it.

@@ -83,6 +83,10 @@ std::string default_app(std::string_view type, const Apps &apps);
 // The same, or else any program that opens the type; nullptr if none does.
 const App *app_for_type(const std::string &type, const Apps &apps);
 
+// The user's terminal: the first one in xdg-terminals.list (Default Terminal
+// Execution Specification), or else NexoTerminal, or any; nullptr if there is none.
+const App *terminal_app(const Apps &apps);
+
 // What the user and the system want to have started with the desktop (Desktop
 // Application Autostart Specification).
 std::vector<App> autostart_programs(const std::vector<std::filesystem::path> &folders,

@@ -403,7 +403,7 @@ void Bar::choose_first_pins() {
   };
   add(default_app("inode/directory", apps_));
   add(default_app("x-scheme-handler/https", apps_));
-  if (const App *terminal = apps_.with_category("TerminalEmulator")) add(terminal->id);
+  if (const App *terminal = terminal_app(apps_)) add(terminal->id);
   settings_.pinned = std::move(ids);
   save_settings();
 }
@@ -637,7 +637,7 @@ void Bar::open_start_menu() {
       menu.add(app->name, [this, id] { start_id(id); }, find_icon(app->icon, kMenuIcon));
   };
   add(default_app("inode/directory", apps_));
-  if (const App *app = apps_.with_category("TerminalEmulator")) add(app->id);
+  if (const App *app = terminal_app(apps_)) add(app->id);
   if (const App *app = apps_.with_category("Monitor")) add(app->id);
   menu.divider();
   for (const auto &[name, list] : programs_by_category(apps_)) {
@@ -663,6 +663,7 @@ void Bar::open_quick() {
     quick_ = std::make_unique<QuickPanel>(
         *sources_, QuickPanel::Host{.open_settings = std::move(settings),
                                     .add_power = [this](Menu &menu) { power_.add_to(menu); }});
+    quick_->closed.connect([this] { pass_click(status_); });
   }
   if (!quick_->shown() && Ntk::grab()) return;  // a menu is open
   quick_->toggle(*status_);
@@ -678,6 +679,7 @@ void Bar::open_settings_program(const std::string &page) {
 }
 
 void Bar::sources_changed() {
+  if (sources_) battery_alert_.look(sources_->batteries.all());
   if (!sources_) return;  // the first ones are still being made
   const SettingsClient &settings = sources_->settings;
   set_floating(settings.available() && settings.on(kTaskbarFloats));
@@ -687,12 +689,26 @@ void Bar::sources_changed() {
   if (quick_) quick_->refresh();
 }
 
+// A popover takes the click that closes it. When that was on the bar it goes to
+// what is there, or each button would need two; but not to the one that had
+// opened it, which would open it again.
+void Bar::pass_click(const N_Widget *anchor) {
+  if (Ntk::event() != NTK_PUSH || Ntk::grab()) return;
+  const int x = Ntk::event_x_root() - x_root(), y = Ntk::event_y_root() - y_root();
+  if (x < 0 || y < 0 || x >= w() || y >= h()) return;
+  if (x >= anchor->x() && x < anchor->x() + anchor->w()) return;
+  Ntk::e_x = x;
+  Ntk::e_y = y;
+  Ntk::handle(NTK_PUSH, this);
+}
+
 void Bar::open_calendar() {
   if (!calendar_) {
     constexpr int kSide = 300, kEdge = 12;
     calendar_ = std::make_unique<N_Popover>(kSide + 2 * kEdge, kSide + 2 * kEdge);
     new N_Calendar(kEdge, kEdge, kSide, kSide);
     calendar_->end();
+    calendar_->closed.connect([this] { pass_click(clock_); });
   }
   if (calendar_->shown()) return calendar_->close();
   const std::time_t now = std::time(nullptr);
@@ -752,7 +768,7 @@ void Bar::start_id(const std::string &id) {
 void Bar::start(const App &app, const std::vector<std::string> &wanted) {
   std::vector<std::string> command = wanted;
   if (app.terminal) {
-    const App *terminal = apps_.with_category("TerminalEmulator");
+    const App *terminal = terminal_app(apps_);
     if (!terminal) return n_alert(_("There is no terminal to run %s in."), app.name.c_str());
     std::vector<std::string> whole = terminal->command;
     whole.emplace_back("-e");

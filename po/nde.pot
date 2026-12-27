@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:05+0100\n"
+"POT-Creation-Date: 2026-12-27 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -55,12 +55,12 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:754
+#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:772
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:761
+#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:779
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
@@ -218,70 +218,70 @@ msgstr ""
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar.cpp:141 taskbar/src/quick_panel.cpp:313
+#: taskbar/src/bar.cpp:143 taskbar/src/quick_panel.cpp:313
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar.cpp:142
+#: taskbar/src/bar.cpp:144
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
 
-#: taskbar/src/bar.cpp:316
+#: taskbar/src/bar.cpp:318
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:330 taskbar/src/start_screen.cpp:195
+#: taskbar/src/bar.cpp:332 taskbar/src/start_screen.cpp:195
 #: taskbar/src/start_screen.cpp:360
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:348 taskbar/src/bar.cpp:647 taskbar/src/bar.cpp:716
+#: taskbar/src/bar.cpp:350 taskbar/src/bar.cpp:649 taskbar/src/bar.cpp:734
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:600
+#: taskbar/src/bar.cpp:602
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:600
+#: taskbar/src/bar.cpp:602
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:617
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:617
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:711
+#: taskbar/src/bar.cpp:729
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:713
+#: taskbar/src/bar.cpp:731
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:714
+#: taskbar/src/bar.cpp:732
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:723
+#: taskbar/src/bar.cpp:741
 msgid "Small buttons"
 msgstr ""
 
-#: taskbar/src/bar.cpp:728
+#: taskbar/src/bar.cpp:746
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:732
+#: taskbar/src/bar.cpp:750
 msgid "Personalize…"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:784
+#: taskbar/src/bar.cpp:802
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -641,56 +641,66 @@ msgstr ""
 msgid "Level"
 msgstr ""
 
-#: common/batteries.cpp:181
-msgid "Battery"
+#: taskbar/src/battery_alert.cpp:65
+#, c-format
+msgid "%s: the battery is nearly empty"
+msgstr ""
+
+#: taskbar/src/battery_alert.cpp:65
+#, c-format
+msgid "%d%% are left."
 msgstr ""
 
 #: common/batteries.cpp:182
-msgid "Mouse"
+msgid "Battery"
 msgstr ""
 
 #: common/batteries.cpp:183
-msgid "Keyboard"
+msgid "Mouse"
 msgstr ""
 
 #: common/batteries.cpp:184
-msgid "Touchpad"
+msgid "Keyboard"
 msgstr ""
 
 #: common/batteries.cpp:185
-msgid "Headphones"
+msgid "Touchpad"
 msgstr ""
 
 #: common/batteries.cpp:186
-msgid "Phone"
+msgid "Headphones"
 msgstr ""
 
 #: common/batteries.cpp:187
-msgid "Tablet"
+msgid "Phone"
 msgstr ""
 
 #: common/batteries.cpp:188
-msgid "Gamepad"
+msgid "Tablet"
 msgstr ""
 
 #: common/batteries.cpp:189
-msgid "Pen"
+msgid "Gamepad"
 msgstr ""
 
 #: common/batteries.cpp:190
+msgid "Pen"
+msgstr ""
+
+#: common/batteries.cpp:191
 msgid "Speaker"
 msgstr ""
 
-#: common/batteries.cpp:193
+#: common/batteries.cpp:194
 msgid "Device"
 msgstr ""
 
-#: common/batteries.cpp:197
+#: common/batteries.cpp:198
 #, c-format
 msgid "%d%%, charging"
 msgstr ""
 
-#: common/batteries.cpp:197
+#: common/batteries.cpp:198
 #, c-format
 msgid "%d%%"
 msgstr ""
