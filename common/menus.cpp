@@ -68,7 +68,15 @@ void Menu::end() {
 
 void Menu::add_check(const std::string &text, bool on, Run run) {
   add(text, std::move(run));
-  items_.back().flags |= NTK_MENU_TOGGLE | (on ? NTK_MENU_VALUE : 0);
+  check_last(on);
+}
+
+void Menu::check_last(bool on) { items_.back().flags |= NTK_MENU_TOGGLE | (on ? NTK_MENU_VALUE : 0); }
+
+void Menu::show_key(int shortcut) {
+  items_.back().shortcut_ = shortcut;
+  texts_.back() += "    ";  // NTK leaves hardly any room before the key
+  items_.back().label(texts_.back().c_str());
 }
 
 void Menu::disable_last() { items_.back().flags |= NTK_MENU_INACTIVE; }
@@ -80,10 +88,20 @@ void Menu::show_at(const N_Widget &at) { show_at(at.x(), at.y(), at.w(), at.h())
 void Menu::show_at(int x, int y, int w, int h) {
   if (items_.empty()) return;
   end();
-  const N_Menu_Item *chosen = items_.data()->pulldown(x, y, w, h);
+  run(items_.data()->pulldown(x, y, w, h));
+}
+
+const N_Menu_Item *Menu::items() {
+  end();
+  return items_.data();
+}
+
+void Menu::run(const N_Menu_Item *chosen) const {
   if (!chosen) return;
   const auto index = static_cast<std::size_t>(chosen - items_.data());
-  if (index < runs_.size() && runs_[index]) runs_[index]();
+  if (index >= runs_.size() || !runs_[index]) return;
+  const Run run = runs_[index];  // it may make this menu anew
+  run();
 }
 
 std::vector<std::pair<std::string, std::vector<const App *>>> programs_by_category(

@@ -29,6 +29,8 @@ class Menu {
   void add(const std::string &text, Run run, N_Image *icon = nullptr);
   void add_check(const std::string &text, bool on, Run run);
   void disable_last();
+  void check_last(bool on);  // makes it one that is on or off
+  void show_key(int shortcut);  // beside the last one: how NTK writes keys, as in N_Shortcut
   void divider();  // under the last one
   void begin(const std::string &text, N_Image *icon);  // a submenu
   void end();
@@ -38,6 +40,10 @@ class Menu {
   // The same below or above a widget.
   void show_at(const N_Widget &at);
   void show_at(int x, int y, int w, int h);
+
+  // For a menu bar that shows it, and what to do when something was chosen there.
+  const N_Menu_Item *items();
+  void run(const N_Menu_Item *chosen) const;
 
  private:
   N_Menu_Item &item(const std::string &text, N_Image *icon);
