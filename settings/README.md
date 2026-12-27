@@ -17,9 +17,9 @@ One window with a page for each of these:
 | `devices`       | Batteries (UPower), and who uses the microphone and the camera       |
 | `default-apps`  | The programs for links and types of files, and the terminal             |
 | `startup`       | What starts with the desktop (`autostart`)                           |
-| `network`       | Wi-Fi and its networks, cables, addresses and speed (NetworkManager) |
+| `network`       | Wi-Fi, also hidden and Enterprise, cables, VPN, fixed addresses (NetworkManager and its `nmcli`) |
 | `bluetooth`     | On and off, devices: finding, pairing, connecting, forgetting (BlueZ) |
-| `sound`         | Outputs, microphones, volume of each program (PulseAudio, PipeWire)  |
+| `sound`         | Outputs, microphones, sound cards, volume of each program (PulseAudio, PipeWire) |
 | `night-light`   | Warmer colours, and how warm                                         |
 | `notifications` | Do not disturb                                                       |
 | `about`         | The computer and its software, to copy too; credits, license         |
@@ -41,8 +41,6 @@ are fine.
 
 ## Not there yet
 
-- Networks that need a user name (WPA Enterprise), hidden ones, fixed addresses, VPN.
-- Profiles of sound cards, such as HDMI or surround.
 - Power, locking the screen, colour profiles, date and time, printers, shortcuts, a scale for each monitor.
 
 ## Building

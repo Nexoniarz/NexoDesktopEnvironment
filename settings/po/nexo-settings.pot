@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:44+0100\n"
+"POT-Creation-Date: 2026-12-28 00:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,87 +37,87 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:60
+#: src/window.cpp:61
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:61 src/about_page.cpp:187
+#: src/window.cpp:62 src/about_page.cpp:187
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:62 src/about_page.cpp:149
+#: src/window.cpp:63 src/about_page.cpp:149
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:69 src/pages.cpp:221
+#: src/window.cpp:70 src/pages.cpp:221
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:70 src/pages.cpp:313
+#: src/window.cpp:71 src/pages.cpp:313
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:71 src/taskbar_pages.cpp:49
+#: src/window.cpp:72 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:72 src/taskbar_pages.cpp:108 src/about_page.cpp:202
+#: src/window.cpp:73 src/taskbar_pages.cpp:108 src/about_page.cpp:202
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:73 src/system_pages.cpp:90
+#: src/window.cpp:74 src/system_pages.cpp:90
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:74 src/pages.cpp:379
+#: src/window.cpp:75 src/pages.cpp:379
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:75 src/hardware_pages.cpp:82
+#: src/window.cpp:76 src/hardware_pages.cpp:82
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:76 src/pages.cpp:364 src/pages.cpp:367
+#: src/window.cpp:77 src/pages.cpp:364 src/pages.cpp:367
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:77 src/device_pages.cpp:146 src/about_page.cpp:201
+#: src/window.cpp:78 src/device_pages.cpp:99 src/about_page.cpp:201
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:78 src/hardware_pages.cpp:230
+#: src/window.cpp:79 src/hardware_pages.cpp:230
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:79 src/hardware_pages.cpp:245
+#: src/window.cpp:80 src/hardware_pages.cpp:245
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:80 src/hardware_pages.cpp:272
+#: src/window.cpp:81 src/hardware_pages.cpp:272
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:81 src/device_pages.cpp:45
+#: src/window.cpp:82 src/network_page.cpp:66 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:82 src/device_pages.cpp:80 src/device_pages.cpp:82
+#: src/window.cpp:83 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:83 src/system_pages.cpp:111
+#: src/window.cpp:84 src/system_pages.cpp:111
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:84 src/system_pages.cpp:157
+#: src/window.cpp:85 src/system_pages.cpp:157
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:85
+#: src/window.cpp:86
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:109
+#: src/window.cpp:115
 msgid "Settings"
 msgstr ""
 
@@ -187,7 +187,7 @@ msgstr ""
 msgid "Round"
 msgstr ""
 
-#: src/pages.cpp:301 src/device_pages.cpp:198
+#: src/pages.cpp:301 src/device_pages.cpp:174
 msgid "Programs"
 msgstr ""
 
@@ -545,175 +545,371 @@ msgstr ""
 msgid "Nothing yet."
 msgstr ""
 
-#. TRANSLATORS: megabits a second
-#: src/device_pages.cpp:39
-#, c-format
-msgid "%d Mb/s"
-msgstr ""
-
-#: src/device_pages.cpp:46
-msgid "NetworkManager isn't running."
-msgstr ""
-
-#: src/device_pages.cpp:51
-msgid "Wi-Fi"
-msgstr ""
-
-#: src/device_pages.cpp:56
-msgid "Looking for networks…"
-msgstr ""
-
-#: src/device_pages.cpp:56
-msgid "Wi-Fi is off"
-msgstr ""
-
-#: src/device_pages.cpp:65
-#, c-format
-msgid "Wi-Fi: %s"
-msgstr ""
-
-#: src/device_pages.cpp:66
-#, c-format
-msgid "Cable: %s"
-msgstr ""
-
-#: src/device_pages.cpp:68
-msgid "Connected"
-msgstr ""
-
-#: src/device_pages.cpp:69
-msgid "No cable is plugged in."
-msgstr ""
-
-#: src/device_pages.cpp:71
-msgid "Addresses"
-msgstr ""
-
-#: src/device_pages.cpp:72
-msgid "Router"
-msgstr ""
-
-#: src/device_pages.cpp:73
-msgid "Name servers"
-msgstr ""
-
-#: src/device_pages.cpp:74
-msgid "Speed"
-msgstr ""
-
-#: src/device_pages.cpp:75
-msgid "Hardware address"
-msgstr ""
-
-#: src/device_pages.cpp:81
+#: src/device_pages.cpp:34
 msgid "There is no Bluetooth adapter."
 msgstr ""
 
-#: src/device_pages.cpp:88
+#: src/device_pages.cpp:41
 msgid "No paired devices"
 msgstr ""
 
-#: src/device_pages.cpp:92
+#: src/device_pages.cpp:45
 msgid "New devices"
 msgstr ""
 
-#: src/device_pages.cpp:96
+#: src/device_pages.cpp:49
 msgid "Couldn't pair. Is it ready for that?"
 msgstr ""
 
-#: src/device_pages.cpp:96
+#: src/device_pages.cpp:49
 msgid "Press to pair"
 msgstr ""
 
-#: src/device_pages.cpp:105
+#: src/device_pages.cpp:58
 msgid "Searching… The device has to be on, and visible to others."
 msgstr ""
 
-#: src/device_pages.cpp:106
+#: src/device_pages.cpp:59
 msgid "Stop searching"
 msgstr ""
 
-#: src/device_pages.cpp:106
+#: src/device_pages.cpp:59
 msgid "Search for devices"
 msgstr ""
 
-#: src/device_pages.cpp:116
+#: src/device_pages.cpp:69
 #, c-format
 msgid "Pairing with %s"
 msgstr ""
 
-#: src/device_pages.cpp:119
+#: src/device_pages.cpp:72
 msgid "One moment…"
 msgstr ""
 
-#: src/device_pages.cpp:121
+#: src/device_pages.cpp:74
 #, c-format
 msgid "Does the device show the code %s too?"
 msgstr ""
 
-#: src/device_pages.cpp:122
+#: src/device_pages.cpp:75
 msgid "Yes, the same"
 msgstr ""
 
-#: src/device_pages.cpp:126
+#: src/device_pages.cpp:79
 #, c-format
 msgid "Type %s on the device, and then Enter."
 msgstr ""
 
-#: src/device_pages.cpp:129
+#: src/device_pages.cpp:82
 msgid "Type the code of the device. Old ones often have 0000 or 1234."
 msgstr ""
 
-#: src/device_pages.cpp:133
+#: src/device_pages.cpp:86
 msgid "Pair"
 msgstr ""
 
-#: src/device_pages.cpp:138
+#: src/device_pages.cpp:91
 msgid "Cancel"
 msgstr ""
 
-#: src/device_pages.cpp:171
+#: src/device_pages.cpp:125
 msgid "There is no sound output."
 msgstr ""
 
-#: src/device_pages.cpp:173
+#: src/device_pages.cpp:127
 msgid "Output"
 msgstr ""
 
-#: src/device_pages.cpp:177
+#. TRANSLATORS: the socket or part that a sound card plays through, such as headphones
+#: src/device_pages.cpp:135
+msgid "Plays through"
+msgstr ""
+
+#: src/device_pages.cpp:139
 msgid "Volume"
 msgstr ""
 
-#: src/device_pages.cpp:179 src/device_pages.cpp:213
+#: src/device_pages.cpp:141 src/device_pages.cpp:189
 msgid "Mute"
 msgstr ""
 
-#: src/device_pages.cpp:184
+#: src/device_pages.cpp:146
 msgid "Microphone"
 msgstr ""
 
-#: src/device_pages.cpp:185
+#: src/device_pages.cpp:147
 msgid "There is no microphone."
 msgstr ""
 
-#: src/device_pages.cpp:187
+#: src/device_pages.cpp:149
 msgid "Input"
 msgstr ""
 
-#: src/device_pages.cpp:192
+#: src/device_pages.cpp:154
 msgid "Loudness"
 msgstr ""
 
-#: src/device_pages.cpp:194
+#: src/device_pages.cpp:156
 msgid "Mute the microphone"
 msgstr ""
 
-#: src/device_pages.cpp:200
+#: src/device_pages.cpp:162
+msgid "Sound cards"
+msgstr ""
+
+#: src/device_pages.cpp:176
 msgid "No program plays anything."
 msgstr ""
 
-#: src/device_pages.cpp:213
+#: src/device_pages.cpp:189
 msgid "Let it be heard"
+msgstr ""
+
+#. TRANSLATORS: megabits a second
+#: src/network_page.cpp:37
+#, c-format
+msgid "%d Mb/s"
+msgstr ""
+
+#: src/network_page.cpp:67
+msgid "NetworkManager isn't running."
+msgstr ""
+
+#: src/network_page.cpp:78
+msgid "Wi-Fi"
+msgstr ""
+
+#: src/network_page.cpp:83
+msgid "Looking for networks…"
+msgstr ""
+
+#: src/network_page.cpp:83
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: src/network_page.cpp:88
+#, c-format
+msgid "Couldn't connect to %s."
+msgstr ""
+
+#: src/network_page.cpp:89
+msgid "Hidden network…"
+msgstr ""
+
+#. TRANSLATORS: virtual private networks
+#: src/network_page.cpp:97
+msgid "VPN"
+msgstr ""
+
+#: src/network_page.cpp:104
+msgid "Add from a file…"
+msgstr ""
+
+#: src/network_page.cpp:105
+msgid ""
+"The file of a WireGuard or OpenVPN connection, as your company or provider "
+"gives it"
+msgstr ""
+
+#: src/network_page.cpp:112
+msgid "Add a VPN"
+msgstr ""
+
+#. TRANSLATORS: a kind of files; what follows the tab isn't for translation
+#: src/network_page.cpp:114
+msgid "VPN connections\t*.{conf,ovpn}"
+msgstr ""
+
+#: src/network_page.cpp:118
+msgid "This file couldn't be added."
+msgstr ""
+
+#: src/network_page.cpp:141
+msgid "NetworkManager doesn't tell about this connection."
+msgstr ""
+
+#: src/network_page.cpp:163
+msgid "The addresses couldn't be changed."
+msgstr ""
+
+#: src/network_page.cpp:167
+msgid "The connection doesn't work with these addresses."
+msgstr ""
+
+#: src/network_page.cpp:175
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr ""
+
+#: src/network_page.cpp:176
+#, c-format
+msgid "Cable: %s"
+msgstr ""
+
+#: src/network_page.cpp:178
+msgid "Connected"
+msgstr ""
+
+#: src/network_page.cpp:179
+msgid "No cable is plugged in."
+msgstr ""
+
+#: src/network_page.cpp:181 src/network_dialogs.cpp:137
+msgid "Addresses"
+msgstr ""
+
+#: src/network_page.cpp:182 src/network_dialogs.cpp:146
+msgid "Router"
+msgstr ""
+
+#: src/network_page.cpp:183 src/network_dialogs.cpp:148
+msgid "Name servers"
+msgstr ""
+
+#: src/network_page.cpp:184
+msgid "Speed"
+msgstr ""
+
+#: src/network_page.cpp:185
+msgid "Hardware address"
+msgstr ""
+
+#: src/network_page.cpp:187
+msgid "Change addresses…"
+msgstr ""
+
+#: src/network_dialogs.cpp:51
+msgid "The name of a network has 1 to 32 letters."
+msgstr ""
+
+#: src/network_dialogs.cpp:53
+msgid "The password has at least 8 letters."
+msgstr ""
+
+#: src/network_dialogs.cpp:54
+msgid "The password is missing."
+msgstr ""
+
+#: src/network_dialogs.cpp:56
+msgid "The user is missing."
+msgstr ""
+
+#: src/network_dialogs.cpp:60
+msgid "There is no such file with a certificate."
+msgstr ""
+
+#: src/network_dialogs.cpp:84
+msgid "Connect to a network"
+msgstr ""
+
+#: src/network_dialogs.cpp:84
+msgid "Connect to a hidden network"
+msgstr ""
+
+#: src/network_dialogs.cpp:86
+msgid "Security"
+msgstr ""
+
+#. TRANSLATORS: kinds of security of a Wi-Fi network; the last is WPA Enterprise, as in companies and universities
+#: src/network_dialogs.cpp:88
+msgid "None"
+msgstr ""
+
+#: src/network_dialogs.cpp:88
+msgid "User and password (Enterprise)"
+msgstr ""
+
+#: src/network_dialogs.cpp:89
+msgid "User"
+msgstr ""
+
+#: src/network_dialogs.cpp:90
+msgid "Password"
+msgstr ""
+
+#: src/network_dialogs.cpp:91
+msgid "Method"
+msgstr ""
+
+#: src/network_dialogs.cpp:93
+msgid "Trust the server"
+msgstr ""
+
+#. TRANSLATORS: whose certificates say that the server is the right one
+#: src/network_dialogs.cpp:95
+msgid "With the system's certificates"
+msgstr ""
+
+#: src/network_dialogs.cpp:95
+msgid "With a certificate file"
+msgstr ""
+
+#: src/network_dialogs.cpp:95
+msgid "Always (not safe)"
+msgstr ""
+
+#: src/network_dialogs.cpp:96
+msgid "Certificate file"
+msgstr ""
+
+#: src/network_dialogs.cpp:97
+msgid "Server's name"
+msgstr ""
+
+#: src/network_dialogs.cpp:98
+msgid ""
+"Such as radius.example.org. Without it any server with a good certificate is "
+"trusted."
+msgstr ""
+
+#: src/network_dialogs.cpp:99
+msgid "The password is kept by NetworkManager."
+msgstr ""
+
+#: src/network_dialogs.cpp:123
+msgid "Connect"
+msgstr ""
+
+#: src/network_dialogs.cpp:139
+msgid "Address"
+msgstr ""
+
+#: src/network_dialogs.cpp:140
+msgid "From the network"
+msgstr ""
+
+#: src/network_dialogs.cpp:140
+msgid "Fixed"
+msgstr ""
+
+#: src/network_dialogs.cpp:142
+msgid "Address/bits"
+msgstr ""
+
+#. TRANSLATORS: an address and how many of its bits are those of the network
+#: src/network_dialogs.cpp:145
+msgid "Such as 192.168.1.50/24"
+msgstr ""
+
+#: src/network_dialogs.cpp:150
+msgid ""
+"Several name servers have commas between them; empty: those of the network."
+msgstr ""
+
+#: src/network_dialogs.cpp:157
+msgid "Use"
+msgstr ""
+
+#: src/network_dialogs.cpp:160
+msgid "The address has to look like 192.168.1.50/24."
+msgstr ""
+
+#: src/network_dialogs.cpp:161
+msgid "The router's address is wrong."
+msgstr ""
+
+#: src/network_dialogs.cpp:162
+msgid "One of the name servers is wrong."
 msgstr ""
 
 #: src/taskbar_pages.cpp:51

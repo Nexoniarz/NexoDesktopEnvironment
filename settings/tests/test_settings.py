@@ -15,11 +15,12 @@ from Xlib import X
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for  # noqa: E402
-from system_services import (ADAPTER, CABLE, DEVICE, NM, NM_PATH, PSK, BlueZ, NetworkManager,  # noqa: E402
+from system_services import (ADAPTER, CABLE, DEVICE, EAP, NM, NM_PATH, PSK, WIFI, BlueZ, NetworkManager,  # noqa: E402
                              UPower, mouse)
 from web_server import Server  # noqa: E402
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
+VPN = 26 + 48  # its heading and key, without a list
 LIST = TOP + 34 + 48  # the lists, below a line of text and a switch
 
 
@@ -134,6 +135,135 @@ def test_wifi_with_a_password(desk):
     wait_for(lambda: nm.objects[NM_PATH][NM]["WirelessEnabled"][1] is False, "Wi-Fi off")
 
 
+def dialog(d):
+    wait_for(lambda: d.active() not in (None, d.window.id), "the dialog")
+    return d.dpy.create_resource_object("window", d.active())
+
+
+def closed(d):
+    wait_for(lambda: d.active() == d.window.id, "it is closed")
+
+
+def press(d, *names):
+    """One after the other."""
+    for name in names:
+        d.type_key(name)
+
+
+def test_hidden_network(desk):
+    nm = service(desk, NetworkManager, points=(), saved=())
+    open_page(desk, "network")
+    click(desk, LEFT + 40, LIST + 68 + 18)
+    dialog(desk)
+    desk.type("Secret Place")
+    press(desk, "Tab", "Tab")
+    desk.type("short")
+    desk.type_key("Return")
+    desk.type("butlonger")
+    assert not nm.called("AddAndActivateConnection"), "WPA has at least eight letters"
+    desk.type_key("Return")
+    closed(desk)
+    (path, (settings, device, point)), = wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
+    assert settings == {"802-11-wireless": {"ssid": ("ay", b"Secret Place"), "hidden": ("b", True)},
+                        "802-11-wireless-security": {"key-mgmt": ("s", "wpa-psk"), "psk": ("s", "shortbutlonger")}}
+    assert (device, point) == (WIFI, "/")
+    assert "shortbut" not in desk.output(), "passwords don't belong into logs"
+
+
+def test_company_network(desk):
+    nm = service(desk, NetworkManager, points=(("Office", 90, EAP),), saved=())
+    open_page(desk, "network")
+    click(desk, LEFT + 150, LIST + 26)
+    dialog(desk)
+    desk.type("me@example.org")
+    desk.type_key("Tab")
+    desk.type("word")
+    press(desk, "Tab", "Tab", "Tab")
+    desk.type("radius.example.org")
+    desk.type_key("Return")
+    closed(desk)
+    (_, (settings, _, point)), = wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
+    assert settings["802-1x"] == {
+        "eap": ("as", ["peap"]), "phase2-auth": ("s", "mschapv2"), "identity": ("s", "me@example.org"),
+        "password": ("s", "word"), "system-ca-certs": ("b", True), "domain-suffix-match": ("s", "radius.example.org")}
+    assert settings["802-11-wireless-security"] == {"key-mgmt": ("s", "wpa-eap")}
+    assert settings["802-11-wireless"] == {"ssid": ("ay", b"Office")} and point == nm.point(0)
+
+
+@pytest.fixture
+def nmcli(desk):
+    """Pretends to be NetworkManager's program; returns what it was called with."""
+    folder, log = desk.tmp_path / "bin", desk.tmp_path / "nmcli.log"
+    folder.mkdir()
+    (folder / "nmcli").write_text(f"""#!{sys.executable}
+import json, sys
+given = sys.argv[1:]
+if "--ask" in given:
+    print("Secrets are required", flush=True)
+    print("Password (vpn.secrets.password): ", end="", flush=True)
+    given.append(sys.stdin.readline())
+with open({str(log)!r}, "a", encoding="utf-8") as file:
+    print(json.dumps(given), file=file)
+if "--get-values" in given:
+    print("manual\\n192.0.2.7/24\\n192.0.2.1\\n")
+if "wrong\\n" in given:
+    sys.exit(4)
+""", encoding="utf-8")
+    (folder / "nmcli").chmod(0o755)
+    desk.env["PATH"] = f"{folder}:{desk.env['PATH']}"
+    return lambda: [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+
+
+def test_fixed_address(desk, nmcli):
+    service(desk, NetworkManager, points=(), saved=(), cable=True)
+    open_page(desk, "network")
+    desk.window.configure(height=440)  # so that there is an end to scroll to
+    wait_for(lambda: desk.window.get_geometry().height == 440, "a low window")
+    rest(desk)
+    for _ in range(40):  # more than enough to the end of the page
+        x, y = corner(desk)
+        desk.click(x + LEFT + 20, y + TOP + 20, 5)
+    rest(desk)
+    click(desk, LEFT + 40, desk.window.get_geometry().height - 12 - 18)
+    dialog(desk)
+    assert len(nmcli()) == 1, "it asks what is set now"
+    desk.type_key("Tab")
+    press(desk, "End", *["BackSpace"] * 4)  # 192.0.2.7/24 to 192.0.2.
+    desk.type("8")
+    desk.type_key("Return")
+    desk.type("/16")
+    desk.type_key("Tab")
+    desk.type_key("Tab")
+    desk.type("9.9.9.9 1.1.1.1")
+    desk.type_key("Return")
+    closed(desk)
+    wait_for(lambda: len(nmcli()) == 3, "changed and up")
+    assert nmcli()[1] == ["connection", "modify", "uuid", "cable-uuid", "ipv4.addresses", "192.0.2.8/16",
+                          "ipv4.gateway", "192.0.2.1", "ipv4.method", "manual", "ipv4.dns", "9.9.9.9,1.1.1.1",
+                          "ipv4.ignore-auto-dns", "yes"]
+    assert nmcli()[2] == ["connection", "up", "uuid", "cable-uuid", "ifname", "test0"]
+
+
+def test_vpn(desk, nmcli):
+    nm = service(desk, NetworkManager, points=(), saved=(), vpns=("Work",))
+    open_page(desk, "network")
+    row = LIST + 68 + 48 + 26 + 26
+    click(desk, LEFT + 150, row)
+    rest(desk)
+    desk.type("pw")
+    desk.type_key("Return")
+    wait_for(nmcli, "starting it")
+    assert nmcli() == [["--ask", "--wait", "60", "connection", "up", "uuid", "Work-uuid", "pw\n"]]
+    nm.vpn_started(0)
+    rest(desk)
+    click(desk, LEFT + 150, row)
+    wait_for(lambda: nm.called("DeactivateConnection") == [(NM_PATH, (f"{NM_PATH}/ActiveConnection/100",))], "stopped")
+    nm.vpn_started(0, on=False)
+    rest(desk)
+    click(desk, LEFT + room(desk) - 6 - 16 - 20, row)
+    wait_for(lambda: nm.called("Delete") == [(f"{NM_PATH}/Settings/100", ())], "removed")
+
+
 def test_bluetooth(desk):
     bluez = service(desk, BlueZ)
     open_page(desk, "bluetooth")
@@ -181,7 +311,7 @@ def test_cable(desk):
     nm = service(desk, NetworkManager, points=(), saved=(), cable=True)
     open_page(desk, "network")
     x, y = corner(desk)
-    switch = LIST + 68 + 26 + 18
+    switch = LIST + 68 + 48 + VPN + 26 + 18
 
     def addresses():
         return desk.pixels(x + LEFT + room(desk) // 2, y + switch + 30 + 6, room(desk) // 2, 34)

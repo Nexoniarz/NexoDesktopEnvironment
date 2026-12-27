@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// The pages about networks, Bluetooth and sound.
+// The pages about Bluetooth and sound.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Input.H>
@@ -27,54 +27,7 @@ constexpr int kKeyWidth = 170;  // of add_key()
 
 std::string percent_text(int percent) { return std::to_string(percent) + "%"; }
 
-std::string in_lines(const std::vector<std::string> &parts) {
-  std::string out;
-  for (const std::string &part : parts) out += (out.empty() ? "" : ", ") + part;
-  return out;
-}
-
-std::string speed_text(int megabits) {
-  if (megabits <= 0) return {};
-  // TRANSLATORS: megabits a second
-  return nde::format(_("%d Mb/s"), megabits);
-}
-
 }  // namespace
-
-void SettingsWindow::fill_network() {
-  add_title(_("Network"));
-  if (!network_.available()) return add_text(_("NetworkManager isn't running."));
-  add_text(nde::network_text(network_));
-  if (network_.has_wifi()) {
-    // Once for each visit, as soon as the adapter is known.
-    if (network_.wifi_on() && !std::exchange(scanned_, true)) network_.scan();
-    add_switch(_("Wi-Fi"), network_.wifi_on(), [this](bool on) { network_.set_wifi(on); });
-    constexpr int kMostHigh = 6 * 56;  // more scroll in their place, as the cards are below
-    const std::vector<nde::ListRow> rows = networks_.rows(true);
-    const int height = std::min(nde::list_height(rows), kMostHigh);
-    nde::add_list(left(), y_, room(), height, rows,
-                  network_.wifi_on() ? _("Looking for networks…") : _("Wi-Fi is off"), list_scrolled_);
-    y_ += height + kGap;
-  }
-  add_cards();
-}
-
-void SettingsWindow::add_cards() {
-  for (const nde::NetworkCard &card : network_.cards()) {
-    if (card.interface.empty()) continue;
-    add_heading(nde::printable(card.wifi ? nde::format(_("Wi-Fi: %s"), card.interface)
-                                         : nde::format(_("Cable: %s"), card.interface)));
-    if (!card.wifi) {
-      if (card.plugged) add_switch(_("Connected"), card.connected, [this, card](bool on) { network_.use(card, on); });
-      else add_text(_("No cable is plugged in."));
-    }
-    add_facts({{_("Addresses"), in_lines(card.addresses)},
-               {_("Router"), card.gateway},
-               {_("Name servers"), in_lines(card.dns)},
-               {_("Speed"), card.connected ? speed_text(card.megabits) : std::string()},
-               {_("Hardware address"), card.hardware_address}});
-  }
-}
 
 void SettingsWindow::fill_bluetooth() {
   add_title(_("Bluetooth"));
@@ -147,6 +100,7 @@ void SettingsWindow::fill_sound() {
   add_volume();
   add_microphone();
   add_programs();
+  add_sound_cards();
 }
 
 namespace {
@@ -174,6 +128,14 @@ void SettingsWindow::add_volume() {
     if (i >= 0 && static_cast<std::size_t>(i) < ids.size()) sound_.use_output(ids[static_cast<std::size_t>(i)]);
   });
   if (!sound.available) return;
+  if (sound.ports.size() > 1) {
+    std::vector<std::string> names;
+    for (const nde::Sound::Choice &port : sound.ports) names.push_back(nde::printable(port.name));
+    // TRANSLATORS: the socket or part that a sound card plays through, such as headphones
+    add_menu(_("Plays through"), names, sound.port, [this, ports = sound.ports](int i) {
+      if (i >= 0 && static_cast<std::size_t>(i) < ports.size()) sound_.use_port(ports[static_cast<std::size_t>(i)].id);
+    });
+  }
   add_slider(_("Volume"), {0, 100, 1}, sound.percent, percent_text,
              [this](int percent) { sound_.set_percent(percent); });
   add_switch(_("Mute"), sound.muted, [this](bool on) { sound_.set_muted(on); });
@@ -192,6 +154,20 @@ void SettingsWindow::add_microphone() {
   add_slider(_("Loudness"), {0, 100, 1}, mic.percent, percent_text,
              [this](int percent) { sound_.set_microphone_percent(percent); });
   add_switch(_("Mute the microphone"), mic.muted, [this](bool on) { sound_.set_microphone_muted(on); });
+}
+
+void SettingsWindow::add_sound_cards() {
+  const std::vector<nde::Sound::Card> cards = sound_.state().cards;
+  if (cards.empty()) return;
+  add_heading(_("Sound cards"));
+  for (const nde::Sound::Card &card : cards) {
+    std::vector<std::string> names;
+    for (const nde::Sound::Choice &profile : card.profiles) names.push_back(nde::printable(profile.name));
+    add_menu(nde::printable(card.name), names, card.current, [this, card](int i) {
+      if (i >= 0 && static_cast<std::size_t>(i) < card.profiles.size())
+        sound_.use_profile(card.id, card.profiles[static_cast<std::size_t>(i)].id);
+    });
+  }
 }
 
 void SettingsWindow::add_programs() {

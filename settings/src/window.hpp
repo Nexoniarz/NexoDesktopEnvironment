@@ -9,6 +9,7 @@
 #include <NTK/N_Double_Window.H>
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,6 +19,7 @@
 #include "apps.hpp"
 #include "batteries.hpp"
 #include "camera.hpp"
+#include "command.hpp"
 #include "device_lists.hpp"
 #include "displays.hpp"
 #include "facts.hpp"
@@ -36,6 +38,7 @@ class N_Scroll;
 namespace nexo {
 
 using nde::Facts;
+struct FixedAddress;
 
 enum class Page {
   Appearance, Background, Taskbar, Weather, Windows, Notifications,
@@ -81,7 +84,16 @@ class SettingsWindow : public N_Double_Window {
   void add_microphone();
   void add_programs();
   void add_pairing();
+  void add_wifi();  // these are in network_page.cpp
+  void add_vpns();
   void add_cards();
+  void import_vpn();
+  void change_address(const nde::NetworkCard &card);
+  void use_address(const nde::NetworkCard &card, const FixedAddress &wanted);
+  // `done` may set `network_trouble_`, which the page shows.
+  void ask_nmcli(std::vector<std::string> arguments, std::function<void(const nde::Command::Result &)> done);
+  bool asking() const { return networks_.asking() || vpns_.asking(); }  // for a password
+  void add_sound_cards();
   void find_place();
   void use_place(const nde::WeatherPlace &place);
   void add_system();
@@ -139,6 +151,9 @@ class SettingsWindow : public N_Double_Window {
   std::vector<std::string> gtk_themes_, icon_themes_;
   bool themes_read_ = false;
   nde::NetworkRows networks_;
+  nde::VpnRows vpns_;
+  std::unique_ptr<nde::Command> nmcli_;  // one question at a time
+  std::string network_trouble_;
   nde::WallpaperStyle style_;  // what the background page shows
   nde::WallpaperStyle preview_style_;
   nde::Wallpaper preview_;

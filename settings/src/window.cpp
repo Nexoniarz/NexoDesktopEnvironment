@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "i18n.hpp"
+#include "network_dialogs.hpp"
 
 namespace nexo {
 
@@ -104,7 +105,12 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       batteries_([this] { if (page_ == Page::Devices) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
-      networks_(network_, [this] { fill(); }, nullptr),
+      networks_(network_, [this] { fill(); },
+                [this](const nde::WifiNetwork &known) {
+                  const nde::WifiNetwork network = known;  // the list changes while the window is open
+                  if (const auto login = ask_wifi_login(&network)) network_.join(*login);
+                }),
+      vpns_(network_, [this] { fill(); }),
       program_(std::move(program)) {
   copy_label(_("Settings"));
   xclass("nexo-settings");
@@ -154,14 +160,14 @@ void SettingsWindow::resize(int x, int y, int w, int h) {
 
 int SettingsWindow::handle(int event) {
   const int used = N_Double_Window::handle(event);
-  if (event == NTK_RELEASE && fill_later_ && !networks_.asking()) fill();
+  if (event == NTK_RELEASE && fill_later_ && !asking()) fill();
   return used;
 }
 
 void SettingsWindow::refresh() {
   if (!ready_) return;
   // Not under the user's fingers: a held slider, or a password half typed.
-  if (Ntk::pushed() || networks_.asking()) {
+  if (Ntk::pushed() || asking()) {
     fill_later_ = true;
     return;
   }
@@ -179,6 +185,8 @@ void SettingsWindow::show_page(Page page) {
   }
   page_ = page;
   networks_.stop_asking();
+  vpns_.stop_asking();
+  network_trouble_.clear();
   scanned_ = false;
   if (page == Page::DefaultApps || page == Page::Startup) load_apps();
   page_group_->scroll_to(0, 0);
@@ -226,7 +234,7 @@ void SettingsWindow::fill() {
   page_group_->end();
   N_Group::current(before);
   page_group_->scroll_to(0, std::clamp(scrolled, 0, std::max(y_ - page_group_->y() - page_group_->h(), 0)));
-  if (!networks_.asking() && focus >= 0 && focus < page_group_->children())
+  if (!asking() && focus >= 0 && focus < page_group_->children())
     page_group_->child(focus)->take_focus();
   redraw();
 }
