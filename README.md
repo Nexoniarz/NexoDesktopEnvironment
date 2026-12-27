@@ -66,7 +66,10 @@ The wallpaper and the files on the desktop.
   or Enter open one with the program set for its type (`mimeapps.list`).
 - A program's `.desktop` file is one only when it is executable or a link to an installed one.
   Others are shown as the files they are: a download can't pose as something else.
-- Icons can't be moved to other places yet, and other file work is for the file manager to come.
+- Files can be dragged to other places, where they stay (`~/.config/nexo/desktop.conf`); "Arrange
+  the icons" puts them in order again.
+- F2 changes a name in its place, Delete moves the file to the trash, and the menu makes a new
+  folder. Nothing is ever overwritten. Copying is for the file manager to come.
 
 ## nexo-session
 

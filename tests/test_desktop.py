@@ -4,10 +4,11 @@
 
 import os
 import struct
+import time
 import zlib
 
 import pytest
-from conftest import SCREEN, Desktop, wait_for
+from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from test_taskbar import still_menus
 
 RED, GREEN, BLUE = "ff0000", "00ff00", "0000ff"
@@ -134,7 +135,7 @@ def test_keys(desk):
         (desk.folder / name).write_text("x", encoding="utf-8")
     desk.start_desktop()
     wait_for(lambda: at(desk, *cell(2)) == GREEN, "the files")
-    desk.click(*cell(0))
+    pick(desk, *cell(0))
     desk.type_key("Down")
     desk.type_key("Return")
     wait_for(lambda: started(desk) == [f"edit {desk.folder}/b.txt"], "the second one opened")
@@ -142,6 +143,82 @@ def test_keys(desk):
     desk.type_key("Down")  # there is no other
     desk.type_key("Return")
     wait_for(lambda: started(desk)[1:] == [f"edit {desk.folder}/c.txt"], "the last one opened")
+
+
+def slot(column, row):
+    """The middle of the picture in this cell."""
+    return 12 + column * 104 + 52, 12 + row * 104 + 32
+
+
+def pick(d, *place):
+    """Clicks a file, and waits for the desktop to have the keyboard."""
+    d.click(*place)
+    window = d.prop(d.root, "_NET_CLIENT_LIST")[0]
+    wait_for(lambda: d.active() == window, "the desktop has the keyboard")
+
+
+def drag(d, start, end):
+    d.move(*start)
+    time.sleep(0.03)
+    d.press_button(True)
+    for i in range(1, 5):
+        d.move(*(a + (b - a) * i // 4 for a, b in zip(start, end, strict=True)))
+        time.sleep(0.02)
+    d.press_button(False)
+
+
+def test_moved_icons_stay(desk):
+    for name in ("a.txt", "b.txt"):
+        (desk.folder / name).write_text("x", encoding="utf-8")
+    desk.start_desktop()
+    wait_for(lambda: at(desk, *slot(0, 1)) == GREEN, "the files")
+    ground = at(desk, *slot(0, 2))
+    drag(desk, slot(0, 0), slot(5, 3))
+    wait_for(lambda: at(desk, *slot(5, 3)) == GREEN and at(desk, *slot(0, 0)) != GREEN, "moved")
+    assert at(desk, *slot(0, 1)) == GREEN, "the other one stays"
+    drag(desk, slot(0, 1), slot(5, 3))
+    wait_for(lambda: at(desk, *slot(0, 1)) == GREEN, "they change places")
+    (desk.folder / "c.txt").write_text("x", encoding="utf-8")
+    wait_for(lambda: at(desk, *slot(0, 0)) == GREEN, "a new one takes a free place")
+    desk.program.terminate()
+    assert desk.program.wait(TIMEOUT) == 0
+    wait_for(lambda: at(desk, *slot(5, 3)) == "000000", "gone")
+    desk.start_desktop()
+    wait_for(lambda: at(desk, *slot(5, 3)) == GREEN and at(desk, *slot(0, 1)) == GREEN, "as before")
+    desk.click(*slot(5, 3))
+    desk.click(*slot(5, 3))
+    wait_for(lambda: started(desk) == [f"edit {desk.folder}/b.txt"], "b is where it was put")
+    assert at(desk, *slot(0, 2)) == ground
+
+
+def test_trash_rename_and_new_folder(desk):
+    (desk.folder / "a.txt").write_text("x", encoding="utf-8")
+    desk.start_desktop()
+    wait_for(lambda: at(desk, *slot(0, 0)) == GREEN, "the file")
+    pick(desk, *slot(0, 0))
+    desk.type_key("F2")
+    desk.type("other")
+    desk.type_key("Return")
+    wait_for((desk.folder / "other.txt").exists, "the new name, with the old ending")
+    assert not (desk.folder / "a.txt").exists()
+    desk.type_key("F2")
+    desk.type("no")
+    desk.type_key("Escape")
+    desk.type_key("Return")
+    wait_for(lambda: started(desk) == [f"edit {desk.folder}/other.txt"], "the desktop has the keys again")
+    pick(desk, *slot(0, 0))
+    desk.type_key("Delete")
+    wait_for((desk.tmp_path / "share/Trash/files/other.txt").exists, "in the trash")
+    wait_for(lambda: at(desk, *slot(0, 0)) != GREEN, "not on the desktop")
+    desk.click(600, 300, number=3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + 40, y + 32 + 16)  # the second line
+    wait_for((desk.folder / "New folder").is_dir, "a new folder")
+    wait_for(lambda: at(desk, *slot(0, 0)) == BLUE, "shown")
+    desk.type("Music")
+    desk.click(600, 300)
+    wait_for((desk.folder / "Music").is_dir, "named at once")
+    assert [f.name for f in desk.folder.iterdir()] == ["Music"]
 
 
 def test_untrusted_program(desk):

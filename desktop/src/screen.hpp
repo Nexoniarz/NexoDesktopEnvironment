@@ -8,14 +8,18 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "files.hpp"
+#include "places.hpp"
 #include "settings_client.hpp"
+#include "soft_text.hpp"
 #include "wallpaper.hpp"
 
 class N_Box;
+class N_Input;
 
 namespace nde {
 
@@ -25,16 +29,21 @@ class StylePicker;
 class Screen : public N_Shell_Window {
  public:
   struct Host {
-    std::function<void(const Entry &)> open;
+    std::function<void(const Entry &)> open, trash;
+    std::function<void(const Entry &, const std::string &)> rename;
+    std::function<void()> make_folder;
     std::function<void()> open_folder, open_settings;  // empty when there is nothing for it
     std::function<void()> choose_picture;
   };
 
-  Screen(int number, SettingsClient &settings, Host host);
+  Screen(int number, SettingsClient &settings, Places &places, Host host);
   ~Screen() override;
 
   void set_style(const WallpaperStyle &style);
   void set_entries(std::vector<Entry> entries);
+  void room_changed() { arrange(); }  // the taskbar came or went
+  void select_file(const std::filesystem::path &file);
+  void ask_name(const std::filesystem::path &file);  // edits the name of an entry, in its place
   bool busy() const;  // a menu or the picker is open
 
  protected:
@@ -45,23 +54,38 @@ class Screen : public N_Shell_Window {
   struct Cell {
     int x, y;
   };
-  std::vector<Cell> cells() const;  // of the entries there is room for
+  struct Grid {
+    int x, y, columns, rows;
+    Cell cell(Slot slot) const;
+  };
+  Grid grid() const;
+  void arrange();  // after changes of the entries or of the room for them
   int entry_at(int x, int y) const;  // -1 for none
-  void draw_entry(const Entry &entry, Cell cell, bool selected) const;
+  void draw_entry(const Entry &entry, Cell cell, bool selected);
   void select(int index);
   bool press_key(int key);
-  int rows() const;
+  int next_entry(int key) const;
+  bool drag();
+  void drop();
+  void end_naming(bool take);
   void show_menu();
   void show_entry_menu(const Entry &entry);
   void pick_style();
 
   SettingsClient &settings_;
+  Places &places_;
   Host host_;
   WallpaperStyle style_;
   Wallpaper wallpaper_;
+  SoftText soft_text_;
   std::vector<Entry> entries_;
+  std::vector<std::optional<Slot>> slots_;  // of the entries; none: no room
+  Grid arranged_{};
   int selected_ = -1;
-  bool in_menu_ = false;
+  bool in_menu_ = false, dragging_ = false;
+  Cell grabbed_{};  // where in its cell the selected entry was pressed
+  N_Input *name_ = nullptr;  // while a name is edited
+  std::filesystem::path named_;
   N_Box *spot_;  // where a popover belongs
   std::unique_ptr<StylePicker> picker_;
 };

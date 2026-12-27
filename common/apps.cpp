@@ -2,6 +2,8 @@
 // Copyright 2026 Nexoniarz
 #include "apps.hpp"
 
+#include "file_work.hpp"
+
 #include <unistd.h>
 
 #include <algorithm>
@@ -153,25 +155,6 @@ std::string unwrapped(std::string name) {
   return name;
 }
 
-// A path as a file:// address (RFC 8089).
-std::string file_address(const std::string &path) {
-  constexpr std::string_view kPlain = "-._~/";
-  constexpr std::string_view kDigits = "0123456789ABCDEF";
-  std::string out = "file://";
-  for (const char c : path) {
-    const auto ch = static_cast<unsigned char>(c);
-    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
-        kPlain.find(c) != std::string_view::npos) {
-      out += c;
-    } else {
-      out += '%';
-      out += kDigits[ch >> 4];
-      out += kDigits[ch & 0xF];
-    }
-  }
-  return out;
-}
-
 }  // namespace
 
 AppContext AppContext::from_environment() {
@@ -225,7 +208,7 @@ std::vector<std::string> split_command(std::string_view exec, const App &app,
         case 'f': case 'F': case 'u': case 'U':
           if (!open.empty()) {
             const bool address = exec[i] == 'u' || exec[i] == 'U';
-            word += address ? file_address(open) : open;
+            word += address ? "file://" + escape_path(open) : open;
             opened = true;
             break;
           }

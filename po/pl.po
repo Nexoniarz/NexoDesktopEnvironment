@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:40+0100\n"
+"POT-Creation-Date: 2026-12-27 17:38+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -33,7 +33,7 @@ msgstr "nexo-notify: nieznana opcja \"%s\"\n"
 msgid "Close"
 msgstr "Zamknij"
 
-#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:202
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:330
 msgid "Open"
 msgstr "Otwórz"
 
@@ -57,31 +57,55 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:147 taskbar/src/bar.cpp:671
+#: desktop/src/main.cpp:161 taskbar/src/bar.cpp:671
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: desktop/src/main.cpp:153 taskbar/src/bar.cpp:678
+#: desktop/src/main.cpp:167 taskbar/src/bar.cpp:678
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
 
-#: desktop/src/main.cpp:166
+#: desktop/src/main.cpp:180
 #, c-format
 msgid "There is no program that opens %s."
 msgstr "Nie ma programu, który otwiera %s."
 
+#: desktop/src/main.cpp:189
+#, c-format
+msgid "%s is on another disk, so it can't be moved to the trash."
+msgstr "%s jest na innym dysku, więc nie można przenieść go do kosza."
+
+#: desktop/src/main.cpp:190
+#, c-format
+msgid "%s can't be the name of a file."
+msgstr "%s nie może być nazwą pliku."
+
+#: desktop/src/main.cpp:191
+#, c-format
+msgid "There is a file named %s already."
+msgstr "Plik o nazwie %s już istnieje."
+
+#: desktop/src/main.cpp:192
+#, c-format
+msgid "That didn't work with %s: %s"
+msgstr "Nie udało się z %s: %s"
+
+#: desktop/src/main.cpp:204 desktop/src/screen.cpp:346
+msgid "New folder"
+msgstr "Nowy folder"
+
 #. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: desktop/src/main.cpp:181
+#: desktop/src/main.cpp:225
 msgid "Picture as the background"
 msgstr "Obraz jako tło"
 
-#: desktop/src/main.cpp:182
+#: desktop/src/main.cpp:226
 msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
 msgstr "Obrazy (*.{png,jpg,jpeg,gif,bmp,svg})"
 
-#: desktop/src/main.cpp:239
+#: desktop/src/main.cpp:284
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -95,56 +119,68 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: desktop/src/main.cpp:246
+#: desktop/src/main.cpp:291
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
 
-#: desktop/src/screen.cpp:52
+#: desktop/src/screen.cpp:54
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: desktop/src/screen.cpp:214
+#: desktop/src/screen.cpp:332
+msgid "Rename…"
+msgstr "Zmień nazwę…"
+
+#: desktop/src/screen.cpp:333
+msgid "Move to the trash"
+msgstr "Przenieś do kosza"
+
+#: desktop/src/screen.cpp:345
 msgid "Open the desktop folder"
 msgstr "Otwórz folder pulpitu"
 
-#: desktop/src/screen.cpp:216
+#: desktop/src/screen.cpp:348
+msgid "Arrange the icons"
+msgstr "Uporządkuj ikony"
+
+#: desktop/src/screen.cpp:353
 msgid "Show icons"
 msgstr "Pokazuj ikony"
 
-#: desktop/src/screen.cpp:219
+#: desktop/src/screen.cpp:356
 msgid "Picture as the background…"
 msgstr "Obraz jako tło…"
 
-#: desktop/src/screen.cpp:221
+#: desktop/src/screen.cpp:358
 msgid "Fit of the picture"
 msgstr "Dopasowanie obrazu"
 
-#: desktop/src/screen.cpp:222
+#: desktop/src/screen.cpp:359
 msgid "Fill the screen"
 msgstr "Wypełnij ekran"
 
-#: desktop/src/screen.cpp:223
+#: desktop/src/screen.cpp:360
 msgid "Show all of it"
 msgstr "Pokaż cały"
 
-#: desktop/src/screen.cpp:224
+#: desktop/src/screen.cpp:361
 msgid "In the middle"
 msgstr "Na środku"
 
-#: desktop/src/screen.cpp:225
+#: desktop/src/screen.cpp:362
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:226
+#: desktop/src/screen.cpp:363
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: desktop/src/screen.cpp:232
+#: desktop/src/screen.cpp:369
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:237 taskbar/src/quick_panel.cpp:403
+#: desktop/src/screen.cpp:374 taskbar/src/quick_panel.cpp:403
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 

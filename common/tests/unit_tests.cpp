@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #include "apps.hpp"
+#include "file_work.hpp"
 #include "mime.hpp"
 
 using namespace nde;
@@ -102,6 +105,43 @@ void test_autostart(const fs::path &dir) {
   CHECK(apps.size() == 2 && apps[0].id == "ours.desktop" && apps[1].id == "plain.desktop");
 }
 
+std::string content(const fs::path &file) {
+  std::ifstream in(file, std::ios::binary);
+  return {std::istreambuf_iterator<char>(in), {}};
+}
+
+void test_file_work(const fs::path &dir) {
+  const fs::path desk = dir / "work", trash = dir / "home/Trash";
+  write(desk / "ż 1.txt", "first");
+  CHECK(move_to_trash(desk / "ż 1.txt", dir / "home") == 0);
+  CHECK(!fs::exists(desk / "ż 1.txt") && content(trash / "files/ż 1.txt") == "first");
+  CHECK(content(trash / "info/ż 1.txt.trashinfo")
+            .starts_with("[Trash Info]\nPath=" + dir.string() + "/work/%C5%BC%201.txt\nDeletionDate=2"));
+  CHECK((fs::status(trash).permissions() & fs::perms::others_all) == fs::perms::none);
+  write(desk / "ż 1.txt", "second");
+  CHECK(move_to_trash(desk / "ż 1.txt", dir / "home") == 0);
+  CHECK(content(trash / "files/ż 1.txt") == "first" && content(trash / "files/ż 1.txt 2") == "second");
+  write(trash / "files/x", "without a note");
+  write(desk / "x", "new");
+  CHECK(move_to_trash(desk / "x", dir / "home") == 0);
+  CHECK(content(trash / "files/x") == "without a note" && content(trash / "files/x 2") == "new");
+  CHECK(!fs::exists(trash / "info/x.trashinfo"));
+  CHECK(move_to_trash(desk / "none", dir / "home") == ENOENT);
+  CHECK(!fs::exists(trash / "info/none.trashinfo"));
+
+  write(desk / "a", "a");
+  write(desk / "b", "b");
+  CHECK(rename_file(desk / "a", "b") == EEXIST && content(desk / "b") == "b");
+  for (const char *name : {"", ".", "..", "../a", "/a"}) CHECK(rename_file(desk / "a", name) == EINVAL);
+  CHECK(rename_file(desk / "a", "a") == 0 && rename_file(desk / "a", "c") == 0);
+  CHECK(content(desk / "c") == "a" && !fs::exists(desk / "a"));
+  std::string first = "New", second = "New";
+  CHECK(make_folder(desk, first) == 0 && first == "New");
+  CHECK(make_folder(desk, second) == 0 && second == "New 2");
+  CHECK(fs::is_directory(desk / "New") && fs::is_directory(desk / "New 2"));
+  CHECK(make_folder(desk / "none", first) == ENOENT);
+}
+
 }  // namespace
 
 int main() {
@@ -114,6 +154,7 @@ int main() {
   test_types(name);
   test_app_for_type(name);
   test_autostart(name);
+  test_file_work(name);
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

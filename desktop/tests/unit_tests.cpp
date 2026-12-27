@@ -7,6 +7,7 @@
 #include <string>
 
 #include "files.hpp"
+#include "places.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;
@@ -73,6 +74,27 @@ void test_list(const fs::path &dir) {
   CHECK(list_files(dir / "none", MimeTypes(), {}, AppContext{}).empty());
 }
 
+void test_places(const fs::path &dir) {
+  using Slots = std::vector<std::optional<Slot>>;
+  const std::vector<std::string> names{"a", "b", "c"};
+  Places places(dir / "desktop.conf");
+  places.load();
+  CHECK((places.arrange(names, 5, 2) == Slots{Slot{0, 0}, Slot{0, 1}, Slot{1, 0}}));
+  CHECK((places.arrange(names, 1, 2) == Slots{Slot{0, 0}, Slot{0, 1}, std::nullopt}));
+  CHECK(places.keep({"a", "b=\xff", "new\nline"}, {Slot{4, 1}, Slot{0, 0}, Slot{2, 0}}));
+  Places again(dir / "desktop.conf");
+  again.load();
+  CHECK((again.arrange({"a", "b=\xff", "new\nline"}, 5, 2) == Slots{Slot{4, 1}, Slot{0, 0}, Slot{0, 1}}));
+  CHECK((again.arrange({"a"}, 3, 2) == Slots{Slot{0, 0}}));  // a smaller screen
+  CHECK(again.rename("a", "z") && again.rename("none", "y"));
+  CHECK((again.arrange({"b", "z"}, 5, 2) == Slots{Slot{0, 0}, Slot{4, 1}}));
+  write(dir / "desktop.conf", "1 1=a\n1 1=b\n-1 0=c\n1=d\n1 1x=d\nx 1=d\n99999999999 1=d\n1 0=\n");
+  again.load();
+  CHECK((again.arrange({"a", "b", "c", "d"}, 5, 2) ==
+         Slots{Slot{1, 1}, Slot{0, 0}, Slot{0, 1}, Slot{1, 0}}));
+  CHECK(again.forget() && again.empty());
+}
+
 }  // namespace
 
 int main() {
@@ -80,6 +102,7 @@ int main() {
   if (!mkdtemp(name.data())) return 1;
   test_folder(name);
   test_list(name);
+  test_places(name);
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

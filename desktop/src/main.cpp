@@ -7,6 +7,7 @@
 #include <NTK/platform.H>
 
 #include <algorithm>
+#include <cerrno>
 #include <array>
 #include <clocale>
 #include <cstdio>
@@ -17,10 +18,14 @@
 #include <system_error>
 #include <utility>
 
+#include "file_work.hpp"
 #include "i18n.hpp"
 #include "launch.hpp"
+#include "lines.hpp"
+#include "places.hpp"
 #include "quit_signals.hpp"
 #include "screen.hpp"
+#include "text.hpp"
 
 namespace nde {
 
@@ -51,6 +56,7 @@ class Desktop {
     const char *home = std::getenv("HOME");
     if (home && *home == '/') folder_ = desktop_folder(config_folders().front() / "user-dirs.dirs", home);
     types_.load(data_folders());
+    places_.load();
     Ntk::add_timeout(kWaitForSettings, on_start, this);
     the_desktop = this;
     Ntk::add_handler([](int event) {
@@ -79,13 +85,21 @@ class Desktop {
     shown_on_ = nullptr;
     for (int i = 0; i < Ntk::screen_count(); ++i) {
       Screen::Host host{.open = [this](const Entry &entry) { open(entry); },
+                        .trash = [this](const Entry &entry) { trash(entry); },
+                        .rename = [this](const Entry &entry, const std::string &name) {
+                          rename(entry, name);
+                        },
+                        .make_folder = {},
                         .open_folder = {}, .open_settings = {},
                         .choose_picture = [this] { choose_picture(); }};
-      if (folder_) host.open_folder = [this] { open_file(*folder_); };
+      if (folder_) {
+        host.open_folder = [this] { open_file(*folder_); };
+        host.make_folder = [this] { add_folder(); };
+      }
       load_apps();
       if (apps_.get(kSettingsProgram)) host.open_settings = [this] { open_settings(); };
       N_Group::current(nullptr);
-      auto screen = std::make_unique<Screen>(i, settings_, std::move(host));
+      auto screen = std::make_unique<Screen>(i, settings_, places_, std::move(host));
       screen->show();
       screens_.push_back(std::move(screen));
     }
@@ -121,7 +135,7 @@ class Desktop {
   void look() {
     std::array<int, 4> area{};  // the taskbar may have come or gone
     Ntk::screen_work_area(area[0], area[1], area[2], area[3], 0);
-    if (std::exchange(area_, area) != area) screens_.front()->redraw();
+    if (std::exchange(area_, area) != area) screens_.front()->room_changed();
     std::error_code error;
     const auto time = folder_ ? fs::last_write_time(*folder_, error) : fs::file_time_type::min();
     if (screens_.front().get() == shown_on_ && !error && time == time_ && had_folder_) return;
@@ -167,6 +181,36 @@ class Desktop {
     run(*app, split_command(app->exec, *app, app->file, file.string()));
   }
 
+  // Shows what has come of work with a file.
+  void report(int error, const std::string &name) {
+    if (!screens_.empty()) read_folder();
+    if (error == 0) return;
+    if (error == EXDEV)
+      n_alert(_("%s is on another disk, so it can't be moved to the trash."), name.c_str());
+    else if (error == EINVAL) n_alert(_("%s can't be the name of a file."), name.c_str());
+    else if (error == EEXIST) n_alert(_("There is a file named %s already."), name.c_str());
+    else n_alert(_("That didn't work with %s: %s"), name.c_str(), std::strerror(error));
+  }
+
+  void rename(const Entry &entry, const std::string &name) {
+    const fs::path file = entry.path;
+    const int error = rename_file(file, name);
+    if (error == 0) places_.rename(file.filename().string(), name);
+    report(error, name);
+    if (error == 0 && !screens_.empty()) screens_.front()->select_file(file.parent_path() / name);
+  }
+
+  void add_folder() {
+    std::string name = _("New folder");
+    const int error = make_folder(*folder_, name);
+    report(error, name);
+    if (error == 0 && !screens_.empty()) screens_.front()->ask_name(*folder_ / name);
+  }
+
+  void trash(const Entry &entry) {
+    report(move_to_trash(entry.path, data_folders().front()), printable(entry.path.filename().string()));
+  }
+
   void open_settings() {
     load_apps();
     const App *app = apps_.get(kSettingsProgram);
@@ -207,6 +251,7 @@ class Desktop {
   Apps apps_;
   MimeTypes types_;
   std::optional<fs::path> folder_;
+  Places places_{config_file("desktop.conf")};
   fs::file_time_type time_{};
   std::array<int, 4> area_{};
   bool had_folder_ = false, icons_ = true, styles_known_ = false;
