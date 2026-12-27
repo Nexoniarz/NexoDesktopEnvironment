@@ -79,6 +79,11 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
         if (tree && tree->parent == c->frame) return;
       }
       unmanage(*c, true, true);
+      // Its ID may be in use again, and our request to map the old window may
+      // have mapped the new one: then no MapRequest tells us about it.
+      const Reply<xcb_get_window_attributes_reply_t> next(
+          xcb_get_window_attributes_reply(x_, xcb_get_window_attributes(x_, e.window), nullptr));
+      if (next && next->map_state != XCB_MAP_STATE_UNMAPPED) manage(e.window, false);
       return;
     }
     case XCB_REPARENT_NOTIFY: {

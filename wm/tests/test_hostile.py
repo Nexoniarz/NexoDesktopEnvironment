@@ -4,6 +4,7 @@
 
 import random
 import re
+import signal
 import time
 from pathlib import Path
 
@@ -127,3 +128,22 @@ def test_random_properties_and_messages(wm):
         w.destroy()
     wm.message(wm.root, "_NET_SHOWING_DESKTOP", 0)
     still_works(wm)
+
+
+def test_new_window_with_the_id_of_the_last_one(wm):
+    """What we ask for the old window must not leave the new one without a frame."""
+    old = wm.window("old")
+    wm.message(old, "WM_CHANGE_STATE", 3)
+    wm.eventually(lambda: not wm.visible(old), "minimized")
+    wm.wm.send_signal(signal.SIGSTOP)  # as if it were busy, so it learns all this at once
+    try:
+        wm.message(old, "_NET_ACTIVE_WINDOW", 2)
+        old.destroy()
+        w = wm.root.create_window(50, 50, 200, 100, 0, X.CopyFromParent)
+        assert w.id == old.id, "the ID has to be used again for this test"
+        wm.dpy.sync()
+    finally:
+        wm.wm.send_signal(signal.SIGCONT)
+    wm.settled()
+    w.map()
+    wm.eventually(lambda: wm.prop(wm.root, "_NET_CLIENT_LIST") == [w.id], "the new window managed")
