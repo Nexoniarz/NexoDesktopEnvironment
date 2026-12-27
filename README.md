@@ -57,6 +57,11 @@ open it, and so does Super+A; the wheel over them changes the volume.
   needed. Bluetooth (BlueZ): on and off, and the paired devices with their batteries.
 - Night light and "do not disturb", kept by nexo-settingsd.
 - The volume (PulseAudio or PipeWire), and the brightness of a laptop's screen (logind).
+- The microphone, and the batteries of the computer, mice, keyboards, headsets and so on (UPower).
+  The first two are also beside the clock, with their percentage.
+- Red signs beside the clock tell that a program uses the microphone (PulseAudio) or the camera
+  (the open files in `/proc`, so only on Linux and only the user's own programs). Who looks at the
+  screen can't be shown: X11 has no record of it.
 - What the computer doesn't have isn't shown. "All settings" appears when the settings program is
   installed (`org.nexodesktop.Settings.desktop`; it is given a page, such as `--page=network`).
 
@@ -103,6 +108,14 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperPattern`      | `s`  | `plain`, `waves`, `ribbons`, `rings`, …        |
 | `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |
 | `DesktopIcons`          | `b`  | Files are shown on the desktop                 |
+| `Displays`              | `s`  | Where the monitors stand and their resolutions |
+| `MouseSpeed`            | `u`  | 0 to 200; 100 is the speed of the mouse itself |
+| `KeyboardLayout`        | `s`  | Such as `pl`; empty: what the X server has     |
+| `KeyRepeatDelay`, `KeyRepeatRate` | `u` | Milliseconds, and letters a second    |
+
+The switches `MouseAcceleration`, `MouseNaturalScrolling`, `MouseLeftHanded`, `TouchpadTapping` and
+`TouchpadNaturalScrolling` work with libinput's driver. What nobody has changed is left as the X
+server has it, and devices that are plugged in later get the same.
 
 It is started when it is needed. The file is `~/.config/nexo/settings.conf`.
 

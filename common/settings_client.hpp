@@ -24,6 +24,16 @@ constexpr const char *kTheme = "Theme";      // light, dark, oled
 constexpr const char *kAccent = "Accent";    // mono, blue, signal, green, violet, rose
 constexpr const char *kCorners = "Corners";  // square, soft, round
 constexpr const char *kTaskbarFloats = "TaskbarFloats";
+constexpr const char *kDisplays = "Displays";  // see displays.hpp; empty: as the server has them
+constexpr const char *kMouseSpeed = "MouseSpeed";  // 0 to 200, 100 changes nothing
+constexpr const char *kMouseAcceleration = "MouseAcceleration";
+constexpr const char *kMouseNaturalScrolling = "MouseNaturalScrolling";
+constexpr const char *kMouseLeftHanded = "MouseLeftHanded";
+constexpr const char *kTouchpadTapping = "TouchpadTapping";
+constexpr const char *kTouchpadNaturalScrolling = "TouchpadNaturalScrolling";
+constexpr const char *kKeyboardLayout = "KeyboardLayout";  // empty: as the server has it
+constexpr const char *kKeyRepeatDelay = "KeyRepeatDelay";  // milliseconds
+constexpr const char *kKeyRepeatRate = "KeyRepeatRate";    // a second
 constexpr const char *kNightLight = "NightLight";
 constexpr const char *kNightLightTemperature = "NightLightTemperature";
 

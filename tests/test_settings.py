@@ -3,6 +3,8 @@
 """nexo-settingsd: the settings on the bus, night light and do not disturb."""
 
 import signal
+import subprocess
+import shutil
 
 import pytest
 from conftest import Desktop, wait_for
@@ -100,3 +102,79 @@ def test_only_one_runs(desk):
     second = desk.start([desk.daemon.args[0]])
     assert second.wait(5) == 1
     assert desk.setting("NightLight") is False
+
+
+def xinput(d, *command):
+    return subprocess.run(["xinput", *command], env=d.env, check=True, capture_output=True, text=True,
+                          timeout=5).stdout
+
+
+def property_of(d, name):
+    line = next(x for x in xinput(d, "list-props", MOUSE).splitlines() if name in x)
+    return line.rsplit(":", 1)[1].strip()
+
+
+MOUSE = "Virtual core XTEST pointer"  # the one there is without hardware
+
+
+def test_mouse(desk):
+    """With the properties that libinput gives to real ones."""
+    xinput(desk, "set-prop", MOUSE, "--type=int", "--format=8", "libinput Natural Scrolling Enabled", "0")
+    xinput(desk, "set-prop", MOUSE, "--type=int", "--format=8", "libinput Accel Profile Enabled", "1", "0", "0")
+    xinput(desk, "set-prop", MOUSE, "--type=float", "libinput Accel Speed", "0.25")
+    desk.setting("MouseNaturalScrolling", ("b", True))
+    wait_for(lambda: property_of(desk, "Natural Scrolling") == "1", "the other direction")
+    assert property_of(desk, "Accel Speed").startswith("0.25"), "nobody has changed this"
+    desk.setting("MouseSpeed", ("u", 50))
+    wait_for(lambda: property_of(desk, "Accel Speed").startswith("-0.5"), "a slower mouse")
+    desk.setting("MouseAcceleration", ("b", False))
+    wait_for(lambda: property_of(desk, "Accel Profile") == "0, 1, 0", "a flat one")
+    desk.setting("MouseNaturalScrolling", ("b", False))
+    wait_for(lambda: property_of(desk, "Natural Scrolling") == "0", "and back")
+
+
+def test_keyboard(desk):
+    def query():
+        return subprocess.run(["setxkbmap", "-query"], env=desk.env, check=True, capture_output=True, text=True,
+                              timeout=5).stdout
+    for wrong in ("pl;id", "$(id)", "pl us", "../x"):
+        assert desk.setting("KeyboardLayout", ("s", wrong)) is None, wrong
+    desk.setting("KeyboardLayout", ("s", "pl"))
+    wait_for(lambda: "pl" in query().split("layout:")[-1].split()[:1], "the Polish layout")
+    desk.setting("KeyRepeatDelay", ("u", 200))
+    said = lambda: subprocess.run(["xset", "q"], env=desk.env, capture_output=True, text=True, check=False, timeout=5).stdout
+    if shutil.which("xset"):
+        wait_for(lambda: "delay:  200" in said(), "a shorter wait")
+
+
+def size(d):
+    g = d.root.get_geometry()
+    return g.width, g.height
+
+
+def xrandr(d, *command):
+    return subprocess.run(["xrandr", *command], env=d.env, check=True, capture_output=True, text=True,
+                          timeout=5).stdout
+
+
+def test_displays(desk):
+    """Another resolution, now and in the next session."""
+    before = size(desk)
+    name = next(line.split()[0] for line in xrandr(desk).splitlines() if " connected" in line)
+    # The server without a screen has only one; 63.5 MHz over all dots of a picture.
+    xrandr(desk, "--newmode", "small", "63.50", *"1024 1072 1176 1328 768 771 775 798".split())
+    xrandr(desk, "--addmode", name, "small")
+    wanted = f"{name}=1024x768@{round(63.5e9 / (1328 * 798))}+0+0t0p"
+    for wrong in ("$(id)", "a b", "a=off\n"):
+        assert desk.setting("Displays", ("s", wrong)) is None, wrong
+    desk.setting("Displays", ("s", "other-1=off"))
+    desk.setting("NightLight", ("b", True))  # answered after the one before
+    assert size(desk) == before, "that was about another monitor"
+    desk.setting("Displays", ("s", wanted))
+    wait_for(lambda: size(desk) == (1024, 768), "another resolution")
+    desk.daemon.terminate()
+    assert desk.daemon.wait(5) == 0
+    xrandr(desk, "--output", name, "--mode", f"{before[0]}x{before[1]}")
+    wait_for(lambda: size(desk) == before, "as at the start of a session")
+    desk.daemon = desk.start_settings()
+    wait_for(lambda: size(desk) == (1024, 768), "the same again")

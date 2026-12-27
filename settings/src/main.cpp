@@ -6,9 +6,12 @@
 #include <clocale>
 #include <cstdio>
 #include <exception>
+#include <memory>
 #include <string_view>
 
+#include "displays.hpp"
 #include "i18n.hpp"
+#include "input.hpp"
 #include "lines.hpp"
 #include "night_light.hpp"
 #include "quit_signals.hpp"
@@ -52,6 +55,15 @@ int main(int argc, char **argv) {
   try {
     nde::Store store(nde::config_file("settings.conf"));
     store.load();
+    const nde::Displays displays;
+    const auto place_displays = [&] {
+      const std::string wanted = store.text(nde::kDisplays);
+      if (wanted.empty()) return;
+      std::vector<nde::Display> all = displays.read();
+      // With other monitors than those it is about, the server's choice is better.
+      if (nde::read_displays(wanted, all) && !displays.apply(all))
+        std::fputs("nexo-settingsd: the X server refuses these displays\n", stderr);
+    };
     nde::NightLight light;
     if (!light.ok()) std::fputs("nexo-settingsd: no RandR 1.3, so no night light\n", stderr);
     const auto shine = [&] {
@@ -67,14 +79,19 @@ int main(int argc, char **argv) {
                       static_cast<int>(look.size()));
       XFlush(n_display);
     };
+    std::unique_ptr<nde::Input> input;
     const nde::Service service(
         store,
         [&](const std::string &name) {
           if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
+          else if (name == nde::kDisplays) place_displays();
           else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners) tell_look();
+          else if (input) input->changed(name);
         },
         [] { running = false; });
     tell_look();
+    place_displays();
+    input = std::make_unique<nde::Input>(store);
     shine();  // not before the bus says that we are the only one
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);

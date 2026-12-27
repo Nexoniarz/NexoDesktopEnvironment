@@ -16,6 +16,11 @@ namespace {
 // In kelvin: from candle light to daylight, which changes nothing.
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
+constexpr std::uint32_t kNoChange = 100;  // the speed that the mouse has by itself
+constexpr std::uint32_t kRepeatDelay = 400;  // milliseconds
+constexpr std::uint32_t kRepeatRate = 30;    // a second
+const std::string kNameLetters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.";
+
 std::vector<std::string> pattern_names() {
   std::vector<std::string> out;
   for (const auto &[pattern, name] : kPatterns) out.emplace_back(name);
@@ -64,6 +69,16 @@ Store::Store(std::filesystem::path file)
                  {"mono", "blue", "signal", "green", "violet", "rose"}},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
                 {"TaskbarFloats", "taskbar-floats", true},
+                {"Displays", "displays", std::string(), 0, 0, {}, kNameLetters + "=@+;"},
+                {"MouseSpeed", "mouse-speed", kNoChange, 0, 2 * kNoChange},
+                {"MouseAcceleration", "mouse-acceleration", true},
+                {"MouseNaturalScrolling", "mouse-natural-scrolling", false},
+                {"MouseLeftHanded", "mouse-left-handed", false},
+                {"TouchpadTapping", "touchpad-tapping", true},
+                {"TouchpadNaturalScrolling", "touchpad-natural-scrolling", true},
+                {"KeyboardLayout", "keyboard-layout", std::string(), 0, 0, {}, kNameLetters},
+                {"KeyRepeatDelay", "key-repeat-delay", kRepeatDelay, 150, 1500},
+                {"KeyRepeatRate", "key-repeat-rate", kRepeatRate, 5, 80},
                 {"Wallpaper", "wallpaper", std::string()},
                 {"WallpaperFit", "wallpaper-fit", std::string("fill"), 0, 0,
                  {"fill", "fit", "center", "stretch", "tile"}},
@@ -109,6 +124,12 @@ std::uint32_t Store::number(const std::string &name) const {
   return value ? *value : 0;
 }
 
+bool Store::is_default(const std::string &name) const {
+  const Setting *setting = find(name);
+  const auto was = std::ranges::find(defaults_, name, &Setting::name);
+  return setting && was != defaults_.end() && setting->value == was->value;
+}
+
 std::string Store::text(const std::string &name) const {
   const Setting *setting = find(name);
   const std::string *value = setting ? std::get_if<std::string>(&setting->value) : nullptr;
@@ -122,6 +143,8 @@ bool Store::allowed(const Setting &setting, const Value &value) {
   if (const auto *text = std::get_if<std::string>(&value)) {
     if (!setting.choices.empty()) return std::ranges::find(setting.choices, *text) != setting.choices.end();
     constexpr std::size_t kLongest = 4096;  // PATH_MAX nearly everywhere
+    if (!setting.letters.empty())
+      return text->size() < kLongest && text->find_first_not_of(setting.letters) == std::string::npos;
     return text->empty() || (text->front() == '/' && text->size() < kLongest && is_clean_utf8(*text));
   }
   return true;

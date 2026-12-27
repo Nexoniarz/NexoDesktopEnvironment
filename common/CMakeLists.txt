@@ -12,8 +12,17 @@ target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
-add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp)
-target_link_libraries(nde_programs PUBLIC nde_lines)
+add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp
+  entries.cpp keyboard_layouts.cpp)
+target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
+# Where the server's keyboard layouts are; found at run time too.
+pkg_get_variable(NDE_XKB_BASE xkeyboard-config xkb_base)
+target_compile_definitions(nde_programs PRIVATE NDE_XKB_BASE="${NDE_XKB_BASE}")
+
+# The monitors.
+pkg_check_modules(RANDR REQUIRED IMPORTED_TARGET xcb-randr)
+add_library(nde_displays STATIC displays.cpp displays_text.cpp)
+target_link_libraries(nde_displays PUBLIC nde_x11 PkgConfig::RANDR)
 
 # What several programs of the desktop need.
 add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp)
@@ -32,6 +41,6 @@ target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(common-unit-tests PRIVATE nde_programs)
+  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()

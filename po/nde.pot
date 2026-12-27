@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:21+0100\n"
+"POT-Creation-Date: 2026-12-27 19:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,11 +36,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:331
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
 msgid "Open"
 msgstr ""
 
-#: settings/src/main.cpp:36
+#: settings/src/main.cpp:39
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -50,51 +50,51 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settings/src/main.cpp:43
+#: settings/src/main.cpp:46
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:161 taskbar/src/bar.cpp:706
+#: desktop/src/main.cpp:162 taskbar/src/bar.cpp:754
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: desktop/src/main.cpp:167 taskbar/src/bar.cpp:713
+#: desktop/src/main.cpp:168 taskbar/src/bar.cpp:761
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:180
+#: desktop/src/main.cpp:181
 #, c-format
 msgid "There is no program that opens %s."
 msgstr ""
 
-#: desktop/src/main.cpp:189
+#: desktop/src/main.cpp:190
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
-#: desktop/src/main.cpp:190
+#: desktop/src/main.cpp:191
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr ""
 
-#: desktop/src/main.cpp:191
+#: desktop/src/main.cpp:192
 #, c-format
 msgid "There is a file named %s already."
 msgstr ""
 
-#: desktop/src/main.cpp:192
+#: desktop/src/main.cpp:193
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:204 desktop/src/screen.cpp:347
+#: desktop/src/main.cpp:205 desktop/src/screen.cpp:348
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:278
+#: desktop/src/main.cpp:279
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -103,7 +103,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:285
+#: desktop/src/main.cpp:286
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -112,59 +112,59 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-#: desktop/src/screen.cpp:333
+#: desktop/src/screen.cpp:334
 msgid "Rename…"
 msgstr ""
 
-#: desktop/src/screen.cpp:334
+#: desktop/src/screen.cpp:335
 msgid "Move to the trash"
 msgstr ""
 
-#: desktop/src/screen.cpp:346
+#: desktop/src/screen.cpp:347
 msgid "Open the desktop folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:349
+#: desktop/src/screen.cpp:350
 msgid "Arrange the icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:354
+#: desktop/src/screen.cpp:355
 msgid "Show icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:357
+#: desktop/src/screen.cpp:358
 msgid "Picture as the background…"
 msgstr ""
 
-#: desktop/src/screen.cpp:359
+#: desktop/src/screen.cpp:360
 msgid "Fit of the picture"
 msgstr ""
 
-#: desktop/src/screen.cpp:360
+#: desktop/src/screen.cpp:361
 msgid "Fill the screen"
 msgstr ""
 
-#: desktop/src/screen.cpp:361
+#: desktop/src/screen.cpp:362
 msgid "Show all of it"
 msgstr ""
 
-#: desktop/src/screen.cpp:362
+#: desktop/src/screen.cpp:363
 msgid "In the middle"
 msgstr ""
 
-#: desktop/src/screen.cpp:363
+#: desktop/src/screen.cpp:364
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:364
+#: desktop/src/screen.cpp:365
 msgid "Tiles"
 msgstr ""
 
-#: desktop/src/screen.cpp:370
+#: desktop/src/screen.cpp:371
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:375 taskbar/src/quick_panel.cpp:325
+#: desktop/src/screen.cpp:376 taskbar/src/quick_panel.cpp:356
 msgid "All settings"
 msgstr ""
 
@@ -208,70 +208,80 @@ msgstr ""
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar.cpp:117 taskbar/src/quick_panel.cpp:312
+#: taskbar/src/bar.cpp:128
+#, c-format
+msgid "Uses the camera: %s"
+msgstr ""
+
+#: taskbar/src/bar.cpp:133
+#, c-format
+msgid "Uses the microphone: %s"
+msgstr ""
+
+#: taskbar/src/bar.cpp:141 taskbar/src/quick_panel.cpp:313
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar.cpp:118
+#: taskbar/src/bar.cpp:142
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
 
-#: taskbar/src/bar.cpp:268
+#: taskbar/src/bar.cpp:316
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:282 taskbar/src/start_screen.cpp:195
-#: taskbar/src/start_screen.cpp:359
+#: taskbar/src/bar.cpp:330 taskbar/src/start_screen.cpp:195
+#: taskbar/src/start_screen.cpp:360
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:300 taskbar/src/bar.cpp:599 taskbar/src/bar.cpp:668
+#: taskbar/src/bar.cpp:348 taskbar/src/bar.cpp:647 taskbar/src/bar.cpp:716
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:552
+#: taskbar/src/bar.cpp:600
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:552
+#: taskbar/src/bar.cpp:600
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:567
+#: taskbar/src/bar.cpp:615
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:567
+#: taskbar/src/bar.cpp:615
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:663
+#: taskbar/src/bar.cpp:711
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:665
+#: taskbar/src/bar.cpp:713
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:666
+#: taskbar/src/bar.cpp:714
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:675
+#: taskbar/src/bar.cpp:723
 msgid "Small buttons"
 msgstr ""
 
-#: taskbar/src/bar.cpp:680
+#: taskbar/src/bar.cpp:728
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:684
+#: taskbar/src/bar.cpp:732
 msgid "Personalize…"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:736
+#: taskbar/src/bar.cpp:784
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -327,7 +337,7 @@ msgstr ""
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:222 taskbar/src/quick_panel.cpp:332
+#: taskbar/src/start_screen.cpp:222 taskbar/src/quick_panel.cpp:363
 msgid "Power"
 msgstr ""
 
@@ -343,51 +353,51 @@ msgstr ""
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:363
+#: taskbar/src/start_screen.cpp:364
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:367
+#: taskbar/src/start_screen.cpp:368
 msgid "Search"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:381
+#: taskbar/src/start_screen.cpp:382
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:534
+#: taskbar/src/start_screen.cpp:535
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:534
+#: taskbar/src/start_screen.cpp:535
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:539
+#: taskbar/src/start_screen.cpp:540
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:542
+#: taskbar/src/start_screen.cpp:543
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:542
+#: taskbar/src/start_screen.cpp:543
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:543
+#: taskbar/src/start_screen.cpp:544
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:543
+#: taskbar/src/start_screen.cpp:544
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:549 common/style_picker.cpp:131
+#: taskbar/src/start_screen.cpp:550 common/style_picker.cpp:132
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:550
+#: taskbar/src/start_screen.cpp:551
 msgid "Like its icon"
 msgstr ""
 
@@ -423,39 +433,39 @@ msgstr ""
 msgid "Confetti"
 msgstr ""
 
-#: common/style_picker.cpp:97
+#: common/style_picker.cpp:98
 msgid "No colour"
 msgstr ""
 
-#: common/style_picker.cpp:98
+#: common/style_picker.cpp:99
 msgid "Blue"
 msgstr ""
 
-#: common/style_picker.cpp:99
+#: common/style_picker.cpp:100
 msgid "Green"
 msgstr ""
 
-#: common/style_picker.cpp:100
+#: common/style_picker.cpp:101
 msgid "Amber"
 msgstr ""
 
-#: common/style_picker.cpp:101
+#: common/style_picker.cpp:102
 msgid "Orange"
 msgstr ""
 
-#: common/style_picker.cpp:102
+#: common/style_picker.cpp:103
 msgid "Red"
 msgstr ""
 
-#: common/style_picker.cpp:103
+#: common/style_picker.cpp:104
 msgid "Rose"
 msgstr ""
 
-#: common/style_picker.cpp:104
+#: common/style_picker.cpp:105
 msgid "Violet"
 msgstr ""
 
-#: common/style_picker.cpp:113
+#: common/style_picker.cpp:114
 msgid "Pattern"
 msgstr ""
 
@@ -567,7 +577,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:239 taskbar/src/quick_panel.cpp:360
+#: taskbar/src/quick_panel.cpp:239 taskbar/src/quick_panel.cpp:391
 msgid "Wi-Fi"
 msgstr ""
 
@@ -575,7 +585,7 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:258 taskbar/src/quick_panel.cpp:368
+#: taskbar/src/quick_panel.cpp:258 taskbar/src/quick_panel.cpp:399
 msgid "Bluetooth"
 msgstr ""
 
@@ -587,27 +597,35 @@ msgstr ""
 msgid "Do not disturb"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:312
+#: taskbar/src/quick_panel.cpp:313
 msgid "Sound"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:316
+#: taskbar/src/quick_panel.cpp:317
+msgid "Microphone (muted)"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:317
+msgid "Microphone"
+msgstr ""
+
+#: taskbar/src/quick_panel.cpp:326
 msgid "Brightness"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:342 taskbar/src/quick_panel.cpp:344
+#: taskbar/src/quick_panel.cpp:373 taskbar/src/quick_panel.cpp:375
 msgid "Back"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:363
+#: taskbar/src/quick_panel.cpp:394
 msgid "Looking for networks…"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:363
+#: taskbar/src/quick_panel.cpp:394
 msgid "Wi-Fi is off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:371
+#: taskbar/src/quick_panel.cpp:402
 msgid "No paired devices"
 msgstr ""
 
@@ -621,4 +639,58 @@ msgstr ""
 
 #: taskbar/src/media_keys.cpp:37
 msgid "Level"
+msgstr ""
+
+#: common/batteries.cpp:181
+msgid "Battery"
+msgstr ""
+
+#: common/batteries.cpp:182
+msgid "Mouse"
+msgstr ""
+
+#: common/batteries.cpp:183
+msgid "Keyboard"
+msgstr ""
+
+#: common/batteries.cpp:184
+msgid "Touchpad"
+msgstr ""
+
+#: common/batteries.cpp:185
+msgid "Headphones"
+msgstr ""
+
+#: common/batteries.cpp:186
+msgid "Phone"
+msgstr ""
+
+#: common/batteries.cpp:187
+msgid "Tablet"
+msgstr ""
+
+#: common/batteries.cpp:188
+msgid "Gamepad"
+msgstr ""
+
+#: common/batteries.cpp:189
+msgid "Pen"
+msgstr ""
+
+#: common/batteries.cpp:190
+msgid "Speaker"
+msgstr ""
+
+#: common/batteries.cpp:193
+msgid "Device"
+msgstr ""
+
+#: common/batteries.cpp:197
+#, c-format
+msgid "%d%%, charging"
+msgstr ""
+
+#: common/batteries.cpp:197
+#, c-format
+msgid "%d%%"
 msgstr ""

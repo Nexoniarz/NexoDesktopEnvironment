@@ -21,6 +21,7 @@ class Store {
     Value value;
     std::uint32_t least = 0, most = 0;  // of a number
     std::vector<std::string> choices{};   // of a text; without any it is the path of a file
+    std::string letters{};  // of a text; none: it is the path of a file
   };
   enum class Result { Changed, Same, Unknown, Wrong, NotSaved };
 
@@ -32,6 +33,7 @@ class Store {
   const Setting *find(const std::string &name) const;
   bool on(const std::string &name) const;
   std::uint32_t number(const std::string &name) const;
+  bool is_default(const std::string &name) const;
   std::string text(const std::string &name) const;
 
  private:
@@ -39,6 +41,7 @@ class Store {
 
   std::filesystem::path file_;
   std::vector<Setting> settings_;
+  std::vector<Setting> defaults_ = settings_;
 };
 
 }  // namespace nde

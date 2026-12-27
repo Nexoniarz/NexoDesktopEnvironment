@@ -9,7 +9,10 @@
 #include <string>
 
 #include "apps.hpp"
+#include "displays.hpp"
+#include "entries.hpp"
 #include "file_work.hpp"
+#include "keyboard_layouts.hpp"
 #include "mime.hpp"
 
 using namespace nde;
@@ -142,6 +145,63 @@ void test_file_work(const fs::path &dir) {
   CHECK(make_folder(desk / "none", first) == ENOENT);
 }
 
+void test_entries(const fs::path &folder) {
+  const std::string text = "# mine\n[Default Applications]\ntext/plain=a.desktop\n\n[Added Associations]\ntext/plain=b\n";
+  CHECK(with_key(text, "Default Applications", "text/plain", "c") ==
+        "# mine\n[Default Applications]\ntext/plain=c\n\n[Added Associations]\ntext/plain=b\n");
+  CHECK(with_key(text, "Added Associations", "text/plain", std::nullopt) ==
+        "# mine\n[Default Applications]\ntext/plain=a.desktop\n\n[Added Associations]\n");
+  CHECK(with_key("", "A", "b", "c") == "[A]\nb=c\n");
+  CHECK(with_key("x", "A", "b", std::nullopt) == "x\n");
+
+  const fs::path own = folder / "entries-own", system = folder / "entries-system";
+  setenv("XDG_CONFIG_HOME", own.c_str(), 1);
+  setenv("XDG_CONFIG_DIRS", system.c_str(), 1);
+  fs::create_directories(system / "autostart");
+  write(system / "autostart/one.desktop", "[Desktop Entry]\nType=Application\nName=One\nExec=/bin/sh\n");
+  AppContext context;
+  CHECK(start_entries(context).size() == 1 && start_entries(context)[0].on);
+  CHECK(set_start_entry("one.desktop", false));
+  CHECK(start_entries(context).size() == 1 && !start_entries(context)[0].on);
+  CHECK(start_entries(context)[0].app.name == "One");
+  CHECK(autostart_programs(config_folders(), context).empty());
+  CHECK(set_start_entry("one.desktop", true) && start_entries(context)[0].on);
+  CHECK(!set_start_entry("../one.desktop", true) && !set_start_entry("none.desktop", true));
+  CHECK(set_default_app({"text/plain", "text/html"}, "x.desktop"));
+  CHECK(content(own / "mimeapps.list").find("text/html=x.desktop;") != std::string::npos);
+  setenv("XDG_CONFIG_HOME", (folder / "none").c_str(), 1);
+  setenv("XDG_CONFIG_DIRS", (folder / "none").c_str(), 1);
+}
+
+void test_layouts() {
+  const auto all = parse_layouts("! model\n  pc101 Generic\n! layout\n  pl              Polish\n"
+                                 "  custom  A user-defined one\n  us\n! variant\n  x  pl: Other\n");
+  CHECK(all.size() == 1 && all[0].id == "pl" && all[0].name == "Polish");
+  CHECK(parse_layouts("").empty());
+}
+
+void test_displays() {
+  const DisplayMode large{1, 2560, 1440, 143912}, small{2, 1920, 1080, 60000};
+  std::vector<Display> all(2);
+  all[0].name = "DP-1";
+  all[1].name = "HDMI-1";
+  all[0].modes = {large, small};
+  all[1].modes = {small};
+  const std::string text = "DP-1=2560x1440@143912+1080+0t0p;HDMI-1=1920x1080@60000+0+0t90";
+  CHECK(read_displays(text, all) && displays_text(all) == text);
+  CHECK(all[0].primary && all[0].mode == large && all[1].width() == 1080 && all[1].height() == 1920);
+  const std::vector<Display> before = all;
+  for (const char *wrong : {"", "DP-1=off", "DP-1=off;HDMI-1=off", "DP-1=1x1@1+0+0t0;HDMI-1=off", "DP-1", "a=off;b=off",
+                            "DP-1=2560x1440@143912+99999+0t0;HDMI-1=off", "DP-1=2560x1440@143912+0+0t45;HDMI-1=off",
+                            "DP-1=2560x1440@143912+0+0t0q;HDMI-1=off", "DP-1=2560x1440@143912+-5+0t0;HDMI-1=off"})
+    CHECK(!read_displays(wrong, all) && all == before);
+  CHECK(read_displays("DP-1=2560x1440@143912+0+0t0p;HDMI-1=off", all) && !all[1].on);
+  all[0].x = -300;
+  all[0].y = 40;
+  settle(all);
+  CHECK(all[0].x == 0 && all[0].y == 0);
+}
+
 }  // namespace
 
 int main() {
@@ -155,6 +215,9 @@ int main() {
   test_app_for_type(name);
   test_autostart(name);
   test_file_work(name);
+  test_entries(name);
+  test_layouts();
+  test_displays();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

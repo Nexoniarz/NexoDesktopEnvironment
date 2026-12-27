@@ -6,9 +6,9 @@ add_library(settings_logic STATIC src/store.cpp src/warmth.cpp)
 target_include_directories(settings_logic PUBLIC src)
 target_link_libraries(settings_logic PUBLIC nde_programs)
 
-pkg_check_modules(RANDR REQUIRED IMPORTED_TARGET xcb-randr)
-add_executable(nexo-settingsd src/main.cpp src/service.cpp src/night_light.cpp)
-target_link_libraries(nexo-settingsd PRIVATE settings_logic nde_common PkgConfig::RANDR ntk::ntk)
+pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11)
+add_executable(nexo-settingsd src/main.cpp src/service.cpp src/night_light.cpp src/input.cpp)
+target_link_libraries(nexo-settingsd PRIVATE settings_logic nde_common nde_displays PkgConfig::XI ntk::ntk)
 target_compile_definitions(nexo-settingsd PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-settingsd)

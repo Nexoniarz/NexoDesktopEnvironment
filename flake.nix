@@ -15,10 +15,10 @@
           # libraries it links to.
           inputsFrom = [ pkgs.fltk_1_4 ];
           nativeBuildInputs = with pkgs; [ cmake ninja pkg-config gettext ];
-          buildInputs = with pkgs; [ dbus libxcb libxi libpulseaudio ];
+          buildInputs = with pkgs; [ dbus libxcb libxi libpulseaudio xkeyboard-config ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [
-            xorg-server xrandr pulseaudio gdb
+            xorg-server xrandr xinput setxkbmap xkbcomp pulseaudio gdb
             (python3.withPackages (p: [ p.xlib p.pytest p.pytest-xdist p.jeepney ]))
           ];
         };
