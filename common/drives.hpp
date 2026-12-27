@@ -16,6 +16,7 @@ namespace nde {
 struct Drive {
   std::string id;     // the object of its file system
   std::string name;   // empty when it has none; then the size says more
+  std::string model;  // of the hardware, such as "WDC WD10EALS"; may be empty
   std::uint64_t size = 0;
   std::string place;  // where it is mounted, or empty
   bool removable = false;

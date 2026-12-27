@@ -42,8 +42,10 @@ std::vector<Drive> Drives::all() const {
     drive.size = static_cast<std::uint64_t>(std::max<std::int64_t>(get<std::int64_t>(*block, "Size"), 0));
     const auto places = get<std::vector<std::string>>(*files, "MountPoints");
     if (!places.empty()) drive.place = places.front();
-    if (const Properties *hardware = tree_.find(get<std::string>(*block, "Drive"), kDrive))
+    if (const Properties *hardware = tree_.find(get<std::string>(*block, "Drive"), kDrive)) {
       drive.removable = get<bool>(*hardware, "Removable") || get<bool>(*hardware, "Ejectable");
+      drive.model = get<std::string>(*hardware, "Model");
+    }
     // The system's own parts, such as its root and the one for starting it.
     if (get<bool>(*block, "HintSystem") && !drive.removable && !drive.place.starts_with("/run/media/") &&
         !drive.place.starts_with("/media/") && !drive.place.starts_with("/mnt"))

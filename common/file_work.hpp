@@ -20,9 +20,17 @@ std::string file_address(const std::filesystem::path &file);
 std::string unescape_path(const std::string &escaped);
 std::vector<std::filesystem::path> files_from_addresses(const std::string &text);
 
-// Moves it to the trash of the user (FreeDesktop.org Trash Specification 1.0).
-// EXDEV for a file on another disk, as moving that one wouldn't be one step.
-int move_to_trash(const std::filesystem::path &file, const std::filesystem::path &data_home);
+// Moves it to the trash of the user (FreeDesktop.org Trash Specification 1.0):
+// the one in `data_home`, or for a file on another disk the one there. EXDEV if
+// that disk has none and can't get one. `where` gets its new place.
+int move_to_trash(const std::filesystem::path &file, const std::filesystem::path &data_home,
+                  std::filesystem::path *where = nullptr);
+// The folders of the user's trash on the disk that is mounted there.
+std::vector<std::filesystem::path> trashes_of_disk(const std::filesystem::path &top);
+bool is_in_trash(const std::filesystem::path &file);  // thrown away itself, not only a part of what was
+// For something in a trash: the note about it, and where it was; empty if that isn't known.
+std::filesystem::path trash_note(const std::filesystem::path &trashed);
+std::filesystem::path original_place(const std::filesystem::path &trashed);
 
 // EEXIST when there is one with this name, EINVAL when it can't be a name.
 int rename_file(const std::filesystem::path &file, const std::string &name);

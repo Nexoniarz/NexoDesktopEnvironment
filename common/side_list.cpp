@@ -19,14 +19,14 @@ namespace nde {
 
 namespace {
 
-constexpr int kPad = 8, kRow = 35, kHeading = 26, kIcon = 18;
+constexpr int kPad = 8, kRow = 35, kHeading = 26;
 
 }  // namespace
 
 class Place : public N_Button {
  public:
-  Place(int x, int y, int w, const std::string &name, const std::vector<std::string> &icons)
-      : N_Button(x, y, w, kRow - 2), icons_(icons) {
+  Place(int x, int y, int w, const std::string &name, const std::vector<std::string> &icons, int size)
+      : N_Button(x, y, w, kRow - 2), icons_(icons), size_(size) {
     N_Relief::style(this, RELIEF_STYLE_QUIET);
     copy_label(name.c_str());
     visible_focus(0);  // the list has it, for the arrow keys
@@ -46,16 +46,17 @@ class Place : public N_Button {
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_CHOSEN));
     else if (over)
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_WELL));
-    constexpr int kIconAt = 14, kTextAt = 44, kMark = 4;
+    constexpr int kIconAt = 14, kMark = 4;
+    const int text_at = kIconAt + size_ + 12;
     if (current_)
       N_Theme::fill_rounded(x() + 4, y() + h() / 4.0, kMark, h() / 2.0, kMark / 2.0, N_Relief::rgb(RELIEF_ACCENT));
     N_Image *icon = nullptr;  // each time, as its colour goes with the theme's
     for (const std::string &name : icons_)
-      if (!icon) icon = find_icon(name, kIcon);
+      if (!icon) icon = find_icon(name, size_);
     if (icon) icon->draw(x() + kIconAt, y() + (h() - icon->h()) / 2);
     n_font(current_ ? NTK_HELVETICA_BOLD : NTK_HELVETICA, labelsize());
     n_color(N_Relief::color(current_ || over ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
-    n_draw(label(), x() + kTextAt, y(), w() - kTextAt - 8, h(), NTK_ALIGN_LEFT | NTK_ALIGN_CLIP, nullptr, 0);
+    n_draw(label(), x() + text_at, y(), w() - text_at - 8, h(), NTK_ALIGN_LEFT | NTK_ALIGN_CLIP, nullptr, 0);
   }
   int handle(int event) override {
     if (event == NTK_ENTER || event == NTK_LEAVE) redraw();
@@ -64,6 +65,7 @@ class Place : public N_Button {
 
  private:
   const std::vector<std::string> icons_;
+  const int size_;
   bool current_ = false;
 };
 
@@ -79,7 +81,7 @@ SideList::SideList(int x, int y, int w, int h, std::function<void(int)> chosen)
 
 void SideList::add_place(const std::string &name, const std::vector<std::string> &icons) {
   const int place = static_cast<int>(places_.size());
-  auto *line = new Place(list_->x(), list_->y() + below_, list_->w(), name, icons);
+  auto *line = new Place(list_->x(), list_->y() + below_, list_->w(), name, icons, icon_size_);
   below_ += kRow;
   line->current(place == current_);
   line->on([this, place] { go(place); });
@@ -87,6 +89,8 @@ void SideList::add_place(const std::string &name, const std::vector<std::string>
   places_.push_back(line);
   fit_lines();
 }
+
+void SideList::icon_size(int size) { icon_size_ = std::clamp(size, 8, kRow - 3); }
 
 void SideList::add_heading(const std::string &text) {
   constexpr int kInset = 14;

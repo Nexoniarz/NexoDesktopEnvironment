@@ -14,6 +14,8 @@
 #include <string_view>
 #include <system_error>
 
+#include "lines.hpp"
+
 namespace nde {
 
 namespace fs = std::filesystem;
@@ -114,8 +116,19 @@ std::string free_name(const fs::path &folder, const std::string &name) {
   return {};
 }
 
-int move_to_trash(const fs::path &file, const fs::path &data_home) {
-  const fs::path trash = data_home / "Trash";
+namespace {
+
+// The highest folder that is on the same disk as the file.
+fs::path top_of_disk(const fs::path &file) {
+  fs::path at = file.parent_path();
+  struct stat info {}, above {};
+  if (stat(at.c_str(), &info) != 0) return {};
+  while (at.has_relative_path() && stat(at.parent_path().c_str(), &above) == 0 && above.st_dev == info.st_dev)
+    at = at.parent_path();
+  return at;
+}
+
+int put_into(const fs::path &file, const fs::path &trash, const fs::path &noted_place, fs::path *where) {
   for (const fs::path &folder : {trash, trash / "info", trash / "files"})
     if (const int error = make_private(folder)) return error;
 
@@ -125,7 +138,7 @@ int move_to_trash(const fs::path &file, const fs::path &data_home) {
   if (!localtime_r(&now, &local) ||
       std::strftime(date.data(), date.size(), "%Y-%m-%dT%H:%M:%S", &local) == 0)
     return EOVERFLOW;
-  const std::string text = "[Trash Info]\nPath=" + escape_path(file.string()) +
+  const std::string text = "[Trash Info]\nPath=" + escape_path(noted_place.string()) +
                            "\nDeletionDate=" + date.data() + "\n";
 
   // The note's name is longer, and there may be a number; it keeps the whole one.
@@ -147,11 +160,72 @@ int move_to_trash(const fs::path &file, const fs::path &data_home) {
     if (close(fd) != 0 && error == 0) error = errno;
     const bool taken = error == 0 && is_taken(target);  // somebody has left it without a note
     if (error == 0 && !taken && rename(file.c_str(), target.c_str()) != 0) error = errno;
-    if (error == 0 && !taken) return 0;
+    if (error == 0 && !taken) {
+      if (where) *where = target;
+      return 0;
+    }
     unlink(info.c_str());
     if (!taken) return error;
   }
   return EEXIST;
+}
+
+bool is_ours(const fs::path &folder) {  // a real folder of this user
+  struct stat info {};
+  return lstat(folder.c_str(), &info) == 0 && S_ISDIR(info.st_mode) && info.st_uid == geteuid();
+}
+
+// One that all users have together may only be used if it is safe.
+bool is_shared_trash(const fs::path &folder) {
+  struct stat info {};
+  return lstat(folder.c_str(), &info) == 0 && S_ISDIR(info.st_mode) && (info.st_mode & S_ISVTX) != 0;
+}
+
+}  // namespace
+
+int move_to_trash(const fs::path &file, const fs::path &data_home, fs::path *where) {
+  const int error = put_into(file, data_home / "Trash", file, where);
+  if (error != EXDEV) return error;
+  const fs::path top = top_of_disk(file);
+  if (top.empty() || top == file) return error;
+  const std::string user = std::to_string(geteuid());
+  const fs::path noted = file.lexically_relative(top);
+  if (is_shared_trash(top / ".Trash") && put_into(file, top / ".Trash" / user, noted, where) == 0) return 0;
+  const fs::path own = top / (".Trash-" + user);
+  if (const int failed = make_private(own); failed != 0 || !is_ours(own)) return EXDEV;
+  return put_into(file, own, noted, where) == 0 ? 0 : EXDEV;
+}
+
+std::vector<fs::path> trashes_of_disk(const fs::path &top) {
+  const std::string user = std::to_string(geteuid());
+  std::vector<fs::path> out;
+  if (is_shared_trash(top / ".Trash") && is_ours(top / ".Trash" / user)) out.push_back(top / ".Trash" / user);
+  if (is_ours(top / (".Trash-" + user))) out.push_back(top / (".Trash-" + user));
+  return out;
+}
+
+bool is_in_trash(const fs::path &file) {
+  const fs::path files = file.parent_path(), trash = files.parent_path();
+  return files.filename() == "files" && (trash.filename() == "Trash" || trash.filename().string().starts_with(".Trash-") ||
+                                         trash.parent_path().filename() == ".Trash");
+}
+
+fs::path trash_note(const fs::path &trashed) {
+  return trashed.parent_path().parent_path() / "info" / (trashed.filename().string() + ".trashinfo");
+}
+
+fs::path original_place(const fs::path &trashed) {
+  fs::path out;
+  read_lines(trash_note(trashed), [&out](std::string_view name, const std::string &value) {
+    if (name == "Path") out = unescape_path(value);
+  });
+  if (out.empty() || out.is_absolute()) return out;
+  // Of the trash of another disk: from the top of that one, and not out of it.
+  for (const fs::path &part : out)
+    if (part == "..") return {};
+  const fs::path trash = trashed.parent_path().parent_path();
+  const fs::path top = trash.parent_path().filename() == ".Trash" ? trash.parent_path().parent_path() : trash.parent_path();
+  return top / out;
 }
 
 int rename_file(const fs::path &file, const std::string &name) {
