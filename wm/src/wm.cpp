@@ -87,6 +87,7 @@ Wm::Wm(X11 &x, std::string config_path, bool replace)
   redirect_root();
 
   if (xcb_cursor_context_new(x_, x_.screen(), &cursor_context_) < 0) cursor_context_ = nullptr;
+  watch_compositor();
   reload();
   announce();
   watch_super();
@@ -235,7 +236,10 @@ void Wm::reload() {
 }
 
 void Wm::apply_config() {
-  style_ = make_style(config_, detect_scale());
+  // The choice made in the desktop's settings, for all of its programs.
+  Config config = config_;
+  apply_theme(config, x_.text(x_.root(), x_.atoms()._NEXO_THEME));
+  style_ = make_style(config, detect_scale());
   for (const std::string &warning : keys_.bind(config_.keys)) log_line("keys: " + warning);
   set_workspace_count(static_cast<std::uint32_t>(config_.workspaces));
   layout_all();
@@ -308,6 +312,7 @@ void Wm::manage(xcb_window_t w, bool existing) {
   read_type(c);
   read_motif_hints(c);
   read_csd(c);
+  read_look(c);
   read_strut(c);
   read_initial_state(c);
   read_wm_hints(c);
@@ -392,7 +397,8 @@ void Wm::initial_position(Client &c, const Rect &requested, bool existing) {
       monitor = monitor_for({pointer->root_x, pointer->root_y, 1, 1}, monitors_);
     std::vector<Rect> others;
     for (const auto &other : clients_)
-      if (other.get() != &c && other->mapped && !other->is_furniture())
+      if (other.get() != &c && other->mapped && !other->is_furniture() &&
+          other->type != WindowType::Notification)  // those are gone soon
         others.push_back(other->frame_rect);
     const Rect &wa = workareas_[monitor];
     c.floating = shrink(place({outer.w, outer.h}, wa, others), e);

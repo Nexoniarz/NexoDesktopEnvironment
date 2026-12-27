@@ -43,6 +43,9 @@ ConfigResult parse_config(std::istream &in);
 // Reads `path`; a missing file gives the defaults without a warning.
 ConfigResult load_config(const std::string &path);
 
+// Sets what a text like "light blue" names; other words are left alone.
+void apply_theme(Config &config, std::string_view text);
+
 // $XDG_CONFIG_HOME/nexo/nexowm.conf, or "" when there is no home directory.
 std::string default_config_path();
 

@@ -61,6 +61,7 @@ FrameLook Wm::look_of(const Client &c) const {
 
 void Wm::draw(Client &c) {
   c.needs_redraw = false;
+  write_look(c);  // it may have become the one in use, or no longer be it
   if (!c.decorated()) return;
   const FrameLook look = look_of(c);
   paint(c.frame, c.visual, {look.width, style_.title_height},

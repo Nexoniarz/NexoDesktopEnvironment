@@ -129,6 +129,10 @@ void Wm::read_csd(Client &c) {
               : Extents{};
 }
 
+void Wm::read_look(Client &c) {
+  c.own_look = x_.cardinals(c.window, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, 2);
+}
+
 void Wm::read_strut(Client &c) {
   constexpr std::uint32_t kPartialFields = 12, kSimpleFields = 4;
   const Atoms &a = x_.atoms();

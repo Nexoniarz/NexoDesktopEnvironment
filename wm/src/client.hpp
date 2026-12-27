@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "decoration.hpp"
 #include "geometry.hpp"
@@ -56,6 +57,8 @@ struct Client {
   bool can_delete = false;   // WM_DELETE_WINDOW
   bool shaped = false;
   bool frame_shaped = false;
+  std::vector<std::uint32_t> own_look;  // _NEXO_LOOK of a panel: it knows best
+  std::vector<std::uint32_t> look;      // likewise of the frame, as last sent
 
   bool mapped = false;
   bool minimized = false;

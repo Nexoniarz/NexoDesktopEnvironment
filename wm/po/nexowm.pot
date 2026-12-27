@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexowm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:16+0100\n"
+"POT-Creation-Date: 2026-12-27 18:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,11 +34,11 @@ msgstr ""
 msgid "nexowm: unknown or incomplete option \"%s\"\n"
 msgstr ""
 
-#: src/overlay.cpp:155
+#: src/overlay.cpp:172
 msgid "This session runs on the X.Org Server"
 msgstr ""
 
-#: src/overlay.cpp:156
+#: src/overlay.cpp:173
 msgid ""
 "NDE works on it, but does not recommend it: it gets fewer security fixes "
 "than XPrism and XLibre. Please consider switching to one of them.\n"
@@ -47,7 +47,21 @@ msgid ""
 msgstr ""
 
 #. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
-#: src/properties.cpp:274
+#: src/properties.cpp:279
 #, c-format
 msgid "Workspace %u"
+msgstr ""
+
+#: compositor/main.cpp:26
+msgid ""
+"Usage: nexo-compositor [OPTION]\n"
+"Shadows, round corners and see-through windows.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: compositor/main.cpp:33
+#, c-format
+msgid "nexo-compositor: unknown option \"%s\"\n"
 msgstr ""

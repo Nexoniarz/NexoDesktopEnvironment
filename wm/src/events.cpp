@@ -4,6 +4,7 @@
 // Events from the X server.
 #include <xcb/randr.h>
 #include <xcb/shape.h>
+#include <xcb/xfixes.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #include <algorithm>
@@ -137,6 +138,8 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
   if (has_randr_ && (type == randr_event_ + XCB_RANDR_SCREEN_CHANGE_NOTIFY ||
                      type == randr_event_ + XCB_RANDR_NOTIFY)) {
     monitors_dirty_ = true;
+  } else if (fixes_event_ && type == fixes_event_ + XCB_XFIXES_SELECTION_NOTIFY) {
+    compositor_changed();
   } else if (has_shape_ && type == shape_event_ + XCB_SHAPE_NOTIFY) {
     const auto &e = as<xcb_shape_notify_event_t>(event);
     Client *c = find(e.affected_window);
@@ -381,6 +384,7 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
     if (e.window == x_.root() && e.atom == XCB_ATOM_RESOURCE_MANAGER &&
         detect_scale() != style_.scale)
       apply_config();
+    if (e.window == x_.root() && e.atom == x_.atoms()._NEXO_THEME) apply_config();
     return;
   }
   const Atoms &a = x_.atoms();
@@ -409,6 +413,9 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
     read_motif_hints(*c);
     layout(*c);
     stack_dirty_ = true;
+  } else if (e.atom == a._NEXO_LOOK) {
+    read_look(*c);
+    write_look(*c);
   } else if (e.atom == a._GTK_FRAME_EXTENTS) {
     read_csd(*c);
     if (!c->is_floating()) layout(*c);

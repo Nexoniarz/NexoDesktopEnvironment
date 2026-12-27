@@ -107,6 +107,19 @@ Outcome set_general(Config &c, std::string_view key, std::string_view value) {
   return Outcome::UnknownKey;
 }
 
+}  // namespace
+
+void apply_theme(Config &config, std::string_view text) {
+  while (!text.empty()) {
+    const std::size_t end = std::min(text.find(' '), text.size());
+    const std::string_view word = text.substr(0, end);
+    if (set_general(config, "theme", word) != Outcome::Ok) set_general(config, "accent", word);
+    text.remove_prefix(std::min(end + 1, text.size()));
+  }
+}
+
+namespace {
+
 Outcome set_key(Config &c, std::string_view key, std::string_view value) {
   if (!is_known_action(value)) return Outcome::BadValue;
   c.keys[std::string(key)] = value;

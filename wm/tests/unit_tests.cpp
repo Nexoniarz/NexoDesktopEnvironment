@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <algorithm>
 #include <climits>
 #include <cstdio>
 #include <sstream>
 
 #include "config.hpp"
 #include "geometry.hpp"
+#include "soft.hpp"
 
 using namespace nexowm;
 
@@ -143,10 +145,39 @@ void test_setting_without_section() {
   CHECK(result.config.theme == Config{}.theme);
 }
 
+void test_theme() {
+  Config c;
+  apply_theme(c, "light blue");
+  CHECK(c.theme == ThemeName::Light && c.accent == Accent::Blue);
+  apply_theme(c, "  nonsense dark ");
+  CHECK(c.theme == ThemeName::Dark && c.accent == Accent::Blue);
+  apply_theme(c, "");
+  CHECK(c.theme == ThemeName::Dark);
+}
+
+void test_soft_edges() {
+  for (const int radius : {0, 1, 12, 64}) {
+    const std::vector<std::uint8_t> corner = corner_coverage(radius);
+    CHECK(corner.size() == static_cast<std::size_t>(radius) * static_cast<std::size_t>(radius));
+    if (radius < 2) continue;
+    CHECK(corner.front() == 0 && corner.back() == 255);
+    CHECK(std::ranges::any_of(corner, [](int v) { return v > 0 && v < 255; }));  // smooth
+  }
+  for (const int level : {-5, 1, 2, 3, 99}) {
+    const ShadowKind &kind = shadow_kind(level);
+    const std::vector<double> edge = shadow_profile(kind);
+    CHECK(edge.size() == 2 * static_cast<std::size_t>(shadow_reach(kind)));
+    CHECK(edge.front() == 0 && edge.back() > 0.99 && edge.back() <= 1);
+    CHECK(std::ranges::is_sorted(edge));
+  }
+}
+
 }  // namespace
 
 int main() {
   test_setting_without_section();
+  test_theme();
+  test_soft_edges();
   test_extents();
   test_constrain();
   test_hostile_limits();

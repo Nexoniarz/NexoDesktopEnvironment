@@ -4,8 +4,11 @@
 // Where windows are: monitors, work areas, frames, stacking, visibility.
 #include <xcb/randr.h>
 #include <xcb/shape.h>
+#include <xcb/xfixes.h>
 
 #include <algorithm>
+#include <string>
+#include <utility>
 #include <limits>
 
 #include "wm.hpp"
@@ -132,6 +135,7 @@ void Wm::layout(Client &c) {
     c.needs_redraw = true;
   }
   if (extents_changed) write_extents(c);
+  write_look(c);
 
   // The real event has coordinates relative to the frame; ICCCM 4.2.3 wants
   // the ones on the screen to be told.
@@ -169,7 +173,10 @@ void Wm::layout_all() {
 }
 
 void Wm::round_overlay(xcb_window_t w, Size size) {
-  if (!has_shape_) return;
+  constexpr std::uint32_t kInUse = 3;
+  x_.set_cardinals(w, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL,
+                   {static_cast<std::uint32_t>(style_.radius), kInUse});
+  if (!has_shape_ || composited_) return;
   std::vector<xcb_rectangle_t> rects;
   for (const Rect &r : rounded(size.w, size.h, style_.radius, Corners::All))
     rects.push_back(to_xcb(r));
@@ -177,9 +184,46 @@ void Wm::round_overlay(xcb_window_t w, Size size) {
                        w, 0, 0, static_cast<std::uint32_t>(rects.size()), rects.data());
 }
 
+// What a compositor should make of the frame: the radius of its corners, and
+// how high it stands (see compositor/soft.hpp).
+void Wm::write_look(Client &c) {
+  constexpr std::uint32_t kWindow = 2, kWindowInUse = 3;
+  std::vector<std::uint32_t> look;
+  if (c.is_furniture() || c.type == WindowType::Notification) look = c.own_look;
+  else if (c.decorated() && c.is_floating())
+    look = {static_cast<std::uint32_t>(style_.radius), &c == active_ ? kWindowInUse : kWindow};
+  if (look == c.look) return;
+  c.look = look;
+  if (look.empty()) xcb_delete_property(x_, c.frame, x_.atoms()._NEXO_LOOK);
+  else x_.set_cardinals(c.frame, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, look);
+}
+
+void Wm::watch_compositor() {
+  if (!x_.has_extension(&xcb_xfixes_id)) return;
+  const Reply<xcb_xfixes_query_version_reply_t> version(
+      xcb_xfixes_query_version_reply(x_, xcb_xfixes_query_version(x_, 2, 0), nullptr));
+  if (!version) return;
+  fixes_event_ = xcb_get_extension_data(x_, &xcb_xfixes_id)->first_event;
+  compositor_selection_ = x_.intern("_NET_WM_CM_S" + std::to_string(x_.screen_number()));
+  xcb_xfixes_select_selection_input(x_, support_, compositor_selection_,
+                                    XCB_XFIXES_SELECTION_EVENT_MASK_SET_SELECTION_OWNER |
+                                        XCB_XFIXES_SELECTION_EVENT_MASK_SELECTION_WINDOW_DESTROY |
+                                        XCB_XFIXES_SELECTION_EVENT_MASK_SELECTION_CLIENT_CLOSE);
+  compositor_changed();
+}
+
+void Wm::compositor_changed() {
+  const Reply<xcb_get_selection_owner_reply_t> owner(xcb_get_selection_owner_reply(
+      x_, xcb_get_selection_owner(x_, compositor_selection_), nullptr));
+  const bool there = owner && owner->owner != XCB_WINDOW_NONE;
+  if (std::exchange(composited_, there) == there) return;
+  for (const auto &c : clients_) update_shape(*c);
+}
+
 void Wm::update_shape(Client &c) {
   if (!has_shape_) return;
-  const bool rounded_corners = c.decorated() && c.is_floating();
+  // A compositor has smoother corners than whole pixels can make.
+  const bool rounded_corners = c.decorated() && c.is_floating() && !composited_;
   if (!rounded_corners && !c.shaped) {
     if (c.frame_shaped)
       xcb_shape_mask(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_BOUNDING, c.frame, 0, 0, XCB_PIXMAP_NONE);

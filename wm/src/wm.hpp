@@ -85,6 +85,7 @@ class Wm {
   void read_type(Client &c);
   void read_motif_hints(Client &c);
   void read_csd(Client &c);
+  void read_look(Client &c);
   void read_strut(Client &c);
   void read_initial_state(Client &c);
   std::optional<std::uint32_t> user_time(const Client &c) const;
@@ -105,6 +106,9 @@ class Wm {
   void layout(Client &c);
   void layout_all();
   void update_shape(Client &c);
+  void write_look(Client &c);
+  void watch_compositor();
+  void compositor_changed();
   void restack();
   int layer(const Client &c) const;
   Client *top_parent(Client *c) const;
@@ -204,6 +208,9 @@ class Wm {
   xcb_window_t support_ = XCB_WINDOW_NONE;  // _NET_SUPPORTING_WM_CHECK; holds the focus if none
   xcb_atom_t selection_ = XCB_ATOM_NONE;    // WM_Sn
   bool has_shape_ = false;
+  bool composited_ = false;           // a compositor rounds the corners
+  xcb_atom_t compositor_selection_ = XCB_ATOM_NONE;
+  std::uint8_t fixes_event_ = 0;      // of XFixes; 0: not there
   std::uint8_t shape_event_ = 0;
   std::uint8_t randr_event_ = 0;
   bool has_randr_ = false;

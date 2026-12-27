@@ -16,7 +16,7 @@ include(GNUInstallDirs)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
 pkg_check_modules(X REQUIRED IMPORTED_TARGET
-  xcb-xinput xcb xcb-randr xcb-shape xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
+  xcb-xinput xcb xcb-randr xcb-shape xcb-xfixes xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
 
 add_library(nexowm_options INTERFACE)
 target_compile_options(nexowm_options INTERFACE
@@ -41,7 +41,19 @@ target_compile_definitions(nexowm PRIVATE
   NEXOWM_VERSION="${NEXOWM_VERSION}"
   NEXOWM_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 
-install(TARGETS nexowm)
+# Shadows, round corners and see-through windows; a program of its own.
+pkg_check_modules(C REQUIRED IMPORTED_TARGET
+  xcb xcb-xinput xcb-composite xcb-damage xcb-xfixes xcb-render xcb-present xcb-randr xcb-shape glib-2.0)
+add_library(compositor_logic STATIC compositor/soft.cpp)
+target_include_directories(compositor_logic PUBLIC compositor)
+target_link_libraries(compositor_logic PUBLIC nexowm_options)
+add_executable(nexo-compositor compositor/main.cpp compositor/compositor.cpp src/x11.cpp)
+target_link_libraries(nexo-compositor PRIVATE compositor_logic nexowm_logic PkgConfig::C Intl::Intl)
+target_compile_definitions(nexo-compositor PRIVATE
+  NEXOWM_VERSION="${NEXOWM_VERSION}"
+  NEXOWM_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+
+install(TARGETS nexowm nexo-compositor)
 install(FILES data/nexowm.conf.example DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES data/nexowm.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/xsessions)
 
@@ -76,7 +88,7 @@ if(XGETTEXT AND MSGMERGE)
   add_custom_target(update-translations
     COMMAND ${XGETTEXT} --c++ --keyword=_ --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nexowm --copyright-holder=Nexoniarz -o po/nexowm.pot
-      src/main.cpp src/overlay.cpp src/properties.cpp
+      src/main.cpp src/overlay.cpp src/properties.cpp compositor/main.cpp
     ${merge_commands}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)
 endif()

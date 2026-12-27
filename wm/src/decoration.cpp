@@ -194,7 +194,8 @@ Style make_style(const Config &config, double scale) {
   s.font = config.font;
   s.title_height = s.px(kTitleHeight);
   s.button = s.px(RF_COMPACT_CONTROL_SM);
-  s.radius = s.px(RF_COMFORTABLE_RADIUS);
+  constexpr double kWindowRadius = 12;  // that of a plane: a key's and 4 more
+  s.radius = s.px(kWindowRadius);
   s.border = s.px(1);
   s.grab_width = s.px(kGrabWidth);
   s.corner = s.px(kCorner);

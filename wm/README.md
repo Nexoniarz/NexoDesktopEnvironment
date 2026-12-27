@@ -26,6 +26,14 @@ name of their namespace in the title bar, so you always see what runs in a sandb
 - Scales with `Xft.dpi`; themes, accents and keys from one file, reloaded with SIGHUP
 - `--replace` takes over from a running window manager, and leaving gives all windows back
 
+## nexo-compositor
+
+A program of its own, started next to the window manager: shadows, smooth round corners,
+see-through windows and drawing without tearing, with RENDER and Present. A window that fills
+a monitor goes to the screen directly. Panels say how they want to look with `_NEXO_LOOK`, two
+CARDINALs: the radius of the corners, and how high they stand (0 to 3). Without a compositor
+NexoWM cuts the corners itself.
+
 ## Build
 
 ```sh
@@ -73,7 +81,6 @@ translate it. After changing texts in the code, run
 
 ## Not there yet
 
-- A compositor: shadows, transparency, tear-free drawing
 - Title bar menu, window icons, moving windows with the keyboard
 - `_NET_WM_SYNC_REQUEST` (smoother resizing) and `_NET_WM_PING` (programs that hang)
 
