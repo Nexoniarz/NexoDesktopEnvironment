@@ -7,11 +7,14 @@ import subprocess
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
+from jeepney import new_method_return
 from system_services import ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
 
-LEFT = SCREEN[0] - 360
+MARGIN = 8
+LEFT, BOTTOM = SCREEN[0] - 360 - MARGIN, TOP - MARGIN
+LIST_TOP = BOTTOM - 560
 BLUE, VIOLET, AMBER, ROSE = "1d8cf0", "8b5cf6", "ffad1f", "ee2b7f"
 WIDTH, HEIGHT, GAP = 160, 84, 8  # of the keys that are on or off
 
@@ -39,11 +42,11 @@ def service(d, cls, *args, **kwargs):
 
 def is_open(d):
     """Its ground is another colour than the empty desktop's."""
-    return d.pixels(SCREEN[0] - 4, 200, 1, 1) != {"000000"}
+    return d.pixels(SCREEN[0] - MARGIN - 4, BOTTOM - 24, 1, 1) != {"000000"}
 
 
 def at_rest(d):
-    return d.pixels(LEFT + 3, 200, 1, 1) != {"000000"}
+    return d.pixels(LEFT + 3, BOTTOM - 24, 1, 1) != {"000000"}
 
 
 def open_panel(d):
@@ -52,30 +55,35 @@ def open_panel(d):
     wait_for(lambda: at_rest(d), "the panel")
 
 
-def key(number):
+def top(d):
+    """The panel is as high as what is in it, and nothing is at its left edge."""
+    return next(y for y in range(BOTTOM - 24, 0, -1) if d.pixels(LEFT + 4, y, 1, 1) == {"000000"}) + 1
+
+
+def key(d, number):
     """The middle of the first line of a key."""
     return (LEFT + 16 + number % 2 * (WIDTH + GAP) + WIDTH // 2,
-            116 + number // 2 * (HEIGHT + GAP) + 24)
+            top(d) + 116 + number // 2 * (HEIGHT + GAP) + 24)
 
 
 def colour(d, number):
-    x, y = key(number)
+    x, y = key(d, number)
     return next(iter(d.pixels(x, y - 18, 1, 1)))
 
 
 def row(number):
-    return LEFT + 150, 64 + 26 + number * 56
+    return LEFT + 150, LIST_TOP + 64 + 6 + 26 + number * 56
 
 
-def more(number):
-    x, y = key(number)
+def more(d, number):
+    x, y = key(d, number)
     return x + WIDTH // 2 - 14, y
 
 
 def test_opens_and_closes(desk):
     desk.start_taskbar()
     open_panel(desk)
-    assert desk.pixels(LEFT + 100, TOP - 3, 1, 1) != {"000000"}, "down to the bar"
+    assert desk.pixels(LEFT + 100, TOP - 3, 1, 1) == {"000000"}, "a card with room around it"
     desk.click(200, 200)
     wait_for(lambda: not is_open(desk), "closed by a click beside it")
     desk.keys("Super_L", "a")
@@ -85,16 +93,17 @@ def test_opens_and_closes(desk):
 
 
 def test_night_light_and_do_not_disturb(desk):
+    (desk.tmp_path / "nexo/settings.conf").write_text("taskbar-floats=no\n", encoding="utf-8")
     desk.start_settings()
     desk.start_taskbar()
     open_panel(desk)
-    desk.settled_pixels(LEFT, 0, 340, 300)
-    desk.click(*key(0))
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    desk.click(*key(desk, 0))
     wait_for(lambda: colour(desk, 0) == AMBER, "night light on")
     assert desk.setting("NightLight") is True
     desk.setting("DoNotDisturb", ("b", True))  # as the settings program would
     wait_for(lambda: colour(desk, 1) == ROSE, "the change from elsewhere")
-    desk.click(*key(1))
+    desk.click(*key(desk, 1))
     wait_for(lambda: desk.setting("DoNotDisturb") is False, "off again")
 
 
@@ -103,7 +112,7 @@ def test_wifi_on_and_off(desk):
     desk.start_taskbar()
     open_panel(desk)
     wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
-    desk.click(*key(0))
+    desk.click(*key(desk, 0))
     wait_for(lambda: nm.objects[NM_PATH]["org.freedesktop.NetworkManager"]["WirelessEnabled"][1]
              is False, "Wi-Fi off")
     wait_for(lambda: colour(desk, 0) != BLUE, "the key off")
@@ -115,7 +124,7 @@ def test_join_networks(desk):
     open_panel(desk)
     wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
     wait_for(lambda: nm.called("GetSettings"), "what is saved")
-    desk.click(*more(0))
+    desk.click(*more(desk, 0))
     wait_for(lambda: nm.called("RequestScan"), "a look for networks")
     desk.click(*row(0))  # Home, as it is saved
     wait_for(lambda: nm.called("ActivateConnection"), "joining")
@@ -125,7 +134,7 @@ def test_join_networks(desk):
     wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
     assert nm.called("AddAndActivateConnection")[0][1] == ({}, WIFI, nm.point(1))
     nm.connected(1)
-    wait_for(lambda: desk.settled_pixels(LEFT, 64, 340, 200), "the list at rest")
+    wait_for(lambda: desk.settled_pixels(LEFT, LIST_TOP + 64, 340, 200), "the list at rest")
     desk.click(*row(0))
     wait_for(lambda: nm.called("Disconnect"), "leaving the one in use, now the first")
 
@@ -135,15 +144,15 @@ def test_password(desk):
     desk.start_taskbar()
     open_panel(desk)
     wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
-    desk.click(*more(0))
+    desk.click(*more(desk, 0))
     wait_for(lambda: nm.called("RequestScan"), "the list")
     desk.click(*row(0))
-    desk.settled_pixels(LEFT, 64, 340, 200)
+    desk.settled_pixels(LEFT, LIST_TOP + 64, 340, 200)
     desk.type("short")
     desk.type_key("Return")
     desk.type("butlonger")
     nm.change(nm.point(0), "org.freedesktop.NetworkManager.AccessPoint", Strength=("y", 20))
-    desk.settled_pixels(LEFT, 64, 340, 200)
+    desk.settled_pixels(LEFT, LIST_TOP + 64, 340, 200)
     desk.type("still")  # a change doesn't take away what was typed
     desk.type_key("Return")
     wait_for(lambda: nm.called("AddAndActivateConnection"), "joining")
@@ -165,7 +174,7 @@ def test_hostile_networks(desk):
     desk.start_taskbar()
     open_panel(desk)
     wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
-    desk.click(*more(0))
+    desk.click(*more(desk, 0))
     wait_for(lambda: nm.called("RequestScan"), "the list")
     for change in ({"WirelessEnabled": ("s", "x")}, {"PrimaryConnection": ("i", 5)},
                    {"WirelessEnabled": ("b", True)}):
@@ -180,11 +189,11 @@ def test_bluetooth(desk):
     bluez = service(desk, BlueZ)
     desk.start_taskbar()
     open_panel(desk)
-    desk.settled_pixels(LEFT, 0, 340, 300)
-    desk.click(*key(0))
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    desk.click(*key(desk, 0))
     wait_for(lambda: colour(desk, 0) == VIOLET, "Bluetooth on")
-    desk.click(*more(0))
-    desk.settled_pixels(LEFT, 0, 340, 300)
+    desk.click(*more(desk, 0))
+    desk.settled_pixels(LEFT, 200, 340, 540)
     desk.click(*row(1))  # nothing is there: the other device isn't paired
     desk.click(*row(0))
     wait_for(lambda: bluez.called("Connect"), "the headset")
@@ -199,7 +208,7 @@ def test_brightness(desk):
     login = service(desk, Service, "org.freedesktop.login1", {})
     desk.start_taskbar()
     open_panel(desk)
-    desk.click(LEFT + 16 + 48 + 110, 116 + GAP + 20)  # about the middle of the line
+    desk.click(LEFT + 16 + 48 + 110, top(desk) + 116 + GAP + 20)  # about the middle of the line
     wait_for(lambda: login.called("SetBrightness"), "a new brightness")
     path, (subsystem, name, value) = login.called("SetBrightness")[-1]
     assert (path, subsystem, name) == ("/org/freedesktop/login1/session/auto", "backlight", "panel0")
@@ -232,8 +241,8 @@ def test_sound(sound):
     pactl(sound, "set-sink-volume", "test", "50%", "25%")
     sound.start_taskbar()
     open_panel(sound)
-    sound.settled_pixels(LEFT, 0, 340, 300)
-    line = 116 + GAP + 20
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    line = top(sound) + 116 + GAP + 20
     sound.click(LEFT + 16 + 20, line)
     wait_for(lambda: "yes" in pactl(sound, "get-sink-mute", "test"), "silence")
     sound.click(LEFT + 16 + 48 + 214, line)  # near the end
@@ -257,15 +266,14 @@ def test_sound_server_comes_back(sound):
     sound.pulse.wait(TIMEOUT)
     sound.start_pulse()
     open_panel(sound)
-    line = 116 + GAP + 20
-    wait_for(lambda: len(sound.pixels(LEFT + 70, line - 4, 200, 8)) > 1, "its slider", timeout=8)
+    wait_for(lambda: len(sound.pixels(LEFT + 70, top(sound) + 116 + GAP + 16, 200, 8)) > 1, "its slider", timeout=8)
 
 
 def test_power(desk):
     login = FakeLogin(desk.env["DBUS_SYSTEM_BUS_ADDRESS"])
     desk.start_taskbar()
     open_panel(desk)
-    desk.click(SCREEN[0] - 16 - 20, TOP - 16 - 20)
+    desk.click(SCREEN[0] - MARGIN - 16 - 20, BOTTOM - 16 - 20)
     x, y, w, h = still_menus(desk, 2)[1]  # the panel is the first
     desk.click(x + w // 2, y + h // 6)  # sleep, restart, shut down
     wait_for(lambda: login.asked() == ["Suspend"], "sleep")
@@ -285,11 +293,51 @@ def test_settings_program(desk):
     desk.start_taskbar()
     open_panel(desk)
     wait_for(lambda: colour(desk, 0) == BLUE, "Wi-Fi on")
-    desk.click(LEFT + 60, TOP - 16 - 20)  # all settings
+    desk.click(LEFT + 60, BOTTOM - 16 - 20)  # all settings
     wait_for(lambda: said.exists() and said.read_text(encoding="utf-8") == "page:\n", "the program")
     wait_for(lambda: not is_open(desk), "the panel out of the way")
     open_panel(desk)
-    desk.click(*more(0))
+    desk.click(*more(desk, 0))
     wait_for(lambda: nm.called("RequestScan"), "the list")
     desk.click(*row(0))  # wants a user name as well
     wait_for(lambda: said.read_text(encoding="utf-8").endswith("page:--page=network\n"), "its page")
+
+
+def test_volume_keys(sound):
+    pactl(sound, "set-sink-volume", "test", "50%")
+    sound.start_taskbar()
+    centre = SCREEN[0] // 2 - 100, TOP - 24 - 26, 8, 1
+
+    def volume():
+        return pactl(sound, "get-sink-volume", "test").split("%")[0].split()[-1]
+    # The taskbar may not know the sound server yet.
+    wait_for(lambda: sound.type_key("XF86_AudioRaiseVolume") or volume() != "50", "louder")
+    wait_for(lambda: sound.pixels(*centre) != {"000000"}, "the picture of it")
+    wait_for(lambda: sound.pixels(*centre) == {"000000"}, "that goes away")
+    sound.type_key("XF86_AudioMute")
+    wait_for(lambda: "yes" in pactl(sound, "get-sink-mute", "test"), "silence")
+    before = int(volume())
+    sound.type_key("XF86_AudioLowerVolume")
+    wait_for(lambda: int(volume()) == before - 5, "quieter")
+    wait_for(lambda: "no" in pactl(sound, "get-sink-mute", "test"), "and audible")
+
+
+class Player(Service):
+    def __init__(self, address, name, status):
+        self.status = status
+        super().__init__(address, f"org.mpris.MediaPlayer2.{name}", {})
+
+    def answer(self, message, name, path):
+        return new_method_return(message, "v", (("s", self.status),)) if name == "Get" else \
+            new_method_return(message)
+
+
+def test_player_keys(desk):
+    """The one that plays gets them, not the first."""
+    quiet, playing = service(desk, Player, "a", "Paused"), service(desk, Player, "b", "Playing")
+    desk.start_taskbar()
+    desk.type_key("XF86_AudioNext")
+    wait_for(lambda: playing.called("Next"), "the next song")
+    desk.type_key("XF86_AudioPlay")
+    wait_for(lambda: playing.called("PlayPause"), "a pause")
+    assert not quiet.called("Next") and not quiet.called("PlayPause")

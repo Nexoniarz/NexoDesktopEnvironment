@@ -290,3 +290,16 @@ def test_without_settings(tmp_path):
     d = Desktop(tmp_path, env={"XDG_DATA_DIRS": "/nonexistent"})
     d.start_desktop()
     d.close()
+
+
+def test_other_theme(desk):
+    """The wallpaper follows the theme while everything runs."""
+    desk.env.pop("NTK_RELIEF_THEME")
+    desk.setting("Theme", ("s", "oled"))
+    desk.start_desktop()
+
+    def brightness():
+        return sum(int(at(desk, SCREEN[0] - 5, 5)[i:i + 2], 16) for i in (0, 2, 4))
+    wait_for(lambda: brightness() < 200, "a dark wallpaper")
+    desk.setting("Theme", ("s", "light"))
+    wait_for(lambda: brightness() > 500, "a light one")

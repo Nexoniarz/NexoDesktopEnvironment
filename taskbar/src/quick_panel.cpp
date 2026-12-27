@@ -33,6 +33,8 @@ constexpr int kToggleWidth = (kInner - kGap) / 2, kToggleHeight = 84;
 constexpr int kMoreWidth = 36;           // the part of a toggle that opens its page
 constexpr int kIcon = 22;
 constexpr double kFrame = 1.0 / 60;
+constexpr int kMargin = 8;               // to the screen's edge and the bar
+constexpr int kListHeight = 560;
 constexpr int kSlideFrom = 120;          // pixels it moves in when it opens
 
 // On or off, with what it is about.
@@ -111,14 +113,15 @@ void QuickPanel::toggle(N_Widget &anchor) {
   int x = 0, y = 0, width = 0, height = 0;
   const int screen = anchor.top_window()->screen_num();
   Ntk::screen_work_area(x, y, width, height, screen);
-  size(kWidth, height);
+  room_ = height - 2 * kMargin;
+  bottom_ = y + height - kMargin;
   page_ = Page::Main;
   networks_.stop_asking();
   scrolled_ = 0;
   sources_.brightness.refresh();
   fill();
   popup(&anchor);
-  target_x_ = x + width - kWidth;
+  target_x_ = x + width - kWidth - kMargin;
   // On a monitor to the right it would be seen while it is outside.
   int right_x = 0, right_y = 0, right_w = 0, right_h = 0;
   bool neighbour = false;
@@ -127,7 +130,7 @@ void QuickPanel::toggle(N_Widget &anchor) {
     neighbour = neighbour || right_x >= x + width;
   }
   const bool still = neighbour || N_Relief::reduced_motion();
-  position(target_x_ + (still ? 0 : kSlideFrom), y);
+  position(target_x_ + (still ? 0 : kSlideFrom), bottom_ - h());
   if (!still) Ntk::add_timeout(kFrame, on_slide, this);
 }
 
@@ -198,6 +201,13 @@ void QuickPanel::fill() {
   redraw();
 }
 
+void QuickPanel::fit(int height) {
+  height = std::min(height, room_);
+  if (height == h()) return;
+  if (shown()) resize(x(), bottom_ - height, kWidth, height);
+  else size(kWidth, height);
+}
+
 void QuickPanel::fill_main() {
   const std::time_t now = std::time(nullptr);
   std::tm local{};
@@ -266,11 +276,12 @@ void QuickPanel::fill_main() {
     add(kDoNotDisturb, _("Do not disturb"),
         {"notifications-disabled-symbolic", "notification-disabled-symbolic"}, Hue::Rose);
   }
-  add_sliders(kTop + (count + 1) / 2 * (kToggleHeight + kGap) + kGap);
+  const int below = add_sliders(kTop + (count + 1) / 2 * (kToggleHeight + kGap) + kGap);
+  fit(below + kKey + kEdge);
   add_footer();
 }
 
-void QuickPanel::add_sliders(int y) {
+int QuickPanel::add_sliders(int y) {
   const auto add = [&](const std::string &name, N_Image *icon, int value,
                        std::function<void()> press, std::function<void(int)> moved) {
     N_Button *key = quiet_key(kEdge, y, kKey, kKey, name, icon);
@@ -305,6 +316,7 @@ void QuickPanel::add_sliders(int y) {
     add(_("Brightness"), first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
         sources_.brightness.percent(), nullptr,
         [this](int percent) { sources_.brightness.set_percent(percent); });
+  return y;
 }
 
 void QuickPanel::add_footer() {
@@ -344,6 +356,7 @@ int QuickPanel::add_title(const std::string &text) {
 }
 
 void QuickPanel::fill_networks() {
+  fit(kListHeight);
   const int top = add_title(_("Wi-Fi"));
   add_footer();
   add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap, networks_.rows(),
@@ -351,6 +364,7 @@ void QuickPanel::fill_networks() {
 }
 
 void QuickPanel::fill_devices() {
+  fit(kListHeight);
   const int top = add_title(_("Bluetooth"));
   add_footer();
   add_list(kEdge - 8, top, kInner + 16, h() - top - kEdge - kKey - kGap,

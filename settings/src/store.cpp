@@ -59,6 +59,11 @@ Store::Store(std::filesystem::path file)
     : file_(std::move(file)),
       settings_{{"DoNotDisturb", "do-not-disturb", false},
                 {"DesktopIcons", "desktop-icons", true},
+                {"Theme", "theme", std::string("light"), 0, 0, {"light", "dark", "oled"}},
+                {"Accent", "accent", std::string("blue"), 0, 0,
+                 {"mono", "blue", "signal", "green", "violet", "rose"}},
+                {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
+                {"TaskbarFloats", "taskbar-floats", true},
                 {"Wallpaper", "wallpaper", std::string()},
                 {"WallpaperFit", "wallpaper-fit", std::string("fill"), 0, 0,
                  {"fill", "fit", "center", "stretch", "tile"}},
@@ -102,6 +107,12 @@ std::uint32_t Store::number(const std::string &name) const {
   const Setting *setting = find(name);
   const std::uint32_t *value = setting ? std::get_if<std::uint32_t>(&setting->value) : nullptr;
   return value ? *value : 0;
+}
+
+std::string Store::text(const std::string &name) const {
+  const Setting *setting = find(name);
+  const std::string *value = setting ? std::get_if<std::string>(&setting->value) : nullptr;
+  return value ? *value : std::string();
 }
 
 bool Store::allowed(const Setting &setting, const Value &value) {

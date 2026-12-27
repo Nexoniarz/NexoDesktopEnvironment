@@ -87,6 +87,20 @@ class QuietButton : public N_Button {
   const Backdrop &behind_;
 };
 
+class SearchField : public N_Search_Input {
+ public:
+  explicit SearchField(const Backdrop &behind) : N_Search_Input(0, 0, kSearchWidth, kKey), behind_(behind) {}
+
+ protected:
+  void draw() override {
+    if (damage() & NTK_DAMAGE_ALL) behind_.draw(x(), y(), w(), h());  // its corners show it
+    N_Search_Input::draw();
+  }
+
+ private:
+  const Backdrop &behind_;
+};
+
 class ScrollLine : public N_Scrollbar {
  public:
   explicit ScrollLine(const Backdrop &behind) : N_Scrollbar(0, 0, 10, 12), behind_(behind) {
@@ -192,7 +206,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   title_->labelsize(40);
   title_->labelcolor(N_Relief::color(RELIEF_TEXT));
 
-  search_ = new N_Search_Input(0, 0, kSearchWidth, kKey);
+  search_ = new SearchField(backdrop_);
   search_->placeholder(_("Search programs"));
   search_->when(NTK_WHEN_CHANGED | NTK_WHEN_ENTER_KEY_ALWAYS);
   search_->on([this] {
@@ -324,6 +338,7 @@ void StartScreen::show_view(View view) {
 }
 
 void StartScreen::fill() {
+  color(ground_colour(settings_.background));  // another one in another theme
   arrange();
   // Later: one of them may have called us.
   while (board_->children() > 0) {

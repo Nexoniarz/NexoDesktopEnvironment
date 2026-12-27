@@ -57,12 +57,24 @@ int main(int argc, char **argv) {
     const auto shine = [&] {
       light.set(store.on(nde::kNightLight), store.number(nde::kNightLightTemperature));
     };
+    // The window manager reads it from the root window.
+    const auto tell_look = [&] {
+      const std::string look =
+          store.text(nde::kTheme) + " " + store.text(nde::kAccent) + " " + store.text(nde::kCorners);
+      XChangeProperty(n_display, RootWindow(n_display, n_screen),
+                      XInternAtom(n_display, "_NEXO_THEME", False), XInternAtom(n_display, "UTF8_STRING", False),
+                      8, PropModeReplace, reinterpret_cast<const unsigned char *>(look.data()),
+                      static_cast<int>(look.size()));
+      XFlush(n_display);
+    };
     const nde::Service service(
         store,
         [&](const std::string &name) {
           if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
+          else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners) tell_look();
         },
         [] { running = false; });
+    tell_look();
     shine();  // not before the bus says that we are the only one
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);

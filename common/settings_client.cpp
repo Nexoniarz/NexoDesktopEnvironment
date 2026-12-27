@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "look.hpp"
+
 namespace nde {
 
 SettingsClient::SettingsClient(std::function<void()> changed) : changed_(std::move(changed)) {
@@ -37,7 +39,7 @@ void SettingsClient::load() {
         values_[name] = read_value(value);
       });
     }
-    changed_();
+    report();
   });
 }
 
@@ -53,7 +55,7 @@ bool SettingsClient::handle(DBusMessage *message) {
     } else {  // not asked again: that would start it when it was ended on purpose
       values_.clear();
       owner_.clear();
-      changed_();
+      report();
     }
     return true;
   }
@@ -66,8 +68,13 @@ bool SettingsClient::handle(DBusMessage *message) {
   read_dict(&it, [this](const std::string &name, DBusMessageIter *value) {
     values_[name] = read_value(value);
   });
-  changed_();
+  report();
   return true;
+}
+
+void SettingsClient::report() {
+  if (available()) use_look(text(kTheme), text(kAccent), text(kCorners));
+  changed_();
 }
 
 void SettingsClient::set(const char *name, const Value &value) {

@@ -69,6 +69,7 @@ void Screen::set_style(const WallpaperStyle &style) {
   style_ = style;
   make_current();
   wallpaper_.prepare(style_, w(), h());
+  soft_text_.forget();
   redraw();
 }
 
@@ -184,7 +185,8 @@ void Screen::end_naming(bool take) {
 void Screen::draw_entry(const Entry &entry, Cell cell, bool selected) {
   if (selected) {
     n_color(N_Relief::color(RELIEF_KEY));
-    n_rounded_rectf(cell.x + 2, cell.y + 2, kCellWidth - 4, kCellHeight - 4, 8);
+    n_rounded_rectf(cell.x + 2, cell.y + 2, kCellWidth - 4, kCellHeight - 4,
+                    N_Relief::radius(RELIEF_RADIUS_KEY));
   }
   N_Image *icon = nullptr;
   for (const std::string &name : entry.icons)

@@ -119,7 +119,8 @@ class Desktop {
       style.hue = hue_by_name(settings_.text(kWallpaperColour)).value_or(style.hue);
       icons = settings_.on(kDesktopIcons);
     }
-    if (!styles_known_ || style != style_)
+    const bool other_theme = std::ranges::any_of(screens_, [](const auto &s) { return s->outdated(); });
+    if (!styles_known_ || style != style_ || other_theme)
       for (const auto &screen : screens_) screen->set_style(style);
     styles_known_ = true;
     style_ = style;

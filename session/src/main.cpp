@@ -85,6 +85,12 @@ bool has_window_manager(const nde::X11 &x) {
   return !window.empty() && x.values(window[0], check, XCB_ATOM_WINDOW, 1) == window;
 }
 
+bool has_compositor(const nde::X11 &x) {
+  const nde::Reply<xcb_get_selection_owner_reply_t> owner(xcb_get_selection_owner_reply(
+      x.conn(), xcb_get_selection_owner(x.conn(), x.atom("_NET_WM_CM_S0")), nullptr));
+  return owner && owner->owner != XCB_WINDOW_NONE;
+}
+
 void autostart() {
   const nde::AppContext context = nde::AppContext::from_environment();
   for (const nde::App &app : nde::autostart_programs(nde::config_folders(), context)) {
@@ -173,6 +179,11 @@ int main(int argc, char **argv) {
   constexpr auto kStep = std::chrono::milliseconds(20);
   constexpr int kMostSteps = 250;
   for (int i = 0; i < kMostSteps && x.ok() && !has_window_manager(x); ++i) std::this_thread::sleep_for(kStep);
+  // Windows look whether there is a compositor when they are made. Not for long:
+  // it ends by itself on servers that lack what it needs.
+  parts.start("nexo-compositor", false);
+  constexpr int kStepsForLook = 50;
+  for (int i = 0; i < kStepsForLook && x.ok() && !has_compositor(x); ++i) std::this_thread::sleep_for(kStep);
   // The settings first, as the rest shows them.
   for (const char *part : {"nexo-settingsd", "nexo-desktop", "nexo-taskbar", "nexo-notify"})
     parts.start(part, false);

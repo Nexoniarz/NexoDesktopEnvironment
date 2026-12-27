@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
-from test_taskbar import still_menus
+from test_taskbar import menus
 
-PARTS = {"nexowm": "NEXOWM", "nexo-settingsd": "NEXO_SETTINGSD", "nexo-desktop": "NEXO_DESKTOP",
+PARTS = {"nexowm": "NEXOWM", "nexo-compositor": "NEXO_COMPOSITOR",
+         "nexo-settingsd": "NEXO_SETTINGSD", "nexo-desktop": "NEXO_DESKTOP",
          "nexo-taskbar": "NEXO_TASKBAR", "nexo-notify": "NEXO_NOTIFY"}
 
 
@@ -50,6 +51,7 @@ def ready(d):
              "the taskbar")
     wait_for(lambda: d.pixels(SCREEN[0] - 1, 0, 1, 1) != {"000000"}, "the desktop")
     wait_for(d.has_owner, "nexo-notify")
+    wait_for(lambda: d.dpy.get_selection_owner(d.dpy.intern_atom("_NET_WM_CM_S0")) != 0, "nexo-compositor")
     wait_for(lambda: d.setting("NightLight") is not None, "nexo-settingsd")
 
 
@@ -97,7 +99,12 @@ def test_log_out_from_the_panel(desk):
     taskbar = pids(desk, "nexo-taskbar")[0]
     # Without logind the menu of the start button ends with this one.
     desk.click(28, SCREEN[1] - 24, number=3)
-    x, y, w, h = still_menus(desk, 1)[0]
+    # The compositor's own window is there too, and perhaps the menu's shadow.
+    def smallest():
+        return min(menus(desk), key=lambda place: place[2] * place[3], default=(0, 0, SCREEN[0], 0))
+    wait_for(lambda: smallest()[2] < SCREEN[0] // 2, "the menu")
+    desk.settled_pixels(0, 0, SCREEN[0] // 2, SCREEN[1])
+    x, y, w, h = smallest()
     desk.click(x + 40, y + h - 14)
 
     def question():

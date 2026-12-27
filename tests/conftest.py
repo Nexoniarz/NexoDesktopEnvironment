@@ -19,6 +19,7 @@ from jeepney.io.blocking import open_dbus_connection
 from Xlib import XK, X, display, error
 from Xlib.ext import xtest
 
+XK.load_keysym_group("xf86")
 TIMEOUT = 5
 SCREEN = (1280, 800)
 SUPPRESSIONS = Path(__file__).with_name("lsan-suppressions.txt")

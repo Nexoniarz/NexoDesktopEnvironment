@@ -40,6 +40,7 @@ class Screen : public N_Shell_Window {
   ~Screen() override;
 
   void set_style(const WallpaperStyle &style);
+  bool outdated() const { return wallpaper_.outdated(); }  // the theme is another one
   void set_entries(std::vector<Entry> entries);
   void room_changed() { arrange(); }  // the taskbar came or went
   void select_file(const std::filesystem::path &file);

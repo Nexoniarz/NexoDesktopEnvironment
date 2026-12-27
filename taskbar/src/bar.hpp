@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "apps.hpp"
+#include "media_keys.hpp"
 #include "power.hpp"
 #include "settings.hpp"
 #include "start_screen.hpp"
@@ -52,6 +53,9 @@ class Bar : public N_Shell_Window {
   void update();
   void arrange();
   void set_small(bool small);
+  void set_floating(bool floating);
+  void take_place();
+  void take_shape();
   void open_start();
   void open_start_menu();
   void open_calendar();
@@ -84,9 +88,11 @@ class Bar : public N_Shell_Window {
   std::vector<TaskButton *> buttons_;
   std::string time_;
   int programs_end_ = 0;      // where the buttons have to stop
+  bool floating_ = false;     // round, with room around it
   bool menu_open_ = false;    // the buttons stay as they are while it is
   bool update_later_ = false;
-  std::unique_ptr<Sources> sources_;  // last: they call the others
+  std::unique_ptr<Sources> sources_;  // they call the others
+  std::unique_ptr<MediaKeys> media_keys_;
 };
 
 }  // namespace nde

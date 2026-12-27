@@ -46,6 +46,10 @@ The start screen covers the whole screen:
 - It closes on Escape, Super, a click beside the tiles, or when another window comes up. All of
   it is in `~/.config/nexo/start.conf`.
 
+It floats with round corners, or fills the edge of the screen: its menu and the settings program
+switch that. The keys for volume and brightness work everywhere and show the level; those for
+players go to the one that plays (MPRIS).
+
 The quick settings are a panel at the right edge. The network and sound icons beside the clock
 open it, and so does Super+A; the wheel over them changes the volume.
 
@@ -76,7 +80,7 @@ The wallpaper and the files on the desktop.
 The whole desktop: what a display manager runs ("Nexo Desktop Environment" in its list), or `startx`
 with `exec nexo-session` in `~/.xinitrc`.
 
-- Starts NexoWM, nexo-settingsd, nexo-desktop, nexo-taskbar and nexo-notify, and what the system and
+- Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-desktop, nexo-taskbar and nexo-notify, and what the system and
   the user want started with it (`autostart` folders).
 - What crashes is started again; what keeps crashing stays off. Without a window manager the
   session ends. "Log out" ends everything in order.

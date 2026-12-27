@@ -5,10 +5,14 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
+#include <NTK/N_Theme.H>
 #include <NTK/n_draw.H>
+
+#include <algorithm>
 
 #include "backdrop.hpp"
 #include "i18n.hpp"
+#include "look.hpp"
 
 namespace nde {
 
@@ -51,11 +55,18 @@ class Choice : public N_Button {
   void draw() override {
     constexpr int kFrame = 3;
     const bool lit = chosen_() || (Ntk::focus() == this && N_Relief::focus_visible());
-    n_rectf(x(), y(), w(), h(),
-            lit ? N_Relief::color(RELIEF_TEXT)
-                : N_Relief::color(Ntk::belowmouse() == this ? RELIEF_TEXT_MUTED : RELIEF_KEY));
-    n_rectf(x() + 2, y() + 2, w() - 4, h() - 4, N_Relief::color(RELIEF_KEY));
-    paint_(x() + kFrame, y() + kFrame, w() - 2 * kFrame, h() - 2 * kFrame);
+    const N_Color behind = parent()->color();
+    // A square one is a drop of colour, the others are little pictures.
+    const int radius = w() == h() ? w() / 2 : N_Relief::radius(RELIEF_RADIUS_KEY);
+    n_rectf(x(), y(), w(), h(), behind);
+    if (lit || Ntk::belowmouse() == this)
+      N_Theme::fill_rounded(x(), y(), w(), h(), radius,
+                            N_Relief::rgb(lit ? RELIEF_ACCENT : RELIEF_TEXT_MUTED));
+    N_Theme::fill_rounded(x() + 2, y() + 2, w() - 4, h() - 4, std::max(radius - 2, 0), behind);
+    const int px = x() + kFrame + 1, py = y() + kFrame + 1;
+    const int pw = w() - 2 * kFrame - 2, ph = h() - 2 * kFrame - 2;
+    paint_(px, py, pw, ph);
+    round_off(px, py, pw, ph, std::max(radius - kFrame - 1, 0), behind);
   }
   int handle(int event) override {
     if (event == NTK_ENTER || event == NTK_LEAVE) redraw();
@@ -75,6 +86,11 @@ void add_heading(const std::string &text, int x, int y) {
 }
 
 }  // namespace
+
+N_Button *add_choice(int x, int y, int w, int h, const std::string &name, std::function<bool()> chosen,
+                     std::function<void(int, int, int, int)> paint) {
+  return new Choice(x, y, w, h, name, std::move(chosen), std::move(paint));
+}
 
 std::string hue_label(Hue hue) {
   switch (hue) {

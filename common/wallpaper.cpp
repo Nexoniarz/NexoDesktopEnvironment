@@ -28,6 +28,7 @@ void Wallpaper::prepare(const WallpaperStyle &style, int w, int h, double scale)
   if (drawn_) n_delete_offscreen(drawn_);
   drawn_ = {};
   has_picture_ = false;
+  theme_ = N_Relief::theme();
   if (w <= 0 || h <= 0) return;
   drawn_ = n_create_offscreen(w, h);
   if (!drawn_) return;
@@ -36,6 +37,8 @@ void Wallpaper::prepare(const WallpaperStyle &style, int w, int h, double scale)
   if (!has_picture_) draw_pattern(style.pattern, style.hue, 0, 0, w, h);
   n_end_offscreen();
 }
+
+bool Wallpaper::outdated() const { return theme_ != N_Relief::theme(); }
 
 bool Wallpaper::draw_picture(const WallpaperStyle &style, int w, int h, double scale) const {
   // Released afterwards, so that a changed file is read again.

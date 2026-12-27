@@ -11,13 +11,13 @@
 #include <NTK/N_Shared_Image.H>
 #include <NTK/n_draw.H>
 #include <NTK/platform.H>
-#include <X11/extensions/shape.h>
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 
 #include "i18n.hpp"
+#include "look.hpp"
 #include "text.hpp"
 
 namespace nde {
@@ -258,28 +258,7 @@ void Popup::expand() {
 }
 
 void Popup::round_corners() {
-  if (!shown()) return;
-  // In real pixels: NTK's are larger on a scaled screen.
-  const double scale = Ntk::screen_scale(screen_num());
-  const int width = static_cast<int>(std::lround(w() * scale));
-  const int height = static_cast<int>(std::lround(h() * scale));
-  const int radius = std::min(
-      static_cast<int>(std::lround(N_Relief::radius(RELIEF_RADIUS_PLANE) * scale)), height / 2);
-  std::vector<XRectangle> rects;
-  const auto add = [&rects](int x, int y, int rw, int rh) {
-    rects.push_back({static_cast<short>(x), static_cast<short>(y),
-                     static_cast<unsigned short>(rw), static_cast<unsigned short>(rh)});
-  };
-  for (int row = 0; row < radius; ++row) {
-    const double dy = radius - row - 0.5;
-    const int inset =
-        radius - static_cast<int>(std::lround(std::sqrt(radius * radius - dy * dy)));
-    add(inset, row, width - 2 * inset, 1);
-    add(inset, height - 1 - row, width - 2 * inset, 1);
-  }
-  add(0, radius, width, height - 2 * radius);
-  XShapeCombineRectangles(n_display, n_xid(this), ShapeBounding, 0, 0, rects.data(),
-                          static_cast<int>(rects.size()), ShapeSet, Unsorted);
+  round_window(*this, N_Relief::radius(RELIEF_RADIUS_PLANE), Height::Window);
 }
 
 int Popup::handle(int event) {

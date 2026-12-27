@@ -5,6 +5,7 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
+#include <NTK/N_Theme.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/N_Secret_Input.H>
 #include <NTK/n_draw.H>
@@ -52,6 +53,19 @@ class RowKey : public N_Button {
   const std::string name_, state_;
   N_Image *icon_;
   const bool lit_;
+};
+
+// What a list lies on.
+class Card : public N_Widget {
+ public:
+  Card(int x, int y, int w, int h) : N_Widget(x, y, w, h) {}
+
+ protected:
+  void draw() override {
+    n_rectf(x(), y(), w(), h(), parent()->color());
+    N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE),
+                          N_Relief::color(RELIEF_KEY));
+  }
 };
 
 const char *strength_icon(int percent) {
@@ -184,7 +198,12 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
     text->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
     return;
   }
-  constexpr int kBar = 12;
+  constexpr int kBar = 12, kInset = 6;
+  new Card(x, y, w, h);
+  x += kInset;
+  y += kInset;
+  w -= 2 * kInset;
+  h -= 2 * kInset;
   auto *scroll = new N_Scroll(x, y, w, h);
   scroll->type(N_Scroll::VERTICAL);
   scroll->box(NTK_FLAT_BOX);

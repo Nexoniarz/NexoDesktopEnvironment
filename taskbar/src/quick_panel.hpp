@@ -55,7 +55,8 @@ class QuickPanel : public N_Popover {
   void fill_devices();
   void show_page(Page page);
   int add_title(const std::string &text);  // with the way back; returns what is below
-  void add_sliders(int bottom);
+  int add_sliders(int y);  // returns what is below
+  void fit(int height);    // as high as that, if there is room
   void add_footer();
   void slide();
   static void on_slide(void *self);
@@ -66,6 +67,7 @@ class QuickPanel : public N_Popover {
   NetworkRows networks_;
   int scrolled_ = 0;
   int target_x_ = 0;
+  int bottom_ = 0, room_ = 0;  // where it stands, and how high it can be
   bool fill_later_ = false;
 };
 

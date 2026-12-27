@@ -23,6 +23,7 @@
 
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "look.hpp"
 #include "launch.hpp"
 #include "lines.hpp"
 #include "menus.hpp"
@@ -313,6 +314,7 @@ Bar::Bar(std::function<void()> quit)
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); });
+  media_keys_ = std::make_unique<MediaKeys>(*sources_);
   if (settings_.small) set_small(true);
   on_tick(this);
   update();
@@ -328,6 +330,7 @@ Bar::~Bar() {
 
 void Bar::open() {
   show();
+  take_shape();
   tray_->open(static_cast<xcb_window_t>(n_xid(this)));
 }
 
@@ -415,8 +418,10 @@ void Bar::arrange() {
   if (!desktop_) return;  // still being made
   const int full = settings_.small ? kSmallButton : kButton;
   const int height = h() - 2 * kPad;
-  start_->resize(kPad, kPad, full, height);
-  int right = w() - kDesktopWidth - 2;
+  constexpr int kRoundEnd = 6;  // more room beside round corners
+  const int edge = floating_ ? kRoundEnd : 0;
+  start_->resize(kPad + edge, kPad, full, height);
+  int right = w() - kDesktopWidth - 2 - edge;
   desktop_->resize(right, kPad, kDesktopWidth, height);
   n_font(clock_->labelfont(), clock_->labelsize());
   int width = 0, text_height = 0;
@@ -430,7 +435,7 @@ void Bar::arrange() {
   tray_->arrange(right, kPad, height);
   programs_end_ = right;
 
-  int left = kPad + full + kBetween;
+  int left = kPad + edge + full + kBetween;
   const auto count = static_cast<int>(buttons_.size());
   if (count == 0) return;
   const int button = std::clamp((right - left) / count - kBetween, kMinButton, full);
@@ -446,10 +451,12 @@ void Bar::arrange() {
 void Bar::resize(int x, int y, int w, int h) {
   N_Shell_Window::resize(x, y, w, h);
   arrange();
+  take_shape();
 }
 
 void Bar::draw() {
   N_Shell_Window::draw();
+  if (floating_) return;  // its shadow sets it apart
   n_color(N_Relief::color(RELIEF_LINE));
   n_xyline(0, 0, w() - 1);
 }
@@ -467,11 +474,30 @@ int Bar::handle(int event) {
 
 void Bar::set_small(bool small) {
   settings_.small = small;
-  const int height = small ? kSmallHeight : kHeight;
-  size(w(), height);
-  reserve(height);
+  take_place();
   update_later_ = true;
   tick();
+}
+
+void Bar::set_floating(bool floating) {
+  if (std::exchange(floating_, floating) == floating) return take_shape();  // the corners may be new
+  take_place();
+  arrange();
+  redraw();
+}
+
+void Bar::take_place() {
+  constexpr int kRoom = 8;
+  const int height = settings_.small ? kSmallHeight : kHeight;
+  size(w(), height);
+  if (floating_) gap(kRoom, 0, kRoom, kRoom);
+  else gap(0);
+  reserve(height);
+}
+
+void Bar::take_shape() {
+  round_window(*this, floating_ ? N_Relief::radius(RELIEF_RADIUS_PLANE) : 0,
+               floating_ ? Height::Panel : Height::Flat);
 }
 
 void Bar::drag(TaskButton &button, int x) {
@@ -603,6 +629,8 @@ void Bar::open_settings_program(const std::string &page) {
 
 void Bar::sources_changed() {
   if (!sources_) return;  // the first ones are still being made
+  const SettingsClient &settings = sources_->settings;
+  set_floating(settings.available() && settings.on(kTaskbarFloats));
   status_->refresh();
   arrange();
   redraw();
@@ -648,6 +676,13 @@ void Bar::open_settings() {
     set_small(!settings_.small);
     save_settings();
   });
+  if (sources_->settings.available())
+    menu.add_check(_("Floating taskbar"), floating_,
+                   [this] { sources_->settings.set(kTaskbarFloats, !floating_); });
+  if (apps_.get(kSettingsProgram)) {
+    menu.divider();
+    menu.add(_("Personalize…"), [this] { open_settings_program("appearance"); });
+  }
   show_menu_at(menu, Ntk::event_x());  // where the pointer is
 }
 

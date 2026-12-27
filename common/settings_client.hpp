@@ -20,6 +20,10 @@ constexpr const char *kWallpaper = "Wallpaper";  // a picture; empty: a pattern
 constexpr const char *kWallpaperFit = "WallpaperFit";
 constexpr const char *kWallpaperPattern = "WallpaperPattern";
 constexpr const char *kWallpaperColour = "WallpaperColour";
+constexpr const char *kTheme = "Theme";      // light, dark, oled
+constexpr const char *kAccent = "Accent";    // mono, blue, signal, green, violet, rose
+constexpr const char *kCorners = "Corners";  // square, soft, round
+constexpr const char *kTaskbarFloats = "TaskbarFloats";
 constexpr const char *kNightLight = "NightLight";
 constexpr const char *kNightLightTemperature = "NightLightTemperature";
 
@@ -36,6 +40,7 @@ class SettingsClient {
  private:
   bool handle(DBusMessage *message);
   void load();
+  void report();
 
   std::function<void()> changed_;
   Properties values_;

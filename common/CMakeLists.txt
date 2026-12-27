@@ -16,7 +16,7 @@ add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_wo
 target_link_libraries(nde_programs PUBLIC nde_lines)
 
 # What several programs of the desktop need.
-add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp)
+add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp)
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk Intl::Intl)
 
 # What they show in the same way.

@@ -32,6 +32,7 @@ class Store {
   const Setting *find(const std::string &name) const;
   bool on(const std::string &name) const;
   std::uint32_t number(const std::string &name) const;
+  std::string text(const std::string &name) const;
 
  private:
   static bool allowed(const Setting &setting, const Value &value);

@@ -529,3 +529,15 @@ def test_pattern_and_colour(start):
     wait_for(lambda: "00b07a" not in start.pixels(left + 200, top, 270, 38), "the choice closed")
     time.sleep(0.2)
     assert "f4212e" in start.pixels(64, 128, 304, 148), "that click was only for the choice"
+
+
+def test_floats(bar):
+    """By the setting, with room at all sides; windows keep clear of it."""
+    bar.start_settings()
+    floating = SCREEN[1] - HEIGHT - 8
+    wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == floating, "room below it")
+    wait_for(lambda: bar.pixels(200, SCREEN[1] - 4, 100, 1) == {"000000"}, "the ground below it")
+    assert bar.pixels(2, floating + 20, 1, 1) == {"000000"}, "and beside it"
+    bar.setting("TaskbarFloats", ("b", False))
+    wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == TOP, "at the edge again")
+    wait_for(lambda: bar.pixels(200, SCREEN[1] - 4, 1, 1) != {"000000"}, "down to the edge")
