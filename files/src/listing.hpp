@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// What is in a folder, or in the trash. No toolkit in here.
+#pragma once
+
+#include <cstdint>
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "mime.hpp"
+
+namespace nexo {
+
+struct Item {
+  std::filesystem::path path;
+  std::string name;  // to show
+  std::string type;  // "image/png"
+  std::uint64_t size = 0;
+  std::int64_t time = 0;  // of the last change; in the trash when it was thrown away
+  bool folder = false, link = false, hidden = false;
+  std::filesystem::path original;  // in the trash: where it was
+  bool operator==(const Item &) const = default;
+};
+
+struct Listing {
+  std::vector<Item> items;
+  int error = 0;  // an errno when it can't be read
+};
+
+Listing list_folder(const std::filesystem::path &folder, const nde::MimeTypes &types);
+Listing list_trash(const std::filesystem::path &data_home, const nde::MimeTypes &types);
+
+enum class Sort { Name, Size, Type, Time };
+// Folders first. Numbers in names count as numbers: "2" before "10".
+void sort_items(std::vector<Item> &items, Sort by, bool backwards);
+int compare_names(const std::string &a, const std::string &b);
+
+// The folders of the user that exist, such as Documents and Music, as
+// xdg-user-dirs has them.
+struct UserFolder {
+  std::string_view kind;  // "DOCUMENTS"
+  std::filesystem::path path;
+};
+std::vector<UserFolder> user_folders(const std::filesystem::path &user_dirs_file,
+                                     const std::filesystem::path &home);
+
+}  // namespace nexo

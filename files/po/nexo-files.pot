@@ -1,0 +1,476 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexo-files package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-files\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 23:01+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.cpp:61
+msgid ""
+"Usage: nexo-files [OPTION] [FOLDER | FILE]...\n"
+"The file manager of the Nexo Desktop Environment.\n"
+"\n"
+"Opens a window for each folder; a file is shown in its folder, and\n"
+"\"trash:\" is the trash.\n"
+"\n"
+"  --version  show the version and exit\n"
+"  --help     show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:72
+#, c-format
+msgid "nexo-files: unknown option \"%s\"\n"
+msgstr ""
+
+#: src/main.cpp:93
+#, c-format
+msgid "nexo-files: there is no \"%s\"\n"
+msgstr ""
+
+#: src/window.cpp:81
+msgid "Desktop"
+msgstr ""
+
+#: src/window.cpp:82
+msgid "Documents"
+msgstr ""
+
+#: src/window.cpp:83
+msgid "Downloads"
+msgstr ""
+
+#: src/window.cpp:84
+msgid "Music"
+msgstr ""
+
+#: src/window.cpp:85
+msgid "Pictures"
+msgstr ""
+
+#: src/window.cpp:86
+msgid "Videos"
+msgstr ""
+
+#: src/window.cpp:101
+msgid "Copying"
+msgstr ""
+
+#: src/window.cpp:102
+msgid "Moving"
+msgstr ""
+
+#: src/window.cpp:103
+msgid "Moving to the trash"
+msgstr ""
+
+#: src/window.cpp:104
+msgid "Putting back"
+msgstr ""
+
+#: src/window.cpp:105
+msgid "Deleting"
+msgstr ""
+
+#: src/window.cpp:113
+msgid "a folder can't go into itself"
+msgstr ""
+
+#: src/window.cpp:114
+msgid "there is something with this name already"
+msgstr ""
+
+#: src/window.cpp:115
+msgid "nobody has noted where it was"
+msgstr ""
+
+#: src/window.cpp:125
+msgid "Files"
+msgstr ""
+
+#: src/window.cpp:131
+msgid "Back"
+msgstr ""
+
+#: src/window.cpp:132
+msgid "Forward"
+msgstr ""
+
+#: src/window.cpp:133
+msgid "To the folder above"
+msgstr ""
+
+#: src/window.cpp:136
+msgid "Filter"
+msgstr ""
+
+#: src/window.cpp:139
+msgid "Icons or a list"
+msgstr ""
+
+#: src/window.cpp:140
+msgid "Menu"
+msgstr ""
+
+#: src/window.cpp:158
+msgid "Stop"
+msgstr ""
+
+#: src/window.cpp:232
+msgid "Places"
+msgstr ""
+
+#: src/window.cpp:233 src/path_bar.cpp:73
+msgid "Home"
+msgstr ""
+
+#: src/window.cpp:236 src/window.cpp:312 src/window.cpp:336
+msgid "Trash"
+msgstr ""
+
+#: src/window.cpp:238
+msgid "Bookmarks"
+msgstr ""
+
+#: src/window.cpp:241
+msgid "Devices"
+msgstr ""
+
+#: src/window.cpp:242
+msgid "File system"
+msgstr ""
+
+#. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
+#: src/window.cpp:245
+#, c-format
+msgid "Disk, %s"
+msgstr ""
+
+#: src/window.cpp:267
+msgid "This disk can't be mounted."
+msgstr ""
+
+#: src/window.cpp:282
+#, c-format
+msgid "There is no %s."
+msgstr ""
+
+#: src/window.cpp:352
+#, c-format
+msgid "This folder can't be read: %s"
+msgstr ""
+
+#: src/window.cpp:353
+msgid "Nothing has this in its name."
+msgstr ""
+
+#: src/window.cpp:354
+msgid "The trash is empty."
+msgstr ""
+
+#: src/window.cpp:354
+msgid "This folder is empty."
+msgstr ""
+
+#: src/window.cpp:366
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.cpp:371
+#, c-format
+msgid "%s free"
+msgstr ""
+
+#: src/window.cpp:405 src/window.cpp:616 src/window.cpp:664 src/window.cpp:670
+#: src/window.cpp:703
+msgid "Cancel"
+msgstr ""
+
+#: src/window.cpp:405
+msgid "Open all"
+msgstr ""
+
+#: src/window.cpp:406
+#, c-format
+msgid "Really open %d things at once?"
+msgstr ""
+
+#: src/window.cpp:431
+msgid "Open with"
+msgstr ""
+
+#: src/window.cpp:439
+msgid "Order"
+msgstr ""
+
+#: src/window.cpp:441 src/file_view.cpp:126 src/properties.cpp:101
+msgid "Name"
+msgstr ""
+
+#: src/window.cpp:441 src/file_view.cpp:124 src/properties.cpp:107
+msgid "Size"
+msgstr ""
+
+#: src/window.cpp:441 src/file_view.cpp:125 src/properties.cpp:102
+msgid "Type"
+msgstr ""
+
+#: src/window.cpp:441
+msgid "Time"
+msgstr ""
+
+#: src/window.cpp:447
+msgid "Backwards"
+msgstr ""
+
+#: src/window.cpp:449
+msgid "As a list"
+msgstr ""
+
+#: src/window.cpp:450
+msgid "Hidden files"
+msgstr ""
+
+#: src/window.cpp:456
+msgid "Empty the trash…"
+msgstr ""
+
+#: src/window.cpp:461 src/window.cpp:622
+msgid "New folder"
+msgstr ""
+
+#: src/window.cpp:463
+msgid "Paste"
+msgstr ""
+
+#: src/window.cpp:465
+msgid "Select all"
+msgstr ""
+
+#: src/window.cpp:472
+msgid "Put back"
+msgstr ""
+
+#: src/window.cpp:473 src/window.cpp:494
+msgid "Delete forever…"
+msgstr ""
+
+#: src/window.cpp:475 src/window.cpp:497 src/properties.cpp:55
+msgid "Properties"
+msgstr ""
+
+#: src/window.cpp:478
+msgid "Open"
+msgstr ""
+
+#: src/window.cpp:480
+msgid "Open in a new window"
+msgstr ""
+
+#: src/window.cpp:483
+msgid "Cut"
+msgstr ""
+
+#: src/window.cpp:485
+msgid "Copy"
+msgstr ""
+
+#: src/window.cpp:489
+msgid "Rename…"
+msgstr ""
+
+#: src/window.cpp:492
+msgid "Move to the trash"
+msgstr ""
+
+#: src/window.cpp:511 src/window.cpp:527
+msgid "Open a terminal here"
+msgstr ""
+
+#: src/window.cpp:519
+msgid "New window"
+msgstr ""
+
+#: src/window.cpp:525
+msgid "Bookmark"
+msgstr ""
+
+#: src/window.cpp:531
+msgid "Unmount this disk"
+msgstr ""
+
+#: src/window.cpp:536
+msgid "The disk can be taken out now."
+msgstr ""
+
+#: src/window.cpp:538
+msgid "The disk can't be unmounted. Is a program still using it?"
+msgstr ""
+
+#: src/window.cpp:591 src/window.cpp:640
+#, c-format
+msgid "There is something named %s already."
+msgstr ""
+
+#: src/window.cpp:592
+#, c-format
+msgid "%d thing with such a name is there already."
+msgid_plural "%d things with such names are there already."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.cpp:596
+msgid "Skip"
+msgstr ""
+
+#: src/window.cpp:596
+msgid "Keep both"
+msgstr ""
+
+#: src/window.cpp:596
+msgid "Replace"
+msgstr ""
+
+#: src/window.cpp:597
+msgid "What is replaced goes to the trash."
+msgstr ""
+
+#: src/window.cpp:613
+msgid "Move here"
+msgstr ""
+
+#: src/window.cpp:614
+msgid "Copy here"
+msgstr ""
+
+#: src/window.cpp:624 src/window.cpp:641 src/window.cpp:732
+#: src/properties.cpp:133
+#, c-format
+msgid "That didn't work with %s: %s"
+msgstr ""
+
+#: src/window.cpp:639
+#, c-format
+msgid "%s can't be the name of a file."
+msgstr ""
+
+#: src/window.cpp:661
+#, c-format
+msgid "Delete %s forever?"
+msgstr ""
+
+#: src/window.cpp:662
+#, c-format
+msgid "Delete %d thing forever?"
+msgid_plural "Delete %d things forever?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.cpp:664 src/window.cpp:703
+msgid "Delete"
+msgstr ""
+
+#: src/window.cpp:670
+msgid "Empty"
+msgstr ""
+
+#: src/window.cpp:670
+msgid "Delete all that is in the trash forever?"
+msgstr ""
+
+#: src/window.cpp:696
+msgid "Not everything worked:"
+msgstr ""
+
+#: src/window.cpp:700
+#, c-format
+msgid ""
+"%d thing is on another disk and can't go to the trash. Delete it forever?"
+msgid_plural ""
+"%d things are on another disk and can't go to the trash. Delete them forever?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.cpp:730
+msgid "There is no terminal."
+msgstr ""
+
+#: src/window.cpp:748
+msgid "The bookmark can't be saved."
+msgstr ""
+
+#: src/window.cpp:753
+msgid "Go on"
+msgstr ""
+
+#: src/window.cpp:753
+msgid "Stop and close"
+msgstr ""
+
+#: src/window.cpp:754
+msgid "This window is still working on files. Stop that?"
+msgstr ""
+
+#. TRANSLATORS: a date and a time, for strftime()
+#: src/file_view.cpp:63
+#, no-c-format
+msgid "%Y-%m-%d %H:%M"
+msgstr ""
+
+#: src/file_view.cpp:70
+#, c-format
+msgid "%d thing"
+msgid_plural "%d things"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/file_view.cpp:74 src/properties.cpp:103
+msgid "Folder"
+msgstr ""
+
+#: src/file_view.cpp:123
+msgid "Deleted"
+msgstr ""
+
+#: src/file_view.cpp:123 src/properties.cpp:109
+msgid "Changed"
+msgstr ""
+
+#: src/file_view.cpp:125
+msgid "From"
+msgstr ""
+
+#: src/properties.cpp:87
+msgid "Counting…"
+msgstr ""
+
+#: src/properties.cpp:105
+msgid "Leads to"
+msgstr ""
+
+#: src/properties.cpp:110
+msgid "Owner"
+msgstr ""
+
+#: src/properties.cpp:111
+msgid "Access"
+msgstr ""
+
+#: src/properties.cpp:117
+msgid "May be run as a program"
+msgstr ""

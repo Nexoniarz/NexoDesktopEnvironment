@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "thumbnails.hpp"
+
+#include <NTK/N_JPEG_Image.H>
+#include <NTK/N_PNG_Image.H>
+
+#include <algorithm>
+#include <utility>
+
+namespace nexo {
+
+namespace {
+
+constexpr std::uint64_t kBiggestFile = 40 * 1024 * 1024;
+constexpr std::size_t kMostKnown = 2000;
+
+std::shared_ptr<N_RGB_Image> make(const Item &item) {
+  std::unique_ptr<N_RGB_Image> whole;
+  if (item.type == "image/png") whole = std::make_unique<N_PNG_Image>(item.path.c_str());
+  else whole = std::make_unique<N_JPEG_Image>(item.path.c_str());
+  if (whole->fail() || whole->w() <= 0 || whole->h() <= 0) return nullptr;
+  const double scale = std::min({static_cast<double>(Thumbnails::kWidth) / whole->w(),
+                                 static_cast<double>(Thumbnails::kHeight) / whole->h(), 1.0});
+  const int width = std::max(static_cast<int>(whole->w() * scale), 1);
+  const int height = std::max(static_cast<int>(whole->h() * scale), 1);
+  // By halves, as each step looks only at the nearest points.
+  std::unique_ptr<N_Image> small = std::move(whole);
+  while (small->w() > 2 * width && small->h() > 2 * height)
+    small.reset(small->copy(small->w() / 2, small->h() / 2));
+  if (small->w() != width || small->h() != height) small.reset(small->copy(width, height));
+  if (!dynamic_cast<N_RGB_Image *>(small.get())) return nullptr;
+  return std::shared_ptr<N_RGB_Image>(static_cast<N_RGB_Image *>(small.release()));
+}
+
+}  // namespace
+
+N_RGB_Image *Thumbnails::of(const Item &item) {
+  if ((item.type != "image/png" && item.type != "image/jpeg") || item.size == 0 || item.size > kBiggestFile)
+    return nullptr;
+  const auto it = known_.find(item.path.string());
+  if (it != known_.end() && it->second.time == item.time && it->second.size == item.size) return it->second.picture.get();
+  if (known_.size() >= kMostKnown) known_.clear();
+  known_[item.path.string()] = {item.time, item.size, nullptr};
+  waiting_.push_back(item);
+  next();
+  return nullptr;
+}
+
+void Thumbnails::forget_waiting() {
+  for (const Item &item : waiting_) known_.erase(item.path.string());  // to be asked for again
+  waiting_.clear();
+}
+
+void Thumbnails::next() {
+  if (working_ || waiting_.empty()) return;
+  working_ = true;
+  Item item = std::move(waiting_.front());
+  waiting_.pop_front();
+  const std::string path = item.path.string();
+  task_ = N_Task::run([item = std::move(item)] { return make(item); },
+                      [this, path](std::shared_ptr<N_RGB_Image> picture) {
+                        working_ = false;
+                        if (const auto it = known_.find(path); it != known_.end() && picture) {
+                          it->second.picture = std::move(picture);
+                          changed_();
+                        }
+                        next();
+                      });
+}
+
+}  // namespace nexo
