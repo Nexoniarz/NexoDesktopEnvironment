@@ -35,6 +35,21 @@ void test_store(const fs::path &file) {
   CHECK(store.set("NightLightTemperature", 1999U) == Result::Wrong);
   CHECK(store.set("NightLightTemperature", 6501U) == Result::Wrong);
   CHECK(store.set("NightLightTemperature", 2000U) == Result::Changed);
+  const auto picture = [&](const std::string &path) { return store.set("Wallpaper", path); };
+  CHECK(picture("/a/żółw 🐢.png") == Result::Changed);
+  CHECK(picture("relative.png") == Result::Wrong && picture("/a\nnight-light=yes") == Result::Wrong);
+  CHECK(picture("/\xff") == Result::Wrong && picture("/\xc5") == Result::Wrong);
+  CHECK(picture("/\xc0\xaf") == Result::Wrong && picture("/\xed\xa0\x80") == Result::Wrong);
+  CHECK(picture("/" + std::string(4096, 'x')) == Result::Wrong);
+  CHECK(store.set("WallpaperFit", std::string("fit")) == Result::Changed);
+  CHECK(store.set("WallpaperFit", std::string("none")) == Result::Wrong);
+  CHECK(store.set("WallpaperFit", true) == Result::Wrong);
+  {
+    Store again(file);
+    again.load();
+    CHECK(std::get<std::string>(again.find("Wallpaper")->value) == "/a/żółw 🐢.png");
+    CHECK(std::get<std::string>(again.find("WallpaperFit")->value) == "fit");
+  }
   Store again(file);
   again.load();
   CHECK(again.on("NightLight") && !again.on("DoNotDisturb"));

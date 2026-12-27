@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// Sleep, restart, shut down and log out, through logind (systemd or elogind).
+// Sleep, restart, shut down through logind (systemd or elogind), and log out.
 #pragma once
 
 #include <functional>
@@ -16,10 +16,11 @@ class Menu;
 class Power {
  public:
   Power();
-  // Nothing without logind.
+  // What this system can do: most of it needs logind.
   void add_to(Menu &menu);
 
  private:
+  void add_computer(Menu &menu);
   void ask(const char *method, bool interactive);
   void log_out();
 

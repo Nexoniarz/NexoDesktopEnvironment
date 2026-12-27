@@ -66,4 +66,10 @@ Hue hue_for_name(std::string_view name) {
   return kHues[1 + hash % (kHues.size() - 1)].hue;
 }
 
+std::optional<Pattern> pattern_by_name(std::string_view name) {
+  for (const auto &[pattern, its_name] : kPatterns)
+    if (its_name == name) return pattern;
+  return std::nullopt;
+}
+
 }  // namespace nde

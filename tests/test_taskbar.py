@@ -9,7 +9,7 @@ import time
 import pytest
 from conftest import SCREEN, Desktop, wait_for
 from tray_programs import BusItem, FakeLogin, embed, pixmap
-from Xlib import X, Xatom
+from Xlib import X, Xatom, error
 from Xlib.protocol import event
 
 HEIGHT = 48
@@ -72,12 +72,16 @@ def menus(d):
     """Open menus: windows the window manager has put no frame around."""
     found = []
     for w in d.root.query_tree().children:
-        attributes = w.get_attributes()
-        if (attributes.override_redirect and attributes.map_state == X.IsViewable
-                and attributes.win_class == X.InputOutput and not w.query_tree().children):
+        try:
+            attributes = w.get_attributes()
+            if not (attributes.override_redirect and attributes.map_state == X.IsViewable
+                    and attributes.win_class == X.InputOutput and not w.query_tree().children):
+                continue
             g = w.get_geometry()
-            if g.height > 25 and g.width > 60:
-                found.append((g.x, g.y, g.width, g.height))
+        except error.XError:
+            continue  # it has just closed
+        if g.height > 25 and g.width > 60:
+            found.append((g.x, g.y, g.width, g.height))
     return found
 
 

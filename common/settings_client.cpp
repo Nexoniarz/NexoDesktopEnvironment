@@ -70,7 +70,7 @@ bool SettingsClient::handle(DBusMessage *message) {
   return true;
 }
 
-void SettingsClient::set(const char *name, bool value) {
+void SettingsClient::set(const char *name, const Value &value) {
   if (bus_) bus_->send(set_property(kSettingsService, kSettingsPath, kSettingsService, name, value));
 }
 

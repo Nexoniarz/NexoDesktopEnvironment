@@ -153,6 +153,25 @@ std::string unwrapped(std::string name) {
   return name;
 }
 
+// A path as a file:// address (RFC 8089).
+std::string file_address(const std::string &path) {
+  constexpr std::string_view kPlain = "-._~/";
+  constexpr std::string_view kDigits = "0123456789ABCDEF";
+  std::string out = "file://";
+  for (const char c : path) {
+    const auto ch = static_cast<unsigned char>(c);
+    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
+        kPlain.find(c) != std::string_view::npos) {
+      out += c;
+    } else {
+      out += '%';
+      out += kDigits[ch >> 4];
+      out += kDigits[ch & 0xF];
+    }
+  }
+  return out;
+}
+
 }  // namespace
 
 AppContext AppContext::from_environment() {
@@ -170,10 +189,10 @@ AppContext AppContext::from_environment() {
 }
 
 std::vector<std::string> split_command(std::string_view exec, const App &app,
-                                       const std::string &file) {
+                                       const std::string &file, const std::string &open) {
   std::vector<std::string> out;
   std::string word;
-  bool started = false, quoted = false, dropped = false;
+  bool started = false, quoted = false, dropped = false, opened = false;
   const auto finish = [&] {
     // A word that was only "%U" is not an empty argument.
     if (started && !(word.empty() && dropped)) out.push_back(word);
@@ -203,7 +222,15 @@ std::vector<std::string> split_command(std::string_view exec, const App &app,
             dropped = true;
           }
           break;
-        default: dropped = true;  // files to open, of which there are none
+        case 'f': case 'F': case 'u': case 'U':
+          if (!open.empty()) {
+            const bool address = exec[i] == 'u' || exec[i] == 'U';
+            word += address ? file_address(open) : open;
+            opened = true;
+            break;
+          }
+          [[fallthrough]];
+        default: dropped = true;  // nothing to open, or an old code
       }
     } else {
       word += ch;
@@ -212,6 +239,7 @@ std::vector<std::string> split_command(std::string_view exec, const App &app,
   }
   if (quoted) return {};
   finish();
+  if (!open.empty() && !opened && !out.empty()) out.push_back(open);  // most take it
   return out;
 }
 
@@ -230,8 +258,12 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
   app.wm_class = value(group, "StartupWMClass");
   app.folder = value(group, "Path");
   app.terminal = is_true(group, "Terminal");
+  app.exec = value(group, "Exec");
+  app.file = file;
+  app.types = split(value(group, "MimeType"), ';');
+  app.autostart = value(group, "X-GNOME-Autostart-enabled") != "false";
   app.categories = split(value(group, "Categories"), ';');
-  app.command = split_command(value(group, "Exec"), app, file);
+  app.command = split_command(app.exec, app, file);
   if (app.name.empty() || app.command.empty()) return std::nullopt;
 
   for (const std::string &key : split(value(group, "Actions"), ';')) {
@@ -246,9 +278,9 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
     return std::ranges::find_first_of(names, context.desktops) != names.end();
   };
   const std::string try_exec = value(group, "TryExec");
-  app.listed = !is_true(group, "NoDisplay") && !for_us("NotShowIn") &&
-               (!group.contains("OnlyShowIn") || for_us("OnlyShowIn")) &&
+  app.for_us = !for_us("NotShowIn") && (!group.contains("OnlyShowIn") || for_us("OnlyShowIn")) &&
                (try_exec.empty() || runs(try_exec, context.path));
+  app.listed = app.for_us && !is_true(group, "NoDisplay");
   return app;
 }
 
@@ -330,6 +362,35 @@ std::string default_app(std::string_view type, const Apps &apps) {
       if (apps.get(id)) return id;
   }
   return {};
+}
+
+const App *app_for_type(const std::string &type, const Apps &apps) {
+  if (const App *app = apps.get(default_app(type, apps))) return app;
+  for (const auto &[id, app] : apps.all())
+    if (app.listed && std::ranges::find(app.types, type) != app.types.end()) return &app;
+  // Every text is plain text as well, as the specification of types has it.
+  constexpr std::string_view kPlainText = "text/plain";
+  if (type.starts_with("text/") && type != kPlainText)
+    return app_for_type(std::string(kPlainText), apps);
+  return nullptr;
+}
+
+std::vector<App> autostart_programs(const std::vector<fs::path> &folders,
+                                    const AppContext &context) {
+  std::map<std::string, std::optional<App>> found;  // the first folder with a name wins
+  for (const fs::path &folder : folders) {
+    std::error_code error;
+    for (fs::directory_iterator it(folder / "autostart", error);
+         !error && it != fs::directory_iterator(); it.increment(error)) {
+      const std::string id = it->path().filename().string();
+      if (it->path().extension() != ".desktop" || found.contains(id)) continue;
+      found.emplace(id, parse_app(read_file(it->path()), id, it->path().string(), context));
+    }
+  }
+  std::vector<App> out;
+  for (auto &[id, app] : found)
+    if (app && app->for_us && app->autostart && !app->command.empty()) out.push_back(std::move(*app));
+  return out;
 }
 
 }  // namespace nde

@@ -14,12 +14,13 @@ namespace nde {
 
 class Store {
  public:
-  using Value = std::variant<bool, std::uint32_t>;
+  using Value = std::variant<bool, std::uint32_t, std::string>;
   struct Setting {
     std::string name;            // on D-Bus
     std::string key;             // in the file
     Value value;
     std::uint32_t least = 0, most = 0;  // of a number
+    std::vector<std::string> choices{};   // of a text; without any it is the path of a file
   };
   enum class Result { Changed, Same, Unknown, Wrong, NotSaved };
 
@@ -33,6 +34,8 @@ class Store {
   std::uint32_t number(const std::string &name) const;
 
  private:
+  static bool allowed(const Setting &setting, const Value &value);
+
   std::filesystem::path file_;
   std::vector<Setting> settings_;
 };

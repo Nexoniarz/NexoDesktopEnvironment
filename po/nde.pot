@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:11+0100\n"
+"POT-Creation-Date: 2026-12-27 16:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,7 +36,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: notifications/src/popup.cpp:129
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:202
 msgid "Open"
 msgstr ""
 
@@ -55,6 +55,114 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
+#: desktop/src/main.cpp:147 taskbar/src/bar.cpp:671
+#, c-format
+msgid "There is no terminal to run %s in."
+msgstr ""
+
+#: desktop/src/main.cpp:153 taskbar/src/bar.cpp:678
+#, c-format
+msgid "%s could not be started: %s"
+msgstr ""
+
+#: desktop/src/main.cpp:166
+#, c-format
+msgid "There is no program that opens %s."
+msgstr ""
+
+#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
+#: desktop/src/main.cpp:181
+msgid "Picture as the background"
+msgstr ""
+
+#: desktop/src/main.cpp:182
+msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
+msgstr ""
+
+#: desktop/src/main.cpp:239
+msgid ""
+"Usage: nexo-desktop [OPTION]\n"
+"Shows the wallpaper and the files on the desktop.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: desktop/src/main.cpp:246
+#, c-format
+msgid "nexo-desktop: unknown option \"%s\"\n"
+msgstr ""
+
+#: desktop/src/screen.cpp:52
+msgid "Desktop"
+msgstr ""
+
+#: desktop/src/screen.cpp:214
+msgid "Open the desktop folder"
+msgstr ""
+
+#: desktop/src/screen.cpp:216
+msgid "Show icons"
+msgstr ""
+
+#: desktop/src/screen.cpp:219
+msgid "Picture as the background…"
+msgstr ""
+
+#: desktop/src/screen.cpp:221
+msgid "Fit of the picture"
+msgstr ""
+
+#: desktop/src/screen.cpp:222
+msgid "Fill the screen"
+msgstr ""
+
+#: desktop/src/screen.cpp:223
+msgid "Show all of it"
+msgstr ""
+
+#: desktop/src/screen.cpp:224
+msgid "In the middle"
+msgstr ""
+
+#: desktop/src/screen.cpp:225
+msgid "Stretch"
+msgstr ""
+
+#: desktop/src/screen.cpp:226
+msgid "Tiles"
+msgstr ""
+
+#: desktop/src/screen.cpp:232
+msgid "Pattern and colour…"
+msgstr ""
+
+#: desktop/src/screen.cpp:237 taskbar/src/quick_panel.cpp:403
+msgid "All settings"
+msgstr ""
+
+#: session/src/main.cpp:138
+msgid ""
+"Usage: nexo-session [OPTION]\n"
+"Starts the Nexo Desktop Environment and runs until it ends.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: session/src/main.cpp:145
+#, c-format
+msgid "nexo-session: unknown option \"%s\"\n"
+msgstr ""
+
+#: session/src/main.cpp:151
+msgid "nexo-session: there is no X server to start the desktop on\n"
+msgstr ""
+
+#: session/src/main.cpp:155
+msgid "nexo-session: another desktop is running on this display\n"
+msgstr ""
+
 #: taskbar/src/main.cpp:44
 msgid ""
 "Usage: nexo-taskbar [OPTION]\n"
@@ -69,124 +177,114 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr ""
 
-#: taskbar/src/bar.cpp:98 taskbar/src/quick_panel.cpp:190
+#: taskbar/src/bar.cpp:105 taskbar/src/quick_panel.cpp:190
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar.cpp:109 taskbar/src/quick_panel.cpp:391
+#: taskbar/src/bar.cpp:116 taskbar/src/quick_panel.cpp:391
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar.cpp:110
+#: taskbar/src/bar.cpp:117
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
 
-#: taskbar/src/bar.cpp:253
+#: taskbar/src/bar.cpp:267
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:267 taskbar/src/start_screen.cpp:181
+#: taskbar/src/bar.cpp:281 taskbar/src/start_screen.cpp:181
 #: taskbar/src/start_screen.cpp:345
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:285 taskbar/src/bar.cpp:559 taskbar/src/bar.cpp:626
+#: taskbar/src/bar.cpp:299 taskbar/src/bar.cpp:573 taskbar/src/bar.cpp:640
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:512
+#: taskbar/src/bar.cpp:526
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:512
+#: taskbar/src/bar.cpp:526
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:527
+#: taskbar/src/bar.cpp:541
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:527
+#: taskbar/src/bar.cpp:541
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:621
+#: taskbar/src/bar.cpp:635
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:623
+#: taskbar/src/bar.cpp:637
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:624
+#: taskbar/src/bar.cpp:638
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:647
 msgid "Small buttons"
 msgstr ""
 
-#: taskbar/src/bar.cpp:657
-#, c-format
-msgid "There is no terminal to run %s in."
-msgstr ""
-
-#: taskbar/src/bar.cpp:664
-#, c-format
-msgid "%s could not be started: %s"
-msgstr ""
-
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:687
+#: taskbar/src/bar.cpp:701
 msgid "%A, %B %e, %Y"
 msgstr ""
 
-#: taskbar/src/menus.cpp:94
+#: common/menus.cpp:94
 msgid "Settings"
 msgstr ""
 
-#: taskbar/src/menus.cpp:95
+#: common/menus.cpp:95
 msgid "Games"
 msgstr ""
 
-#: taskbar/src/menus.cpp:96
+#: common/menus.cpp:96
 msgid "Development"
 msgstr ""
 
-#: taskbar/src/menus.cpp:97
+#: common/menus.cpp:97
 msgid "Education"
 msgstr ""
 
-#: taskbar/src/menus.cpp:98
+#: common/menus.cpp:98
 msgid "Science"
 msgstr ""
 
-#: taskbar/src/menus.cpp:99
+#: common/menus.cpp:99
 msgid "Office"
 msgstr ""
 
-#: taskbar/src/menus.cpp:100
+#: common/menus.cpp:100
 msgid "Graphics"
 msgstr ""
 
-#: taskbar/src/menus.cpp:101
+#: common/menus.cpp:101
 msgid "Sound and Video"
 msgstr ""
 
-#: taskbar/src/menus.cpp:102
+#: common/menus.cpp:102
 msgid "Internet"
 msgstr ""
 
-#: taskbar/src/menus.cpp:103
+#: common/menus.cpp:103
 msgid "System"
 msgstr ""
 
-#: taskbar/src/menus.cpp:104
+#: common/menus.cpp:104
 msgid "Accessories"
 msgstr ""
 
-#: taskbar/src/menus.cpp:108
+#: common/menus.cpp:108
 msgid "Other"
 msgstr ""
 
@@ -250,7 +348,7 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:535 taskbar/src/style_picker.cpp:114
+#: taskbar/src/start_screen.cpp:535 common/style_picker.cpp:114
 msgid "Colour"
 msgstr ""
 
@@ -258,107 +356,107 @@ msgstr ""
 msgid "Like its icon"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:28
+#: common/style_picker.cpp:28
 msgid "Plain"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:29
+#: common/style_picker.cpp:29
 msgid "Waves"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:30
+#: common/style_picker.cpp:30
 msgid "Ribbons"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:31
+#: common/style_picker.cpp:31
 msgid "Rings"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:32
+#: common/style_picker.cpp:32
 msgid "Triangles"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:33
+#: common/style_picker.cpp:33
 msgid "Hexagons"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:34
+#: common/style_picker.cpp:34
 msgid "Flowers"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:35
+#: common/style_picker.cpp:35
 msgid "Confetti"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:80
+#: common/style_picker.cpp:80
 msgid "No colour"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:81
+#: common/style_picker.cpp:81
 msgid "Blue"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:82
+#: common/style_picker.cpp:82
 msgid "Green"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:83
+#: common/style_picker.cpp:83
 msgid "Amber"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:84
+#: common/style_picker.cpp:84
 msgid "Orange"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:85
+#: common/style_picker.cpp:85
 msgid "Red"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:86
+#: common/style_picker.cpp:86
 msgid "Rose"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:87
+#: common/style_picker.cpp:87
 msgid "Violet"
 msgstr ""
 
-#: taskbar/src/style_picker.cpp:96
+#: common/style_picker.cpp:96
 msgid "Pattern"
 msgstr ""
 
-#: taskbar/src/power.cpp:25
+#: taskbar/src/power.cpp:29
 msgid "Cancel"
 msgstr ""
 
-#: taskbar/src/power.cpp:40
-msgid "Sleep"
-msgstr ""
-
-#: taskbar/src/power.cpp:41 taskbar/src/power.cpp:42
-msgid "Restart"
-msgstr ""
-
-#: taskbar/src/power.cpp:42
-msgid "Restart the computer? Programs lose what isn't saved."
-msgstr ""
-
-#: taskbar/src/power.cpp:45 taskbar/src/power.cpp:46
-msgid "Shut down"
-msgstr ""
-
-#: taskbar/src/power.cpp:46
-msgid "Shut down the computer? Programs lose what isn't saved."
-msgstr ""
-
-#: taskbar/src/power.cpp:50 taskbar/src/power.cpp:51
+#: taskbar/src/power.cpp:53 taskbar/src/power.cpp:54
 msgid "Log out"
 msgstr ""
 
-#: taskbar/src/power.cpp:51
+#: taskbar/src/power.cpp:54
 msgid "Log out? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:62
+#: taskbar/src/power.cpp:59
+msgid "Sleep"
+msgstr ""
+
+#: taskbar/src/power.cpp:60 taskbar/src/power.cpp:61
+msgid "Restart"
+msgstr ""
+
+#: taskbar/src/power.cpp:61
+msgid "Restart the computer? Programs lose what isn't saved."
+msgstr ""
+
+#: taskbar/src/power.cpp:64 taskbar/src/power.cpp:65
+msgid "Shut down"
+msgstr ""
+
+#: taskbar/src/power.cpp:65
+msgid "Shut down the computer? Programs lose what isn't saved."
+msgstr ""
+
+#: taskbar/src/power.cpp:77
 msgid "The system refused to do that."
 msgstr ""
 
@@ -413,10 +511,6 @@ msgstr ""
 
 #: taskbar/src/quick_panel.cpp:395
 msgid "Brightness"
-msgstr ""
-
-#: taskbar/src/quick_panel.cpp:403
-msgid "All settings"
 msgstr ""
 
 #: taskbar/src/quick_panel.cpp:420 taskbar/src/quick_panel.cpp:422

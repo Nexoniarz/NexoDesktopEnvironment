@@ -89,9 +89,9 @@ std::string hue_label(Hue hue) {
   return {};
 }
 
-StylePicker::StylePicker(StartSettings &settings, std::function<void()> changed)
+StylePicker::StylePicker(Pattern &chosen_pattern, Hue &chosen_hue, std::function<void()> changed)
     : N_Popover(kInner + 2 * kEdge, 2 * kEdge + 2 * kLine + kPicturesHeight + kGap + kSwatch),
-      settings_(settings), changed_(std::move(changed)) {
+      pattern_(chosen_pattern), hue_(chosen_hue), changed_(std::move(changed)) {
   int y = kEdge;
   add_heading(_("Pattern"), y);
   y += kLine;
@@ -100,12 +100,12 @@ StylePicker::StylePicker(StartSettings &settings, std::function<void()> changed)
     auto *choice = new Choice(
         kEdge + i % kColumns * (kPictureWidth + kGap), y + i / kColumns * (kPictureHeight + kGap),
         kPictureWidth, kPictureHeight, pattern_label(pattern),
-        [this, pattern] { return settings_.pattern == pattern; },
+        [this, pattern] { return pattern_ == pattern; },
         [this, pattern](int px, int py, int pw, int ph) {
-          draw_pattern(pattern, settings_.background, px, py, pw, ph);
+          draw_pattern(pattern, hue_, px, py, pw, ph);
         });
     choice->on([this, pattern] {
-      settings_.pattern = pattern;
+      pattern_ = pattern;
       redraw();
       changed_();
     });
@@ -117,14 +117,14 @@ StylePicker::StylePicker(StartSettings &settings, std::function<void()> changed)
     const Hue hue = kHues[static_cast<std::size_t>(i)].hue;
     auto *choice = new Choice(
         kEdge + i * (kSwatch + kGap), y, kSwatch, kSwatch, hue_label(hue),
-        [this, hue] { return settings_.background == hue; },
+        [this, hue] { return hue_ == hue; },
         [hue](int px, int py, int pw, int ph) {
           n_rectf(px, py, pw, ph,
                   hue == Hue::Plain ? N_Relief::color(RELIEF_GROUND)
                                    : static_cast<N_Color>(info(hue).rgb << 8));
         });
     choice->on([this, hue] {
-      settings_.background = hue;
+      hue_ = hue;
       redraw();
       changed_();
     });

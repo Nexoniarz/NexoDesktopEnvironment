@@ -15,6 +15,11 @@ namespace nde {
 constexpr const char *kSettingsService = "org.nexodesktop.Settings";  // and its interface
 constexpr const char *kSettingsPath = "/org/nexodesktop/Settings";
 constexpr const char *kDoNotDisturb = "DoNotDisturb";
+constexpr const char *kDesktopIcons = "DesktopIcons";
+constexpr const char *kWallpaper = "Wallpaper";  // a picture; empty: a pattern
+constexpr const char *kWallpaperFit = "WallpaperFit";
+constexpr const char *kWallpaperPattern = "WallpaperPattern";
+constexpr const char *kWallpaperColour = "WallpaperColour";
 constexpr const char *kNightLight = "NightLight";
 constexpr const char *kNightLightTemperature = "NightLightTemperature";
 
@@ -24,7 +29,8 @@ class SettingsClient {
 
   bool available() const { return !values_.empty(); }
   bool on(const char *name) const { return get<bool>(values_, name); }
-  void set(const char *name, bool value);
+  std::string text(const char *name) const { return get<std::string>(values_, name); }
+  void set(const char *name, const Value &value);  // a bool or a string
 
  private:
   bool handle(DBusMessage *message);

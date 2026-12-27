@@ -4,7 +4,7 @@
 # Neither display nor bus in here, so the unit tests need none.
 add_library(settings_logic STATIC src/store.cpp src/warmth.cpp)
 target_include_directories(settings_logic PUBLIC src)
-target_link_libraries(settings_logic PUBLIC nde_options nde_lines)
+target_link_libraries(settings_logic PUBLIC nde_programs)
 
 pkg_check_modules(RANDR REQUIRED IMPORTED_TARGET xcb-randr)
 add_executable(nexo-settingsd src/main.cpp src/service.cpp src/night_light.cpp)

@@ -5,8 +5,12 @@
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 
+#include <signal.h>
+#include <unistd.h>
+
 #include <cstdlib>
 #include <stdexcept>
+#include <string>
 
 #include "i18n.hpp"
 #include "icons.hpp"
@@ -25,6 +29,14 @@ bool confirmed(const char *question, const char *yes) {
   return n_choice("%s", _("Cancel"), yes, nullptr, question) == 1;
 }
 
+// The process ID of nexo-session if it has started us, else 0. It has to be
+// our parent: the variable alone could be about a session that is long gone.
+pid_t own_session() {
+  const char *text = std::getenv("NEXO_SESSION_PID");
+  const pid_t parent = getppid();
+  return text && parent > 1 && text == std::to_string(parent) ? parent : 0;
+}
+
 }  // namespace
 
 Power::Power() {
@@ -36,7 +48,14 @@ Power::Power() {
 }
 
 void Power::add_to(Menu &menu) {
-  if (!bus_) return;
+  if (bus_) add_computer(menu);
+  if (own_session() || (bus_ && std::getenv("XDG_SESSION_ID")))
+    menu.add(_("Log out"), [this] {
+      if (confirmed(_("Log out? Programs lose what isn't saved."), _("Log out"))) log_out();
+    }, find_icon("system-log-out", kMenuIcon));
+}
+
+void Power::add_computer(Menu &menu) {
   menu.add(_("Sleep"), [this] { ask("Suspend", true); }, find_icon("system-suspend", kMenuIcon));
   menu.add(_("Restart"), [this] {
     if (confirmed(_("Restart the computer? Programs lose what isn't saved."), _("Restart")))
@@ -46,10 +65,6 @@ void Power::add_to(Menu &menu) {
     if (confirmed(_("Shut down the computer? Programs lose what isn't saved."), _("Shut down")))
       ask("PowerOff", true);
   }, find_icon("system-shutdown", kMenuIcon));
-  if (std::getenv("XDG_SESSION_ID"))
-    menu.add(_("Log out"), [this] {
-      if (confirmed(_("Log out? Programs lose what isn't saved."), _("Log out"))) log_out();
-    }, find_icon("system-log-out", kMenuIcon));
 }
 
 void Power::ask(const char *method, bool interactive) {
@@ -64,6 +79,10 @@ void Power::ask(const char *method, bool interactive) {
 }
 
 void Power::log_out() {
+  if (const pid_t session_program = own_session()) {
+    kill(session_program, SIGTERM);  // it ends us and the others in order
+    return;
+  }
   const char *session = std::getenv("XDG_SESSION_ID");
   Message m = method_call(kLogin, kLoginPath, kManager, "TerminateSession");
   if (m) dbus_message_append_args(m.get(), DBUS_TYPE_STRING, &session, DBUS_TYPE_INVALID);

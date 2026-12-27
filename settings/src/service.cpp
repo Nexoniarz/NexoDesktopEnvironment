@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "service.hpp"
 
+#include <array>
 #include <stdexcept>
 #include <utility>
 
@@ -14,16 +15,24 @@ namespace {
 constexpr const char *kProperties = "org.freedesktop.DBus.Properties";
 constexpr const char *kInvalid = "org.freedesktop.DBus.Error.InvalidArgs";
 
+const char *signature_of(const Store::Value &value) {
+  constexpr std::array<const char *, 3> kSignatures{"b", "u", "s"};  // as in Store::Value
+  static_assert(std::variant_size_v<Store::Value> == kSignatures.size());
+  return kSignatures.at(value.index());
+}
+
 void append(DBusMessageIter *it, const Store::Value &value) {
   DBusMessageIter variant;
+  dbus_message_iter_open_container(it, DBUS_TYPE_VARIANT, signature_of(value), &variant);
   if (const bool *on = std::get_if<bool>(&value)) {
     const dbus_bool_t v = *on;
-    dbus_message_iter_open_container(it, DBUS_TYPE_VARIANT, "b", &variant);
     dbus_message_iter_append_basic(&variant, DBUS_TYPE_BOOLEAN, &v);
-  } else {
-    const dbus_uint32_t v = std::get<std::uint32_t>(value);
-    dbus_message_iter_open_container(it, DBUS_TYPE_VARIANT, "u", &variant);
+  } else if (const auto *number = std::get_if<std::uint32_t>(&value)) {
+    const dbus_uint32_t v = *number;
     dbus_message_iter_append_basic(&variant, DBUS_TYPE_UINT32, &v);
+  } else {
+    const char *v = std::get<std::string>(value).c_str();
+    dbus_message_iter_append_basic(&variant, DBUS_TYPE_STRING, &v);
   }
   dbus_message_iter_close_container(it, &variant);
 }
@@ -109,6 +118,8 @@ void Service::set(DBusMessage *message) {
     result = store_.set(name, *on != 0);
   else if (const auto number = read_basic<dbus_uint32_t>(&variant, DBUS_TYPE_UINT32))
     result = store_.set(name, std::uint32_t{*number});
+  else if (const auto text = read_basic<const char *>(&variant, DBUS_TYPE_STRING))
+    result = store_.set(name, std::string(*text));
   switch (result) {
     case Store::Result::Unknown:
       return error(message, DBUS_ERROR_UNKNOWN_PROPERTY, "there is no such setting");
@@ -146,7 +157,7 @@ void Service::introspect(DBusMessage *message) {
   xml += std::string(kSettingsService) + "\">";
   for (const Store::Setting &s : store_.all())
     xml += "<property name=\"" + s.name + "\" type=\"" +
-           (std::holds_alternative<bool>(s.value) ? "b" : "u") + "\" access=\"readwrite\"/>";
+           signature_of(s.value) + "\" access=\"readwrite\"/>";
   xml += "</interface></node>";
   Message reply(dbus_message_new_method_return(message));
   const char *text = xml.c_str();

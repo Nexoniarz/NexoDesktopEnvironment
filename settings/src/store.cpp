@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <charconv>
+#include <string_view>
 
+#include "colours.hpp"
 #include "lines.hpp"
 
 namespace nde {
@@ -14,11 +16,54 @@ namespace {
 // In kelvin: from candle light to daylight, which changes nothing.
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
+std::vector<std::string> pattern_names() {
+  std::vector<std::string> out;
+  for (const auto &[pattern, name] : kPatterns) out.emplace_back(name);
+  return out;
+}
+
+std::vector<std::string> hue_names() {
+  std::vector<std::string> out;
+  for (const HueInfo &hue : kHues) out.emplace_back(hue.name);
+  return out;
+}
+
+// D-Bus ends the connection of a program that sends other text, and a line
+// break would end the line in the file.
+bool is_clean_utf8(std::string_view text) {
+  for (std::size_t i = 0; i < text.size();) {
+    const auto first = static_cast<unsigned char>(text[i]);
+    if (first < 0x20 || first == 0x7F) return false;
+    const std::size_t length = first < 0x80 ? 1 : first >= 0xC2 && first < 0xE0 ? 2
+                               : first >= 0xE0 && first < 0xF0 ? 3
+                               : first >= 0xF0 && first < 0xF5 ? 4 : 0;
+    if (length == 0 || i + length > text.size()) return false;
+    std::uint32_t letter = length == 1 ? first : first & (0x7FU >> length);
+    for (std::size_t k = 1; k < length; ++k) {
+      const auto next = static_cast<unsigned char>(text[i + k]);
+      if ((next & 0xC0) != 0x80) return false;
+      letter = letter << 6 | (next & 0x3FU);
+    }
+    // Written longer than needed, half of a UTF-16 pair, or beyond Unicode.
+    if ((length == 3 && letter < 0x800) || (length == 4 && letter < 0x10000) ||
+        (letter >= 0xD800 && letter < 0xE000) || letter > 0x10FFFF)
+      return false;
+    i += length;
+  }
+  return true;
+}
+
 }  // namespace
 
 Store::Store(std::filesystem::path file)
     : file_(std::move(file)),
       settings_{{"DoNotDisturb", "do-not-disturb", false},
+                {"DesktopIcons", "desktop-icons", true},
+                {"Wallpaper", "wallpaper", std::string()},
+                {"WallpaperFit", "wallpaper-fit", std::string("fill"), 0, 0,
+                 {"fill", "fit", "center", "stretch", "tile"}},
+                {"WallpaperPattern", "wallpaper-pattern", std::string("waves"), 0, 0, pattern_names()},
+                {"WallpaperColour", "wallpaper-colour", std::string("blue"), 0, 0, hue_names()},
                 {"NightLight", "night-light", false},
                 {"NightLightTemperature", "night-light-temperature", kEvening, kWarmest,
                  kDaylight}} {}
@@ -31,10 +76,13 @@ void Store::load() {
       if (text == "yes" || text == "no") it->value = text == "yes";
       return;
     }
+    if (std::holds_alternative<std::string>(it->value)) {
+      if (allowed(*it, text)) it->value = text;
+      return;
+    }
     std::uint32_t number = 0;
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), number);
-    if (error == std::errc() && end == text.data() + text.size() && number >= it->least &&
-        number <= it->most)
+    if (error == std::errc() && end == text.data() + text.size() && allowed(*it, number))
       it->value = number;
   });
 }
@@ -56,19 +104,30 @@ std::uint32_t Store::number(const std::string &name) const {
   return value ? *value : 0;
 }
 
+bool Store::allowed(const Setting &setting, const Value &value) {
+  if (setting.value.index() != value.index()) return false;
+  if (const auto *number = std::get_if<std::uint32_t>(&value))
+    return *number >= setting.least && *number <= setting.most;
+  if (const auto *text = std::get_if<std::string>(&value)) {
+    if (!setting.choices.empty()) return std::ranges::find(setting.choices, *text) != setting.choices.end();
+    constexpr std::size_t kLongest = 4096;  // PATH_MAX nearly everywhere
+    return text->empty() || (text->front() == '/' && text->size() < kLongest && is_clean_utf8(*text));
+  }
+  return true;
+}
+
 Store::Result Store::set(const std::string &name, const Value &value) {
   const auto it = std::ranges::find(settings_, name, &Setting::name);
   if (it == settings_.end()) return Result::Unknown;
-  if (it->value.index() != value.index()) return Result::Wrong;
-  if (const auto *number = std::get_if<std::uint32_t>(&value))
-    if (*number < it->least || *number > it->most) return Result::Wrong;
+  if (!allowed(*it, value)) return Result::Wrong;
   if (it->value == value) return Result::Same;
   it->value = value;
   std::string text = "# The settings of the Nexo Desktop Environment, written by nexo-settingsd.\n";
   for (const Setting &s : settings_) {
     text += s.key + "=";
     if (const bool *on = std::get_if<bool>(&s.value)) text += *on ? "yes" : "no";
-    else text += std::to_string(std::get<std::uint32_t>(s.value));
+    else if (const auto *number = std::get_if<std::uint32_t>(&s.value)) text += std::to_string(*number);
+    else text += std::get<std::string>(s.value);
     text += "\n";
   }
   return write_file(file_, text) ? Result::Changed : Result::NotSaved;

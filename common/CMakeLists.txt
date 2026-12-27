@@ -6,7 +6,25 @@ add_library(nde_lines STATIC lines.cpp)
 target_include_directories(nde_lines PUBLIC .)
 target_link_libraries(nde_lines PUBLIC nde_options)
 
+# The windows of other programs; without the toolkit too.
+add_library(nde_x11 STATIC x11.cpp)
+target_include_directories(nde_x11 PUBLIC .)
+target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
+
+# The installed programs, types of files, names of colours.
+add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp)
+target_link_libraries(nde_programs PUBLIC nde_lines)
+
 # What several programs of the desktop need.
-add_library(nde_common STATIC x11.cpp dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp)
-target_include_directories(nde_common PUBLIC .)
-target_link_libraries(nde_common PUBLIC nde_options nde_lines PkgConfig::XCB PkgConfig::DBUS ntk::ntk Intl::Intl)
+add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp)
+target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk Intl::Intl)
+
+# What they show in the same way.
+add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp)
+target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
+
+if(BUILD_TESTING)
+  add_executable(common-unit-tests tests/unit_tests.cpp)
+  target_link_libraries(common-unit-tests PRIVATE nde_programs)
+  add_test(NAME common-unit COMMAND common-unit-tests)
+endif()

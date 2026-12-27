@@ -555,7 +555,8 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
 void StartScreen::open_style() {
   if (!picker_) {
     N_Group::current(nullptr);
-    picker_ = std::make_unique<StylePicker>(settings_, [this] { restyle(); });
+    picker_ = std::make_unique<StylePicker>(settings_.pattern, settings_.background,
+                                            [this] { restyle(); });
   }
   picker_->popup(style_);
 }

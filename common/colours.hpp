@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// The colours of tiles and of the start screen's background.
+// The colours of tiles and backgrounds.
 #pragma once
 
 #include <array>
@@ -46,5 +46,10 @@ constexpr std::array<std::pair<Pattern, std::string_view>, 8> kPatterns{
     {{Pattern::Plain, "plain"}, {Pattern::Waves, "waves"}, {Pattern::Ribbons, "ribbons"},
      {Pattern::Rings, "rings"}, {Pattern::Triangles, "triangles"}, {Pattern::Hexagons, "hexagons"},
      {Pattern::Flowers, "flowers"}, {Pattern::Confetti, "confetti"}}};
+
+std::optional<Pattern> pattern_by_name(std::string_view name);
+constexpr std::string_view name_of(Pattern pattern) {
+  return kPatterns[static_cast<std::size_t>(pattern)].second;
+}
 
 }  // namespace nde

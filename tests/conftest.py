@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """An X server without a screen, a bus of its own, NexoWM and the program to test."""
 
+import contextlib
 import os
 import random
 import re
@@ -36,7 +37,7 @@ def wait_for(condition, what, timeout=TIMEOUT):
 
 
 class Desktop:
-    def __init__(self, tmp_path, language="C", env=None):
+    def __init__(self, tmp_path, language="C", env=None, manager=True):
         self.tmp_path = tmp_path
         self.processes = []
         self.log_path = tmp_path / "log"
@@ -68,8 +69,9 @@ class Desktop:
         (tmp_path / "nexo").mkdir(exist_ok=True)
         (tmp_path / "nexo" / "nexowm.conf").write_text("[general]\nxorg-warning = no\n",
                                                          encoding="utf-8")
-        self.start([os.environ["NEXOWM"]])
-        wait_for(lambda: self.prop(self.root, "_NET_SUPPORTING_WM_CHECK"), "the window manager")
+        if manager:
+            self.start([os.environ["NEXOWM"]])
+            wait_for(lambda: self.prop(self.root, "_NET_SUPPORTING_WM_CHECK"), "the window manager")
         self.program = None  # the one under test
         self.bus = open_dbus_connection(address)
         self.bus.send_and_get_reply(message_bus.AddMatch(
@@ -104,6 +106,11 @@ class Desktop:
     def start_taskbar(self):
         self.program = self.start([os.environ["NEXO_TASKBAR"]])
         wait_for(lambda: self.prop(self.root, "_NET_WORKAREA")[3] < SCREEN[1], "the taskbar")
+
+    def start_desktop(self):
+        """The wallpaper; the ground of the X server is black."""
+        self.program = self.start([os.environ["NEXO_DESKTOP"]])
+        wait_for(lambda: self.pixels(SCREEN[0] - 1, 0, 1, 1) != {"000000"}, "the desktop")
 
     def start_x(self):
         binary = os.environ.get("NDE_TEST_XSERVER") or shutil.which("Xvfb")
@@ -291,7 +298,8 @@ class Desktop:
         if self.program and self.program.poll() is None:
             self.program.send_signal(signal.SIGTERM)
             code = self.stop(self.program)
-        self.dpy.close()
+        with contextlib.suppress(error.ConnectionClosedError):  # a test may have ended the server
+            self.dpy.close()
         for process in reversed(self.processes):
             if process.poll() is None:
                 process.terminate()

@@ -54,8 +54,7 @@ bool StartSettings::load() {
   tiles.clear();
   return read_lines(file_, [this](std::string_view name, const std::string &value) {
     if (name == "pattern") {
-      const auto it = std::ranges::find(kPatterns, value, [](const auto &p) { return p.second; });
-      if (it != kPatterns.end()) pattern = it->first;
+      pattern = pattern_by_name(value).value_or(pattern);
     }
     if (name == "background") background = hue_by_name(value).value_or(background);
     if (name != "tile" || tiles.size() >= kMaxEntries) return;

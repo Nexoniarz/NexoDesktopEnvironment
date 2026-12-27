@@ -78,16 +78,25 @@ Value read_value(DBusMessageIter *it) {
 }
 
 Message set_property(const std::string &service, const std::string &path, const char *interface,
-                     const char *name, bool value) {
+                     const char *name, const Value &value) {
+  const bool *on = std::get_if<bool>(&value);
+  const auto *text = std::get_if<std::string>(&value);
+  // libdbus ends the process over text that isn't UTF-8.
+  if (!on && (!text || !dbus_validate_utf8(text->c_str(), nullptr))) return nullptr;
   Message m = method_call(service, path, kProperties, "Set");
   if (!m) return m;
-  const dbus_bool_t on = value;
   DBusMessageIter it, variant;
   dbus_message_iter_init_append(m.get(), &it);
   dbus_message_iter_append_basic(&it, DBUS_TYPE_STRING, &interface);
   dbus_message_iter_append_basic(&it, DBUS_TYPE_STRING, &name);
-  dbus_message_iter_open_container(&it, DBUS_TYPE_VARIANT, "b", &variant);
-  dbus_message_iter_append_basic(&variant, DBUS_TYPE_BOOLEAN, &on);
+  dbus_message_iter_open_container(&it, DBUS_TYPE_VARIANT, on ? "b" : "s", &variant);
+  if (on) {
+    const dbus_bool_t v = *on;
+    dbus_message_iter_append_basic(&variant, DBUS_TYPE_BOOLEAN, &v);
+  } else {
+    const char *v = text->c_str();
+    dbus_message_iter_append_basic(&variant, DBUS_TYPE_STRING, &v);
+  }
   dbus_message_iter_close_container(&it, &variant);
   return m;
 }

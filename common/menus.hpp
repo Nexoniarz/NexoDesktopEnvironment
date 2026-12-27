@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// The menus of the taskbar. NTK's items point to their texts and pictures,
+// Menus. NTK's items point to their texts and pictures,
 // which have to live as long as the menu is open.
 #pragma once
 
@@ -37,9 +37,9 @@ class Menu {
   void show(int x, int bar_height);
   // The same below or above a widget.
   void show_at(const N_Widget &at);
+  void show_at(int x, int y, int w, int h);
 
  private:
-  void show_at(int x, int y, int w, int h);
   N_Menu_Item &item(const std::string &text, N_Image *icon);
 
   std::vector<N_Menu_Item> items_;

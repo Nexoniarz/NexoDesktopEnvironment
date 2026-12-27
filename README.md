@@ -56,6 +56,30 @@ open it, and so does Super+A; the wheel over them changes the volume.
 - What the computer doesn't have isn't shown. "All settings" appears when the settings program is
   installed (`org.nexodesktop.Settings.desktop`; it is given a page, such as `--page=network`).
 
+## nexo-desktop
+
+The wallpaper and the files on the desktop.
+
+- A right click chooses the background: a picture (PNG, JPEG, GIF, BMP, SVG) and how it fits, or one
+  of the patterns of the start screen in a colour.
+- The files of the desktop folder (`XDG_DESKTOP_DIR`) with the icons of their types. Two clicks
+  or Enter open one with the program set for its type (`mimeapps.list`).
+- A program's `.desktop` file is one only when it is executable or a link to an installed one.
+  Others are shown as the files they are: a download can't pose as something else.
+- Icons can't be moved to other places yet, and other file work is for the file manager to come.
+
+## nexo-session
+
+The whole desktop: what a display manager runs ("Nexo Desktop Environment" in its list), or `startx`
+with `exec nexo-session` in `~/.xinitrc`.
+
+- Starts NexoWM, nexo-settingsd, nexo-desktop, nexo-taskbar and nexo-notify, and what the system and
+  the user want started with it (`autostart` folders).
+- What crashes is started again; what keeps crashing stays off. Without a window manager the
+  session ends. "Log out" ends everything in order.
+- It starts a session bus when there is none, and refuses to start on a display where another
+  desktop runs.
+
 ## nexo-settingsd
 
 Keeps the settings that several programs share, on the session bus as `org.nexodesktop.Settings`,
@@ -67,6 +91,11 @@ ordinary D-Bus properties, with a signal for each change:
 | `NightLight`            | `b`  | Warmer colours on all monitors                 |
 | `NightLightTemperature` | `u`  | How warm, 2000 to 6500 kelvins (default: 4000) |
 | `DoNotDisturb`          | `b`  | Only critical notifications are shown          |
+| `Wallpaper`             | `s`  | Path of a picture; empty: the pattern          |
+| `WallpaperFit`          | `s`  | `fill`, `fit`, `center`, `stretch`, `tile`     |
+| `WallpaperPattern`      | `s`  | `plain`, `waves`, `ribbons`, `rings`, …        |
+| `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |
+| `DesktopIcons`          | `b`  | Files are shown on the desktop                 |
 
 It is started when it is needed. The file is `~/.config/nexo/settings.conf`.
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=XSession
+Name=Nexo Desktop Environment
+Comment=The X11 desktop by Nexoniarz
+Comment[pl]=Pulpit dla X11 od Nexoniarza
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/nexo-session
+TryExec=@CMAKE_INSTALL_FULL_BINDIR@/nexo-session
+DesktopNames=NDE
