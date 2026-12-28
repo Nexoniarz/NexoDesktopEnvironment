@@ -188,15 +188,35 @@ class Watch {
       else if (!std::exchange(locked_, true)) lock();
       if (!locked_) next = std::clamp(after - idle, kSoonest, kSeldom);
     }
+    next = std::min(next, sleep_when_idle());
     Ntk::add_timeout(next, on_look, this);
   }
+
+  // Asks for it once each time nobody is there; returns when to look again.
+  double sleep_when_idle() {
+    constexpr double kMinute = 60, kSeldom = 60, kSoonest = 1;
+    const double after = settings_.available() ? settings_.number(nde::kSleepAfter) * kMinute : 0;
+    if (after <= 0 || !bus_) return kSeldom;
+    const double idle = idle_.seconds();
+    if (idle < after) slept_ = false;
+    else if (!std::exchange(slept_, true)) {
+      nde::Message m = nde::method_call(kLogin, kLoginPath, kManager, "Suspend");
+      const dbus_bool_t may_ask = FALSE;  // nobody is there to answer
+      if (m && dbus_message_append_args(m.get(), DBUS_TYPE_BOOLEAN, &may_ask, DBUS_TYPE_INVALID))
+        bus_->call(std::move(m), [](DBusMessage *answer) {
+          if (!answer) std::fputs("nexo-lock-watch: the system refuses to sleep\n", stderr);
+        });
+    }
+    return slept_ ? kSeldom : std::clamp(after - idle, kSoonest, kSeldom);
+  }
+
   static void on_look(void *self) { static_cast<Watch *>(self)->look(); }
 
   Idle idle_;
   std::unique_ptr<nde::DBus> bus_;
   std::string session_;
   int hold_ = -1;
-  bool locked_ = false;
+  bool locked_ = false, slept_ = false;
   nde::SettingsClient settings_;  // last: it may report while it is made
 };
 

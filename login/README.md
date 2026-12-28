@@ -10,7 +10,7 @@ The login manager and the locked screen of the Nexo Desktop Environment. Made by
 - High contrast and larger texts, before anybody is in.
 - `nexo-lock` locks the screen: the time over the wallpaper, then the password. `nexo-lock-watch` runs with
   the desktop and locks when nobody has been there for a while, before sleeping, and when the system
-  asks for it (`loginctl lock-session`). Both times are set in the settings.
+  asks for it (`loginctl lock-session`). It also lets the computer sleep by itself. The times are set in the settings.
 
 It needs X11, and works with XPrism, XLibre and X.Org. There is no Wayland version.
 

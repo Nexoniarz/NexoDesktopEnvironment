@@ -246,6 +246,7 @@ class System:
         for name in ("org.freedesktop.login1", "org.nexodesktop.Settings"):
             self.bus.send_and_get_reply(message_bus.RequestName(name))
         self.held = None
+        self.slept = 0  # how often it was asked to
 
     def serve(self, until, what, timeout=20):
         end = time.monotonic() + timeout
@@ -265,6 +266,9 @@ class System:
                 os.close(theirs)
             elif member == "GetSession":
                 self.bus.send(new_method_return(message, "o", ("/org/freedesktop/login1/session/_1",)))
+            elif member == "Suspend":
+                self.slept += 1
+                self.bus.send(new_method_return(message))
             elif member == "GetAll":
                 self.bus.send(new_method_return(message, "a{sv}", (self.settings,)))
             else:
@@ -345,6 +349,15 @@ def test_locked_when_nobody_is_there(place, watch):
     assert place.shows(RED)
     wait_for(lambda: not place.shows(RED), "the locked screen", 30)
     assert time.monotonic() - start > 58
+
+
+def test_sleeps_when_nobody_is_there(place, watch):
+    place.screen.key("a")
+    system = watch(LockAfter=("u", 0), LockOnSleep=("b", False), SleepAfter=("u", 1))
+    end = time.monotonic() + 45
+    system.serve(lambda: time.monotonic() > end, "most of the minute", 50)
+    assert system.slept == 0
+    system.serve(lambda: system.slept == 1, "sleep", 30)
 
 
 def test_the_watch_ends_with_the_server(place, watch):

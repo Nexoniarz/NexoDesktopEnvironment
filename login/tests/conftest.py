@@ -169,8 +169,11 @@ class Computer:
     def server(self):
         """The display and the cookie file of root for the server that runs now."""
         for auth in self.run.glob("auth-*"):
-            if auth.stat().st_uid != 0:
-                continue
+            try:
+                if auth.stat().st_uid != 0:
+                    continue
+            except FileNotFoundError:
+                continue  # its server has just ended
             for proc in Path("/proc").glob("[0-9]*/cmdline"):
                 try:
                     words = proc.read_bytes().split(b"\0")
