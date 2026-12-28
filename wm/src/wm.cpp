@@ -86,12 +86,11 @@ Wm::Wm(X11 &x, std::string config_path, bool replace)
   acquire_selection(replace);
   redirect_root();
 
-  if (xcb_cursor_context_new(x_, x_.screen(), &cursor_context_) < 0) cursor_context_ = nullptr;
   watch_compositor();
   reload();
   announce();
   watch_super();
-  set_cursor(x_.root(), kNoEdge);
+  load_cursors();
   manage_existing();
   focus_best();
   if (config_.xorg_warning && x_.server_kind() == ServerKind::XOrg) show_server_notice();

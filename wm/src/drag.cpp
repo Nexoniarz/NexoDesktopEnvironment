@@ -41,6 +41,19 @@ void Wm::set_cursor(xcb_window_t w, unsigned edges) {
   xcb_change_window_attributes(x_, w, XCB_CW_CURSOR, &it->second);
 }
 
+void Wm::load_cursors() {
+  for (const auto &[edges, cursor] : cursors_) xcb_free_cursor(x_, cursor);  // windows keep theirs
+  cursors_.clear();
+  if (cursor_context_) xcb_cursor_context_free(cursor_context_);
+  if (xcb_cursor_context_new(x_, x_.screen(), &cursor_context_) < 0) cursor_context_ = nullptr;
+  set_cursor(x_.root(), kNoEdge);
+  for (const auto &c : clients_) {
+    if (c->cursor_edges == kNoEdge) continue;  // it has the root window's
+    set_cursor(c->frame, c->cursor_edges);
+    set_cursor(c->handle, c->cursor_edges);
+  }
+}
+
 unsigned Wm::edges_at(const Client &c, int x, int y) const {
   if (!c.is_floating() || !c.resizable() || !c.decorated()) return kNoEdge;
   const Rect &f = c.frame_rect;

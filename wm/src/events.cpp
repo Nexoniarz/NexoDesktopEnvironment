@@ -381,9 +381,10 @@ void Wm::on_configure_request(const xcb_configure_request_event_t &e) {
 void Wm::on_property(const xcb_property_notify_event_t &e) {
   Client *c = find(e.window);
   if (!c) {
-    if (e.window == x_.root() && e.atom == XCB_ATOM_RESOURCE_MANAGER &&
-        detect_scale() != style_.scale)
-      apply_config();
+    if (e.window == x_.root() && e.atom == XCB_ATOM_RESOURCE_MANAGER) {
+      load_cursors();
+      if (detect_scale() != style_.scale) apply_config();
+    }
     if (e.window == x_.root() && e.atom == x_.atoms()._NEXO_THEME) apply_config();
     return;
   }
