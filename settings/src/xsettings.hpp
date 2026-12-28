@@ -8,11 +8,14 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <variant>
 
 namespace nde {
 
+using XSettingsValues = std::map<std::string, std::variant<std::string, std::int32_t>>;
+
 // The property, in this computer's byte order.
-std::string xsettings_text(const std::map<std::string, std::string> &values, std::uint32_t serial);
+std::string xsettings_text(const XSettingsValues &values, std::uint32_t serial);
 
 class XSettings {
  public:
@@ -21,7 +24,7 @@ class XSettings {
   XSettings(const XSettings &) = delete;
   XSettings &operator=(const XSettings &) = delete;
 
-  void set(const std::map<std::string, std::string> &values);
+  void set(const XSettingsValues &values);
 
  private:
   unsigned long window_ = 0;

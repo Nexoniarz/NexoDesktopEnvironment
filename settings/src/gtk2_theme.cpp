@@ -161,6 +161,13 @@ class Theme {
     // The frame around the key that Enter presses isn't shown: it has the space only sometimes.
     style("nde-round-key", no_default, image("function = BOX\n      detail = \"buttondefault\"", "nothing", 0) + images,
           "class \"GtkButton\" style \"nde-round-key\"\nclass \"GtkOptionMenu\" style \"nde-round-key\"\n");
+    // What stays in, as our own keys do it.
+    plate("key-on", key_, c_.accent, c_.accent);
+    plate("key-on-hover", key_, mixed(c_.key, c_.accent, 0.45), c_.accent);
+    plate("key-on-off", key_, mixed(c_.ground, c_.accent, 0.3), c_.edge);
+    style("nde-stays-in", "", image(key + "INSENSITIVE\n      shadow = IN", "key-on-off", b) + image(key + "PRELIGHT\n      shadow = IN", "key-on-hover", b) +
+              image(key + "ACTIVE", "key-on", b) + image(key + "NORMAL\n      shadow = IN", "key-on", b) + images,
+          "class \"GtkToggleButton\" style \"nde-stays-in\"\n");
     const int s = small_ + 1;
     style("nde-round-item", "", image("function = BOX\n      detail = \"menuitem\"\n      state = PRELIGHT", "chosen", s),
           "widget_class \"*<GtkMenuItem>*\" style \"nde-round-item\"\n");
@@ -365,9 +372,13 @@ std::string colours(const Roles &r) {
   out += "style \"nde-progress\"\n{\n" + line("bg", "PRELIGHT", r[RELIEF_ACCENT]) + line("bg", "SELECTED", r[RELIEF_ACCENT]) +
          line("fg", "PRELIGHT", r[RELIEF_ON_ACCENT]) + "}\n";
   out += "style \"nde-tip\"\n{\n" + line("bg", "NORMAL", r[RELIEF_TOOLTIP]) + line("fg", "NORMAL", r[RELIEF_TOOLTIP_TEXT]) + "}\n";
+  // The texts of keys that stay in. The text of a check mark is beside it, on the ground.
+  out += "style \"nde-on\"\n{\n" + line("fg", "ACTIVE", r[RELIEF_ON_ACCENT]) + "}\nstyle \"nde-beside\"\n{\n" + line("fg", "ACTIVE", r[RELIEF_TEXT]) + "}\n";
   out += "class \"GtkWidget\" style \"nde-default\"\n"
          "widget_class \"*<GtkButton>*\" style \"nde-key\"\n"
          "widget_class \"*<GtkMenuItem>*\" style \"nde-menu-item\"\n"
+         "widget_class \"*<GtkToggleButton>*\" style \"nde-on\"\n"
+         "widget_class \"*<GtkCheckButton>*\" style \"nde-beside\"\n"
          "class \"GtkProgressBar\" style \"nde-progress\"\n"
          "widget \"gtk-tooltip*\" style \"nde-tip\"\n";
   return out;

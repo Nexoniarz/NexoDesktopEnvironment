@@ -24,21 +24,26 @@ void fill(std::string &out) {
 
 }  // namespace
 
-std::string xsettings_text(const std::map<std::string, std::string> &values, std::uint32_t serial) {
-  constexpr char kLeastFirst = 0, kMostFirst = 1, kText = 1;  // as the specification has them
+std::string xsettings_text(const XSettingsValues &values, std::uint32_t serial) {
+  constexpr char kLeastFirst = 0, kMostFirst = 1, kNumber = 0, kText = 1;  // as the specification has them
   std::string out(1, std::endian::native == std::endian::little ? kLeastFirst : kMostFirst);
   fill(out);
   put(out, serial);
   put(out, static_cast<std::uint32_t>(values.size()));
   for (const auto &[name, value] : values) {
-    out += kText;
+    const auto *text = std::get_if<std::string>(&value);
+    out += text ? kText : kNumber;
     out += '\0';
     put(out, static_cast<std::uint16_t>(name.size()));  // names are ours, and short
     out += name;
     fill(out);
     put(out, serial);
-    put(out, static_cast<std::uint32_t>(value.size()));
-    out += value;
+    if (!text) {
+      put(out, static_cast<std::uint32_t>(std::get<std::int32_t>(value)));
+      continue;
+    }
+    put(out, static_cast<std::uint32_t>(text->size()));
+    out += *text;
     fill(out);
   }
   return out;

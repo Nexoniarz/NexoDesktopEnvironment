@@ -24,6 +24,7 @@
 #include "apps.hpp"
 #include "i18n.hpp"
 #include "launch.hpp"
+#include "lines.hpp"
 #include "parts.hpp"
 #include "x11.hpp"
 
@@ -67,6 +68,13 @@ void set_environment() {
   setenv("XDG_SESSION_TYPE", "x11", kReplace);
   unsetenv("WAYLAND_DISPLAY");  // toolkits would rather go there
   setenv("QT_QPA_PLATFORMTHEME", "qt5ct", kKeep);  // of Qt 5 and 6; nexo-settingsd sets the colours
+  // These would win over the choice in the settings, which can change while we run.
+  bool pointer = false;
+  nde::read_lines(nde::config_file("settings.conf"), [&pointer](std::string_view name, const std::string &value) {
+    pointer = pointer || (name == "cursor-theme" && !value.empty());
+  });
+  if (pointer)
+    for (const char *name : {"XCURSOR_THEME", "XCURSOR_SIZE"}) unsetenv(name);
   setenv("NEXO_SESSION_PID", std::to_string(getpid()).c_str(), kReplace);
 }
 
@@ -187,7 +195,7 @@ int main(int argc, char **argv) {
   constexpr int kStepsForLook = 50;
   for (int i = 0; i < kStepsForLook && x.ok() && !has_compositor(x); ++i) std::this_thread::sleep_for(kStep);
   // The settings first, as the rest shows them.
-  for (const char *part : {"nexo-settingsd", "nexo-desktop", "nexo-taskbar", "nexo-notify"})
+  for (const char *part : {"nexo-settingsd", "nexo-desktop", "nexo-taskbar", "nexo-notify", "nexo-lock-watch"})
     parts.start(part, false);
   autostart();
   const int result = run_until_end(parts, x);

@@ -33,7 +33,7 @@ class Screen : public N_Shell_Window {
     std::function<void(const Entry &, const std::string &)> rename;
     std::function<void()> make_folder, open_terminal;
     std::function<void()> open_folder, open_settings;  // empty when there is nothing for it
-    std::function<void()> choose_picture;
+    std::function<void()> choose_picture, next_picture;
   };
 
   Screen(int number, SettingsClient &settings, Places &places, Host host);

@@ -9,6 +9,7 @@
 #include <string>
 
 #include "apps.hpp"
+#include "cursor_file.hpp"
 #include "displays.hpp"
 #include "entries.hpp"
 #include "file_work.hpp"
@@ -17,6 +18,8 @@
 #include "themes.hpp"
 #include "weather.hpp"
 #include "mime.hpp"
+#include "theme_import.hpp"
+#include "wallpaper_list.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;
@@ -375,6 +378,85 @@ void test_themes(const fs::path &dir) {
   CHECK(with_icons.size() == 1 && with_icons[0] == "A");
 }
 
+std::string little(std::initializer_list<unsigned> numbers) {
+  std::string out;
+  for (const unsigned n : numbers)
+    for (int shift = 0; shift < 32; shift += 8) out += static_cast<char>(n >> shift & 0xFFU);
+  return out;
+}
+
+// Two pictures, of the sizes 24 and 48; each is one dot.
+std::string cursor_text() {
+  constexpr unsigned kPicture = 0xFFFD0002U;
+  std::string out = "Xcur" + little({16, 0x10000, 2, kPicture, 24, 40, kPicture, 48, 80});
+  for (const unsigned size : {24U, 48U}) out += little({36, kPicture, size, 1, 1, 1, 0, 0, 0, 0xFF000000U | size});
+  return out;
+}
+
+void test_cursors(const fs::path &dir) {
+  const std::string good = cursor_text();
+  const auto small = read_cursor(good, 24), large = read_cursor(good, 64);
+  CHECK(small && small->width == 1 && small->argb == std::vector<std::uint32_t>{0xFF000018U});
+  CHECK(large && large->argb == std::vector<std::uint32_t>{0xFF000030U});
+  for (std::size_t length = 0; length < good.size(); ++length) CHECK(!read_cursor(good.substr(0, length), 48));
+  // Whatever stands in one of the numbers, nothing outside is read (ASan looks at it).
+  for (std::size_t at = 4; at + 4 <= good.size(); at += 4)
+    for (const unsigned value : {0U, 1U, 0x7FFFFFFFU, 0x80000000U, 0xFFFFFFFFU, 0xFFFFFFFCU}) {
+      std::string bad = good;
+      bad.replace(at, 4, little({value}));
+      const auto picture = read_cursor(bad, 48);
+      CHECK(!picture || picture->argb.size() == 1);
+    }
+  const fs::path folder = dir / "cursors";
+  write(folder / "a/One/cursors/left_ptr", good);
+  write(folder / "a/One/index.theme", "[Icon Theme]\nName=Pretty\n");
+  write(folder / "a/default/cursors/left_ptr", good);
+  write(folder / "a/Icons/index.theme", "[Icon Theme]\nName=Icons\nDirectories=16\n");
+  write(folder / "b/One/cursors/left_ptr", "");
+  const auto themes = cursor_themes({folder / "a", folder / "b", folder / "none"});
+  CHECK(themes.size() == 1 && themes[0].id == "One" && themes[0].name == "Pretty" && themes[0].folder == folder / "a/One");
+  CHECK(!themes.empty() && theme_cursor(themes[0], {"none", "left_ptr"}, 24) && !theme_cursor(themes[0], {"none"}, 24));
+}
+
+void test_themes_to_import(const fs::path &dir) {
+  CHECK(archive_name("/a/My Theme-1.2.tar.gz") == "My Theme-1.2" && archive_name("x.ZIP") == "x");
+  CHECK(archive_name("x.txt").empty() && archive_name(".zip").empty());
+  const fs::path folder = dir / "import";
+  write(folder / "pack-1/Cursor/cursors/left_ptr", "x");
+  write(folder / "pack-1/deep/Gtk/gtk-3.0/gtk.css", "x");
+  write(folder / "pack-1/Gtk Icons/index.theme", "[Icon Theme]\nDirectories=16\n");
+  write(folder / "pack-1/nothing/a", "x");
+  const auto found = find_themes_in(folder, "outer");
+  CHECK(found.size() == 3);
+  CHECK(found.size() == 3 && found[0].cursors && !found[0].gtk && found[1].icons && found[2].gtk && found[2].name == "Gtk");
+  const auto whole = find_themes_in(folder / "pack-1/Cursor", "outer");
+  CHECK(whole.size() == 1 && whole[0].name == "outer");
+  const fs::path cursors = folder / "pack-1/Cursor/cursors";
+  fs::create_symlink("left_ptr", cursors / "default");
+  fs::create_symlink("../../../../secret", cursors / "out");
+  fs::create_symlink("/etc/passwd", cursors / "absolute");
+  fs::create_symlink("..", cursors / "up");
+  CHECK(make_harmless(folder));
+  CHECK(fs::is_symlink(cursors / "default") && fs::is_symlink(cursors / "up"));
+  CHECK(!fs::is_symlink(cursors / "out") && !fs::is_symlink(cursors / "absolute"));
+}
+
+void test_backgrounds(const fs::path &dir) {
+  using Files = std::vector<fs::path>;
+  const fs::path folder = dir / "backgrounds";
+  for (const char *file : {"b.PNG", "a.jpg", "c.txt", ".d.png", "in/e.jpeg", "in/deep/f.png", "in/deep/er/g.png", ".hidden/h.png"})
+    write(folder / file, "x");
+  const Files all = pictures_in(folder);
+  CHECK((all == Files{folder / "a.jpg", folder / "b.PNG", folder / "in/deep/f.png", folder / "in/e.jpeg"}));
+  CHECK(pictures_in(folder, 1).size() == 1 && pictures_in(folder / "none").empty());
+  CHECK(next_picture(all, all[3], false, 9) == all[0] && next_picture(all, "/other", false, 9) == all[0]);
+  CHECK(next_picture({}, "/a", true, 1).empty() && next_picture({"/a"}, "/a", true, 1) == "/a");
+  for (unsigned chance = 0; chance < 10; ++chance) CHECK(next_picture(all, all[1], true, chance) != all[1]);
+  const std::map<std::string, std::string> pictures{{"DP-1", "/a b;c=d%.png"}, {"HDMI-1", "/ż"}};
+  CHECK(read_monitor_pictures(monitor_pictures_text(pictures)) == pictures);
+  CHECK(read_monitor_pictures(";=;=/a;x;y=;z=relative;;").empty());
+}
+
 }  // namespace
 
 int main() {
@@ -390,6 +472,9 @@ int main() {
   test_autostart(name);
   test_file_work(name);
   test_themes(name);
+  test_cursors(name);
+  test_themes_to_import(name);
+  test_backgrounds(name);
   test_entries(name);
   test_layouts();
   test_terminal(name);

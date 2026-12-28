@@ -6,17 +6,21 @@
 #include <NTK/platform.H>
 
 #include <algorithm>
-#include <cerrno>
 #include <array>
+#include <cerrno>
 #include <clocale>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <string_view>
 #include <system_error>
+#include <random>
 #include <utility>
 
+#include "displays.hpp"
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "lines.hpp"
@@ -27,6 +31,7 @@
 #include "run_app.hpp"
 #include "screen.hpp"
 #include "text.hpp"
+#include "wallpaper_list.hpp"
 
 namespace nde {
 
@@ -38,6 +43,7 @@ constexpr const char *kSettingsProgram = "org.nexodesktop.Settings.desktop";
 // Every system has another way to follow a folder; a look at its time costs nothing.
 constexpr double kLookAgain = 1;
 constexpr double kWaitForSettings = 1;
+constexpr double kMinute = 60;
 
 bool running = true;
 
@@ -68,7 +74,7 @@ class Desktop {
   }
   ~Desktop() {
     the_desktop = nullptr;
-    for (const auto handler : {on_start, on_screens, on_look}) Ntk::remove_timeout(handler, this);
+    for (const auto handler : {on_start, on_screens, on_look, on_next}) Ntk::remove_timeout(handler, this);
   }
   Desktop(const Desktop &) = delete;
   Desktop &operator=(const Desktop &) = delete;
@@ -92,7 +98,8 @@ class Desktop {
                         },
                         .make_folder = {}, .open_terminal = {},
                         .open_folder = {}, .open_settings = {},
-                        .choose_picture = [this] { choose_picture(); }};
+                        .choose_picture = [this] { choose_picture(); },
+                        .next_picture = [this] { next_picture(); }};
       if (folder_) {
         host.open_folder = [this] { open_file(*folder_); };
         host.make_folder = [this] { add_folder(); };
@@ -105,14 +112,31 @@ class Desktop {
       screen->show();
       screens_.push_back(std::move(screen));
     }
+    name_monitors();
     styles_known_ = false;
     apply();
     Ntk::remove_timeout(on_look, this);
     Ntk::add_timeout(kLookAgain, on_look, this);
   }
 
+  // What the monitors are called, for pictures of their own.
+  void name_monitors() {
+    monitors_.assign(screens_.size(), {});
+    const std::vector<Display> displays = displays_.ok() ? displays_.read() : std::vector<Display>();
+    for (std::size_t i = 0; i < screens_.size(); ++i) {
+      int x = 0, y = 0, w = 0, h = 0;
+      Ntk::screen_xywh(x, y, w, h, static_cast<int>(i));
+      const float scale = Ntk::screen_scale(static_cast<int>(i));  // NTK's units are larger than pixels
+      const auto at = std::ranges::find_if(displays, [&](const Display &d) {
+        return d.on && std::lround(static_cast<float>(x) * scale) == d.x && std::lround(static_cast<float>(y) * scale) == d.y;
+      });
+      if (at != displays.end()) monitors_[i] = at->name;
+    }
+  }
+
   void apply() {
     WallpaperStyle style;
+    std::map<std::string, std::string> own;
     bool icons = true;
     if (settings_.available()) {
       style.picture = settings_.text(kWallpaper);
@@ -120,18 +144,44 @@ class Desktop {
       style.pattern = pattern_by_name(settings_.text(kWallpaperPattern)).value_or(style.pattern);
       style.hue = hue_by_name(settings_.text(kWallpaperColour)).value_or(style.hue);
       icons = settings_.on(kDesktopIcons);
+      own = read_monitor_pictures(settings_.text(kWallpaperOf));
+      wait_for_next();
     }
     const bool other_theme = std::ranges::any_of(screens_, [](const auto &s) { return s->outdated(); });
-    if (!styles_known_ || style != style_ || other_theme)
-      for (const auto &screen : screens_) screen->set_style(style);
+    if (!styles_known_ || style != style_ || own != own_ || other_theme)
+      for (std::size_t i = 0; i < screens_.size(); ++i) {
+        WallpaperStyle here = style;
+        if (const auto it = own.find(monitors_[i]); it != own.end()) here.picture = it->second;
+        screens_[i]->set_style(here);
+      }
     styles_known_ = true;
     style_ = style;
+    own_ = std::move(own);
     if (icons != icons_) {
       icons_ = icons;
       read_folder();
     } else {
       look();
     }
+  }
+
+  // Each picture is shown for the whole time, also one that was chosen by hand.
+  void wait_for_next() {
+    const auto minutes = settings_.text(kWallpaper).empty() ? 0 : settings_.number(kWallpaperEvery);
+    std::pair now(static_cast<long>(minutes), settings_.text(kWallpaper));
+    if (now == turn_) return;
+    turn_ = std::move(now);
+    Ntk::remove_timeout(on_next, this);
+    if (minutes > 0) Ntk::add_timeout(static_cast<double>(minutes) * kMinute, on_next, this);
+  }
+
+  void next_picture() {
+    const fs::path current = settings_.text(kWallpaper);
+    if (current.empty()) return;
+    const std::string folder = settings_.text(kWallpaperFolder);
+    const fs::path next = nde::next_picture(pictures_in(folder.empty() ? current.parent_path() : fs::path(folder)), current,
+                                            settings_.on(kWallpaperShuffled), std::random_device{}());
+    if (!next.empty() && next != current) settings_.set(kWallpaper, next.string());
   }
 
   // The folder's time changes when something is added, removed or renamed.
@@ -220,6 +270,12 @@ class Desktop {
     if (!file.empty() && running) settings_.set(kWallpaper, file);
   }
 
+  static void on_next(void *data) {
+    auto *self = static_cast<Desktop *>(data);
+    self->next_picture();
+    // The next change of the setting sets the time again; without one, it goes on from here.
+    Ntk::add_timeout(static_cast<double>(self->turn_.first) * kMinute, on_next, self);
+  }
   static void on_start(void *self) { static_cast<Desktop *>(self)->make_screens(); }
   static void on_look(void *self) {
     static_cast<Desktop *>(self)->look();
@@ -245,6 +301,10 @@ class Desktop {
   std::array<int, 4> area_{};
   bool had_folder_ = false, icons_ = true, styles_known_ = false;
   WallpaperStyle style_;
+  Displays displays_;
+  std::vector<std::string> monitors_;        // of the screens
+  std::map<std::string, std::string> own_;  // the pictures of single ones
+  std::pair<long, std::string> turn_;       // the minutes, and for which picture they count
   const Screen *shown_on_ = nullptr;  // which one has the entries
   std::vector<std::unique_ptr<Screen>> screens_;
   SettingsClient settings_;  // last: it calls the others

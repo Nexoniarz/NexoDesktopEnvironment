@@ -24,7 +24,7 @@ XSettings::~XSettings() {
   if (window_) XDestroyWindow(n_display, window_);  // and with it the selection
 }
 
-void XSettings::set(const std::map<std::string, std::string> &values) {
+void XSettings::set(const XSettingsValues &values) {
   if (!window_) return;
   const std::string text = xsettings_text(values, ++serial_);
   const Atom name = XInternAtom(n_display, "_XSETTINGS_SETTINGS", False);

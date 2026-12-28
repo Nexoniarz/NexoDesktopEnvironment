@@ -357,6 +357,7 @@ void Screen::show_menu() {
                    [this] { settings_.set(kDesktopIcons, !settings_.on(kDesktopIcons)); });
     menu.divider();
     menu.add(_("Picture as the background…"), host_.choose_picture, symbol("image-x-generic"));
+    if (!settings_.text(kWallpaper).empty()) menu.add(_("Next background"), host_.next_picture);
     if (!style_.picture.empty()) {
       menu.begin(_("Fit of the picture"), nullptr);
       const std::array<std::pair<const char *, const char *>, 5> fits{{{"fill", _("Fill the screen")},

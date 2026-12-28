@@ -8,6 +8,7 @@
 #include <functional>
 
 #include "borrowed.hpp"
+#include "cursors.hpp"
 #include "dbus.hpp"
 #include "store.hpp"
 #include "xsettings.hpp"
@@ -34,6 +35,7 @@ class OtherToolkits {
   std::filesystem::path home_, config_;
   Borrowed borrowed_;
   XSettings xsettings_;
+  Cursors cursors_;
   DBus bus_;
 };
 

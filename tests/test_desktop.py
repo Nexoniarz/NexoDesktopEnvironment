@@ -4,6 +4,7 @@
 
 import os
 import struct
+import subprocess
 import time
 import zlib
 
@@ -12,6 +13,7 @@ from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from test_taskbar import still_menus
 
 RED, GREEN, BLUE = "ff0000", "00ff00", "0000ff"
+NEXT_FROM_BELOW = 14 + 2 * 28  # its line in the menu: below are the fit, and patterns
 FAR = SCREEN[0] - 1, SCREEN[1] - 1
 
 
@@ -95,6 +97,36 @@ def test_picture_and_how_it_fits(desk):
     wait_for(lambda: at(desk, 5, 5) == RED and at(desk, 125, 215) == RED, "tiles")
     desk.setting("Wallpaper", ("s", ""))
     wait_for(lambda: at(desk, 5, 5) != RED, "the pattern again")
+
+
+def test_next_picture(desk):
+    folder = desk.tmp_path / "pictures"
+    folder.mkdir()
+    for name, colour in (("a", RED), ("b", GREEN), ("c", BLUE)):
+        png(folder / f"{name}.png", [[colour]])
+    (folder / "d.txt").write_text("no picture", encoding="utf-8")
+    desk.setting("WallpaperShuffled", ("b", False))
+    desk.setting("Wallpaper", ("s", str(folder / "b.png")))
+    desk.start_desktop()
+    for name, colour in (("c", BLUE), ("a", RED)):
+        desk.click(600, 300, number=3)
+        x, y, w, h = still_menus(desk, 1)[0]
+        desk.click(x + 40, y + h - NEXT_FROM_BELOW)
+        wait_for(lambda n=name: desk.setting("Wallpaper") == str(folder / f"{n}.png"), "chosen")
+        wait_for(lambda c=colour: at(desk, *FAR) == c, "the next one")
+
+
+def test_pictures_of_single_monitors(desk):
+    outputs = [line.split()[0] for line in subprocess.run(
+        ["xrandr"], env=desk.env, check=True, capture_output=True, text=True, timeout=TIMEOUT).stdout.splitlines()
+        if " connected" in line]
+    red, green = (png(desk.tmp_path / f"{c}.png", [[c]]) for c in (RED, GREEN))
+    desk.setting("Wallpaper", ("s", red))
+    desk.setting("WallpaperOf", ("s", f"other={red};{outputs[0]}={green}"))
+    desk.start_desktop()
+    wait_for(lambda: at(desk, *FAR) == GREEN, "its own")
+    desk.setting("WallpaperOf", ("s", ""))
+    wait_for(lambda: at(desk, *FAR) == RED, "the one of all")
 
 
 def test_broken_pictures(desk):

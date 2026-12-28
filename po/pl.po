@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:45+0100\n"
+"POT-Creation-Date: 2026-12-28 01:45+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -57,35 +57,35 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:176
+#: desktop/src/main.cpp:226
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr "%s jest na innym dysku, więc nie można przenieść go do kosza."
 
-#: desktop/src/main.cpp:177
+#: desktop/src/main.cpp:227
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr "%s nie może być nazwą pliku."
 
-#: desktop/src/main.cpp:178
+#: desktop/src/main.cpp:228
 #, c-format
 msgid "There is a file named %s already."
 msgstr "Plik o nazwie %s już istnieje."
 
-#: desktop/src/main.cpp:179
+#: desktop/src/main.cpp:229
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr "Nie udało się z %s: %s"
 
-#: desktop/src/main.cpp:191 desktop/src/screen.cpp:348
+#: desktop/src/main.cpp:241 desktop/src/screen.cpp:348
 msgid "New folder"
 msgstr "Nowy folder"
 
-#: desktop/src/main.cpp:201
+#: desktop/src/main.cpp:251
 msgid "There is no terminal."
 msgstr "Nie ma terminala."
 
-#: desktop/src/main.cpp:273
+#: desktop/src/main.cpp:333
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -99,7 +99,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: desktop/src/main.cpp:280
+#: desktop/src/main.cpp:340
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
@@ -136,39 +136,43 @@ msgstr "Pokazuj ikony"
 msgid "Picture as the background…"
 msgstr "Obraz jako tło…"
 
-#: desktop/src/screen.cpp:361
+#: desktop/src/screen.cpp:360
+msgid "Next background"
+msgstr "Następne tło"
+
+#: desktop/src/screen.cpp:362
 msgid "Fit of the picture"
 msgstr "Dopasowanie obrazu"
 
-#: desktop/src/screen.cpp:362
+#: desktop/src/screen.cpp:363
 msgid "Fill the screen"
 msgstr "Wypełnij ekran"
 
-#: desktop/src/screen.cpp:363
+#: desktop/src/screen.cpp:364
 msgid "Show all of it"
 msgstr "Pokaż cały"
 
-#: desktop/src/screen.cpp:364
+#: desktop/src/screen.cpp:365
 msgid "In the middle"
 msgstr "Na środku"
 
-#: desktop/src/screen.cpp:365
+#: desktop/src/screen.cpp:366
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:366
+#: desktop/src/screen.cpp:367
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: desktop/src/screen.cpp:372
+#: desktop/src/screen.cpp:373
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:377 taskbar/src/quick_panel.cpp:363
+#: desktop/src/screen.cpp:378 taskbar/src/quick_panel.cpp:363
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
-#: session/src/main.cpp:146
+#: session/src/main.cpp:154
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -182,16 +186,16 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: session/src/main.cpp:153
+#: session/src/main.cpp:161
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr "nexo-session: nieznana opcja \"%s\"\n"
 
-#: session/src/main.cpp:159
+#: session/src/main.cpp:167
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr "nexo-session: nie ma serwera X, na którym można uruchomić pulpit\n"
 
-#: session/src/main.cpp:163
+#: session/src/main.cpp:171
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr "nexo-session: na tym ekranie działa już inny pulpit\n"
 
@@ -653,6 +657,48 @@ msgstr "Obraz jako tło"
 msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
 msgstr "Obrazy (*.{png,jpg,jpeg,gif,bmp,svg})"
 
+#: common/theme_import.cpp:124
+msgid ""
+"This isn't an archive with a theme. Those "
+"are .tar.gz, .tar.xz, .tar.bz2, .tar.zst or .zip."
+msgstr "To nie jest archiwum z motywem. Takie mają końcówki .tar.gz, .tar.xz, .tar.bz2, .tar.zst albo .zip."
+
+#: common/theme_import.cpp:128 common/theme_import.cpp:190
+#, c-format
+msgid "There is no place for it: %s"
+msgstr "Nie ma na to miejsca: %s"
+
+#: common/theme_import.cpp:140
+#, c-format
+msgid "The program %s is needed for this, and isn't installed."
+msgstr "Potrzebny jest do tego program %s, a nie jest zainstalowany."
+
+#: common/theme_import.cpp:158
+msgid "The archive can't be unpacked; it may not be complete."
+msgstr "Nie udało się rozpakować archiwum; może być niekompletne."
+
+#: common/theme_import.cpp:159
+msgid "The files of the theme can't be read."
+msgstr "Nie udało się odczytać plików motywu."
+
+#: common/theme_import.cpp:179
+#, c-format
+msgid "The theme %s is there already, and can't be replaced."
+msgstr "Motyw %s już jest i nie udało się go zastąpić."
+
+#: common/theme_import.cpp:197
+msgid "There is no theme in it for pointers, icons or GTK."
+msgstr "Nie ma w tym motywu kursorów, ikon ani GTK."
+
+#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
+#: common/theme_import.cpp:203
+msgid "Archive with a theme"
+msgstr "Archiwum z motywem"
+
+#: common/theme_import.cpp:203
+msgid "Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+msgstr "Archiwa (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+
 #: common/device_lists.cpp:104
 msgid "Connected by cable"
 msgstr "Połączono kablem"
@@ -711,39 +757,47 @@ msgstr "Połącz"
 msgid "Forget"
 msgstr "Zapomnij"
 
-#: taskbar/src/power.cpp:29 common/form.cpp:47
+#: taskbar/src/power.cpp:32 common/form.cpp:47
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: taskbar/src/power.cpp:53 taskbar/src/power.cpp:54
+#: taskbar/src/power.cpp:55
+msgid "Lock"
+msgstr "Zablokuj"
+
+#: taskbar/src/power.cpp:56
+msgid "The screen can't be locked."
+msgstr "Nie udało się zablokować ekranu."
+
+#: taskbar/src/power.cpp:60 taskbar/src/power.cpp:61
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: taskbar/src/power.cpp:54
+#: taskbar/src/power.cpp:61
 msgid "Log out? Programs lose what isn't saved."
 msgstr "Wylogować? Niezapisane dane w programach przepadną."
 
-#: taskbar/src/power.cpp:59
+#: taskbar/src/power.cpp:66
 msgid "Sleep"
 msgstr "Uśpij"
 
-#: taskbar/src/power.cpp:60 taskbar/src/power.cpp:61
+#: taskbar/src/power.cpp:67 taskbar/src/power.cpp:68
 msgid "Restart"
 msgstr "Uruchom ponownie"
 
-#: taskbar/src/power.cpp:61
+#: taskbar/src/power.cpp:68
 msgid "Restart the computer? Programs lose what isn't saved."
 msgstr "Uruchomić komputer ponownie? Niezapisane dane w programach przepadną."
 
-#: taskbar/src/power.cpp:64 taskbar/src/power.cpp:65
+#: taskbar/src/power.cpp:71 taskbar/src/power.cpp:72
 msgid "Shut down"
 msgstr "Wyłącz"
 
-#: taskbar/src/power.cpp:65
+#: taskbar/src/power.cpp:72
 msgid "Shut down the computer? Programs lose what isn't saved."
 msgstr "Wyłączyć komputer? Niezapisane dane w programach przepadną."
 
-#: taskbar/src/power.cpp:77
+#: taskbar/src/power.cpp:84
 msgid "The system refused to do that."
 msgstr "System odmówił wykonania tego."
 

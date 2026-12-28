@@ -113,6 +113,14 @@ ordinary D-Bus properties, with a signal for each change:
 | `NightLightTemperature` | `u`  | How warm, 2000 to 6500 kelvins (default: 4000) |
 | `DoNotDisturb`          | `b`  | Only critical notifications are shown          |
 | `Wallpaper`             | `s`  | Path of a picture; empty: the pattern          |
+| `WallpaperOf`           | `s`  | Pictures of single monitors: `DP-1=/a%20b.png;HDMI-1=/c.png` |
+| `WallpaperEvery`        | `u`  | Minutes until the next picture; 0: never       |
+| `WallpaperFolder`       | `s`  | Where that is from; empty: beside this picture |
+| `WallpaperShuffled`     | `b`  | In no order                                    |
+| `CursorTheme`           | `s`  | Folder name of the pointer's theme; empty: as before |
+| `CursorSize`            | `u`  | Its size in pixels, up to 256; 0: as before    |
+| `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
+| `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `WallpaperFit`          | `s`  | `fill`, `fit`, `center`, `stretch`, `tile`     |
 | `WallpaperPattern`      | `s`  | `plain`, `waves`, `ribbons`, `rings`, …        |
 | `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |
@@ -141,7 +149,7 @@ Programs of others get the look of the desktop as well:
 - Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs. `nexo-session` sets
   `QT_QPA_PLATFORMTHEME=qt5ct` if it isn't set; without one of these plugins Qt doesn't follow.
 
-`GtkTheme`, `QtColours` and `IconTheme` choose something else. The lines in the files of qt5ct, qt6ct
+`GtkTheme`, `QtColours`, `IconTheme` and `CursorTheme` choose something else. The lines in the files of qt5ct, qt6ct
 and KDE are only borrowed: `~/.config/nexo/borrowed-lines` has what was there before, and it goes
 back when the session ends, or with the next session after a crash. What the user has changed
 meanwhile stays, and files that are links aren't touched.

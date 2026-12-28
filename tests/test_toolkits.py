@@ -7,8 +7,11 @@ import struct
 
 import pytest
 from conftest import Desktop, wait_for
-from Xlib import X
+from Xlib import X, Xatom
 
+# Said besides our own theme.
+OURS = {"Gtk/DecorationLayout": "icon:minimize,maximize,close", "Gtk/DialogsUseHeader": 0,
+        "Gtk/MenuImages": 1, "Gtk/ButtonImages": 1}
 KDE = "[General]\nColorScheme=Mine\nfixed=Mono,10\n\n[Colors:View]\nBackgroundNormal=1,2,3\n"
 
 
@@ -32,9 +35,13 @@ def xsettings(d):
     count, at, out = struct.unpack_from(order + "I", data, 8)[0], 12, {}
     for _ in range(count):
         kind, length = struct.unpack_from(order + "BxH", data, at)
-        assert kind == 1, "a text"
         name = data[at + 4:at + 4 + length].decode()
         at += 4 + (length + 3) // 4 * 4 + 4
+        if kind == 0:
+            out[name] = struct.unpack_from(order + "i", data, at)[0]
+            at += 4
+            continue
+        assert kind == 1, "a text"
         length = struct.unpack_from(order + "I", data, at)[0]
         out[name] = data[at + 4:at + 4 + length].decode()
         at += 4 + (length + 3) // 4 * 4
@@ -47,13 +54,13 @@ def read(path):
 
 
 def test_follow_the_look(desk):
-    wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "NDE-light-blue-round"}, "the theme for GTK")
+    wait_for(lambda: xsettings(desk) == OURS | {"Net/ThemeName": "NDE-light-blue-round"}, "the theme for GTK")
     themes = desk.tmp_path / ".themes"
     for file in ("gtk-2.0/gtkrc", "gtk-3.0/gtk.css", "gtk-4.0/gtk.css", "index.theme"):
         assert (themes / "NDE-light-blue-round" / file).is_file()
     wait_for(lambda: "ColorScheme=NDE-light-blue\n" in read(desk.tmp_path / "kdeglobals"), "KDE's programs")
     desk.setting("Theme", ("s", "dark"))
-    wait_for(lambda: xsettings(desk) == {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
+    wait_for(lambda: xsettings(desk) == OURS | {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
     assert [t.name for t in themes.iterdir()] == ["NDE-dark-blue-round-dark"], "only the one in use"
     css = read(themes / "NDE-dark-blue-round-dark/gtk-3.0/gtk.css")
     rc = read(themes / "NDE-dark-blue-round-dark/gtk-2.0/gtkrc")
@@ -83,6 +90,31 @@ def test_choices(desk):
     wait_for(lambda: xsettings(desk) == {}, "all as the user has it")
     wait_for(lambda: read(desk.tmp_path / "kdeglobals") == KDE, "KDE's too")
     assert not (desk.tmp_path / "qt6ct/qt6ct.conf").exists()
+
+
+def resources(d):
+    d.dpy.sync()
+    value = d.root.get_full_property(Xatom.RESOURCE_MANAGER, X.AnyPropertyType)
+    return value.value.decode() if value else ""
+
+
+def test_cursors(desk):
+    before = "Xft.dpi:\t96\nXcursor.size:\t20\n"
+    desk.root.change_property(Xatom.RESOURCE_MANAGER, Xatom.STRING, 8, before.encode())
+    desk.dpy.sync()
+    desk.setting("GtkTheme", ("s", "-"))
+    desk.setting("CursorTheme", ("s", "Mine"))
+    desk.setting("CursorSize", ("u", 48))
+    wait_for(lambda: xsettings(desk) == {"Gtk/CursorThemeName": "Mine", "Gtk/CursorThemeSize": 48}, "GTK's")
+    wait_for(lambda: sorted(resources(desk).splitlines()) == ["Xcursor.size:\t48", "Xcursor.theme:\tMine", "Xft.dpi:\t96"],
+             "for all others")
+    kde = desk.tmp_path / "kcminputrc"
+    assert read(kde) == "[Mouse]\ncursorTheme=Mine\ncursorSize=48\n"
+    desk.setting("CursorTheme", ("s", ""))
+    wait_for(lambda: "Mine" not in resources(desk) and "Xcursor.size:\t48" in resources(desk), "only the size")
+    desk.daemon.terminate()
+    assert desk.daemon.wait(5) == 0
+    assert sorted(resources(desk).splitlines()) == sorted(before.splitlines())
 
 
 def test_all_is_back_at_the_end(desk):
@@ -122,7 +154,7 @@ def test_the_users_own_colours_stay(tmp_path):
         assert read(own).startswith("/* mine */\n") and "@define-color accent_bg_color" in read(own)
         assert not (tmp_path / "gtk-3.0/gtk.css").exists(), "the theme is enough"
         d.setting("Theme", ("s", "dark"))
-        wait_for(lambda: xsettings(d) == {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
+        wait_for(lambda: xsettings(d) == OURS | {"Net/ThemeName": "NDE-dark-blue-round-dark"}, "the dark one")
         assert read(own).count("NDE begin") == 1
         daemon.kill()  # and the next one tidies up after it
         daemon.wait(5)

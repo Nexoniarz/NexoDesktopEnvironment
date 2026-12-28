@@ -73,6 +73,9 @@ class Apps {
 };
 
 // $XDG_DATA_HOME and $XDG_DATA_DIRS, $XDG_CONFIG_HOME and $XDG_CONFIG_DIRS.
+// Whether this command can be started: its name is in PATH.
+bool has_program(const std::string &command);
+
 std::vector<std::filesystem::path> data_folders();
 std::vector<std::filesystem::path> config_folders();
 

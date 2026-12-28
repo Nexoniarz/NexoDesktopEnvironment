@@ -13,7 +13,7 @@ target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
 add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp
-  entries.cpp keyboard_layouts.cpp themes.cpp)
+  entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # Where the server's keyboard layouts are; found at run time too.
 pkg_check_modules(XKB_CONFIG REQUIRED xkeyboard-config)
@@ -32,7 +32,8 @@ target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::n
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp picture_chooser.cpp side_list.cpp facts.cpp run_app.cpp
-  tabs.cpp options_window.cpp form.cpp command.cpp)
+  tabs.cpp options_window.cpp form.cpp command.cpp
+  theme_import.cpp thumbnails.cpp)
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
 # What computer and system this is; without the toolkit.
@@ -59,6 +60,6 @@ target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(common-unit-tests PRIVATE nde_programs nde_displays nde_weather nde_system)
+  target_link_libraries(common-unit-tests PRIVATE nde_ui nde_programs nde_displays nde_weather nde_system)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()

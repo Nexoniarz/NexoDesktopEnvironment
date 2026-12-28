@@ -16,8 +16,11 @@ namespace {
 // In kelvin: from candle light to daylight, which changes nothing.
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
+constexpr std::uint32_t kLockAfter = 10, kLongestLockAfter = 240;  // minutes
 constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
 constexpr std::uint32_t kLongestTheme = 255;  // it is the name of a folder
+constexpr std::uint32_t kLargestCursor = 256;  // pixels
+constexpr std::uint32_t kLongestWait = 7 * 24 * 60;  // minutes
 constexpr std::uint32_t kNoChange = 100;  // the speed that the mouse has by itself
 constexpr std::uint32_t kRepeatDelay = 400;  // milliseconds
 constexpr std::uint32_t kRepeatRate = 30;    // a second
@@ -73,6 +76,8 @@ Store::Store(std::filesystem::path file)
                 {"Scheme", "scheme", std::string("relief"), 0, 0, {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}},
                 {"IconTheme", "icon-theme", std::string(), 0, kLongestTheme},
                 {"GtkTheme", "gtk-theme", std::string(), 0, kLongestTheme},
+                {"CursorTheme", "cursor-theme", std::string(), 0, kLongestTheme},
+                {"CursorSize", "cursor-size", std::uint32_t{0}, 0, kLargestCursor},
                 {"QtColours", "qt-colours", true},
                 {"TaskbarFloats", "taskbar-floats", true},
                 {"TaskbarEdge", "taskbar-edge", std::string("bottom"), 0, 0, {"bottom", "top", "left", "right"}},
@@ -93,8 +98,14 @@ Store::Store(std::filesystem::path file)
                 {"Wallpaper", "wallpaper", std::string()},
                 {"WallpaperFit", "wallpaper-fit", std::string("fill"), 0, 0,
                  {"fill", "fit", "center", "stretch", "tile"}},
+                {"WallpaperFolder", "wallpaper-folder", std::string()},
+                {"WallpaperEvery", "wallpaper-every", std::uint32_t{0}, 0, kLongestWait},
+                {"WallpaperShuffled", "wallpaper-shuffled", true},
+                {"WallpaperOf", "wallpaper-of", std::string(), 0, 0, {}, kNameLetters + "=;/%~"},
                 {"WallpaperPattern", "wallpaper-pattern", std::string("waves"), 0, 0, pattern_names()},
                 {"WallpaperColour", "wallpaper-colour", std::string("blue"), 0, 0, hue_names()},
+                {"LockAfter", "lock-after", kLockAfter, 0, kLongestLockAfter},
+                {"LockOnSleep", "lock-on-sleep", true},
                 {"NightLight", "night-light", false},
                 {"NightLightTemperature", "night-light-temperature", kEvening, kWarmest,
                  kDaylight}} {}

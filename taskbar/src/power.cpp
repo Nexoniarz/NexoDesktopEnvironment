@@ -12,14 +12,17 @@
 #include <stdexcept>
 #include <string>
 
+#include "apps.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "launch.hpp"
 #include "menus.hpp"
 
 namespace nde {
 
 namespace {
 
+constexpr const char *kLock = "nexo-lock";  // of NexoLoginManager
 constexpr const char *kLogin = "org.freedesktop.login1";
 constexpr const char *kLoginPath = "/org/freedesktop/login1";
 constexpr const char *kManager = "org.freedesktop.login1.Manager";
@@ -48,6 +51,10 @@ Power::Power() {
 }
 
 void Power::add_to(Menu &menu) {
+  if (has_program(kLock))
+    menu.add(_("Lock"), [] {
+      if (launch({kLock}, "") != 0) n_alert("%s", _("The screen can't be locked."));
+    }, find_icon("system-lock-screen", kMenuIcon));
   if (bus_) add_computer(menu);
   if (own_session() || (bus_ && std::getenv("XDG_SESSION_ID")))
     menu.add(_("Log out"), [this] {

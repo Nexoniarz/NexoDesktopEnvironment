@@ -40,7 +40,7 @@ row:selected label, row:selected image { color: @accent_fg_color; }
 .sidebar, placessidebar list, stacksidebar list, .sidebar list {
   background-color: @sidebar_bg_color; color: @sidebar_fg_color; }
 .dim-label { color: @nde_quiet; opacity: 1; }
-link, button.link { color: @accent_color; }
+*:link, link, button.link, button.link label { color: @accent_color; }
 
 headerbar, .titlebar, headerbar:backdrop, .titlebar:backdrop {
   background-image: none; background-color: @headerbar_bg_color; color: @headerbar_fg_color;
@@ -66,8 +66,13 @@ button.flat:not(:checked), button.titlebutton, windowcontrols button, .flat > bu
 notebook > header button.flat, calendar > header > button, .path-bar button.flat {
   background-color: transparent; border-color: transparent; }
 button.flat:hover:not(:checked), button.titlebutton:hover, toolbar button:hover:not(:checked) { background-color: @nde_hover; }
-.linked:not(.vertical) > button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.linked:not(.vertical) > button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+.linked:not(.vertical) > button:not(:first-child), .linked:not(.vertical) > entry:not(:first-child),
+.linked:not(.vertical) > combobox:not(:first-child) > box > button { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.linked:not(.vertical) > button:not(:last-child), .linked:not(.vertical) > entry:not(:last-child),
+.linked:not(.vertical) > combobox:not(:last-child) > box > button { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+
+.linked:not(.vertical) > combobox:first-child > box > button { border-top-left-radius: KEYpx; border-bottom-left-radius: KEYpx; }
+.linked:not(.vertical) > combobox:last-child > box > button { border-top-right-radius: KEYpx; border-bottom-right-radius: KEYpx; }
 
 entry, spinbutton:not(.vertical) {
   background-image: none; background-color: @view_bg_color; color: @view_fg_color; caret-color: @view_fg_color;
@@ -105,16 +110,19 @@ scale trough, progressbar trough, levelbar trough {
   background-image: none; background-color: @view_bg_color; border: 1px solid @borders; border-radius: 99px; box-shadow: none; }
 scale highlight, progressbar progress, levelbar block.filled {
   background-image: none; background-color: @accent_bg_color; border-color: @accent_bg_color; border-radius: 99px; }
+scale:disabled highlight { background-color: @borders; border-color: @borders; }
 scale slider, switch slider {
   background-image: none; background-color: @headerbar_bg_color; border: 1px solid @borders; border-radius: 99px; box-shadow: none; }
 switch { background-image: none; background-color: @view_bg_color; border: 1px solid @borders; border-radius: 99px;
   color: @nde_quiet; box-shadow: none; }
+switch:disabled { background-color: @window_bg_color; }
 switch:checked { background-color: @accent_bg_color; border-color: @accent_bg_color; color: @accent_fg_color; }
 
 checkbutton check, treeview.view check, .view check, menuitem check, radiobutton radio, treeview.view radio, checkbutton radio {
   background-image: none; background-color: @view_bg_color; border: 1px solid @nde_quiet; color: @accent_fg_color; box-shadow: none; }
 checkbutton check, treeview.view check { border-radius: CHECKpx; }
-checkbutton check:checked, checkbutton check:indeterminate, treeview.view check:checked, radiobutton radio:checked,
+checkbutton check:checked, checkbutton check:indeterminate, treeview.view check:checked, treeview.view check:indeterminate,
+radiobutton radio:checked, radiobutton radio:indeterminate, treeview.view radio:indeterminate, menuitem check:checked, menuitem radio:checked,
 checkbutton radio:checked, treeview.view radio:checked { background-image: none; background-color: @accent_bg_color; border-color: @accent_bg_color; }
 
 treeview.view header button, columnview > header > button {
@@ -132,7 +140,28 @@ constexpr const char *kRules3 = R"(
 popover.background { background-color: @popover_bg_color; color: @popover_fg_color; border: 1px solid @borders;
   border-radius: PLANEpx; }
 .csd menu, .csd .menu { border-radius: SMALLpx; }
-decoration { border-radius: PLANEpx PLANEpx 0 0; }
+window.csd > .titlebar:not(headerbar), window.csd > headerbar.titlebar { border-radius: PLANEpx PLANEpx 0 0; }
+window.maximized > .titlebar, window.fullscreen > .titlebar, window.tiled > .titlebar { border-radius: 0; }
+decoration { border-radius: PLANEpx PLANEpx 0 0; box-shadow: 0 6px 18px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px @borders; }
+decoration:backdrop { box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.25), 0 0 0 1px @borders, 0 6px 18px 2px transparent; }
+.solid-csd decoration { border-radius: 0; background-color: @borders; box-shadow: inset 0 0 0 1px @borders; }
+.maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; box-shadow: none; }
+menu decoration, .popup decoration, tooltip decoration { border-radius: SMALLpx; box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.3), 0 0 0 1px @borders; }
+button.titlebutton { border-radius: KEYpx; min-width: 28px; min-height: 28px; padding: 0; color: @window_fg_color; }
+button.titlebutton:backdrop { color: @nde_quiet; }
+button.titlebutton.close:hover { background-color: @destructive_bg_color; color: @destructive_fg_color; }
+button.color { padding: 4px; }
+button.color > colorswatch:only-child, button.color > colorswatch:only-child overlay { border-radius: SMALLpx; box-shadow: none; }
+combobox arrow { color: @nde_quiet; }
+.osd, .osd toolbar, .osd button { background-image: none; background-color: @popover_bg_color; color: @popover_fg_color; }
+placessidebar row:selected, placessidebar row:selected image { color: @accent_fg_color; }
+.app-notification { background-image: none; background-color: @popover_bg_color; color: @popover_fg_color;
+  border: 1px solid @borders; border-top-width: 0; border-radius: 0 0 PLANEpx PLANEpx; box-shadow: none; }
+levelbar trough { border-radius: 99px; padding: 2px; }
+levelbar block.empty { background-color: transparent; border-color: transparent; }
+rubberband, .rubberband { background-color: alpha(@accent_bg_color, 0.25); border: 1px solid @accent_bg_color; }
+textview border { background-color: @sidebar_bg_color; color: @nde_quiet; }
+textview.view, textview.view text { background-color: @view_bg_color; color: @view_fg_color; }
 )";
 
 constexpr const char *kRules4 = R"(
@@ -143,6 +172,25 @@ listview > row, columnview > listview > row { background-color: transparent; }
 listview > row:selected, columnview > listview > row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }
 .boxed-list, .card { background-color: @card_bg_color; border: 1px solid @borders; border-radius: PLANEpx; }
 )";
+
+// GTK's own theme names some things more closely than we do, and would win. A
+// class that nothing has makes each of our rules weigh more, and changes neither
+// what they are about nor which of them wins over which.
+std::string stronger(const std::string &rules) {
+  constexpr std::string_view kWeight = ":not(.nde):not(.nde):not(.nde)";
+  std::string out;
+  bool selectors = true;
+  for (const char c : rules) {
+    if (selectors && (c == ',' || c == '{')) {
+      const std::size_t end = out.find_last_not_of(" \n");
+      out.insert(end + 1, kWeight);
+    }
+    if (c == '{') selectors = false;
+    if (c == '}') selectors = true;
+    out += c;
+  }
+  return out;
+}
 
 Roles roles_in_use() {
   Roles out{};
@@ -211,11 +259,11 @@ std::string gtk_theme_name(const std::string &theme, const std::string &accent, 
 bool write_gtk_theme(const fs::path &themes, const std::string &name) {
   const bool dark = N_Relief::is_dark();
   const fs::path folder = themes / name;
-  const std::string rules = colours() + with_radii(kRules);
+  const std::string rules = colours() + stronger(with_radii(kRules));
   const std::string gtk3 = std::string("@import url(\"resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained") +
-                           (dark ? "-dark" : "") + ".css\");\n" + rules + with_radii(kRules3);
+                           (dark ? "-dark" : "") + ".css\");\n" + rules + stronger(with_radii(kRules3));
   const std::string gtk4 = std::string("@import url(\"resource:///org/gtk/libgtk/theme/Default/Default-") +
-                           (dark ? "dark" : "light") + ".css\");\n" + rules + with_radii(kRules4);
+                           (dark ? "dark" : "light") + ".css\");\n" + rules + stronger(with_radii(kRules4));
   const bool ok = write_file(folder / "index.theme", "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=" + name +
                                                          "\nComment=ReliefUI, made by the Nexo Desktop Environment\n" + kMark +
                                                          "\n\n[X-GNOME-Metatheme]\nGtkTheme=" + name + "\n") &&

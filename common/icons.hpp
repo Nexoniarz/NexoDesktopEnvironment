@@ -21,6 +21,10 @@ N_Image *first_icon(std::initializer_list<const char *> names, int size, unsigne
 // What stands for a program without a picture.
 N_Image *generic_icon(int size);
 
+// Gives the windows of this program the picture of its .desktop file, for title
+// bars and lists of windows. To be called before the first of them is made.
+void set_program_icon(const std::string &name);
+
 // The colour a tile gets for this picture.
 Hue icon_hue(const std::string &name, const std::string &id);
 

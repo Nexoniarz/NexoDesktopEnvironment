@@ -12,6 +12,7 @@
 #include "store.hpp"
 #include "warmth.hpp"
 #include "xsettings.hpp"
+#include "cursors.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;
@@ -90,6 +91,18 @@ void test_xsettings() {
   constexpr std::size_t kHeader = 12, kName = 4 + 16, kSerial = 4, kValue = 4 + 4;  // with their fillers
   CHECK(text.size() == kHeader + kName + kSerial + kValue);
   CHECK(text.substr(kHeader + 4, 13) == "Net/ThemeName" && text.substr(text.size() - 4) == std::string("abc\0", 4));
+  const std::string number = xsettings_text({{"Gtk/X", -2}}, 7);
+  constexpr std::size_t kShortName = 4 + 8;
+  CHECK(number.size() == kHeader + kShortName + kSerial + 4 && number[kHeader] == 0);
+}
+
+void test_resources() {
+  const std::string text = "Xcursor.themes:\tno\nXcursor.theme:   A b\nXft.dpi:\t96";
+  CHECK(resource(text, "Xcursor.theme") == "A b" && !resource(text, "Xcursor") && resource(text, "Xft.dpi") == "96");
+  CHECK(resource("a:", "a") == "" && !resource("", "a") && !resource("a", "a"));
+  CHECK(with_resource(text, "Xcursor.theme", std::nullopt) == "Xcursor.themes:\tno\nXft.dpi:\t96");
+  CHECK(with_resource(text, "Xft.dpi", "120") == "Xcursor.themes:\tno\nXcursor.theme:   A b\nXft.dpi:\t120\n");
+  CHECK(with_resource("", "a", "b") == "a:\tb\n" && with_resource("a:\tb", "a", std::nullopt).empty());
 }
 
 void test_store(const fs::path &file) {
@@ -165,6 +178,7 @@ int main() {
   fs::create_directories(dir / "borrowed");
   test_borrowed(dir / "borrowed");
   test_xsettings();
+  test_resources();
   fs::remove_all(dir);
   std::puts(failures ? "unit tests FAILED" : "all unit tests passed");
   return failures ? 1 : 0;

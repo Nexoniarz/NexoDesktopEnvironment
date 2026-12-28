@@ -5,8 +5,10 @@
 #include <NTK/N_Icon.H>
 #include <NTK/N_Image_Surface.H>
 #include <NTK/N_Shared_Image.H>
+#include <NTK/N_Window.H>
 #include <NTK/n_draw.H>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <utility>
@@ -33,6 +35,57 @@ N_Image *find_icon(const std::string &name, int size) {
 }
 
 N_Image *generic_icon(int size) { return N_Icon::get("application-x-executable", size); }
+
+namespace {
+
+std::unique_ptr<N_RGB_Image> drawn_on(N_Image &icon, int side, N_Color ground) {
+  N_Image_Surface surface(side, side);
+  N_Surface_Device::push_current(&surface);
+  n_rectf(0, 0, side, side, ground);
+  icon.draw(0, 0);
+  N_Surface_Device::pop_current();
+  return std::unique_ptr<N_RGB_Image>(surface.image());
+}
+
+// With its opacity, which a surface doesn't have: what is the same on black
+// and on white covers them, what differs lets them through.
+std::unique_ptr<N_RGB_Image> with_opacity(N_Image &icon, int side) {
+  constexpr int kDepth = 4, kFull = 255;
+  const auto dark = drawn_on(icon, side, NTK_BLACK), light = drawn_on(icon, side, NTK_WHITE);
+  const auto whole = [side](const std::unique_ptr<N_RGB_Image> &i) {
+    return i && i->array && i->d() >= 3 && i->data_w() == side && i->data_h() == side;
+  };
+  if (!whole(dark) || !whole(light) || dark->d() != light->d() || dark->ld() != light->ld()) return nullptr;
+  const auto count = static_cast<std::size_t>(side), depth = static_cast<std::size_t>(dark->d());
+  const std::size_t row = dark->ld() ? static_cast<std::size_t>(dark->ld()) : count * depth;
+  auto pixels = std::make_unique<uchar[]>(count * count * kDepth);
+  for (std::size_t y = 0; y < count; ++y)
+    for (std::size_t x = 0; x < count; ++x) {
+      const uchar *on_dark = dark->array + y * row + x * depth, *on_light = light->array + y * row + x * depth;
+      uchar *out = pixels.get() + (y * count + x) * kDepth;
+      const int opacity = std::clamp(kFull - (on_light[1] - on_dark[1]), 0, kFull);
+      for (std::size_t c = 0; c < 3; ++c)
+        out[c] = static_cast<uchar>(opacity == 0 ? 0 : std::min(on_dark[c] * kFull / opacity, kFull));
+      out[3] = static_cast<uchar>(opacity);
+    }
+  auto image = std::make_unique<N_RGB_Image>(pixels.release(), side, side, kDepth);
+  image->alloc_array = 1;  // it frees them
+  return image;
+}
+
+}  // namespace
+
+void set_program_icon(const std::string &name) {
+  std::vector<std::unique_ptr<N_RGB_Image>> pictures;
+  std::vector<const N_RGB_Image *> pointers;
+  for (const int side : {24, 64})  // for title bars, and for lists of windows
+    if (N_Image *icon = find_icon(name, side))
+      if (auto picture = with_opacity(*icon, side)) {
+        pointers.push_back(picture.get());
+        pictures.push_back(std::move(picture));
+      }
+  if (!pointers.empty()) N_Window::default_icons(pointers.data(), static_cast<int>(pointers.size()));  // it copies them
+}
 
 Hue icon_hue(const std::string &name, const std::string &id) {
   constexpr int kSide = 32;

@@ -8,7 +8,6 @@
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include <map>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -58,13 +57,15 @@ void OtherToolkits::leave() {
 }
 
 void OtherToolkits::show() {
+  cursors_.set(store_.text(kCursorTheme), store_.number(kCursorSize));
   show_gtk();
   show_qt();
 }
 
 void OtherToolkits::show_gtk() {
   const std::string wanted = store_.text(kGtkTheme), icons = store_.text(kIconTheme);
-  std::map<std::string, std::string> values;
+  const std::string cursors = store_.text(kCursorTheme);
+  XSettingsValues values;
   const bool ours = wanted.empty();
   if (ours && home_.is_absolute()) {
     const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), store_.text(kCorners));
@@ -74,7 +75,16 @@ void OtherToolkits::show_gtk() {
   } else if (!ours && wanted != kLeaveAlone) {
     values["Net/ThemeName"] = wanted;
   }
+  if (ours) {
+    // As our own windows have it: the program's icon at the left, and dialogs in frames of the window manager.
+    values["Gtk/DecorationLayout"] = "icon:minimize,maximize,close";
+    values["Gtk/DialogsUseHeader"] = 0;
+    values["Gtk/MenuImages"] = 1;
+    values["Gtk/ButtonImages"] = 1;
+  }
   if (!icons.empty()) values["Net/IconThemeName"] = icons;
+  if (!cursors.empty()) values["Gtk/CursorThemeName"] = cursors;
+  if (const std::uint32_t size = store_.number(kCursorSize); size != 0) values["Gtk/CursorThemeSize"] = static_cast<std::int32_t>(size);
   xsettings_.set(values);
   show_colours(ours);
 }
@@ -139,6 +149,9 @@ void OtherToolkits::show_qt() {
     for (const char *file : {"qt5ct/qt5ct.conf", "qt6ct/qt6ct.conf"}) lines.push_back({file, "Appearance", "icon_theme", icons});
     lines.push_back({"kdeglobals", "Icons", "Theme", icons});
   }
+  // KDE's programs don't look into the X resources.
+  if (const std::string cursors = store_.text(kCursorTheme); !cursors.empty()) lines.push_back({"kcminputrc", "Mouse", "cursorTheme", cursors});
+  if (const std::uint32_t size = store_.number(kCursorSize); size != 0) lines.push_back({"kcminputrc", "Mouse", "cursorSize", std::to_string(size)});
   if (!borrowed_.hold(lines)) complain("the settings of Qt programs");
   tell_kde();
 }

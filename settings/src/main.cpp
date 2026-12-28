@@ -96,7 +96,8 @@ int main(int argc, char **argv) {
           else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners) {
             tell_look();
             look_so();
-          } else if (name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours) look_so();
+          } else if (name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
+                   name == nde::kCursorSize) look_so();
           else if (input) input->changed(name);
         },
         [] { running = false; });

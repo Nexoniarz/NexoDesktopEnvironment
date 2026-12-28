@@ -283,6 +283,22 @@ def test_power(desk):
     wait_for(lambda: login.asked() == ["Suspend"], "sleep")
 
 
+def test_lock(desk):
+    FakeLogin(desk.env["DBUS_SYSTEM_BUS_ADDRESS"])
+    folder = desk.tmp_path / "bin"
+    folder.mkdir()
+    program = folder / "nexo-lock"
+    program.write_text(f'#!/bin/sh\ntouch "{desk.tmp_path}/locked"\n', encoding="utf-8")
+    program.chmod(0o755)
+    desk.env["PATH"] = f"{folder}:{desk.env['PATH']}"
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.click(SCREEN[0] - MARGIN - 16 - 20, BOTTOM - 16 - 20)
+    x, y, w, h = still_menus(desk, 2)[1]
+    desk.click(x + w // 2, y + h // 8)  # lock, sleep, restart, shut down
+    wait_for(lambda: (desk.tmp_path / "locked").exists(), "locked")
+
+
 def test_settings_program(desk):
     """The panel tells it which page is wanted."""
     said = desk.tmp_path / "said"

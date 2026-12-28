@@ -171,6 +171,8 @@ AppContext AppContext::from_environment() {
   return c;
 }
 
+bool has_program(const std::string &command) { return !command.empty() && runs(command, AppContext::from_environment().path); }
+
 std::vector<std::string> split_command(std::string_view exec, const App &app,
                                        const std::string &file, const std::string &open) {
   std::vector<std::string> out;
