@@ -1,0 +1,14 @@
+[Unit]
+Description=Nexo Login Manager
+Conflicts=getty@tty7.service
+After=systemd-user-sessions.service getty@tty7.service plymouth-quit.service systemd-logind.service
+
+[Service]
+ExecStart=@CMAKE_INSTALL_FULL_SBINDIR@/nexo-login
+Restart=always
+RestartSec=2
+# The sessions are in scopes of their own (pam_systemd), and end in order.
+KillMode=mixed
+
+[Install]
+Alias=display-manager.service

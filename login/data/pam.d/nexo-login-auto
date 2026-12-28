@@ -1,0 +1,5 @@
+# Without a question: for AutoLogin in login.conf.
+auth       required  pam_permit.so
+account    include   system-login
+password   required  pam_deny.so
+session    include   system-login
