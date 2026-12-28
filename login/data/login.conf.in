@@ -1,0 +1,24 @@
+# Settings of nexo-login. What has a # is as usual, and only an example.
+
+# The X server, and what it is told besides its terminal and its cookie.
+#Server=@NEXO_X_SERVER@
+#ServerArguments=-nolisten tcp -background none -noreset
+#Terminal=7
+#Seat=seat0
+
+# The user that shows the login screen. It needs no rights at all.
+#GreeterUser=nexo-greeter
+
+# Where the sessions are, and the one for those who haven't chosen any.
+#SessionFolders=/usr/local/share/xsessions:/usr/share/xsessions
+#Session=nde
+#Path=/usr/local/bin:/usr/bin:/bin
+
+# Comes in without a password when the computer starts. Everybody who can
+# switch it on is this user then.
+#AutoLogin=
+
+# Whom the list shows.
+#LeastUserId=1000
+#MostUserId=60000
+#HiddenUsers=

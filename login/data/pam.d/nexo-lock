@@ -1,0 +1,5 @@
+# The locked screen: only whether it is the user's password.
+auth       include   system-auth
+account    include   system-auth
+password   required  pam_deny.so
+session    required  pam_deny.so
