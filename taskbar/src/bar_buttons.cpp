@@ -103,12 +103,12 @@ void StatusButton::refresh() {
     }
     if (const auto &users = s->camera.users(); !users.empty()) {
       add_first({"camera-web-symbolic", "camera-video-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
-      tip += "\n" + format(_("Uses the camera: %s"), joined(users));
+      tip += "\n" + nde::format(_("Uses the camera: %s"), joined(users));
     }
     if (const Sound::Microphone mic = s->sound.state().microphone; !mic.users.empty()) {
       if (mic.muted) add_first({"microphone-disabled-symbolic", "microphone-sensitivity-muted-symbolic"}, 0, {});
       else add_first({"audio-input-microphone-symbolic"}, N_Relief::color(RELIEF_DANGER), {});
-      tip += "\n" + format(_("Uses the microphone: %s"), joined(mic.users));
+      tip += "\n" + nde::format(_("Uses the microphone: %s"), joined(mic.users));
     }
     if (s->bluetooth.available() && s->bluetooth.on())
       add_first({"bluetooth-active-symbolic", "bluetooth-symbolic"}, 0, {});
@@ -119,7 +119,7 @@ void StatusButton::refresh() {
     if (const Sound::State sound = s->sound.state(); sound.available) {
       add_one(sound_icon(sound));
       tip += "\n" + (sound.muted ? std::string(_("Sound (muted)"))
-                                 : format(_("Sound: %d%%"), sound.percent));
+                                 : nde::format(_("Sound: %d%%"), sound.percent));
     }
   }
   if (empty())

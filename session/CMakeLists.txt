@@ -10,3 +10,4 @@ install(TARGETS nexo-session)
 # For display managers.
 configure_file(data/nde.desktop.in nde.desktop @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/nde.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/xsessions)
+nde_precompile(std nexo-session)

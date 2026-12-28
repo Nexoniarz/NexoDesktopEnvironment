@@ -348,8 +348,8 @@ def test_sound(desk):
                 "--disable-shm=yes", "--load=module-null-sink sink_name=test",
                 "--load=module-null-sink sink_name=other",
                 "--load=module-native-protocol-unix auth-anonymous=1 "
-                f"socket={desk.tmp_path}/pulse-socket"])
-    wait_for((desk.tmp_path / "pulse-socket").exists, "the sound server")
+                f"socket={desk.sockets}/pulse-socket"])
+    wait_for((desk.sockets / "pulse-socket").exists, "the sound server")
 
     def ask(what):
         return subprocess.run([pactl, what, "test"], env=desk.env, check=True, text=True,

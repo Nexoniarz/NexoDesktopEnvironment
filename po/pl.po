@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:11+0100\n"
+"POT-Creation-Date: 2026-12-28 02:58+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -38,7 +38,7 @@ msgstr "Zamknij"
 msgid "Open"
 msgstr "Otwórz"
 
-#: settings/src/main.cpp:42
+#: settingsd/src/main.cpp:42
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -53,7 +53,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: settings/src/main.cpp:49
+#: settingsd/src/main.cpp:49
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
@@ -741,7 +741,17 @@ msgid ""
 "  --output=FILE     write to FILE, not to a new one among the pictures\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
-msgstr "Użycie: nexo-screenshot [OPCJA]...\nRobi zrzut ekranu do pliku i schowka.\n\n  --screen          cały ekran; także bez opcji\n  --window          aktywne okno\n  --area            część ekranu, wybrana myszą\n  --delay=SEKUNDY   najpierw poczekaj, do minuty\n  --output=PLIK     zapisz do PLIKU, a nie do nowego wśród obrazów\n  --version         pokaż wersję i zakończ\n  --help            pokaż tę pomoc i zakończ\n"
+msgstr ""
+"Użycie: nexo-screenshot [OPCJA]...\n"
+"Robi zrzut ekranu do pliku i schowka.\n"
+"\n"
+"  --screen          cały ekran; także bez opcji\n"
+"  --window          aktywne okno\n"
+"  --area            część ekranu, wybrana myszą\n"
+"  --delay=SEKUNDY   najpierw poczekaj, do minuty\n"
+"  --output=PLIK     zapisz do PLIKU, a nie do nowego wśród obrazów\n"
+"  --version         pokaż wersję i zakończ\n"
+"  --help            pokaż tę pomoc i zakończ\n"
 
 #: screenshot/src/main.cpp:214
 #, c-format

@@ -13,6 +13,10 @@ target_compile_definitions(nexo-notify PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-notify)
 
+nde_precompile(std notify_logic)
+
+nde_precompile(toolkit nexo-notify)
+
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

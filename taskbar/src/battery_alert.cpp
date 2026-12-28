@@ -62,7 +62,7 @@ void BatteryAlert::look(const std::vector<Battery> &batteries) {
       continue;
     }
     if (!told_.insert(battery.id).second) continue;
-    notify(format(_("%s: the battery is nearly empty"), battery_name(battery)), format(_("%d%% are left."), battery.percent),
+    notify(nde::format(_("%s: the battery is nearly empty"), battery_name(battery)), nde::format(_("%d%% are left."), battery.percent),
            "battery-caution");
   }
 }

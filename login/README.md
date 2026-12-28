@@ -47,19 +47,11 @@ X server is `Server=` in `login.conf`.
 
 ## Building
 
-It needs CMake, Ninja, a C++20 compiler, NTK, PAM, D-Bus, libxcb and gettext, and the source of the Nexo
-Desktop Environment next to it (or `-DNDE_DIR=...`) for what the programs share. The login screen starts
-`nexowm`, version with `default-keys` or newer. With Nix, `nix develop` has all but NTK.
+With the whole desktop, see the [README](../README.md) above. Give `-DCMAKE_INSTALL_SYSCONFDIR=/etc` when it is to be
+installed, for its `login.conf`.
 
-```
-cmake --preset default -DNTK_DIR=/path/to/novatoolkit/build -DCMAKE_INSTALL_SYSCONFDIR=/etc
-cmake --build --preset default
-ctest --preset default
-```
-
-The preset `sanitize` builds with AddressSanitizer and UBSan. `tests/run-isolated.sh` gives the tests
-users, passwords and rules for PAM of their own in Linux namespaces; nothing of the computer is
-changed. It needs a range for you in `/etc/subuid` and `/etc/subgid`.
+`tests/run-isolated.sh` gives the tests users, passwords and rules for PAM of their own in Linux namespaces;
+nothing of the computer is changed. It needs a range for you in `/etc/subuid` and `/etc/subgid`.
 
 The part for logind (`pam_systemd`, the seat and the terminal) is tested with a stand-in only.
 

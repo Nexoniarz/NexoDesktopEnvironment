@@ -7,3 +7,4 @@ target_compile_definitions(nexo-screenshot PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-screenshot)
 install(FILES data/org.nexodesktop.Screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+nde_precompile(toolkit nexo-screenshot)

@@ -10,6 +10,7 @@ import resource
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -43,6 +44,16 @@ class Desktop:
         self.processes = []
         self.log_path = tmp_path / "log"
         self.log = open(self.log_path, "wb")
+        # A socket's path has room for about 100 letters, and tmp_path can be longer.
+        self.sockets = Path(tempfile.mkdtemp(prefix="nde-"))
+        try:
+            self.start_all(language, env, manager)
+        except BaseException:
+            self.end_all()
+            raise
+
+    def start_all(self, language, env, manager):
+        tmp_path = self.tmp_path
         self.start_x()
         self.env = {**os.environ, "DISPLAY": self.display, "LC_ALL": language, "LANGUAGE": "",
                     "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path),
@@ -52,17 +63,17 @@ class Desktop:
                     **(env or {})}
         for name in ("WAYLAND_DISPLAY", "XAUTHORITY", "SESSION_MANAGER"):
             self.env.pop(name, None)
-        address = f"unix:path={tmp_path}/bus"
+        address = f"unix:path={self.sockets}/bus"
         self.env["DBUS_SESSION_BUS_ADDRESS"] = address
         self.env["DBUS_SYSTEM_BUS_ADDRESS"] = address  # never the computer's own
         self.env.pop("XDG_SESSION_ID", None)
-        self.env["PULSE_SERVER"] = f"unix:{tmp_path}/pulse-socket"  # nor its sound
+        self.env["PULSE_SERVER"] = f"unix:{self.sockets}/pulse-socket"  # nor its sound
         config = tmp_path / "bus.conf"  # nothing can be started through this bus
         config.write_text(f"""<busconfig><type>session</type><listen>{address}</listen>
             <policy context="default"><allow send_destination="*" eavesdrop="true"/>
             <allow eavesdrop="true"/><allow own="*"/></policy></busconfig>""", encoding="utf-8")
         self.start(["dbus-daemon", f"--config-file={config}", "--nofork"])
-        wait_for((tmp_path / "bus").exists, "the bus")
+        wait_for((self.sockets / "bus").exists, "the bus")
 
         self.dpy = display.Display(self.display)
         # python-xlib registers RandR's errors without their base, in place of the core
@@ -299,18 +310,34 @@ class Desktop:
             process.kill()
             return process.wait()
 
-    def close(self):
-        self.bus.close()
-        code = None
-        if self.program and self.program.poll() is None:
-            self.program.send_signal(signal.SIGTERM)
-            code = self.stop(self.program)
-        with contextlib.suppress(error.ConnectionClosedError):  # a test may have ended the server
-            self.dpy.close()
+    def end_all(self):
+        """Every process we have started, whatever went wrong before."""
         for process in reversed(self.processes):
             if process.poll() is None:
                 process.terminate()
-                self.stop(process)
+        for process in reversed(self.processes):
+            try:
+                process.wait(TIMEOUT)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        shutil.rmtree(self.sockets, ignore_errors=True)
+
+    def close(self):
+        code = None
+        try:
+            self.bus.close()
+            if self.program and self.program.poll() is None:
+                self.program.send_signal(signal.SIGTERM)
+                code = self.stop(self.program)
+            with contextlib.suppress(error.ConnectionClosedError):  # a test may have ended the server
+                self.dpy.close()
+            for process in reversed(self.processes):
+                if process.poll() is None:
+                    process.terminate()
+                    self.stop(process)
+        finally:
+            self.end_all()
         self.log.close()
         text = self.output()
         assert code in (0, None), f"the program ended with {code}:\n{text}"

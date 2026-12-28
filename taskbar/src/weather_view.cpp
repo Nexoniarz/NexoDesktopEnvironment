@@ -155,9 +155,9 @@ void WeatherView::Sheet::draw_now(const Forecast &f, int top) const {
   text(temperature_text(f.now.temperature, fahrenheit), kEdge + kIcon + 12, top, kDegrees, kIcon + 8, 44, RELIEF_TEXT);
   const int width = kWidth - kEdge - kFacts;
   text(weather_text(f.now.code), kFacts, top + 2, width, 20, 14, RELIEF_TEXT, NTK_ALIGN_LEFT, NTK_HELVETICA_BOLD);
-  text(format(_("Feels like %s"), temperature_text(f.feels, fahrenheit)), kFacts, top + 22, width, 18, 12, RELIEF_TEXT_SECONDARY);
-  text(format(_("Wind %s"), wind_text(f.wind, fahrenheit)), kFacts, top + 39, width, 18, 12, RELIEF_TEXT_SECONDARY);
-  text(format(_("Humidity %s"), percent(f.humidity)), kFacts, top + 56, width, 18, 12, RELIEF_TEXT_SECONDARY);
+  text(nde::format(_("Feels like %s"), temperature_text(f.feels, fahrenheit)), kFacts, top + 22, width, 18, 12, RELIEF_TEXT_SECONDARY);
+  text(nde::format(_("Wind %s"), wind_text(f.wind, fahrenheit)), kFacts, top + 39, width, 18, 12, RELIEF_TEXT_SECONDARY);
+  text(nde::format(_("Humidity %s"), percent(f.humidity)), kFacts, top + 56, width, 18, 12, RELIEF_TEXT_SECONDARY);
 }
 
 void WeatherView::Sheet::draw_hours(const Forecast &f, int top) const {

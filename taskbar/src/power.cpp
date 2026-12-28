@@ -22,7 +22,7 @@ namespace nde {
 
 namespace {
 
-constexpr const char *kLock = "nexo-lock";  // of NexoLoginManager
+constexpr const char *kLock = "nexo-lock";  // of the login manager
 constexpr const char *kLogin = "org.freedesktop.login1";
 constexpr const char *kLoginPath = "/org/freedesktop/login1";
 constexpr const char *kManager = "org.freedesktop.login1.Manager";

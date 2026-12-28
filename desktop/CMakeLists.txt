@@ -12,8 +12,13 @@ target_compile_definitions(nexo-desktop PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-desktop)
 
+nde_precompile(std desktop_logic)
+
+nde_precompile(toolkit nexo-desktop)
+
 if(BUILD_TESTING)
   add_executable(desktop-unit-tests tests/unit_tests.cpp)
   target_link_libraries(desktop-unit-tests PRIVATE desktop_logic)
+  nde_precompile(std desktop-unit-tests)
   add_test(NAME desktop-unit COMMAND desktop-unit-tests)
 endif()

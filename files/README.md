@@ -72,18 +72,8 @@ not one that has only grown. Scripts and programs are opened, not run, unless th
 
 ## Building
 
-It needs CMake, Ninja, a C++20 compiler, NTK, D-Bus, libxcb and gettext, and the source of the Nexo
-Desktop Environment next to it (or `-DNDE_DIR=...`) for what the programs share. With Nix,
-`nix develop` has all but NTK.
-
-```
-cmake --preset default -DNTK_DIR=/path/to/novatoolkit/build
-cmake --build --preset default
-ctest --preset default
-```
-
-The preset `sanitize` builds with AddressSanitizer and UBSan. The tests start an X server and a bus
-of their own, and need NexoWM.
+With the whole desktop, see the [README](../README.md) above; alone with
+`cmake --build --preset default --target nexo-files`.
 
 ## License
 

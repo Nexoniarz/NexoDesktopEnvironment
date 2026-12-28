@@ -1,12 +1,24 @@
 # Nexo Desktop Environment
 
-The desktop programs of NDE. Made by Nexoniarz.
+All of NDE in one place. Made by Nexoniarz.
 
 NDE is a desktop for X11, made for [XPrism](https://github.com/XPrismOrg/xserver) and
 [XLibre](https://github.com/X11Libre/xserver). Its layout follows Windows 8.1, its look is
 [ReliefUI](https://github.com/Nexoniarz/ReliefUI), and its programs use
-[NTK](https://github.com/Nexoniarz/novatoolkit). The window manager, NexoWM, has a
-repository of its own.
+[NTK](https://github.com/Nexoniarz/novatoolkit).
+
+| Folder          | What it is                                                                  |
+|-----------------|-----------------------------------------------------------------------------|
+| `wm`            | [NexoWM](wm/README.md), the window manager, and nexo-compositor             |
+| `login`         | [NexoLogin](login/README.md), the login manager and the lock screen         |
+| `settings`      | [NexoSettings](settings/README.md), the settings program                    |
+| `files`         | [NexoFiles](files/README.md), the file manager                              |
+| `terminal`      | [NexoTerminal](terminal/README.md)                                          |
+| `taskbar`, `desktop`, `notifications`, `screenshot`, `session`, `settingsd` | Below           |
+| `common`        | What they share                                                             |
+| `tests`         | Tests of the parts below, and what all tests start: an X server and a bus   |
+
+Each is a program of its own when it runs: when one crashes, the others stay.
 
 ## nexo-notify
 
@@ -166,17 +178,26 @@ It is started when it is needed. The file is `~/.config/nexo/settings.conf`.
 
 ## Build
 
-NTK is taken from an installation, or from `../../novatoolkit/build`; build it first.
+NTK is taken from an installation, or from `../../novatoolkit/build` (or `-DNTK_DIR=...`); build it first.
 
 ```sh
-nix develop path:.
+nix develop path:.     # or install what the CMakeLists.txt files ask for
 cmake --preset default
 cmake --build --preset default
-ctest --preset default
+ctest --preset default -j$(nproc)
 ```
 
-The tests need NexoWM, built in `../NexoWindowManager-X11` (or `-DNEXOWM=/path/to/nexowm`).
-They run on an X server and a bus of their own. The `sanitize` preset uses ASan and UBSan.
+| Preset     | For                                                            |
+|------------|----------------------------------------------------------------|
+| `default`  | Using it: optimized                                            |
+| `dev`      | Working on it: not optimized, builds fastest                   |
+| `sanitize` | Testing: AddressSanitizer and UBSan                            |
+
+One program is `cmake --build --preset dev --target nexo-files`. ccache and mold are used when they are
+installed. `-DNDE_PRECOMPILE=OFF` builds without precompiled headers, which shows an `#include` that is missing.
+
+The tests run on an X server and a bus of their own, never in the session in use. `NDE_TEST_XSERVER` and
+`NEXOWM_TEST_XSERVER` name another Xvfb. Those of the login manager need user namespaces, and are skipped without.
 
 To try one in the session you use, until you press Ctrl+C:
 
@@ -188,8 +209,8 @@ notify-send "Hello" "It works" --action=yes=Yes --action=no=No
 
 ## Translations
 
-Add the language to `po/LINGUAS` and translate `po/nde.pot` as `po/<language>.po`. After
-changing texts: `cmake --build --preset default --target update-translations`.
+The programs with a folder `po` have texts of their own; the others share the one here. Add the language to
+`po/LINGUAS` and translate the `.pot` file as `po/<language>.po`. After changing texts: `cmake --build --preset default --target update-translations`.
 
 ## License
 

@@ -1,56 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
-cmake_minimum_required(VERSION 3.25)
-project(nexo-login VERSION 26.12.01 LANGUAGES C CXX)
-set(NEXO_LOGIN_VERSION "26.12.01")  # CMake drops the leading zero
 
-option(NEXO_WERROR "Treat warnings as errors" ON)
-option(NEXO_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
 set(NEXO_X_SERVER "/usr/bin/X" CACHE FILEPATH "The X server to start when login.conf names none")
-set(NDE_DIR "${CMAKE_SOURCE_DIR}/../NexoDesktopEnvironment" CACHE PATH
-  "The source of the Nexo Desktop Environment, for what the programs share")
-if(NOT EXISTS "${NDE_DIR}/common/CMakeLists.txt")
-  message(FATAL_ERROR "NDE_DIR (${NDE_DIR}) has no source of the Nexo Desktop Environment")
-endif()
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
-include(GNUInstallDirs)
-# Installed programs find libraries that are in unusual places, as with Nix.
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
-find_package(PkgConfig REQUIRED)
-find_package(Intl REQUIRED)
 find_package(X11 REQUIRED)
 # Linux-PAM or OpenPAM; not all of them come with a file for pkg-config.
 find_path(PAM_INCLUDE_DIR security/pam_appl.h REQUIRED)
 find_library(PAM_LIBRARY pam REQUIRED)
-# An installed NTK, or its build tree next to NDE.
-find_package(NTK REQUIRED CONFIG HINTS ${CMAKE_SOURCE_DIR}/../../novatoolkit/build)
-pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
-pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
 pkg_check_modules(XCB_SAVER REQUIRED IMPORTED_TARGET xcb-screensaver)
-
-# What the shared part expects from its project.
-add_library(nde_options INTERFACE)
-target_compile_options(nde_options INTERFACE
-  -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 $<$<BOOL:${NEXO_WERROR}>:-Werror>)
-if(NEXO_SANITIZE)
-  target_compile_options(nde_options INTERFACE
-    -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
-  target_link_options(nde_options INTERFACE -fsanitize=address,undefined)
-endif()
-
-include(CTest)
-add_subdirectory(${NDE_DIR}/common nde-common)
 
 set(NEXO_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/nexo-login)
 add_library(nexo_login_core STATIC src/channel.cpp src/look_words.cpp src/authenticate.cpp)
 target_include_directories(nexo_login_core PUBLIC src ${PAM_INCLUDE_DIR})
 target_link_libraries(nexo_login_core PUBLIC nde_options ${PAM_LIBRARY})
 target_compile_definitions(nexo_login_core PUBLIC
-  NDE_TEXT_DOMAIN="nexo-login" NEXO_LOGIN_VERSION="${NEXO_LOGIN_VERSION}" NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+  NDE_TEXT_DOMAIN="nexo-login" NEXO_LOGIN_VERSION="${NDE_VERSION}" NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 
 # The part with rights has no toolkit and no graphics.
 add_library(nexo_login_daemon STATIC src/daemon/config.cpp src/daemon/people.cpp src/daemon/processes.cpp
@@ -91,7 +54,13 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/login.conf ${CMAKE_CURRENT_BINARY_DIR}
   DESTINATION ${CMAKE_INSTALL_DATADIR}/nexo-login)
 install(DIRECTORY data/pam.d DESTINATION ${CMAKE_INSTALL_DATADIR}/nexo-login)
 
+nde_precompile(std nexo_login_core nexo_login_daemon nexo-login)
+
+nde_precompile(toolkit nexo_login_view nexo-greeter nexo-lock nexo-lock-watch)
+
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
-add_subdirectory(po)
+nde_translations(nexo-login
+  src/daemon/main.cpp src/greeter/main.cpp src/lock/main.cpp src/lock/lock_window.cpp
+  src/view/login_view.cpp src/view/computer_power.cpp)

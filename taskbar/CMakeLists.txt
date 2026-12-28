@@ -15,6 +15,10 @@ target_compile_definitions(nexo-taskbar PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-taskbar)
 
+nde_precompile(std taskbar_logic)
+
+nde_precompile(toolkit nexo-taskbar)
+
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

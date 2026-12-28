@@ -12,11 +12,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
+include(cmake/FastBuild.cmake)
 # Installed programs find libraries that are in unusual places, as with Nix.
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
-# An installed NTK, or its build tree next to NDE.
+find_package(Threads REQUIRED)
+# An installed NTK, or its build tree.
 find_package(NTK REQUIRED CONFIG HINTS ${CMAKE_SOURCE_DIR}/../../novatoolkit/build)
 pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
@@ -24,21 +26,41 @@ pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
 add_library(nde_options INTERFACE)
 target_compile_options(nde_options INTERFACE
   -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 $<$<BOOL:${NDE_WERROR}>:-Werror>)
+# Every program has threads, in NTK or of its own. PulseAudio says so in this way, and
+# precompiled headers have to be made with the same words as the files that use them.
+target_compile_definitions(nde_options INTERFACE _REENTRANT)
 if(NDE_SANITIZE)
   target_compile_options(nde_options INTERFACE
     -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
   target_link_options(nde_options INTERFACE -fsanitize=address,undefined)
 endif()
 
+nde_make_precompiled_headers()
+
 include(CTest)
+include(cmake/Translations.cmake)
+if(BUILD_TESTING)
+  include(cmake/ProgramTests.cmake)
+endif()
+
 add_subdirectory(common)
-add_subdirectory(notifications)
-add_subdirectory(settingsd)
-add_subdirectory(taskbar)
-add_subdirectory(desktop)
-add_subdirectory(screenshot)
-add_subdirectory(session)
+# The desktop
+foreach(part wm notifications settingsd taskbar desktop screenshot session login)
+  add_subdirectory(${part})
+endforeach()
+# Its programs
+foreach(part settings files terminal)
+  add_subdirectory(${part})
+endforeach()
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
-add_subdirectory(po)
+nde_translations(nde
+  notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp desktop/src/main.cpp
+  desktop/src/screen.cpp session/src/main.cpp taskbar/src/main.cpp taskbar/src/bar.cpp
+  taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
+  taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/theme_import.cpp
+  screenshot/src/main.cpp screenshot/src/area.cpp common/device_lists.cpp taskbar/src/power.cpp
+  common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
+  taskbar/src/battery_alert.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
+  common/form.cpp)

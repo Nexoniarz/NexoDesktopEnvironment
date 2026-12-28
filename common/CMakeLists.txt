@@ -58,8 +58,13 @@ add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp d
   batteries.cpp camera.cpp drives.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
+nde_precompile(std nde_lines nde_x11 nde_programs nde_displays nde_system)
+
+nde_precompile(toolkit nde_common nde_ui nde_weather nde_devices)
+
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
   target_link_libraries(common-unit-tests PRIVATE nde_ui nde_programs nde_displays nde_weather nde_system)
+  nde_precompile(toolkit common-unit-tests)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()

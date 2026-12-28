@@ -37,22 +37,14 @@ the width of the line around a window. Without a compositor NexoWM cuts the corn
 
 ## Build
 
-```sh
-nix develop path:.                  # or install what CMakeLists.txt asks for
-cmake --preset default
-cmake --build --preset default
-ctest --preset default -j3
-```
-
-The `sanitize` preset builds with AddressSanitizer and UBSan. The tests start
-their own X servers without a screen and don't touch yours.
-`NEXOWM_TEST_XSERVER=/path/to/Xvfb` tests against another server.
+With the whole desktop, see the [README](../README.md) above; alone with
+`cmake --build --preset default --target nexowm nexo-compositor`.
 
 To try it in a window, with an X server that has Xephyr:
 
 ```sh
 Xephyr :5 -screen 1280x800 &
-DISPLAY=:5 build/default/nexowm
+DISPLAY=:5 build/default/wm/nexowm
 ```
 
 ## Keys
@@ -89,4 +81,4 @@ translate it. After changing texts in the code, run
 
 ## License
 
-[Apache-2.0](LICENSE). `third_party/reliefui` is ReliefUI's token header, also Apache-2.0.
+[Apache-2.0](../LICENSE). `third_party/reliefui` is ReliefUI's token header, also Apache-2.0.

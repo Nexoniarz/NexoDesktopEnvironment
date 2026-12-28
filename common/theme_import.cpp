@@ -125,7 +125,7 @@ void ThemeImport::start(const fs::path &source) {
   // On the disk where they are to be, so that they can simply be moved there.
   fs::create_directories(home_ / ".icons", error);
   std::string made = (home_ / ".icons" / ".nexo-import-XXXXXX").string();
-  if (!mkdtemp(made.data())) return fail(format(_("There is no place for it: %s"), std::strerror(errno)));
+  if (!mkdtemp(made.data())) return fail(nde::format(_("There is no place for it: %s"), std::strerror(errno)));
   unpacked_ = made;
   std::vector<std::string> words;
   if (folder) {
@@ -137,7 +137,7 @@ void ThemeImport::start(const fs::path &source) {
   } else {
     words = {"tar", "-x", "-f", source.string(), "-C", made, "--no-same-owner", "--no-same-permissions"};
   }
-  if (!has_program(words.front())) return fail(format(_("The program %s is needed for this, and isn't installed."), words.front()));
+  if (!has_program(words.front())) return fail(nde::format(_("The program %s is needed for this, and isn't installed."), words.front()));
   command_ = std::make_unique<Command>(words, std::function<void(std::string &)>(), [this](const Command::Result &result) { unpacked(result); },
                                        kPatience);
 }
@@ -176,7 +176,7 @@ ThemeImport::Result ThemeImport::install() const {
       const fs::path target = places[i] / theme.name;
       // An older one goes to the trash, not away.
       if (fs::exists(fs::symlink_status(target, error)) && move_to_trash(target, data_folders().front()) != 0) {
-        out.trouble = format(_("The theme %s is there already, and can't be replaced."), theme.name);
+        out.trouble = nde::format(_("The theme %s is there already, and can't be replaced."), theme.name);
         good = false;
         break;
       }
@@ -187,7 +187,7 @@ ThemeImport::Result ThemeImport::install() const {
         fs::copy(theme.folder, target, fs::copy_options::recursive | fs::copy_options::copy_symlinks, error);
       }
       if (error) {
-        out.trouble = format(_("There is no place for it: %s"), error.message());
+        out.trouble = nde::format(_("There is no place for it: %s"), error.message());
         good = false;
       }
       theme.folder = i + 1 < places.size() ? theme.folder : target;

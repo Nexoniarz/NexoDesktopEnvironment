@@ -50,17 +50,8 @@ are fine.
 
 ## Building
 
-It needs [NTK](https://github.com/Nexoniarz/novatoolkit), and the source of
-NexoDesktopEnvironment next to this folder (or `-DNDE_DIR=...`) for what the programs share.
-
-```
-nix develop path:.
-cmake --preset default && cmake --build --preset default
-ctest --preset default
-```
-
-The tests also need NexoWM and nexo-settingsd, built in the folders next to this one. They use an X
-server and a bus of their own.
+With the whole desktop, see the [README](../README.md) above; alone with
+`cmake --build --preset default --target nexo-settings`.
 
 ## Translations
 

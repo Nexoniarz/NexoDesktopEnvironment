@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 {
-  description = "The desktop programs of the Nexo Desktop Environment";
+  description = "The Nexo Desktop Environment";
 
   inputs.nixpkgs.url = "nixpkgs";
 
@@ -11,11 +11,22 @@
     in {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
+          # Or the compiler gets -O2 behind our back, also where building has to be fast;
+          # CMakePresets.json asks for _FORTIFY_SOURCE itself.
+          hardeningDisable = [ "fortify" ];
           # NTK itself comes from its build tree, see README.md; this has the
           # libraries it links to.
           inputsFrom = [ pkgs.fltk_1_4 ];
-          nativeBuildInputs = with pkgs; [ cmake ninja pkg-config gettext ];
-          buildInputs = with pkgs; [ dbus libxcb libxi libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers ];
+          nativeBuildInputs = with pkgs; [ cmake ninja pkg-config gettext ccache mold ];
+          buildInputs = with pkgs; [
+            dbus libxcb libxi libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
+            # the window manager and the compositor
+            libxcb-util libxcb-keysyms libxcb-wm libxcb-cursor libxkbcommon cairo pango
+            # the terminal
+            libepoxy freetype fontconfig harfbuzz libpng zlib
+            # the login manager
+            linux-pam
+          ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [
             xorg-server xrandr xinput setxkbmap xkbcomp pulseaudio gdb

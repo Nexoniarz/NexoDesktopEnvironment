@@ -2,16 +2,25 @@
   "version": 6,
   "configurePresets": [
     { "name": "default", "generator": "Ninja", "binaryDir": "${sourceDir}/build/default",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" } },
+      "displayName": "To use: optimized",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" } },
+    { "name": "dev", "inherits": "default", "binaryDir": "${sourceDir}/build/dev",
+      "displayName": "To work on it: not optimized, builds fastest",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g1" } },
     { "name": "sanitize", "inherits": "default", "binaryDir": "${sourceDir}/build/sanitize",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "NDE_SANITIZE": "ON" } }
+      "displayName": "To test: with AddressSanitizer and UBSan",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_FLAGS_DEBUG": "-O1 -g1", "NDE_SANITIZE": "ON" } }
   ],
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
+    { "name": "dev", "configurePreset": "dev" },
     { "name": "sanitize", "configurePreset": "sanitize" }
   ],
   "testPresets": [
     { "name": "default", "configurePreset": "default", "output": { "outputOnFailure": true } },
+    { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
     { "name": "sanitize", "configurePreset": "sanitize", "output": { "outputOnFailure": true } }
   ]
 }

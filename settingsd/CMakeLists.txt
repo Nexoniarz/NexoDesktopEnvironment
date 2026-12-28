@@ -19,8 +19,13 @@ configure_file(data/org.nexodesktop.Settings.service.in org.nexodesktop.Settings
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.nexodesktop.Settings.service
   DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
+nde_precompile(std settings_logic)
+
+nde_precompile(toolkit nexo-settingsd)
+
 if(BUILD_TESTING)
   add_executable(settingsd-unit-tests tests/unit_tests.cpp)
   target_link_libraries(settingsd-unit-tests PRIVATE settings_logic)
+  nde_precompile(std settingsd-unit-tests)
   add_test(NAME settingsd-unit COMMAND settingsd-unit-tests)
 endif()

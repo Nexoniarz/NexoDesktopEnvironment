@@ -229,8 +229,8 @@ def sound(desk):
         desk.pulse = desk.start([
             program, "-n", "--daemonize=no", "--exit-idle-time=-1", "--use-pid-file=no",
             "--disable-shm=yes", "--load=module-null-sink sink_name=test",
-            f"--load=module-native-protocol-unix auth-anonymous=1 socket={desk.tmp_path}/pulse-socket"])
-        wait_for((desk.tmp_path / "pulse-socket").exists, "the sound server")
+            f"--load=module-native-protocol-unix auth-anonymous=1 socket={desk.sockets}/pulse-socket"])
+        wait_for((desk.sockets / "pulse-socket").exists, "the sound server")
     desk.start_pulse = start
     start()
     return desk
