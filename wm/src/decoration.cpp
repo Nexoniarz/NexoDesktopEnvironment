@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <numbers>
 
@@ -21,6 +22,7 @@ constexpr double kGrabWidth = 6;
 constexpr double kCorner = 18;
 constexpr double kGlyph = 9;
 constexpr double kGlyphStroke = 1.5;
+constexpr double kIcon = 18;
 constexpr double kNoticeWidth = 420;
 
 struct GObjectDeleter {
@@ -171,6 +173,20 @@ void draw_led(cairo_t *cr, double cx, double cy, double size, std::uint32_t colo
   cairo_fill(cr);
 }
 
+// The program's picture, or its light if it has none. Returns its width.
+int draw_sign(cairo_t *cr, const Style &s, const Icon &icon, double x, double middle, bool quiet, std::uint32_t light) {
+  const int led = s.px(RF_LED_SIZE);
+  if (!icon) {
+    draw_led(cr, x + led / 2.0, middle, led, light);
+    return led;
+  }
+  constexpr double kQuiet = 0.55;
+  const double top = std::round(middle - s.icon / 2.0);
+  cairo_set_source_surface(cr, icon.get(), x, top);
+  cairo_paint_with_alpha(cr, quiet ? kQuiet : 1);
+  return s.icon;
+}
+
 // A floating plane: the switcher and the notice.
 void draw_panel(cairo_t *cr, const Style &s, Size size) {
   set_color(cr, s.colors.plane);
@@ -198,6 +214,7 @@ Style make_style(const Config &config, double scale) {
   s.radius = s.px(kWindowRadius);
   s.border = s.px(1);
   s.grab_width = s.px(kGrabWidth);
+  s.icon = s.px(kIcon);
   s.corner = s.px(kCorner);
   s.row = s.px(RF_COMFORTABLE_CONTROL);
 
@@ -233,6 +250,38 @@ Style make_style(const Config &config, double scale) {
   }
 #undef NEXOWM_PALETTE
   return s;
+}
+
+Icon make_icon(int w, int h, const std::vector<std::uint32_t> &argb, int side) {
+  if (w <= 0 || h <= 0 || side <= 0 || argb.size() != static_cast<std::size_t>(w) * static_cast<std::size_t>(h)) return nullptr;
+  const Icon whole(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h), SurfaceDeleter());
+  if (cairo_surface_status(whole.get()) != CAIRO_STATUS_SUCCESS) return nullptr;
+  cairo_surface_flush(whole.get());
+  unsigned char *row = cairo_image_surface_get_data(whole.get());
+  const int stride = cairo_image_surface_get_stride(whole.get());
+  bool visible = false;
+  for (int y = 0; y < h; ++y, row += stride)
+    for (int x = 0; x < w; ++x) {
+      const std::uint32_t p = argb[static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)];
+      const std::uint32_t alpha = p >> 24;
+      visible = visible || alpha != 0;
+      const auto times_alpha = [alpha](std::uint32_t c) { return ((c & 0xFF) * alpha + 127) / 255; };
+      const std::uint32_t out = alpha << 24 | times_alpha(p >> 16) << 16 | times_alpha(p >> 8) << 8 | times_alpha(p);
+      std::memcpy(row + static_cast<std::size_t>(x) * sizeof out, &out, sizeof out);
+    }
+  cairo_surface_mark_dirty(whole.get());
+  if (!visible) return nullptr;
+  Icon icon(cairo_image_surface_create(CAIRO_FORMAT_ARGB32, side, side), SurfaceDeleter());
+  cairo_t *cr = cairo_create(icon.get());
+  const double scale = static_cast<double>(side) / std::max(w, h);
+  cairo_translate(cr, (side - w * scale) / 2, (side - h * scale) / 2);
+  cairo_scale(cr, scale, scale);
+  cairo_set_source_surface(cr, whole.get(), 0, 0);
+  cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_BEST);
+  cairo_paint(cr);
+  const bool good = cairo_status(cr) == CAIRO_STATUS_SUCCESS;
+  cairo_destroy(cr);
+  return good ? icon : nullptr;
 }
 
 std::vector<ButtonPlace> button_places(const Style &s, const FrameLook &look) {
@@ -291,13 +340,17 @@ void draw_title_bar(cairo_t *cr, const Style &s, const FrameLook &look) {
   const std::vector<ButtonPlace> places = button_places(s, look);
   for (const ButtonPlace &p : places) draw_button(cr, s, look, p);
 
-  const int pad = s.px(RF_COMPACT_PAD), led = s.px(RF_LED_SIZE);
+  const int pad = s.px(RF_COMPACT_PAD);
   const std::uint32_t light =
       look.urgent ? s.colors.warning : look.active ? s.colors.accent : s.colors.led_off;
-  draw_led(cr, pad + led / 2.0, s.title_height / 2.0, led, light);
+  const int sign = draw_sign(cr, s, look.icon, pad, s.title_height / 2.0, !look.active && !look.urgent, light);
+  if (look.icon && look.urgent) {  // the light says so where there is no picture
+    const int led = s.px(RF_LED_SIZE);
+    draw_led(cr, pad + sign - led / 4.0, s.title_height / 2.0 - sign / 2.0 + led / 4.0, led, light);
+  }
 
   int right = (places.empty() ? look.width : places.back().rect.x) - s.px(10);
-  const int left = pad + led + s.px(10);
+  const int left = pad + sign + s.px(10);
   if (!look.sandbox.empty() && right > left)
     right -= draw_tag(cr, s, look.sandbox, right, 0, s.title_height, (right - left) / 2) + s.px(10);
 
@@ -315,7 +368,7 @@ void draw_switcher(cairo_t *cr, const Style &s, const std::vector<SwitcherRow> &
                    std::size_t selected) {
   const Size size = switcher_size(s, rows.size());
   draw_panel(cr, s, size);
-  const int pad = s.px(8), inner = s.px(RF_COMPACT_PAD), led = s.px(RF_LED_SIZE);
+  const int pad = s.px(8), inner = s.px(RF_COMPACT_PAD);
   for (std::size_t i = 0; i < rows.size(); ++i) {
     const int y = pad + static_cast<int>(i) * s.row;
     const bool current = i == selected;
@@ -327,9 +380,9 @@ void draw_switcher(cairo_t *cr, const Style &s, const std::vector<SwitcherRow> &
     const std::uint32_t text = current             ? s.colors.accent_on
                                : rows[i].minimized ? s.colors.text_muted
                                                    : s.colors.text;
-    draw_led(cr, pad + inner + led / 2.0, y + s.row / 2.0, led,
-             rows[i].minimized ? s.colors.led_off : text);
-    const int left = pad + inner + led + s.px(10);
+    draw_sign(cr, s, rows[i].icon, pad + inner, y + s.row / 2.0, rows[i].minimized,
+              rows[i].minimized ? s.colors.led_off : text);
+    const int left = pad + inner + s.icon + s.px(10);  // the texts are below each other
     int right = size.w - pad - inner;
     if (!rows[i].sandbox.empty())
       right -= draw_tag(cr, s, rows[i].sandbox, right, y, s.row, (right - left) / 2) + s.px(10);

@@ -147,6 +147,17 @@ def test_tiling_keys(wm):
     wm.eventually(lambda: wm.rect(w) == before, "its own place")
 
 
+@pytest.mark.config("[general]\ndefault-keys = no\n[keys]\nSuper+J = minimize\n")
+def test_without_the_usual_keys(wm):
+    """The login screen's: a key that starts a program must not do so there."""
+    w = wm.window()
+    wm.keys("Alt_L+F4")
+    wm.settled()
+    assert wm.visible(w)
+    wm.keys("Super_L+j")
+    wm.eventually(lambda: not wm.visible(w), "the key that is set")
+
+
 @pytest.mark.config("[keys]\nSuper+Return = exec:sh -c 'echo \"$1\" > \"$HOME/ran\"' x 'a b'\n")
 def test_exec_runs_without_leaving_zombies(wm):
     wm.keys("Super_L+Return")

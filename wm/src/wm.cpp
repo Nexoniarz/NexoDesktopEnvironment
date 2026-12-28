@@ -239,7 +239,10 @@ void Wm::apply_config() {
   // The choice made in the desktop's settings, for all of its programs.
   Config config = config_;
   apply_theme(config, x_.text(x_.root(), x_.atoms()._NEXO_THEME));
+  const int icon_before = style_.icon;
   style_ = make_style(config, detect_scale());
+  if (style_.icon != icon_before)
+    for (const auto &c : clients_) read_icon(*c);
   for (const std::string &warning : keys_.bind(config_.keys)) log_line("keys: " + warning);
   set_workspace_count(static_cast<std::uint32_t>(config_.workspaces));
   for (const auto &c : clients_) update_corner_lines(*c, false);  // their size may be another one now
@@ -308,6 +311,7 @@ void Wm::manage(xcb_window_t w, bool existing) {
   c.original_border = geometry->border_width;
   c.workspace = workspace_;
   read_title(c);
+  read_icon(c);
   read_protocols(c);
   read_size_hints(c);
   read_transient(c);

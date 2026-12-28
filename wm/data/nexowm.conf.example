@@ -17,6 +17,8 @@ snap-distance = 12
 scale = auto
 # The notice shown on the X.Org Server.
 xorg-warning = yes
+# "no" starts with no keys at all, so that only those below are there.
+default-keys = yes
 
 [keys]
 # KEYS = ACTION. "none" takes a default away. Actions:

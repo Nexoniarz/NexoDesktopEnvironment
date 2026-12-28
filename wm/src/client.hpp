@@ -46,6 +46,7 @@ struct Client {
   WindowType type = WindowType::Normal;
   std::string title;
   std::string sandbox;
+  Icon icon;
   xcb_window_t transient_for = XCB_WINDOW_NONE;
   SizeLimits limits;
   int gravity = 1;  // NorthWest

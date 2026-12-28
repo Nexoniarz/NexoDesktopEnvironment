@@ -78,6 +78,7 @@ class Wm {
 
   // --- properties.cpp: what clients say, and what we tell them --------------
   void read_title(Client &c);
+  void read_icon(Client &c);
   void read_protocols(Client &c);
   void read_size_hints(Client &c);
   void read_wm_hints(Client &c);

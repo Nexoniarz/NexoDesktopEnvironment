@@ -99,6 +99,13 @@ Outcome set_general(Config &c, std::string_view key, std::string_view value) {
     }
     return checked(assign_int(c.scale_percent, value, kMinScalePercent, kMaxScalePercent));
   }
+  if (key == "default-keys") {
+    bool keep = true;
+    constexpr std::array<std::pair<std::string_view, bool>, 2> kBools{{{"yes", true}, {"no", false}}};
+    if (!assign_choice(keep, value, kBools)) return Outcome::BadValue;
+    if (!keep) c.keys.clear();  // also those that a later version adds
+    return Outcome::Ok;
+  }
   if (key == "xorg-warning") {
     constexpr std::array<std::pair<std::string_view, bool>, 2> kBools{
         {{"yes", true}, {"no", false}}};
@@ -142,6 +149,7 @@ Config::Config()
            {"Super", "start"},
            {"Super+A", "quick-settings"},
            {"Super+D", "show-desktop"},
+           {"Super+L", "exec:nexo-lock"},
            {"Super+Return", "terminal"},
            {"Ctrl+Alt+Left", "workspace-previous"},
            {"Ctrl+Alt+Right", "workspace-next"},

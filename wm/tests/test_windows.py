@@ -253,3 +253,25 @@ def test_two_monitors(wm):
     wm.keys("Super_L+Right")
     wm.eventually(lambda: wm.frame_rect(other) == (half // 2, 0, half // 2, SCREEN[1]),
                   "half of the left monitor")
+
+
+def test_the_icon_is_in_the_title_bar(wm):
+    """The picture of the program, in the size that suits the bar, or else a light."""
+    red, green = 0xFFFF0000, 0xFF00FF00
+    w = wm.window("with a picture")
+    x, y, width, _ = wm.frame_rect(w)
+
+    def count(colour):
+        wm.settled()
+        data = wm.root.get_image(x, y, width, 33, X.ZPixmap, 0xFFFFFFFF).data
+        return sum(int.from_bytes(data[i:i + 3], "little") == colour & 0xFFFFFF
+                   for i in range(0, len(data), 4))
+
+    assert count(red) == count(green) == 0
+    icon = wm.atom("_NET_WM_ICON")
+    w.change_property(icon, Xatom.CARDINAL, 32,
+                      [8, 8] + [green] * 64 + [32, 32] + [red] * 1024 + [128, 128] + [green] * 16384)
+    wm.eventually(lambda: count(red) >= 15 * 15, "the picture of 32 pixels, made smaller")
+    assert count(green) == 0
+    w.delete_property(icon)
+    wm.eventually(lambda: count(red) == 0, "the light again")

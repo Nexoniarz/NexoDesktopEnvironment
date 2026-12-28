@@ -20,6 +20,7 @@ name of their namespace in the title bar, so you always see what runs in a sandb
 
 - Moving, resizing, sticking to edges, tiling to halves and quarters, maximizing, fullscreen
 - Workspaces, several monitors (RandR 1.5), panels that reserve space
+- The program's icon in the title bar and the list; a light where it has none
 - Alt+Tab with a list, dialogs that stay with their windows
 - Programs can't take the focus while you work; they ask for attention instead
 - ICCCM and EWMH, so panels, pagers and Qt, GTK and other programs work with it
@@ -65,6 +66,7 @@ DISPLAY=:5 build/default/nexowm
 | Super+Shift+Up / Down | from a half to a quarter |
 | Super+F | fullscreen |
 | Super+D | show the desktop |
+| Super+L | lock the screen (`nexo-lock`) |
 | Super+1 … 4, Ctrl+Alt+Left/Right | go to a workspace |
 | Super+Shift+1 … 4 | take the window to a workspace |
 | Super+Return | terminal |
@@ -81,7 +83,7 @@ translate it. After changing texts in the code, run
 
 ## Not there yet
 
-- Title bar menu, window icons, moving windows with the keyboard
+- Title bar menu, moving windows with the keyboard
 - `_NET_WM_SYNC_REQUEST` (smoother resizing) and `_NET_WM_PING` (programs that hang)
 
 ## License

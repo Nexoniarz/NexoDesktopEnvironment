@@ -148,8 +148,13 @@ bool X11::has_extension(xcb_extension_t *ext) const {
 
 std::vector<std::uint32_t> X11::cardinals(xcb_window_t w, xcb_atom_t property, xcb_atom_t type,
                                           std::uint32_t max_count) const {
+  return cardinals_at(w, property, type, 0, max_count);
+}
+
+std::vector<std::uint32_t> X11::cardinals_at(xcb_window_t w, xcb_atom_t property, xcb_atom_t type,
+                                             std::uint32_t from, std::uint32_t max_count) const {
   const Reply<xcb_get_property_reply_t> reply(xcb_get_property_reply(
-      conn_, xcb_get_property(conn_, 0, w, property, type, 0, max_count), nullptr));
+      conn_, xcb_get_property(conn_, 0, w, property, type, from, max_count), nullptr));
   if (!reply || reply->format != 32 || reply->type == XCB_ATOM_NONE) return {};
   const auto bytes = static_cast<std::size_t>(xcb_get_property_value_length(reply.get()));
   std::vector<std::uint32_t> values(bytes / sizeof(std::uint32_t));
@@ -157,6 +162,32 @@ std::vector<std::uint32_t> X11::cardinals(xcb_window_t w, xcb_atom_t property, x
     std::memcpy(values.data(), xcb_get_property_value(reply.get()),
                 values.size() * sizeof(std::uint32_t));
   return values;
+}
+
+X11::IconPixels X11::icon(xcb_window_t w, int side) const {
+  // Each picture is its width, its height and its pixels. Only the one that is
+  // wanted is fetched whole, as some programs have megabytes of them.
+  constexpr std::uint32_t kMostSide = 1024;
+  constexpr int kMostPictures = 32;
+  const auto wanted = static_cast<std::uint32_t>(std::max(side, 1));
+  std::uint32_t at = 0, best_at = 0, best_w = 0, best_h = 0;
+  for (int i = 0; i < kMostPictures; ++i) {
+    const auto size = cardinals_at(w, atoms_._NET_WM_ICON, XCB_ATOM_CARDINAL, at, 2);
+    if (size.size() < 2 || size[0] == 0 || size[1] == 0 || size[0] > kMostSide || size[1] > kMostSide) break;
+    const std::uint32_t now = std::max(size[0], size[1]), best = std::max(best_w, best_h);
+    if (best == 0 || (best < wanted ? now > best : now >= wanted && now < best)) {
+      best_at = at + 2;
+      best_w = size[0];
+      best_h = size[1];
+    }
+    at += 2 + size[0] * size[1];
+  }
+  if (best_w == 0) return {};
+  IconPixels out{static_cast<int>(best_w), static_cast<int>(best_h),
+                 cardinals_at(w, atoms_._NET_WM_ICON, XCB_ATOM_CARDINAL, best_at, best_w * best_h)};
+  // It says that there is more of it than there is, or it has changed meanwhile.
+  if (out.argb.size() != std::size_t{best_w} * best_h) return {};
+  return out;
 }
 
 std::string X11::text(xcb_window_t w, xcb_atom_t property) const {

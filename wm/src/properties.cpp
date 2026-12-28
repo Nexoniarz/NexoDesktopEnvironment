@@ -46,6 +46,12 @@ void Wm::read_title(Client &c) {
   c.needs_redraw = true;
 }
 
+void Wm::read_icon(Client &c) {
+  const X11::IconPixels pixels = x_.icon(c.window, style_.icon);
+  c.icon = make_icon(pixels.w, pixels.h, pixels.argb, style_.icon);
+  c.needs_redraw = true;
+}
+
 void Wm::read_protocols(Client &c) {
   constexpr std::uint32_t kMaxProtocols = 64;
   const auto list = x_.cardinals(c.window, x_.atoms().WM_PROTOCOLS, XCB_ATOM_ATOM, kMaxProtocols);

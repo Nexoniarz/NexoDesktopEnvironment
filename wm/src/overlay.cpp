@@ -48,6 +48,7 @@ FrameLook Wm::look_of(const Client &c) const {
   look.height = c.frame_rect.h;
   look.title = c.title;
   look.sandbox = c.sandbox;
+  look.icon = c.icon;
   look.active = active_ == &c;
   look.urgent = c.urgent;
   look.rounded = c.is_floating();
@@ -154,7 +155,7 @@ void Wm::show_switcher() {
 
 void Wm::draw_switcher_window() {
   std::vector<SwitcherRow> rows;
-  for (const Client *c : switch_->clients) rows.push_back({c->title, c->sandbox, c->minimized});
+  for (const Client *c : switch_->clients) rows.push_back({c->title, c->sandbox, c->minimized, c->icon});
   paint(switch_->window, x_.screen()->root_visual, switcher_size(style_, rows.size()),
         [&](cairo_t *cr) { draw_switcher(cr, style_, rows, switch_->selected); });
 }

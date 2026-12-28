@@ -390,6 +390,8 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
   const Atoms &a = x_.atoms();
   if (e.atom == a._NET_WM_NAME || e.atom == XCB_ATOM_WM_NAME) {
     read_title(*c);
+  } else if (e.atom == a._NET_WM_ICON) {
+    read_icon(*c);
   } else if (e.atom == a.WM_PROTOCOLS) {
     read_protocols(*c);
   } else if (e.atom == XCB_ATOM_WM_NORMAL_HINTS) {

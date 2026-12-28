@@ -8,6 +8,7 @@
 #include <cairo.h>
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -33,6 +34,7 @@ struct Style {
   int radius = 0;
   int border = 0;
   int grab_width = 0;  // how far outside the frame its edges can be grabbed
+  int icon = 0;        // side of a program's picture
   int corner = 0;      // how far along an edge a corner reaches
   int row = 0;         // a line in the window switcher
 
@@ -41,11 +43,19 @@ struct Style {
 
 Style make_style(const Config &config, double scale);
 
+struct SurfaceDeleter {
+  void operator()(cairo_surface_t *p) const noexcept { cairo_surface_destroy(p); }
+};
+// A program's picture in the size that is drawn; nullptr if it has none.
+using Icon = std::shared_ptr<cairo_surface_t>;
+Icon make_icon(int w, int h, const std::vector<std::uint32_t> &argb, int side);
+
 struct FrameLook {
   int width = 0;
   int height = 0;
   std::string title;
   std::string sandbox;  // the namespace the program is confined to, or empty
+  Icon icon;
   bool active = false;
   bool urgent = false;
   bool rounded = true;
@@ -75,6 +85,7 @@ struct SwitcherRow {
   std::string title;
   std::string sandbox;
   bool minimized = false;
+  Icon icon;
 };
 Size switcher_size(const Style &style, std::size_t rows);
 void draw_switcher(cairo_t *cr, const Style &style, const std::vector<SwitcherRow> &rows,

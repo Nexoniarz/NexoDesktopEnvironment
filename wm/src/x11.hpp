@@ -35,7 +35,7 @@ using Event = Reply<xcb_generic_event_t>;
   X(_NET_DESKTOP_VIEWPORT) X(_NET_CURRENT_DESKTOP) X(_NET_DESKTOP_NAMES) \
   X(_NET_ACTIVE_WINDOW) X(_NET_WORKAREA) X(_NET_SHOWING_DESKTOP) X(_NET_CLOSE_WINDOW) \
   X(_NET_MOVERESIZE_WINDOW) X(_NET_WM_MOVERESIZE) X(_NET_REQUEST_FRAME_EXTENTS) \
-  X(_NET_FRAME_EXTENTS) X(_NET_WM_NAME) X(_NET_WM_DESKTOP) X(_NET_WM_USER_TIME) \
+  X(_NET_FRAME_EXTENTS) X(_NET_WM_NAME) X(_NET_WM_ICON) X(_NET_WM_DESKTOP) X(_NET_WM_USER_TIME) \
   X(_NET_WM_USER_TIME_WINDOW) X(_NET_WM_STRUT) X(_NET_WM_STRUT_PARTIAL) \
   X(_NET_WM_ALLOWED_ACTIONS) X(_NET_WM_ACTION_MOVE) X(_NET_WM_ACTION_RESIZE) \
   X(_NET_WM_ACTION_MINIMIZE) X(_NET_WM_ACTION_MAXIMIZE_HORZ) \
@@ -90,6 +90,15 @@ class X11 {
   // Properties. Missing ones, and ones of a wrong type or format, read as empty.
   std::vector<std::uint32_t> cardinals(xcb_window_t w, xcb_atom_t property, xcb_atom_t type,
                                        std::uint32_t max_count) const;
+  std::vector<std::uint32_t> cardinals_at(xcb_window_t w, xcb_atom_t property, xcb_atom_t type,
+                                          std::uint32_t from, std::uint32_t max_count) const;
+  // The picture in _NET_WM_ICON that suits `side` pixels best: the smallest that is
+  // large enough, or else the largest. Empty if there is none that can be used.
+  struct IconPixels {
+    int w = 0, h = 0;
+    std::vector<std::uint32_t> argb;  // not premultiplied
+  };
+  IconPixels icon(xcb_window_t w, int side) const;
   std::string text(xcb_window_t w, xcb_atom_t property) const;  // valid UTF-8
 
   void set_cardinals(xcb_window_t w, xcb_atom_t property, xcb_atom_t type,

@@ -78,6 +78,18 @@ def test_titles(wm):
     still_works(wm)
 
 
+def test_icons(wm):
+    w = wm.window()
+    icon = wm.atom("_NET_WM_ICON")
+    for data in ([], [16], [16, 16], [16, 16, 1, 2], [0, 0], [0xFFFFFFFF, 0xFFFFFFFF, 1],
+                 [65536, 65536, 1], [1, 1, 0], [1, 1024] + [0xFF112233] * 1024,
+                 [2, 2] + [0x80FFFFFF] * 4 + [1024, 1024, 5]):
+        w.change_property(icon, Xatom.CARDINAL, 32, data)
+        wm.settled()
+    w.change_property(icon, wm.atom("UTF8_STRING"), 8, b"picture")
+    still_works(wm)
+
+
 def test_windows_that_vanish_at_once(wm):
     for i in range(150):
         w = wm.window(str(i), wait=False)
