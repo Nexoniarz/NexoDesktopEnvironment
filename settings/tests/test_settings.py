@@ -2,11 +2,14 @@
 # Copyright 2026 Nexoniarz
 """The settings program, with the fake services from the tests of NDE."""
 
+import io
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
+import tarfile
 import time
 
 import pytest
@@ -17,6 +20,7 @@ sys.path.insert(0, os.environ["NDE_TESTS"])
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for  # noqa: E402
 from system_services import (ADAPTER, CABLE, DEVICE, EAP, NM, NM_PATH, PSK, WIFI, BlueZ, NetworkManager,  # noqa: E402
                              UPower, mouse)
+from test_desktop import png  # noqa: E402
 from web_server import Server  # noqa: E402
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
@@ -97,7 +101,9 @@ def test_follows_the_panel(desk):
 def test_background(desk):
     desk.start_settings()
     open_page(desk, "background")
-    patterns = TOP + 225 + 12 + 28
+    click(desk, LEFT + 270, TOP + 225 + 12 + 18)  # the patterns, beside the gallery
+    rest(desk)
+    patterns = TOP + 225 + 12 + 60 + 28
     click(desk, LEFT + 2 * 112 + 50, patterns + 30)
     wait_for(lambda: desk.setting("WallpaperPattern") == "ribbons", "the third pattern")
     rest(desk)
@@ -486,7 +492,7 @@ def test_appearance(desk):
     """The choices change the whole desktop, the title bars included."""
     desk.start_settings()
     open_page(desk, "appearance")
-    themes = TOP + 26
+    themes = TOP + 60 + 26
     look = desk.dpy.intern_atom("_NEXO_THEME")
 
     def shared():
@@ -502,6 +508,142 @@ def test_appearance(desk):
     wait_for(lambda: shared() == "oled violet square", "other corners")
 
 
+def test_lock(desk):
+    programs = desk.tmp_path / "bin"
+    programs.mkdir()
+    lock = programs / "nexo-lock"
+    lock.write_text(f'#!/bin/sh\ntouch "{desk.tmp_path}/locked"\n', encoding="utf-8")
+    lock.chmod(0o755)
+    desk.env["PATH"] = f"{programs}:{desk.env['PATH']}"
+    desk.start_settings()
+    open_page(desk, "lock")
+    pick(desk, TOP + 34 + 18, 1)
+    wait_for(lambda: desk.setting("LockAfter") == 15, "the next one after ten minutes")
+    click(desk, LEFT + 20, TOP + 34 + 48 + 18)
+    wait_for(lambda: desk.setting("LockOnSleep") is False, "off")
+    rest(desk)
+    click(desk, LEFT + 80, TOP + 34 + 96 + 18)
+    wait_for(lambda: (desk.tmp_path / "locked").exists(), "locked")
+
+
+def look_part(d, number):
+    """Colours, programs, icons, cursors."""
+    click(d, LEFT + room(d) * (2 * number + 1) // 8, TOP + 18)
+    rest(d)
+
+
+def cursor(colour, side=32):
+    """A file of Xcursor with one picture in one colour."""
+    kind = 0xFFFD0002
+    return (b"Xcur" + struct.pack("<6I", 16, 0x10000, 1, kind, side, 28)
+            + struct.pack("<9I", 36, kind, side, 1, side, side, 0, 0, 0) + struct.pack("<I", 0xFF000000 | colour) * side * side)
+
+
+def add_file(archive, name, data=b"", link=None):
+    info = tarfile.TarInfo(name)
+    info.size = len(data)
+    if link:
+        info.type, info.linkname = tarfile.SYMTYPE, link
+    archive.addfile(info, io.BytesIO(data))
+
+
+def test_cursors(desk):
+    theme = desk.tmp_path / "data/icons/Red/cursors"
+    theme.mkdir(parents=True)
+    (theme / "left_ptr").write_bytes(cursor(0xFF0000))
+    desk.start_settings()
+    open_page(desk, "appearance")
+    look_part(desk, 3)
+    x, y = corner(desk)
+    first = TOP + 60 + 26 + 34 + 48  # below the keys to add more
+    step = (room(desk) + 12) // 2
+    assert "ff0000" in desk.pixels(x + LEFT + step, y + first, 196, 84), "it is shown"
+    click(desk, LEFT + step + 90, first + 40)
+    wait_for(lambda: desk.setting("CursorTheme") == "Red", "chosen")
+    rest(desk)
+    pick(desk, first + 96 + 18, 3)
+    wait_for(lambda: desk.setting("CursorSize") == 48, "a size")
+
+
+def import_archive(d, archive):
+    """Gives the archive to the page about cursors, with an older theme there already."""
+    old = d.tmp_path / ".icons/Blue/cursors"
+    old.mkdir(parents=True)
+    (old / "left_ptr").write_bytes(cursor(0x00FF00))
+    d.start_settings()
+    open_page(d, "appearance")
+    look_part(d, 3)
+    click(d, LEFT + 80, TOP + 60 + 26 + 34 + 18)
+    wait_for(lambda: d.active() not in (None, 0, d.window.id), "the file chooser")
+    rest(d)
+    d.type(str(archive))
+    d.type_key("Return")
+    return old
+
+
+def test_import_a_theme(desk):
+    packed = desk.tmp_path / "blue.tar.gz"
+    with tarfile.open(packed, "w:gz") as archive:
+        add_file(archive, "pack/Blue/cursors/left_ptr", cursor(0x0000FF))
+        add_file(archive, "pack/Blue/cursors/default", link="left_ptr")
+        add_file(archive, "pack/Blue/cursors/bad", link="/etc/passwd")
+    now = import_archive(desk, packed)
+    wait_for(lambda: desk.setting("CursorTheme") == "Blue", "added and chosen")
+    assert (now / "left_ptr").read_bytes() == cursor(0x0000FF), "in place of the old one"
+    assert (now / "default").is_symlink() and not (now / "bad").is_symlink()
+    assert (desk.tmp_path / "data/Trash/files/Blue/cursors/left_ptr").read_bytes() == cursor(0x00FF00)
+    assert [p.name for p in (desk.tmp_path / ".icons").iterdir()] == ["Blue"], "nothing left over"
+
+
+def test_import_a_hostile_archive(desk):
+    packed = desk.tmp_path / "bad.tar.gz"
+    with tarfile.open(packed, "w:gz") as archive:
+        add_file(archive, "Blue/cursors/left_ptr", cursor(0x0000FF))
+        add_file(archive, "../outside", b"x")
+        add_file(archive, "Blue/cursors/way", link="/")
+        add_file(archive, f"Blue/cursors/way{desk.tmp_path}/through", b"x")
+    old = import_archive(desk, packed)
+    wait_for(lambda: desk.active() == desk.window.id, "the chooser is gone")
+    rest(desk)
+    wait_for(lambda: [p.name for p in (desk.tmp_path / ".icons").iterdir()] == ["Blue"], "tidied up")
+    assert (old / "left_ptr").read_bytes() == cursor(0x00FF00) and desk.setting("CursorTheme") == "", "as it was"
+    assert not (desk.tmp_path / ".icons/outside").exists() and not (desk.tmp_path / "through").exists()
+
+
+def test_icon_of_the_window(desk):
+    icons = desk.tmp_path / "data/icons/Test/apps"
+    icons.mkdir(parents=True)
+    (icons.parent / "index.theme").write_text("[Icon Theme]\nName=Test\nDirectories=apps\n[apps]\nSize=48\nType=Scalable\n"
+                                              "MinSize=8\nMaxSize=512\n", encoding="utf-8")
+    (icons / "preferences-system.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
+                                                  '<rect width="24" height="48" fill="#ff8000"/></svg>', encoding="utf-8")
+    desk.env["NTK_ICON_THEME"] = "Test"
+    open_page(desk, "about")
+    icon = desk.window.get_full_property(desk.dpy.intern_atom("_NET_WM_ICON"), X.AnyPropertyType).value
+    assert list(icon[:2]) == [24, 24] and icon[2 + 12 * 24 + 4] == 0xFFFF8000 and icon[2 + 12 * 24 + 20] >> 24 == 0
+
+
+def test_gallery(desk):
+    folder = desk.tmp_path / "Pictures"
+    folder.mkdir()
+    red, green = (png(folder / f"{name}.png", [[name] * 4] * 4) for name in ("ff0000", "00ff00"))
+    desk.start_settings()
+    open_page(desk, "background")
+    first = TOP + 225 + 12 + 60 + 48  # below the preview, the two parts and the folders
+    x, y = corner(desk)
+    # Sorted by their names: green, red.
+    wait_for(lambda: "00ff00" in desk.pixels(x + LEFT, y + first, 144, 90), "a small picture")
+    click(desk, LEFT + (room(desk) + 12) // 3 + 70, first + 45)
+    wait_for(lambda: desk.setting("Wallpaper") == red and desk.setting("WallpaperFolder") == str(folder), "chosen")
+    rest(desk)
+    first += 48  # how it fits is above now
+    pick(desk, first + 90 + 12 + 18, 2)
+    wait_for(lambda: desk.setting("WallpaperEvery") == 5, "it changes by itself")
+    rest(desk)
+    click(desk, LEFT + 70, first + 45)
+    wait_for(lambda: desk.setting("Wallpaper") == green, "the other one")
+
+
 def test_themes_of_programs(desk):
     (desk.tmp_path / ".themes/Theirs/gtk-3.0").mkdir(parents=True)
     (desk.tmp_path / ".themes/Theirs/gtk-3.0/gtk.css").write_text("", encoding="utf-8")
@@ -510,9 +652,12 @@ def test_themes_of_programs(desk):
         "[Icon Theme]\nName=P\nDirectories=16\n", encoding="utf-8")
     desk.start_settings()
     open_page(desk, "appearance")
-    icons, gtk, qt, scheme = 484, 532, 581, 628  # the lines at the end of the page
-    pick(desk, icons, 1)
+    first = TOP + 60 + 18
+    gtk, qt, scheme = first, first + 48, first + 96
+    look_part(desk, 2)
+    pick(desk, first, 1)
     wait_for(lambda: desk.setting("IconTheme") == "Pictures", "other icons")
+    look_part(desk, 1)
     pick(desk, gtk, 2)
     wait_for(lambda: desk.setting("GtkTheme") == "Theirs", "another theme")
     click(desk, LEFT + 20, qt)

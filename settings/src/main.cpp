@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <NTK/N_Image.H>
 #include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
@@ -9,6 +10,7 @@
 #include <string_view>
 
 #include "i18n.hpp"
+#include "icons.hpp"
 #include "quit_signals.hpp"
 #include "system_info.hpp"
 #include "window.hpp"
@@ -60,6 +62,7 @@ int main(int argc, char **argv) {
     page = arg.substr(kPage.size());
   }
 
+  N_Image::RGB_scaling(NTK_RGB_SCALING_BILINEAR);  // for pointers and small pictures
   Ntk::lock();  // other threads (sound, downloads) will wake us
   n_register_images();
   n_open_display();
@@ -67,6 +70,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-settings: cannot set up signals\n", stderr);
     return 1;
   }
+  nde::set_program_icon("preferences-system");
   nexo::SettingsWindow window(nexo::page_by_name(page), argv[0]);
   window.show();
   return Ntk::run();

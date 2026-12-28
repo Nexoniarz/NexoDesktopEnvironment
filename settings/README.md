@@ -6,8 +6,9 @@ One window with a page for each of these:
 
 | Page            | What it changes                                                      |
 |-----------------|----------------------------------------------------------------------|
-| `appearance`    | Theme, accent colour, corners; icons; the look of GTK and Qt programs |
-| `background`    | Picture and how it fits, or pattern and colour; files on the desktop |
+| `appearance`    | Theme, accent colour, corners; the look of GTK and Qt programs; icons; pointers; themes from an archive or a folder |
+| `background`    | A gallery of pictures, one for each monitor, changing by itself; patterns and colours; files on the desktop |
+| `lock`          | When the screen is locked (with `nexo-lock` of NexoLogin)            |
 | `taskbar`       | Edge of the screen, hiding, small, floating                          |
 | `weather`       | The place for the weather on the taskbar, down to hamlets; °C or °F  |
 | `windows`       | NexoWM: what gets the keyboard, workspaces, snapping                 |
@@ -41,7 +42,7 @@ are fine.
 
 ## Not there yet
 
-- Power, locking the screen, colour profiles, date and time, printers, shortcuts, a scale for each monitor.
+- Power, colour profiles, date and time, printers, shortcuts, a scale for each monitor.
 
 ## Building
 

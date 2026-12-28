@@ -41,6 +41,7 @@ const std::vector<PageInfo> &pages() {
                                             "window-restore-symbolic", "view-grid-symbolic"}},
       {Page::Notifications, Personal, "notifications",
        {"preferences-system-notifications-symbolic", "notification-symbolic", "mail-unread-symbolic"}},
+      {Page::Lock, Personal, "lock", {"system-lock-screen-symbolic", "changes-prevent-symbolic"}},
       {Page::Displays, Hardware, "displays", {"video-display-symbolic"}},
       {Page::NightLight, Hardware, "night-light", {"night-light-symbolic", "weather-clear-night-symbolic"}},
       {Page::Sound, Hardware, "sound", {"audio-volume-high-symbolic"}},
@@ -73,6 +74,7 @@ std::string page_label(Page page) {
     case Page::Weather: return _("Weather");
     case Page::Windows: return _("Windows");
     case Page::Notifications: return _("Notifications");
+    case Page::Lock: return _("Lock screen");
     case Page::Displays: return _("Displays");
     case Page::NightLight: return _("Night light");
     case Page::Sound: return _("Sound");
@@ -105,6 +107,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       batteries_([this] { if (page_ == Page::Devices) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
+      thumbnails_([this] { if (page_ == Page::Background) page_group_->redraw(); }),
       networks_(network_, [this] { fill(); },
                 [this](const nde::WifiNetwork &known) {
                   const nde::WifiNetwork network = known;  // the list changes while the window is open
@@ -184,6 +187,7 @@ void SettingsWindow::show_page(Page page) {
     pairing_.cancel();
   }
   page_ = page;
+  themes_read_ = gallery_read_ = false;  // there may be more by now
   networks_.stop_asking();
   vpns_.stop_asking();
   network_trouble_.clear();
@@ -220,6 +224,7 @@ void SettingsWindow::fill() {
     case Page::Sound: fill_sound(); break;
     case Page::NightLight: fill_night_light(); break;
     case Page::Notifications: fill_notifications(); break;
+    case Page::Lock: fill_lock(); break;
     case Page::About: fill_about(); break;
     case Page::Taskbar: fill_taskbar(); break;
     case Page::Weather: fill_weather(); break;

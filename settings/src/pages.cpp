@@ -13,7 +13,7 @@
 #include <NTK/N_Switch.H>
 #include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
-#include <NTK/n_draw.H>
+#include <NTK/n_ask.H>
 
 #include <algorithm>
 #include <array>
@@ -22,6 +22,7 @@
 
 #include "colours.hpp"
 #include "i18n.hpp"
+#include "launch.hpp"
 #include "look.hpp"
 #include "picture_chooser.hpp"
 #include "style_picker.hpp"
@@ -34,44 +35,6 @@ namespace nexo {
 namespace {
 
 constexpr int kKey = 36, kLine = 22, kGap = 12;
-constexpr int kPreviewWidth = 360;
-
-// The screen, small.
-class Preview : public N_Box {
- public:
-  Preview(int x, int y, int w, int h, const nde::Wallpaper &wallpaper)
-      : N_Box(x, y, w, h), wallpaper_(wallpaper) {}
-
- protected:
-  void draw() override {
-    wallpaper_.draw(x(), y(), w(), h());
-    nde::round_off(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_PLANE), parent()->color());
-  }
-
- private:
-  const nde::Wallpaper &wallpaper_;
-};
-
-// A desktop in that theme: its ground, a window with a few lines, the taskbar.
-void draw_theme(Relief_Theme theme, int x, int y, int w, int h) {
-  std::array<unsigned, RELIEF_ROLE_COUNT> roles{};
-  N_Relief::roles_for(theme, N_Relief::accent(), false, roles.data());
-  const auto colour = [&roles](Relief_Role role) {
-    constexpr unsigned kByte = 0xff;
-    const unsigned rgb = roles[role];  // black has a number of its own
-    return n_rgb_color(static_cast<uchar>(rgb >> 16 & kByte), static_cast<uchar>(rgb >> 8 & kByte),
-                       static_cast<uchar>(rgb & kByte));
-  };
-  constexpr int kBar = 10, kLineHeight = 4;
-  n_rectf(x, y, w, h, colour(RELIEF_WELL));
-  const int wx = x + w / 6, wy = y + h / 7, ww = w * 2 / 3, wh = h * 3 / 5;
-  N_Theme::fill_rounded(wx, wy, ww, wh, 6, colour(RELIEF_LINE));
-  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, 5, colour(RELIEF_PLANE));
-  N_Theme::fill_rounded(wx + 10, wy + 10, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
-  N_Theme::fill_rounded(wx + 10, wy + 20, ww / 2.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
-  N_Theme::fill_rounded(wx + 10, wy + wh - 18, ww / 4.0, 9, 4, colour(RELIEF_ACCENT));
-  N_Theme::fill_rounded(x + 6, y + h - kBar - 5, w - 12, kBar, 5, colour(RELIEF_PLANE));
-}
 
 // The slider sends each step while it moves; these are few.
 constexpr int kKelvinStep = 100, kWarmest = 2000, kDaylight = 6500;  // as nexo-settingsd has them
@@ -194,170 +157,12 @@ bool SettingsWindow::has_settings() {
   return false;
 }
 
-void SettingsWindow::add_preview() {
-  int x = 0, y = 0, width = 0, height = 0;
-  Ntk::screen_xywh(x, y, width, height, screen_num());
-  if (width <= 0 || height <= 0) return;
-  const double scale = static_cast<double>(kPreviewWidth) / width;
-  const int high = std::max(static_cast<int>(height * scale), 1);
-  if (preview_style_ != style_ || preview_width_ != width || preview_.outdated()) {  // reading a picture takes its time
-    preview_style_ = style_;
-    preview_width_ = width;
-    preview_.prepare(style_, kPreviewWidth, high, scale);
-  }
-  new Preview(left(), y_, kPreviewWidth, high, preview_);
-  y_ += high + kGap;
-}
-
 void SettingsWindow::add_heading(const std::string &text) {
   auto *box = new N_Box(left(), y_, room(), kLine);
   box->copy_label(text.c_str());
   box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
   box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
   y_ += kLine + 4;
-}
-
-void SettingsWindow::fill_appearance() {
-  add_title(_("Appearance"));
-  if (!has_settings()) return;
-  const auto chosen = [this](const char *setting, const char *value) {
-    return [this, setting, value] { return settings_.text(setting) == value; };
-  };
-  add_heading(_("Theme"));
-  struct Theme {
-    const char *name;
-    Relief_Theme theme;
-    std::string label;
-  };
-  const std::array<Theme, 3> themes{{{"light", RELIEF_LIGHT, _("Light")},
-                                     {"dark", RELIEF_DARK, _("Dark")},
-                                     // TRANSLATORS: the theme with a black ground, for OLED screens
-                                     {"oled", RELIEF_OLED, _("Black")}}};
-  constexpr int kCount = 3;
-  const int width = std::min((room() - (kCount - 1) * kGap) / kCount, 190), height = width * 5 / 8;
-  int x = left();
-  for (const Theme &t : themes) {
-    nde::add_choice(x, y_, width, height, t.label, chosen(nde::kTheme, t.name),
-                    [theme = t.theme](int px, int py, int pw, int ph) { draw_theme(theme, px, py, pw, ph); })
-        ->on([this, name = t.name] { settings_.set(nde::kTheme, std::string(name)); });
-    auto *label = new N_Box(x, y_ + height + 2, width, kLine);
-    label->copy_label(t.label.c_str());
-    x += width + kGap;
-  }
-  y_ += height + kLine + 2 * kGap;
-
-  add_heading(_("Accent colour"));
-  struct Accent {
-    const char *name;
-    unsigned rgb;  // as in ReliefUI's light theme
-    std::string label;
-  };
-  const std::array<Accent, 6> accents{{{"mono", 0x0F1419, _("Plain")}, {"blue", 0x1D8CF0, _("Blue")},
-                                       {"signal", 0xFF5A1F, _("Orange")}, {"green", 0x00B07A, _("Green")},
-                                       {"violet", 0x8B5CF6, _("Violet")}, {"rose", 0xEE2B7F, _("Rose")}}};
-  constexpr int kDrop = 44;
-  x = left();
-  for (const Accent &a : accents) {
-    nde::add_choice(x, y_, kDrop, kDrop, a.label, chosen(nde::kAccent, a.name),
-                    [rgb = a.rgb](int px, int py, int pw, int ph) {
-                      n_rectf(px, py, pw, ph, static_cast<N_Color>(rgb << 8));
-                    })
-        ->on([this, name = a.name] { settings_.set(nde::kAccent, std::string(name)); });
-    x += kDrop + kGap;
-  }
-  y_ += kDrop + 2 * kGap;
-
-  add_heading(_("Corners"));
-  static constexpr std::array<const char *, 3> kCorners{"square", "soft", "round"};
-  auto *corners = new N_Segmented(left(), y_, std::min(room(), 360), kKey);
-  // TRANSLATORS: how round the corners of buttons and windows are
-  for (const char *name : {_("Square"), _("Soft"), _("Round")}) corners->add(name);
-  corners->value(static_cast<int>(std::ranges::find(kCorners, settings_.text(nde::kCorners)) - kCorners.begin()));
-  corners->on([this, corners] {
-    const auto at = static_cast<std::size_t>(corners->value());
-    if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
-  });
-  y_ += kKey + 2 * kGap;
-  fill_themes();
-}
-
-// What the programs of others look like, and the older ways of NTK's to draw.
-void SettingsWindow::fill_themes() {
-  if (!themes_read_) {
-    themes_read_ = true;
-    gtk_themes_ = nde::gtk_themes(nde::theme_folders("themes"));
-    icon_themes_ = nde::icon_themes(nde::theme_folders("icons"));
-  }
-  // The names first are for values of their own.
-  const auto add_themes = [this](const std::string &text, const char *setting, std::vector<std::string> names,
-                                 std::vector<std::string> values, const std::vector<std::string> &installed) {
-    names.insert(names.end(), installed.begin(), installed.end());
-    values.insert(values.end(), installed.begin(), installed.end());
-    const auto at = std::ranges::find(values, settings_.text(setting));
-    add_menu(text, names, at == values.end() ? -1 : static_cast<int>(at - values.begin()), [this, setting, values](int i) {
-      if (i >= 0 && static_cast<std::size_t>(i) < values.size()) settings_.set(setting, values[static_cast<std::size_t>(i)]);
-    });
-  };
-  add_heading(_("Programs"));
-  add_themes(_("Icons"), nde::kIconTheme, {_("As before")}, {""}, icon_themes_);
-  add_themes(_("GTK programs"), nde::kGtkTheme, {_("Like the desktop (ReliefUI)"), _("Leave them alone")}, {"", nde::kLeaveAlone},
-             gtk_themes_);
-  add_setting_switch(_("Qt and KDE programs get the colours of the desktop"), nde::kQtColours);
-  // TRANSLATORS: how the programs of the desktop itself draw their buttons
-  add_themes(_("Style of the desktop"), nde::kScheme, {"ReliefUI", _("Plain"), "Plastic", "GTK+", "Gleam", "Oxy"},
-             {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}, {});
-  add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."), 2);
-}
-
-void SettingsWindow::fill_background() {
-  add_title(_("Background"));
-  if (!has_settings()) return;
-  style_.picture = settings_.text(nde::kWallpaper);
-  style_.fit = settings_.text(nde::kWallpaperFit);
-  style_.pattern = nde::pattern_by_name(settings_.text(nde::kWallpaperPattern)).value_or(style_.pattern);
-  style_.hue = nde::hue_by_name(settings_.text(nde::kWallpaperColour)).value_or(style_.hue);
-  const int top = y_;
-  add_preview();
-
-  constexpr int kChooseWidth = 180;
-  const int below = y_;
-  const bool beside = room() >= kPreviewWidth + kGap + kChooseWidth;
-  const int x = beside ? left() + kPreviewWidth + kGap : left();
-  if (beside) y_ = top;
-  auto *choose = new N_Button(x, y_, kChooseWidth, kKey);
-  choose->copy_label(_("Choose a picture…"));
-  choose->on([this] {
-    const std::string file = nde::choose_picture(style_.picture);
-    if (!file.empty() && shown()) settings_.set(nde::kWallpaper, file);
-  });
-  if (!style_.picture.empty()) {
-    y_ += kKey + kGap;
-    auto *none = new N_Button(x, y_, kChooseWidth, kKey);
-    none->copy_label(_("Without a picture"));
-    none->on([this] { settings_.set(nde::kWallpaper, std::string()); });
-  }
-  y_ = std::max(y_ + kKey + kGap, below);
-  if (!style_.picture.empty()) {
-    static constexpr std::array<const char *, 5> kFits{"fill", "fit", "center", "stretch", "tile"};
-    auto *fit = new N_Segmented(left(), y_, room(), kKey);
-    // TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-    for (const char *name : {_("Fill"), _("Show all"), _("Middle"), _("Stretch"), _("Tiles")})
-      fit->add(name);
-    const auto at = std::ranges::find(kFits, style_.fit) - kFits.begin();
-    fit->value(static_cast<int>(at));
-    fit->on([this, fit] {
-      const auto chosen = static_cast<std::size_t>(fit->value());
-      if (chosen < kFits.size()) settings_.set(nde::kWallpaperFit, std::string(kFits[chosen]));
-    });
-    y_ += kKey + kGap;
-  }
-  nde::add_style_choices(left(), y_, style_.pattern, style_.hue, [this] {
-    settings_.set(nde::kWallpaperPattern, std::string(nde::name_of(style_.pattern)));
-    settings_.set(nde::kWallpaperColour, std::string(nde::info(style_.hue).name));
-    settings_.set(nde::kWallpaper, std::string());
-  });
-  y_ += nde::kStyleHeight + kGap;
-  add_setting_switch(_("Show files on the desktop"), nde::kDesktopIcons);
 }
 
 void SettingsWindow::fill_night_light() {
@@ -380,6 +185,33 @@ void SettingsWindow::fill_notifications() {
   if (!has_settings()) return;
   add_setting_switch(_("Do not disturb"), nde::kDoNotDisturb);
   add_text(_("Only critical notifications are shown then, such as an empty battery."), 2);
+}
+
+void SettingsWindow::add_minutes(const std::string &text, const char *setting) {
+  static constexpr std::array<int, 9> kMinutes{0, 1, 2, 5, 10, 15, 30, 60, 120};
+  std::vector<std::string> names{_("Never")};
+  for (std::size_t i = 1; i < kMinutes.size(); ++i)
+    names.push_back(nde::format(ngettext("After %d minute", "After %d minutes", static_cast<unsigned long>(kMinutes[i])), kMinutes[i]));
+  const auto at = std::ranges::find(kMinutes, settings_.number(setting));
+  add_menu(text, names, at == kMinutes.end() ? -1 : static_cast<int>(at - kMinutes.begin()), [this, setting](int i) {
+    if (i >= 0 && static_cast<std::size_t>(i) < kMinutes.size())
+      settings_.set(setting, std::int64_t{kMinutes[static_cast<std::size_t>(i)]});
+  });
+}
+
+void SettingsWindow::fill_lock() {
+  constexpr const char *kLock = "nexo-lock";
+  add_title(_("Lock screen"));
+  if (!has_settings()) return;
+  if (!nde::has_program(kLock)) return add_text(_("The program nexo-lock, which is part of NexoLogin, isn't installed."), 2);
+  add_text(_("Nobody gets at your programs then without your password."));
+  add_minutes(_("Lock when nobody does anything"), nde::kLockAfter);
+  add_setting_switch(_("Lock before the computer sleeps"), nde::kLockOnSleep);
+  add_key(_("Lock now"), left())->on([this] {
+    if (nde::launch({kLock}, "") != 0) n_alert("%s", _("The screen can't be locked."));
+    else redraw();
+  });
+  y_ += kKey + kGap;
 }
 
 }  // namespace nexo

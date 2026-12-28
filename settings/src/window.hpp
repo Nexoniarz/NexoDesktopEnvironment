@@ -20,6 +20,7 @@
 #include "batteries.hpp"
 #include "camera.hpp"
 #include "command.hpp"
+#include "cursor_file.hpp"
 #include "device_lists.hpp"
 #include "displays.hpp"
 #include "facts.hpp"
@@ -28,7 +29,10 @@
 #include "settings_client.hpp"
 #include "side_list.hpp"
 #include "system_info.hpp"
+#include "theme_import.hpp"
+#include "thumbnails.hpp"
 #include "wallpaper.hpp"
+#include "wallpaper_list.hpp"
 #include "weather.hpp"
 
 class N_Button;
@@ -41,7 +45,7 @@ using nde::Facts;
 struct FixedAddress;
 
 enum class Page {
-  Appearance, Background, Taskbar, Weather, Windows, Notifications,
+  Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   DefaultApps, Startup, About
 };
@@ -69,6 +73,7 @@ class SettingsWindow : public N_Double_Window {
   void fill_sound();
   void fill_night_light();
   void fill_notifications();
+  void fill_lock();
   void fill_taskbar();  // these are in taskbar_pages.cpp
   void fill_weather();
   void fill_about();    // this one is in about_page.cpp
@@ -109,7 +114,26 @@ class SettingsWindow : public N_Double_Window {
   void keep_displays(bool keep);
   static void on_second(void *self);
   void load_apps();
-  void fill_themes();
+  // These are in appearance_page.cpp.
+  void fill_colours();
+  void fill_programs_look();
+  void fill_icons();
+  void fill_cursors();
+  void read_themes();
+  void add_theme_menu(const std::string &text, const char *setting, std::vector<std::string> names, std::vector<std::string> values,
+                      const std::vector<std::string> &installed);
+  void add_import(const std::string &text);
+  void import_theme(std::string source);
+  // And these in background_page.cpp.
+  void add_patterns();
+  void add_fit();
+  void add_monitor_choice();
+  void add_gallery();
+  void add_slideshow();
+  void read_gallery();
+  void draw_thumbnail(std::size_t index, int x, int y, int w, int h);
+  void use_picture(const std::string &file, const std::string &folder);
+  void add_to_gallery(const std::string &file);
 
   void add_facts(const Facts &facts);
   // A field that keeps what is being typed when the page is filled again.
@@ -131,6 +155,7 @@ class SettingsWindow : public N_Double_Window {
   void add_menu(const std::string &text, const std::vector<std::string> &names, int current,
                 std::function<void(int)> chosen);
   N_Button *add_key(const std::string &text, int x);  // beside others; y_ stays
+  void add_minutes(const std::string &text, const char *setting);  // from never to two hours
   void add_setting_slider(const std::string &text, const char *setting, Range range,
                           std::function<std::string(int)> shown);
   void add_heading(const std::string &text);
@@ -149,7 +174,25 @@ class SettingsWindow : public N_Double_Window {
   nde::Camera camera_;
   nde::SettingsClient settings_;
   std::vector<std::string> gtk_themes_, icon_themes_;
+  struct CursorSample {
+    std::string id, name;
+    std::vector<std::shared_ptr<N_RGB_Image>> pictures;
+  };
+  std::vector<CursorSample> cursor_themes_;
   bool themes_read_ = false;
+  enum class LookPart { Colours, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
+  std::unique_ptr<nde::ThemeImport> import_;
+  std::string import_trouble_;
+
+  bool patterns_shown_ = false;
+  std::string background_monitor_;  // the one that gets a picture; "" for all
+  std::vector<nde::PictureFolder> gallery_folders_;
+  std::filesystem::path gallery_folder_;
+  std::vector<nde::PictureFile> gallery_;
+  std::size_t gallery_shown_ = 0;
+  bool gallery_read_ = false;
+  std::string gallery_trouble_;
+  nde::Thumbnails thumbnails_;
   nde::NetworkRows networks_;
   nde::VpnRows vpns_;
   std::unique_ptr<nde::Command> nmcli_;  // one question at a time
