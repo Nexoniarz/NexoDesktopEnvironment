@@ -20,7 +20,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.nexodesktop.Settings.service
   DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
 if(BUILD_TESTING)
-  add_executable(settings-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(settings-unit-tests PRIVATE settings_logic)
-  add_test(NAME settings-unit COMMAND settings-unit-tests)
+  add_executable(settingsd-unit-tests tests/unit_tests.cpp)
+  target_link_libraries(settingsd-unit-tests PRIVATE settings_logic)
+  add_test(NAME settingsd-unit COMMAND settingsd-unit-tests)
 endif()

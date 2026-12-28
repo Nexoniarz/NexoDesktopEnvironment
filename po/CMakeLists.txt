@@ -29,7 +29,7 @@ if(XGETTEXT AND MSGMERGE)
     COMMAND ${XGETTEXT} --c++ --keyword=_ --add-comments=TRANSLATORS --from-code=UTF-8
       --package-name=nde --copyright-holder=Nexoniarz -o po/nde.pot
       notifications/src/main.cpp notifications/src/popup.cpp
-      settings/src/main.cpp desktop/src/main.cpp desktop/src/screen.cpp session/src/main.cpp
+      settingsd/src/main.cpp desktop/src/main.cpp desktop/src/screen.cpp session/src/main.cpp
       taskbar/src/main.cpp taskbar/src/bar.cpp taskbar/src/bar_buttons.cpp common/menus.cpp
       taskbar/src/weather_view.cpp common/weather.cpp
       taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/theme_import.cpp screenshot/src/main.cpp screenshot/src/area.cpp common/device_lists.cpp
