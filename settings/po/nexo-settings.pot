@@ -1,0 +1,1651 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexo-settings package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-settings\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 02:10+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.cpp:46
+msgid ""
+"Usage: nexo-settings [OPTION]\n"
+"The settings of the Nexo Desktop Environment.\n"
+"\n"
+"  --page=PAGE  open a page: appearance, background, taskbar, weather, "
+"windows,\n"
+"               notifications, displays, night-light, sound, mouse, keyboard, "
+"devices,\n"
+"               network, bluetooth, default-apps, startup or about\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:59
+#, c-format
+msgid "nexo-settings: unknown option \"%s\"\n"
+msgstr ""
+
+#: src/window.cpp:66
+msgid "Personal"
+msgstr ""
+
+#: src/window.cpp:67 src/about_page.cpp:187
+msgid "Hardware"
+msgstr ""
+
+#: src/window.cpp:68 src/about_page.cpp:149
+msgid "System"
+msgstr ""
+
+#: src/window.cpp:75 src/appearance_page.cpp:100
+msgid "Appearance"
+msgstr ""
+
+#: src/window.cpp:76 src/background_page.cpp:99
+msgid "Background"
+msgstr ""
+
+#: src/window.cpp:77 src/taskbar_pages.cpp:49
+msgid "Taskbar"
+msgstr ""
+
+#: src/window.cpp:78 src/taskbar_pages.cpp:108 src/about_page.cpp:202
+msgid "Weather"
+msgstr ""
+
+#: src/window.cpp:79 src/system_pages.cpp:94
+msgid "Windows"
+msgstr ""
+
+#: src/window.cpp:80 src/pages.cpp:184
+msgid "Notifications"
+msgstr ""
+
+#: src/window.cpp:81 src/pages.cpp:204
+msgid "Lock screen"
+msgstr ""
+
+#: src/window.cpp:82 src/hardware_pages.cpp:82
+msgid "Displays"
+msgstr ""
+
+#: src/window.cpp:83 src/pages.cpp:169 src/pages.cpp:172
+msgid "Night light"
+msgstr ""
+
+#: src/window.cpp:84 src/device_pages.cpp:99 src/about_page.cpp:201
+msgid "Sound"
+msgstr ""
+
+#: src/window.cpp:85 src/hardware_pages.cpp:230
+msgid "Mouse and touchpad"
+msgstr ""
+
+#: src/window.cpp:86 src/hardware_pages.cpp:245
+msgid "Keyboard"
+msgstr ""
+
+#: src/window.cpp:87 src/hardware_pages.cpp:272
+msgid "Devices"
+msgstr ""
+
+#: src/window.cpp:88 src/network_page.cpp:66 src/network_dialogs.cpp:85
+msgid "Network"
+msgstr ""
+
+#: src/window.cpp:89 src/device_pages.cpp:33 src/device_pages.cpp:35
+msgid "Bluetooth"
+msgstr ""
+
+#: src/window.cpp:90 src/shortcuts_page.cpp:166
+msgid "Shortcuts"
+msgstr ""
+
+#: src/window.cpp:91 src/computer_pages.cpp:218
+msgid "Printers"
+msgstr ""
+
+#: src/window.cpp:92 src/computer_pages.cpp:136
+msgid "Power"
+msgstr ""
+
+#: src/window.cpp:93 src/computer_pages.cpp:162
+msgid "Date and time"
+msgstr ""
+
+#: src/window.cpp:94 src/system_pages.cpp:115
+msgid "Default programs"
+msgstr ""
+
+#: src/window.cpp:95 src/system_pages.cpp:161
+msgid "Startup"
+msgstr ""
+
+#: src/window.cpp:96
+msgid "About"
+msgstr ""
+
+#: src/window.cpp:126
+msgid "Settings"
+msgstr ""
+
+#: src/pages.cpp:156
+msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
+msgstr ""
+
+#: src/pages.cpp:171
+msgid "Warmer colours in the evening are easier on the eyes."
+msgstr ""
+
+#: src/pages.cpp:174
+msgid "Warmth"
+msgstr ""
+
+#. TRANSLATORS: the temperature of light, in kelvins
+#: src/pages.cpp:177
+#, c-format
+msgid "%d K"
+msgstr ""
+
+#: src/pages.cpp:186
+msgid "Do not disturb"
+msgstr ""
+
+#: src/pages.cpp:187
+msgid "Only critical notifications are shown then, such as an empty battery."
+msgstr ""
+
+#: src/pages.cpp:192 src/background_page.cpp:292
+msgid "Never"
+msgstr ""
+
+#: src/pages.cpp:194
+#, c-format
+msgid "After %d minute"
+msgid_plural "After %d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/pages.cpp:206
+msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
+msgstr ""
+
+#: src/pages.cpp:207
+msgid "Nobody gets at your programs then without your password."
+msgstr ""
+
+#: src/pages.cpp:208
+msgid "Lock when nobody does anything"
+msgstr ""
+
+#: src/pages.cpp:209
+msgid "Lock before the computer sleeps"
+msgstr ""
+
+#: src/pages.cpp:210
+msgid "Lock now"
+msgstr ""
+
+#: src/pages.cpp:211
+msgid "The screen can't be locked."
+msgstr ""
+
+#. TRANSLATORS: the parts of the page about the look; short, as they are side by side
+#: src/appearance_page.cpp:104
+msgid "Colours"
+msgstr ""
+
+#: src/appearance_page.cpp:104 src/device_pages.cpp:174
+msgid "Programs"
+msgstr ""
+
+#: src/appearance_page.cpp:104 src/appearance_page.cpp:220
+msgid "Icons"
+msgstr ""
+
+#: src/appearance_page.cpp:104
+msgid "Cursors"
+msgstr ""
+
+#: src/appearance_page.cpp:124
+msgid "Theme"
+msgstr ""
+
+#: src/appearance_page.cpp:130
+msgid "Light"
+msgstr ""
+
+#: src/appearance_page.cpp:131
+msgid "Dark"
+msgstr ""
+
+#. TRANSLATORS: the theme with a black ground, for OLED screens
+#: src/appearance_page.cpp:133
+msgid "Black"
+msgstr ""
+
+#: src/appearance_page.cpp:147
+msgid "Accent colour"
+msgstr ""
+
+#: src/appearance_page.cpp:153 src/appearance_page.cpp:212
+msgid "Plain"
+msgstr ""
+
+#: src/appearance_page.cpp:153
+msgid "Blue"
+msgstr ""
+
+#: src/appearance_page.cpp:154
+msgid "Orange"
+msgstr ""
+
+#: src/appearance_page.cpp:154
+msgid "Green"
+msgstr ""
+
+#: src/appearance_page.cpp:155
+msgid "Violet"
+msgstr ""
+
+#: src/appearance_page.cpp:155
+msgid "Rose"
+msgstr ""
+
+#: src/appearance_page.cpp:168
+msgid "Corners"
+msgstr ""
+
+#. TRANSLATORS: how round the corners of buttons and windows are
+#: src/appearance_page.cpp:172
+msgid "Square"
+msgstr ""
+
+#: src/appearance_page.cpp:172
+msgid "Soft"
+msgstr ""
+
+#: src/appearance_page.cpp:172
+msgid "Round"
+msgstr ""
+
+#: src/appearance_page.cpp:208
+msgid "GTK programs"
+msgstr ""
+
+#: src/appearance_page.cpp:208
+msgid "Like the desktop (ReliefUI)"
+msgstr ""
+
+#: src/appearance_page.cpp:208
+msgid "Leave them alone"
+msgstr ""
+
+#: src/appearance_page.cpp:210
+msgid "Qt and KDE programs get the colours of the desktop"
+msgstr ""
+
+#. TRANSLATORS: how the programs of the desktop itself draw their buttons
+#: src/appearance_page.cpp:212
+msgid "Style of the desktop"
+msgstr ""
+
+#: src/appearance_page.cpp:214
+msgid ""
+"Other desktops keep their own look: what is changed for these programs goes "
+"back when the session ends."
+msgstr ""
+
+#: src/appearance_page.cpp:215
+msgid ""
+"Themes for GTK from the web can be added here, as an archive or a folder."
+msgstr ""
+
+#: src/appearance_page.cpp:220 src/appearance_page.cpp:239
+#: src/appearance_page.cpp:243
+msgid "As before"
+msgstr ""
+
+#: src/appearance_page.cpp:221
+msgid "Icon themes from the web can be added here, as an archive or a folder."
+msgstr ""
+
+#: src/appearance_page.cpp:226
+msgid "Pointers from the web can be added here, as an archive or a folder."
+msgstr ""
+
+#. TRANSLATORS: pixels
+#: src/appearance_page.cpp:245 src/system_pages.cpp:110
+#, c-format
+msgid "%d px"
+msgstr ""
+
+#: src/appearance_page.cpp:247
+msgid "Size"
+msgstr ""
+
+#: src/appearance_page.cpp:251
+msgid ""
+"Programs that run already may show the new pointer only when they are "
+"started again."
+msgstr ""
+
+#: src/appearance_page.cpp:255
+msgid "Add more"
+msgstr ""
+
+#: src/appearance_page.cpp:257
+msgid "Adding…"
+msgstr ""
+
+#: src/appearance_page.cpp:258
+msgid "From an archive…"
+msgstr ""
+
+#: src/appearance_page.cpp:260
+msgid "From a folder…"
+msgstr ""
+
+#: src/appearance_page.cpp:261
+msgid "Folder with a theme"
+msgstr ""
+
+#: src/appearance_page.cpp:292
+#, c-format
+msgid "Added: %s"
+msgstr ""
+
+#: src/background_page.cpp:72
+msgid "My gallery"
+msgstr ""
+
+#: src/background_page.cpp:73
+msgid "My pictures"
+msgstr ""
+
+#. TRANSLATORS: the pictures that came with the system; %s is their folder
+#: src/background_page.cpp:75
+#, c-format
+msgid "Of the system: %s"
+msgstr ""
+
+#: src/background_page.cpp:121
+msgid "Choose a picture…"
+msgstr ""
+
+#: src/background_page.cpp:126
+msgid "Without a picture"
+msgstr ""
+
+#. TRANSLATORS: copies a picture to the backgrounds of the user
+#: src/background_page.cpp:128
+msgid "Add to the gallery…"
+msgstr ""
+
+#: src/background_page.cpp:134 src/system_pages.cpp:54
+msgid "Pictures"
+msgstr ""
+
+#: src/background_page.cpp:134
+msgid "Patterns"
+msgstr ""
+
+#: src/background_page.cpp:147
+msgid "Show files on the desktop"
+msgstr ""
+
+#. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
+#: src/background_page.cpp:163
+msgid "Fill"
+msgstr ""
+
+#: src/background_page.cpp:163
+msgid "Show all"
+msgstr ""
+
+#: src/background_page.cpp:163
+msgid "Middle"
+msgstr ""
+
+#: src/background_page.cpp:163
+msgid "Stretch"
+msgstr ""
+
+#: src/background_page.cpp:163
+msgid "Tiles"
+msgstr ""
+
+#: src/background_page.cpp:180
+msgid "All that have none of their own"
+msgstr ""
+
+#: src/background_page.cpp:183
+msgid "Monitor"
+msgstr ""
+
+#: src/background_page.cpp:189
+msgid "Same as the others"
+msgstr ""
+
+#: src/background_page.cpp:215
+#, c-format
+msgid "The picture can't be copied: %s"
+msgstr ""
+
+#: src/background_page.cpp:244
+msgid "Another folder…"
+msgstr ""
+
+#: src/background_page.cpp:246
+msgid "Pictures from"
+msgstr ""
+
+#: src/background_page.cpp:251
+msgid "Folder with pictures"
+msgstr ""
+
+#: src/background_page.cpp:260
+msgid ""
+"There are no pictures here. “Add to the gallery…” brings some in, or choose "
+"another folder."
+msgstr ""
+
+#: src/background_page.cpp:275
+msgid "Show more"
+msgstr ""
+
+#: src/background_page.cpp:292
+msgid "Every minute"
+msgstr ""
+
+#: src/background_page.cpp:292
+msgid "Every 5 minutes"
+msgstr ""
+
+#: src/background_page.cpp:292
+msgid "Every 15 minutes"
+msgstr ""
+
+#: src/background_page.cpp:293
+msgid "Every half hour"
+msgstr ""
+
+#: src/background_page.cpp:293
+msgid "Every hour"
+msgstr ""
+
+#: src/background_page.cpp:293
+msgid "Every 3 hours"
+msgstr ""
+
+#: src/background_page.cpp:293
+msgid "Every day"
+msgstr ""
+
+#: src/background_page.cpp:295
+msgid "Another picture of this folder"
+msgstr ""
+
+#: src/background_page.cpp:299
+msgid "In no order"
+msgstr ""
+
+#: src/computer_pages.cpp:61
+msgid "Save energy"
+msgstr ""
+
+#: src/computer_pages.cpp:62
+msgid "Balanced"
+msgstr ""
+
+#: src/computer_pages.cpp:63
+msgid "Fast"
+msgstr ""
+
+#: src/computer_pages.cpp:98
+msgid "The system refused to do that."
+msgstr ""
+
+#: src/computer_pages.cpp:99
+#, c-format
+msgid "The system refused to do that: %s"
+msgstr ""
+
+#: src/computer_pages.cpp:143
+msgid "The computer should"
+msgstr ""
+
+#: src/computer_pages.cpp:153
+msgid "When nobody does anything"
+msgstr ""
+
+#: src/computer_pages.cpp:154
+msgid "The screen goes dark"
+msgstr ""
+
+#: src/computer_pages.cpp:155
+msgid "The computer sleeps"
+msgstr ""
+
+#: src/computer_pages.cpp:156
+msgid "The computer can only sleep by itself when NexoLogin is installed."
+msgstr ""
+
+#: src/computer_pages.cpp:157
+msgid "Films keep the screen on, when their player asks for it."
+msgstr ""
+
+#: src/computer_pages.cpp:166
+msgid "This system has no timedatectl, so the clock can't be set here."
+msgstr ""
+
+#: src/computer_pages.cpp:167 src/computer_pages.cpp:240
+#: src/shortcuts_page.cpp:168 src/device_pages.cpp:72
+msgid "One moment…"
+msgstr ""
+
+#: src/computer_pages.cpp:167
+msgid "The system doesn't tell about its clock."
+msgstr ""
+
+#: src/computer_pages.cpp:169
+msgid "Set by the network"
+msgstr ""
+
+#: src/computer_pages.cpp:170
+msgid "The clock is exact."
+msgstr ""
+
+#: src/computer_pages.cpp:170
+msgid "No time server has answered yet."
+msgstr ""
+
+#: src/computer_pages.cpp:178
+msgid "Date and time, such as 2026-12-28 15:30"
+msgstr ""
+
+#: src/computer_pages.cpp:182
+msgid "There is no such date and time."
+msgstr ""
+
+#: src/computer_pages.cpp:186
+msgid "Set"
+msgstr ""
+
+#: src/computer_pages.cpp:191
+#, c-format
+msgid "Time zone: %s"
+msgstr ""
+
+#. TRANSLATORS: time zones that belong to no part of the world, such as UTC
+#: src/computer_pages.cpp:199
+msgid "Others"
+msgstr ""
+
+#: src/computer_pages.cpp:200
+msgid "Time zone"
+msgstr ""
+
+#: src/computer_pages.cpp:202
+msgid "Part of the world"
+msgstr ""
+
+#: src/computer_pages.cpp:212
+msgid "Place"
+msgstr ""
+
+#: src/computer_pages.cpp:219
+msgid "CUPS, which prints, isn't installed."
+msgstr ""
+
+#: src/computer_pages.cpp:222
+msgid "Prints"
+msgstr ""
+
+#: src/computer_pages.cpp:223
+msgid "Stopped"
+msgstr ""
+
+#: src/computer_pages.cpp:224
+msgid "Ready"
+msgstr ""
+
+#. TRANSLATORS: %s is the state of a printer, such as "Ready"
+#: src/computer_pages.cpp:228
+#, c-format
+msgid "%s, the usual one"
+msgstr ""
+
+#: src/computer_pages.cpp:239
+msgid "Press one to make it the usual printer."
+msgstr ""
+
+#: src/computer_pages.cpp:240
+msgid "No printers"
+msgstr ""
+
+#: src/computer_pages.cpp:242
+msgid "Waiting to be printed"
+msgstr ""
+
+#: src/computer_pages.cpp:251
+msgid "Add and set up…"
+msgstr ""
+
+#: src/computer_pages.cpp:255
+msgid "Look again"
+msgstr ""
+
+#: src/shortcuts_page.cpp:36
+msgid "Start screen"
+msgstr ""
+
+#: src/shortcuts_page.cpp:37
+msgid "Quick settings"
+msgstr ""
+
+#: src/shortcuts_page.cpp:38 src/system_pages.cpp:151
+msgid "Terminal"
+msgstr ""
+
+#: src/shortcuts_page.cpp:39
+msgid "Lock the screen"
+msgstr ""
+
+#: src/shortcuts_page.cpp:40
+msgid "Picture of the screen"
+msgstr ""
+
+#: src/shortcuts_page.cpp:41
+msgid "Picture of the window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:42
+msgid "Picture of a part of the screen"
+msgstr ""
+
+#: src/shortcuts_page.cpp:43
+msgid "Next window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:44
+msgid "Previous window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:45
+msgid "Close the window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:46
+msgid "Minimize the window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:47
+msgid "Maximize the window"
+msgstr ""
+
+#: src/shortcuts_page.cpp:48
+msgid "Window on the whole screen"
+msgstr ""
+
+#: src/shortcuts_page.cpp:49
+msgid "Window on the left half"
+msgstr ""
+
+#: src/shortcuts_page.cpp:50
+msgid "Window on the right half"
+msgstr ""
+
+#: src/shortcuts_page.cpp:51
+msgid "Window on the upper half"
+msgstr ""
+
+#: src/shortcuts_page.cpp:52
+msgid "Window on the lower half"
+msgstr ""
+
+#: src/shortcuts_page.cpp:53
+msgid "Window above all others"
+msgstr ""
+
+#: src/shortcuts_page.cpp:54
+msgid "Show the desktop"
+msgstr ""
+
+#: src/shortcuts_page.cpp:55
+msgid "Previous workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:56
+msgid "Next workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:58
+#, c-format
+msgid "Workspace %d"
+msgstr ""
+
+#: src/shortcuts_page.cpp:60
+#, c-format
+msgid "Move the window to workspace %d"
+msgstr ""
+
+#: src/shortcuts_page.cpp:94 src/shortcuts_page.cpp:207
+msgid "The settings of the window manager can't be saved."
+msgstr ""
+
+#: src/shortcuts_page.cpp:105
+msgid "Another program has the keyboard now."
+msgstr ""
+
+#: src/shortcuts_page.cpp:132
+msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
+msgstr ""
+
+#. TRANSLATORS: shown while the program waits for the new keys of a shortcut
+#: src/shortcuts_page.cpp:154
+msgid "Press the keys…"
+msgstr ""
+
+#: src/shortcuts_page.cpp:167 src/system_pages.cpp:96
+msgid "These settings are for NexoWM, but another window manager runs."
+msgstr ""
+
+#: src/shortcuts_page.cpp:168
+msgid "The program nexowm doesn't answer."
+msgstr ""
+
+#: src/shortcuts_page.cpp:169
+msgid ""
+"Press a key on the right, and then the new keys. Escape leaves all as it is, "
+"Backspace takes them away."
+msgstr ""
+
+#: src/shortcuts_page.cpp:175
+msgid "Commands of your own"
+msgstr ""
+
+#: src/shortcuts_page.cpp:193
+msgid "Choose its keys"
+msgstr ""
+
+#: src/shortcuts_page.cpp:195
+msgid "All as at first"
+msgstr ""
+
+#. TRANSLATORS: how often a monitor shows a new picture, such as "59.94 Hz"
+#: src/hardware_pages.cpp:60
+#, c-format
+msgid "%s Hz"
+msgstr ""
+
+#: src/hardware_pages.cpp:85
+msgid "The X server doesn't tell about any display."
+msgstr ""
+
+#: src/hardware_pages.cpp:116
+msgid "The X server refuses this."
+msgstr ""
+
+#: src/hardware_pages.cpp:118
+msgid "Apply"
+msgstr ""
+
+#: src/hardware_pages.cpp:119
+msgid "Undo"
+msgstr ""
+
+#: src/hardware_pages.cpp:139
+msgid "Use this display"
+msgstr ""
+
+#: src/hardware_pages.cpp:147
+msgid "Main display"
+msgstr ""
+
+#: src/hardware_pages.cpp:167
+msgid "Resolution"
+msgstr ""
+
+#: src/hardware_pages.cpp:178
+msgid "Refresh rate"
+msgstr ""
+
+#: src/hardware_pages.cpp:184
+msgid "Rotation"
+msgstr ""
+
+#: src/hardware_pages.cpp:184
+msgid "Not turned"
+msgstr ""
+
+#: src/hardware_pages.cpp:184
+msgid "To the left"
+msgstr ""
+
+#: src/hardware_pages.cpp:184
+msgid "Upside down"
+msgstr ""
+
+#: src/hardware_pages.cpp:184
+msgid "To the right"
+msgstr ""
+
+#: src/hardware_pages.cpp:203
+msgid "Is everything fine like this?"
+msgstr ""
+
+#: src/hardware_pages.cpp:204
+#, c-format
+msgid "The displays go back to what they were in %d second."
+msgid_plural "The displays go back to what they were in %d seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/hardware_pages.cpp:208
+msgid "Keep it"
+msgstr ""
+
+#: src/hardware_pages.cpp:209
+msgid "Go back"
+msgstr ""
+
+#: src/hardware_pages.cpp:233
+msgid "Speed of the pointer"
+msgstr ""
+
+#: src/hardware_pages.cpp:236
+msgid "Faster movements go further"
+msgstr ""
+
+#: src/hardware_pages.cpp:237
+msgid "Left-handed: swap the buttons"
+msgstr ""
+
+#: src/hardware_pages.cpp:238
+msgid "The wheel moves the page, not the view"
+msgstr ""
+
+#: src/hardware_pages.cpp:239
+msgid "Touchpad"
+msgstr ""
+
+#: src/hardware_pages.cpp:240
+msgid "A tap is a click"
+msgstr ""
+
+#: src/hardware_pages.cpp:241
+msgid "The page follows the fingers"
+msgstr ""
+
+#: src/hardware_pages.cpp:249
+msgid "As the system has it"
+msgstr ""
+
+#: src/hardware_pages.cpp:255
+msgid "Layout"
+msgstr ""
+
+#: src/hardware_pages.cpp:259
+msgid "Going back to the system's layout takes a new login."
+msgstr ""
+
+#: src/hardware_pages.cpp:260
+msgid "A key that is held down"
+msgstr ""
+
+#: src/hardware_pages.cpp:261
+msgid "Repeats after"
+msgstr ""
+
+#. TRANSLATORS: milliseconds
+#: src/hardware_pages.cpp:263
+#, c-format
+msgid "%d ms"
+msgstr ""
+
+#: src/hardware_pages.cpp:264
+msgid "Letters a second"
+msgstr ""
+
+#: src/hardware_pages.cpp:266
+msgid "Try it here"
+msgstr ""
+
+#: src/hardware_pages.cpp:273
+msgid "Batteries"
+msgstr ""
+
+#: src/hardware_pages.cpp:275
+msgid "No device tells about its battery."
+msgstr ""
+
+#: src/hardware_pages.cpp:291
+msgid "In use now"
+msgstr ""
+
+#: src/hardware_pages.cpp:293
+msgid "Nobody uses the microphone."
+msgstr ""
+
+#: src/hardware_pages.cpp:294
+#, c-format
+msgid "Uses the microphone: %s"
+msgstr ""
+
+#: src/hardware_pages.cpp:296
+msgid "Nobody uses the camera."
+msgstr ""
+
+#: src/hardware_pages.cpp:297
+#, c-format
+msgid "Uses the camera: %s"
+msgstr ""
+
+#: src/hardware_pages.cpp:298
+msgid "There is no camera."
+msgstr ""
+
+#: src/hardware_pages.cpp:299
+msgid ""
+"Whether a program looks at the screen can't be told: X11 has no record of it."
+msgstr ""
+
+#: src/system_pages.cpp:49
+msgid "Web"
+msgstr ""
+
+#: src/system_pages.cpp:50
+msgid "E-mail"
+msgstr ""
+
+#: src/system_pages.cpp:51
+msgid "Folders"
+msgstr ""
+
+#: src/system_pages.cpp:52
+msgid "Texts"
+msgstr ""
+
+#: src/system_pages.cpp:53
+msgid "Documents"
+msgstr ""
+
+#: src/system_pages.cpp:55
+msgid "Music"
+msgstr ""
+
+#: src/system_pages.cpp:56
+msgid "Films"
+msgstr ""
+
+#: src/system_pages.cpp:57
+msgid "Archives"
+msgstr ""
+
+#: src/system_pages.cpp:97
+msgid "The keyboard goes to"
+msgstr ""
+
+#: src/system_pages.cpp:99
+msgid "The window that is clicked"
+msgstr ""
+
+#: src/system_pages.cpp:100
+msgid "The window under the pointer"
+msgstr ""
+
+#: src/system_pages.cpp:105
+msgid "Workspaces"
+msgstr ""
+
+#: src/system_pages.cpp:108
+msgid "Windows stick to edges that are this near"
+msgstr ""
+
+#: src/system_pages.cpp:116
+msgid "What opens links and files."
+msgstr ""
+
+#: src/system_pages.cpp:162
+msgid "What starts together with the desktop."
+msgstr ""
+
+#: src/system_pages.cpp:172
+msgid "Add a program"
+msgstr ""
+
+#: src/system_pages.cpp:183
+msgid "Nothing yet."
+msgstr ""
+
+#: src/device_pages.cpp:34
+msgid "There is no Bluetooth adapter."
+msgstr ""
+
+#: src/device_pages.cpp:41
+msgid "No paired devices"
+msgstr ""
+
+#: src/device_pages.cpp:45
+msgid "New devices"
+msgstr ""
+
+#: src/device_pages.cpp:49
+msgid "Couldn't pair. Is it ready for that?"
+msgstr ""
+
+#: src/device_pages.cpp:49
+msgid "Press to pair"
+msgstr ""
+
+#: src/device_pages.cpp:58
+msgid "Searching… The device has to be on, and visible to others."
+msgstr ""
+
+#: src/device_pages.cpp:59
+msgid "Stop searching"
+msgstr ""
+
+#: src/device_pages.cpp:59
+msgid "Search for devices"
+msgstr ""
+
+#: src/device_pages.cpp:69
+#, c-format
+msgid "Pairing with %s"
+msgstr ""
+
+#: src/device_pages.cpp:74
+#, c-format
+msgid "Does the device show the code %s too?"
+msgstr ""
+
+#: src/device_pages.cpp:75
+msgid "Yes, the same"
+msgstr ""
+
+#: src/device_pages.cpp:79
+#, c-format
+msgid "Type %s on the device, and then Enter."
+msgstr ""
+
+#: src/device_pages.cpp:82
+msgid "Type the code of the device. Old ones often have 0000 or 1234."
+msgstr ""
+
+#: src/device_pages.cpp:86
+msgid "Pair"
+msgstr ""
+
+#: src/device_pages.cpp:91
+msgid "Cancel"
+msgstr ""
+
+#: src/device_pages.cpp:125
+msgid "There is no sound output."
+msgstr ""
+
+#: src/device_pages.cpp:127
+msgid "Output"
+msgstr ""
+
+#. TRANSLATORS: the socket or part that a sound card plays through, such as headphones
+#: src/device_pages.cpp:135
+msgid "Plays through"
+msgstr ""
+
+#: src/device_pages.cpp:139
+msgid "Volume"
+msgstr ""
+
+#: src/device_pages.cpp:141 src/device_pages.cpp:189
+msgid "Mute"
+msgstr ""
+
+#: src/device_pages.cpp:146
+msgid "Microphone"
+msgstr ""
+
+#: src/device_pages.cpp:147
+msgid "There is no microphone."
+msgstr ""
+
+#: src/device_pages.cpp:149
+msgid "Input"
+msgstr ""
+
+#: src/device_pages.cpp:154
+msgid "Loudness"
+msgstr ""
+
+#: src/device_pages.cpp:156
+msgid "Mute the microphone"
+msgstr ""
+
+#: src/device_pages.cpp:162
+msgid "Sound cards"
+msgstr ""
+
+#: src/device_pages.cpp:176
+msgid "No program plays anything."
+msgstr ""
+
+#: src/device_pages.cpp:189
+msgid "Let it be heard"
+msgstr ""
+
+#. TRANSLATORS: megabits a second
+#: src/network_page.cpp:37
+#, c-format
+msgid "%d Mb/s"
+msgstr ""
+
+#: src/network_page.cpp:67
+msgid "NetworkManager isn't running."
+msgstr ""
+
+#: src/network_page.cpp:78
+msgid "Wi-Fi"
+msgstr ""
+
+#: src/network_page.cpp:83
+msgid "Looking for networks…"
+msgstr ""
+
+#: src/network_page.cpp:83
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: src/network_page.cpp:88
+#, c-format
+msgid "Couldn't connect to %s."
+msgstr ""
+
+#: src/network_page.cpp:89
+msgid "Hidden network…"
+msgstr ""
+
+#. TRANSLATORS: virtual private networks
+#: src/network_page.cpp:97
+msgid "VPN"
+msgstr ""
+
+#: src/network_page.cpp:104
+msgid "Add from a file…"
+msgstr ""
+
+#: src/network_page.cpp:105
+msgid ""
+"The file of a WireGuard or OpenVPN connection, as your company or provider "
+"gives it"
+msgstr ""
+
+#: src/network_page.cpp:112
+msgid "Add a VPN"
+msgstr ""
+
+#. TRANSLATORS: a kind of files; what follows the tab isn't for translation
+#: src/network_page.cpp:114
+msgid "VPN connections\t*.{conf,ovpn}"
+msgstr ""
+
+#: src/network_page.cpp:118
+msgid "This file couldn't be added."
+msgstr ""
+
+#: src/network_page.cpp:141
+msgid "NetworkManager doesn't tell about this connection."
+msgstr ""
+
+#: src/network_page.cpp:163
+msgid "The addresses couldn't be changed."
+msgstr ""
+
+#: src/network_page.cpp:167
+msgid "The connection doesn't work with these addresses."
+msgstr ""
+
+#: src/network_page.cpp:175
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr ""
+
+#: src/network_page.cpp:176
+#, c-format
+msgid "Cable: %s"
+msgstr ""
+
+#: src/network_page.cpp:178
+msgid "Connected"
+msgstr ""
+
+#: src/network_page.cpp:179
+msgid "No cable is plugged in."
+msgstr ""
+
+#: src/network_page.cpp:181 src/network_dialogs.cpp:137
+msgid "Addresses"
+msgstr ""
+
+#: src/network_page.cpp:182 src/network_dialogs.cpp:146
+msgid "Router"
+msgstr ""
+
+#: src/network_page.cpp:183 src/network_dialogs.cpp:148
+msgid "Name servers"
+msgstr ""
+
+#: src/network_page.cpp:184
+msgid "Speed"
+msgstr ""
+
+#: src/network_page.cpp:185
+msgid "Hardware address"
+msgstr ""
+
+#: src/network_page.cpp:187
+msgid "Change addresses…"
+msgstr ""
+
+#: src/network_dialogs.cpp:51
+msgid "The name of a network has 1 to 32 letters."
+msgstr ""
+
+#: src/network_dialogs.cpp:53
+msgid "The password has at least 8 letters."
+msgstr ""
+
+#: src/network_dialogs.cpp:54
+msgid "The password is missing."
+msgstr ""
+
+#: src/network_dialogs.cpp:56
+msgid "The user is missing."
+msgstr ""
+
+#: src/network_dialogs.cpp:60
+msgid "There is no such file with a certificate."
+msgstr ""
+
+#: src/network_dialogs.cpp:84
+msgid "Connect to a network"
+msgstr ""
+
+#: src/network_dialogs.cpp:84
+msgid "Connect to a hidden network"
+msgstr ""
+
+#: src/network_dialogs.cpp:86
+msgid "Security"
+msgstr ""
+
+#. TRANSLATORS: kinds of security of a Wi-Fi network; the last is WPA Enterprise, as in companies and universities
+#: src/network_dialogs.cpp:88
+msgid "None"
+msgstr ""
+
+#: src/network_dialogs.cpp:88
+msgid "User and password (Enterprise)"
+msgstr ""
+
+#: src/network_dialogs.cpp:89
+msgid "User"
+msgstr ""
+
+#: src/network_dialogs.cpp:90
+msgid "Password"
+msgstr ""
+
+#: src/network_dialogs.cpp:91
+msgid "Method"
+msgstr ""
+
+#: src/network_dialogs.cpp:93
+msgid "Trust the server"
+msgstr ""
+
+#. TRANSLATORS: whose certificates say that the server is the right one
+#: src/network_dialogs.cpp:95
+msgid "With the system's certificates"
+msgstr ""
+
+#: src/network_dialogs.cpp:95
+msgid "With a certificate file"
+msgstr ""
+
+#: src/network_dialogs.cpp:95
+msgid "Always (not safe)"
+msgstr ""
+
+#: src/network_dialogs.cpp:96
+msgid "Certificate file"
+msgstr ""
+
+#: src/network_dialogs.cpp:97
+msgid "Server's name"
+msgstr ""
+
+#: src/network_dialogs.cpp:98
+msgid ""
+"Such as radius.example.org. Without it any server with a good certificate is "
+"trusted."
+msgstr ""
+
+#: src/network_dialogs.cpp:99
+msgid "The password is kept by NetworkManager."
+msgstr ""
+
+#: src/network_dialogs.cpp:123
+msgid "Connect"
+msgstr ""
+
+#: src/network_dialogs.cpp:139
+msgid "Address"
+msgstr ""
+
+#: src/network_dialogs.cpp:140
+msgid "From the network"
+msgstr ""
+
+#: src/network_dialogs.cpp:140
+msgid "Fixed"
+msgstr ""
+
+#: src/network_dialogs.cpp:142
+msgid "Address/bits"
+msgstr ""
+
+#. TRANSLATORS: an address and how many of its bits are those of the network
+#: src/network_dialogs.cpp:145
+msgid "Such as 192.168.1.50/24"
+msgstr ""
+
+#: src/network_dialogs.cpp:150
+msgid ""
+"Several name servers have commas between them; empty: those of the network."
+msgstr ""
+
+#: src/network_dialogs.cpp:157
+msgid "Use"
+msgstr ""
+
+#: src/network_dialogs.cpp:160
+msgid "The address has to look like 192.168.1.50/24."
+msgstr ""
+
+#: src/network_dialogs.cpp:161
+msgid "The router's address is wrong."
+msgstr ""
+
+#: src/network_dialogs.cpp:162
+msgid "One of the name servers is wrong."
+msgstr ""
+
+#: src/taskbar_pages.cpp:51
+msgid "Place on the screen"
+msgstr ""
+
+#: src/taskbar_pages.cpp:53
+msgid "Bottom"
+msgstr ""
+
+#: src/taskbar_pages.cpp:53
+msgid "Top"
+msgstr ""
+
+#: src/taskbar_pages.cpp:53
+msgid "Left"
+msgstr ""
+
+#: src/taskbar_pages.cpp:53
+msgid "Right"
+msgstr ""
+
+#: src/taskbar_pages.cpp:68
+msgid "Hiding"
+msgstr ""
+
+#. TRANSLATORS: when the taskbar hides; short, as the three are side by side
+#: src/taskbar_pages.cpp:72
+msgid "Always shown"
+msgstr ""
+
+#: src/taskbar_pages.cpp:72
+msgid "Smart"
+msgstr ""
+
+#: src/taskbar_pages.cpp:72
+msgid "Always hidden"
+msgstr ""
+
+#: src/taskbar_pages.cpp:79
+msgid ""
+"Smart: it hides only while a window needs its place. A hidden taskbar comes "
+"back when the pointer goes to its edge of the screen."
+msgstr ""
+
+#: src/taskbar_pages.cpp:81
+msgid "Small taskbar"
+msgstr ""
+
+#: src/taskbar_pages.cpp:82
+msgid "Floating taskbar"
+msgstr ""
+
+#: src/taskbar_pages.cpp:113
+#, c-format
+msgid "The taskbar shows the weather in: %s"
+msgstr ""
+
+#: src/taskbar_pages.cpp:114
+msgid "No weather"
+msgstr ""
+
+#: src/taskbar_pages.cpp:117
+msgid ""
+"Choose a place, and the taskbar shows its weather. Until then nothing is "
+"asked from the internet."
+msgstr ""
+
+#: src/taskbar_pages.cpp:120
+msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
+msgstr ""
+
+#: src/taskbar_pages.cpp:123
+msgid "Search"
+msgstr ""
+
+#: src/taskbar_pages.cpp:126
+msgid "Searching…"
+msgstr ""
+
+#: src/taskbar_pages.cpp:128
+msgid "The search didn't work. Is there a connection to the internet?"
+msgstr ""
+
+#: src/taskbar_pages.cpp:138
+msgid "There is no such place."
+msgstr ""
+
+#: src/taskbar_pages.cpp:142
+msgid "Temperature"
+msgstr ""
+
+#: src/taskbar_pages.cpp:148
+msgid ""
+"Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
+"Photon. They get what you search for and the rounded coordinates of the "
+"place."
+msgstr ""
+
+#: src/about_page.cpp:79
+msgid "Desktop"
+msgstr ""
+
+#: src/about_page.cpp:80
+msgid "Toolkit"
+msgstr ""
+
+#: src/about_page.cpp:81
+msgid "Window manager"
+msgstr ""
+
+#: src/about_page.cpp:82
+msgid "Window system"
+msgstr ""
+
+#: src/about_page.cpp:83
+msgid "Operating system"
+msgstr ""
+
+#: src/about_page.cpp:84
+msgid "Build of the system"
+msgstr ""
+
+#: src/about_page.cpp:85
+msgid "Kernel"
+msgstr ""
+
+#: src/about_page.cpp:86
+msgid "Architecture"
+msgstr ""
+
+#: src/about_page.cpp:93
+msgid "Name of the computer"
+msgstr ""
+
+#: src/about_page.cpp:94
+msgid "Model"
+msgstr ""
+
+#: src/about_page.cpp:95
+msgid "Processor"
+msgstr ""
+
+#: src/about_page.cpp:96
+msgid "Memory"
+msgstr ""
+
+#: src/about_page.cpp:105
+msgid "Graphics"
+msgstr ""
+
+#: src/about_page.cpp:107
+msgid "Disk of the system"
+msgstr ""
+
+#. TRANSLATORS: how much of a disk, such as "120 GiB free"
+#: src/about_page.cpp:109
+#, c-format
+msgid "%s free"
+msgstr ""
+
+#: src/about_page.cpp:143
+#, c-format
+msgid "Version %s"
+msgstr ""
+
+#: src/about_page.cpp:143
+msgid "Made by Nexoniarz."
+msgstr ""
+
+#: src/about_page.cpp:149
+msgid "Credits"
+msgstr ""
+
+#: src/about_page.cpp:149
+msgid "License"
+msgstr ""
+
+#: src/about_page.cpp:156
+msgid "Copy details"
+msgstr ""
+
+#: src/about_page.cpp:159
+msgid "Copied"
+msgstr ""
+
+#: src/about_page.cpp:181
+msgid "Website"
+msgstr ""
+
+#: src/about_page.cpp:189
+msgid "Software"
+msgstr ""
+
+#: src/about_page.cpp:194
+msgid "Author"
+msgstr ""
+
+#: src/about_page.cpp:195
+msgid "The desktop, NexoWM and NTK"
+msgstr ""
+
+#: src/about_page.cpp:196
+msgid "Built with"
+msgstr ""
+
+#: src/about_page.cpp:197
+msgid "The toolkit, based on the work of the FLTK project"
+msgstr ""
+
+#: src/about_page.cpp:198
+msgid "The look"
+msgstr ""
+
+#: src/about_page.cpp:199
+msgid "Talking to the X server"
+msgstr ""
+
+#: src/about_page.cpp:200
+msgid "Talking to other programs"
+msgstr ""
+
+#: src/about_page.cpp:203
+msgid "Translations"
+msgstr ""
+
+#: src/about_page.cpp:204
+msgid "Data"
+msgstr ""
+
+#: src/about_page.cpp:205
+msgid "Forecasts (CC BY 4.0)"
+msgstr ""
+
+#: src/about_page.cpp:206
+msgid "Places (ODbL), through Photon"
+msgstr ""
+
+#: src/about_page.cpp:210
+msgid ""
+"Copyright 2026 Nexoniarz. The desktop is free software under the Apache "
+"License, Version 2.0."
+msgstr ""
+
+#: src/about_page.cpp:211
+msgid ""
+"You may use, change and share it, also for money, as long as the license and "
+"the notices stay with it. It comes without any warranty."
+msgstr ""
+
+#: src/about_page.cpp:213
+msgid "The parts that others made have their own licenses."
+msgstr ""
+
+#: src/about_page.cpp:214
+msgid "Read the license"
+msgstr ""

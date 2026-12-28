@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "window.hpp"
+
+#include <NTK/N_Relief.H>
+#include <NTK/N_Scroll.H>
+#include <NTK/Ntk.H>
+
+#include <algorithm>
+#include <utility>
+#include <vector>
+
+#include "i18n.hpp"
+#include "network_dialogs.hpp"
+
+namespace nexo {
+
+namespace {
+
+constexpr int kWidth = 880, kHeight = 720, kLeastWidth = 700, kLeastHeight = 420;
+constexpr int kNavWidth = 220, kGap = 12;
+
+enum class Section { Personal, Hardware, System };
+
+struct PageInfo {
+  Page page;
+  Section section;
+  std::string_view name;
+  std::vector<std::string> icons;  // the first that the icon theme has
+};
+
+const std::vector<PageInfo> &pages() {
+  using enum Section;
+  static const std::vector<PageInfo> kPages{
+      {Page::Appearance, Personal, "appearance", {"preferences-desktop-appearance-symbolic", "preferences-desktop-theme-symbolic",
+                                                  "preferences-color-symbolic", "applications-graphics-symbolic"}},
+      {Page::Background, Personal, "background", {"preferences-desktop-wallpaper-symbolic", "image-x-generic-symbolic"}},
+      {Page::Taskbar, Personal, "taskbar", {"desktop-panel-symbolic", "user-desktop-symbolic", "view-continuous-symbolic"}},
+      {Page::Weather, Personal, "weather", {"weather-few-clouds-symbolic", "weather-clear-symbolic"}},
+      {Page::Windows, Personal, "windows", {"focus-windows-symbolic", "preferences-system-windows-symbolic",
+                                            "window-restore-symbolic", "view-grid-symbolic"}},
+      {Page::Notifications, Personal, "notifications",
+       {"preferences-system-notifications-symbolic", "notification-symbolic", "mail-unread-symbolic"}},
+      {Page::Lock, Personal, "lock", {"system-lock-screen-symbolic", "changes-prevent-symbolic"}},
+      {Page::Displays, Hardware, "displays", {"video-display-symbolic"}},
+      {Page::NightLight, Hardware, "night-light", {"night-light-symbolic", "weather-clear-night-symbolic"}},
+      {Page::Sound, Hardware, "sound", {"audio-volume-high-symbolic"}},
+      {Page::Mouse, Hardware, "mouse", {"input-mouse-symbolic"}},
+      {Page::Keyboard, Hardware, "keyboard", {"input-keyboard-symbolic"}},
+      {Page::Devices, Hardware, "devices", {"battery-symbolic", "battery-full-symbolic", "input-gaming-symbolic"}},
+      {Page::Network, Hardware, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
+      {Page::Bluetooth, Hardware, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
+      {Page::Shortcuts, Hardware, "shortcuts", {"preferences-desktop-keyboard-shortcuts-symbolic", "input-keyboard-symbolic"}},
+      {Page::Printers, Hardware, "printers", {"printer-symbolic", "document-print-symbolic"}},
+      {Page::Power, System, "power", {"preferences-system-power-symbolic", "battery-good-symbolic", "system-shutdown-symbolic"}},
+      {Page::DateTime, System, "date-time", {"preferences-system-time-symbolic", "x-office-calendar-symbolic", "alarm-symbolic"}},
+      {Page::DefaultApps, System, "default-apps",
+       {"preferences-desktop-apps-symbolic", "application-x-executable-symbolic", "view-app-grid-symbolic"}},
+      {Page::Startup, System, "startup", {"system-run-symbolic", "media-playback-start-symbolic"}},
+      {Page::About, System, "about", {"help-about-symbolic", "dialog-information-symbolic"}}};
+  return kPages;
+}
+
+std::string section_label(Section section) {
+  switch (section) {
+    case Section::Personal: return _("Personal");
+    case Section::Hardware: return _("Hardware");
+    case Section::System: return _("System");
+  }
+  return {};
+}
+
+std::string page_label(Page page) {
+  switch (page) {
+    case Page::Appearance: return _("Appearance");
+    case Page::Background: return _("Background");
+    case Page::Taskbar: return _("Taskbar");
+    case Page::Weather: return _("Weather");
+    case Page::Windows: return _("Windows");
+    case Page::Notifications: return _("Notifications");
+    case Page::Lock: return _("Lock screen");
+    case Page::Displays: return _("Displays");
+    case Page::NightLight: return _("Night light");
+    case Page::Sound: return _("Sound");
+    case Page::Mouse: return _("Mouse and touchpad");
+    case Page::Keyboard: return _("Keyboard");
+    case Page::Devices: return _("Devices");
+    case Page::Network: return _("Network");
+    case Page::Bluetooth: return _("Bluetooth");
+    case Page::Shortcuts: return _("Shortcuts");
+    case Page::Printers: return _("Printers");
+    case Page::Power: return _("Power");
+    case Page::DateTime: return _("Date and time");
+    case Page::DefaultApps: return _("Default programs");
+    case Page::Startup: return _("Startup");
+    case Page::About: return _("About");
+  }
+  return {};
+}
+
+}  // namespace
+
+Page page_by_name(std::string_view name) {
+  const auto it = std::ranges::find(pages(), name, &PageInfo::name);
+  return it == pages().end() ? pages().front().page : it->page;
+}
+
+SettingsWindow::SettingsWindow(Page page, std::string program)
+    : N_Double_Window(kWidth, kHeight),
+      page_(page),
+      network_([this] { refresh(); }),
+      bluetooth_([this] { refresh(); }),
+      pairing_([this] { refresh(); }),
+      sound_([this] { refresh(); }),
+      batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power) refresh(); }),
+      camera_([this] { if (page_ == Page::Devices) refresh(); }),
+      settings_([this] { refresh(); }),
+      thumbnails_([this] { if (page_ == Page::Background) page_group_->redraw(); }),
+      networks_(network_, [this] { fill(); },
+                [this](const nde::WifiNetwork &known) {
+                  const nde::WifiNetwork network = known;  // the list changes while the window is open
+                  if (const auto login = ask_wifi_login(&network)) network_.join(*login);
+                }),
+      vpns_(network_, [this] { fill(); }),
+      program_(std::move(program)) {
+  copy_label(_("Settings"));
+  xclass("nexo-settings");
+  places_ = new nde::SideList(kGap, kGap, kNavWidth, kHeight - 2 * kGap,
+                       [this](int chosen) { show_page(pages()[static_cast<std::size_t>(chosen)].page); });
+  const Section *section = nullptr;
+  for (const PageInfo &info : pages()) {
+    if (!section || *section != info.section) places_->add_heading(section_label(info.section));
+    section = &info.section;
+    places_->add_place(page_label(info.page), info.icons);
+  }
+  places_->choose(static_cast<int>(std::ranges::find(pages(), page, &PageInfo::page) - pages().begin()));
+  page_group_ = new N_Scroll(kNavWidth + 2 * kGap, 0, kWidth - kNavWidth - 2 * kGap, kHeight);
+  page_group_->type(N_Scroll::VERTICAL);
+  page_group_->end();
+  end();
+  resizable(page_group_);
+  size_range(kLeastWidth, kLeastHeight);
+  ready_ = true;
+  if (page_ == Page::DefaultApps || page_ == Page::Startup) load_apps();
+  ask_for_page();
+  fill();
+}
+
+SettingsWindow::~SettingsWindow() {
+  Ntk::remove_timeout(on_fill, this);
+  Ntk::remove_timeout(on_second, this);
+  // Closed without an answer: nobody may be able to see anything.
+  if (seconds_left_ > 0) displays_.apply(before_);
+}
+
+int SettingsWindow::left() const { return page_group_->x() + 2 * kGap; }
+
+int SettingsWindow::room() const {
+  constexpr int kWidest = 640, kBar = 16;  // longer lines are hard to follow
+  return std::min(page_group_->w() - 4 * kGap - kBar, kWidest);
+}
+
+void SettingsWindow::resize(int x, int y, int w, int h) {
+  const bool other = w != this->w() || h != this->h();
+  N_Double_Window::resize(x, y, w, h);
+  if (!other) return;
+  // The parts have places for a width. Once, after the last of many sizes.
+  constexpr double kSoon = 0.03;
+  Ntk::remove_timeout(on_fill, this);
+  Ntk::add_timeout(kSoon, on_fill, this);
+}
+
+int SettingsWindow::handle(int event) {
+  if (!keys_for_.empty() && (event == NTK_KEYBOARD || event == NTK_SHORTCUT)) {
+    if (event == NTK_KEYBOARD) catch_event();
+    return 1;
+  }
+  const int used = N_Double_Window::handle(event);
+  if (event == NTK_RELEASE && fill_later_ && !asking()) fill();
+  return used;
+}
+
+void SettingsWindow::refresh() {
+  if (!ready_) return;
+  // Not under the user's fingers: a held slider, or a password half typed.
+  if (Ntk::pushed() || asking()) {
+    fill_later_ = true;
+    return;
+  }
+  // Together with what else has changed, and never while a member is still being made.
+  Ntk::remove_timeout(on_fill, this);
+  Ntk::add_timeout(0, on_fill, this);
+}
+
+void SettingsWindow::on_fill(void *self) { static_cast<SettingsWindow *>(self)->fill(); }
+
+void SettingsWindow::show_page(Page page) {
+  if (page_ == Page::Bluetooth && page != page_) {
+    bluetooth_.search(false);
+    pairing_.cancel();
+  }
+  page_ = page;
+  themes_read_ = gallery_read_ = false;  // there may be more by now
+  networks_.stop_asking();
+  vpns_.stop_asking();
+  network_trouble_.clear();
+  stop_catching();
+  asked_.reset();
+  page_trouble_.clear();
+  ask_for_page();
+  scanned_ = false;
+  if (page == Page::DefaultApps || page == Page::Startup) load_apps();
+  page_group_->scroll_to(0, 0);
+  fill();
+}
+
+void SettingsWindow::fill() {
+  fill_later_ = false;
+  Ntk::remove_timeout(on_fill, this);
+  const int scrolled = page_group_->yposition();
+  const int list = nde::list_position(*page_group_);
+  const int focus = Ntk::focus() && Ntk::focus()->parent() == page_group_
+                        ? page_group_->find(Ntk::focus()) : -1;
+  page_group_->scroll_to(0, 0);
+  // Later: one of them may have called us. The scrollbars are children too.
+  for (int i = page_group_->children() - 1; i >= 0; --i) {
+    N_Widget *old = page_group_->child(i);
+    if (old == &page_group_->scrollbar || old == &page_group_->hscrollbar) continue;
+    page_group_->remove(old);
+    Ntk::delete_widget(old);
+  }
+  N_Group *before = N_Group::current();
+  page_group_->begin();
+  y_ = page_group_->y() + 2 * kGap;
+  list_scrolled_ = list;
+  switch (page_) {
+    case Page::Appearance: fill_appearance(); break;
+    case Page::Background: fill_background(); break;
+    case Page::Network: fill_network(); break;
+    case Page::Bluetooth: fill_bluetooth(); break;
+    case Page::Sound: fill_sound(); break;
+    case Page::NightLight: fill_night_light(); break;
+    case Page::Notifications: fill_notifications(); break;
+    case Page::Lock: fill_lock(); break;
+    case Page::About: fill_about(); break;
+    case Page::Taskbar: fill_taskbar(); break;
+    case Page::Weather: fill_weather(); break;
+    case Page::Windows: fill_windows(); break;
+    case Page::Shortcuts: fill_shortcuts(); break;
+    case Page::Printers: fill_printers(); break;
+    case Page::Power: fill_power(); break;
+    case Page::DateTime: fill_date_time(); break;
+    case Page::DefaultApps: fill_default_apps(); break;
+    case Page::Startup: fill_startup(); break;
+    case Page::Displays: fill_displays(); break;
+    case Page::Mouse: fill_mouse(); break;
+    case Page::Keyboard: fill_keyboard(); break;
+    case Page::Devices: fill_devices(); break;
+  }
+  page_group_->end();
+  N_Group::current(before);
+  page_group_->scroll_to(0, std::clamp(scrolled, 0, std::max(y_ - page_group_->y() - page_group_->h(), 0)));
+  if (!asking() && focus >= 0 && focus < page_group_->children())
+    page_group_->child(focus)->take_focus();
+  redraw();
+}
+
+}  // namespace nexo
