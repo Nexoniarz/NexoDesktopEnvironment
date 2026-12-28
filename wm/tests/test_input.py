@@ -3,6 +3,7 @@
 """The pointer and the keyboard, through XTEST."""
 
 import os
+import subprocess
 
 import pytest
 from conftest import SCREEN
@@ -14,6 +15,16 @@ TITLE_Y = 17  # the middle of the title bar at scale 1
 def title(wm, w, dx=80):
     x, y, _, _ = wm.frame_rect(w)
     return x + dx, y + TITLE_Y
+
+
+def test_keys_for_other_programs(wm, tmp_path):
+    """The settings program shows what this prints."""
+    config = tmp_path / "keys.conf"
+    config.write_text("[keys]\nSuper+L = none\nSuper+E = exec:nexo-files --new\n", encoding="utf-8")
+    text = subprocess.run([os.environ["NEXOWM"], "--config", config, "--print-keys"], check=True, capture_output=True,
+                          text=True, timeout=10).stdout.splitlines()
+    assert "Alt+F4 = close" in text and "Super+E = exec:nexo-files --new" in text
+    assert not any(line.startswith("Super+L ") for line in text)
 
 
 def test_click_focuses_raises_and_reaches_the_window(wm):

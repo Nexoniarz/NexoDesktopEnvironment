@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexowm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:11+0100\n"
+"POT-Creation-Date: 2026-12-28 01:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,20 +25,21 @@ msgid ""
 "  --replace         take over from the running window manager\n"
 "  --config FILE     read FILE instead of the usual settings file\n"
 "  --check-config    report mistakes in the settings file and exit\n"
+"  --print-keys      show which keys do what, and exit\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
 msgstr ""
 
-#: src/main.cpp:86
+#: src/main.cpp:95
 #, c-format
 msgid "nexowm: unknown or incomplete option \"%s\"\n"
 msgstr ""
 
-#: src/overlay.cpp:172
+#: src/overlay.cpp:173
 msgid "This session runs on the X.Org Server"
 msgstr ""
 
-#: src/overlay.cpp:173
+#: src/overlay.cpp:174
 msgid ""
 "NDE works on it, but does not recommend it: it gets fewer security fixes "
 "than XPrism and XLibre. Please consider switching to one of them.\n"
@@ -47,7 +48,7 @@ msgid ""
 msgstr ""
 
 #. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
-#: src/properties.cpp:279
+#: src/properties.cpp:285
 #, c-format
 msgid "Workspace %u"
 msgstr ""

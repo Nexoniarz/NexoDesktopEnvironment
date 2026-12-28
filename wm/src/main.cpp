@@ -49,6 +49,7 @@ void print_help() {
                "  --replace         take over from the running window manager\n"
                "  --config FILE     read FILE instead of the usual settings file\n"
                "  --check-config    report mistakes in the settings file and exit\n"
+               "  --print-keys      show which keys do what, and exit\n"
                "  --version         show the version and exit\n"
                "  --help            show this help and exit\n"),
              stdout);
@@ -60,6 +61,13 @@ int check_config(const std::string &path) {
   return result.warnings.empty() ? 0 : 1;
 }
 
+// For programs that show or change them.
+int print_keys(const std::string &path) {
+  for (const auto &[keys, action] : nexowm::load_config(path).config.keys)
+    if (action != "none") std::printf("%s = %s\n", keys.c_str(), action.c_str());
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -69,12 +77,13 @@ int main(int argc, char **argv) {
   textdomain("nexowm");
 
   constexpr int kUsageError = 2;
-  bool replace = false, check = false;
+  bool replace = false, check = false, keys = false;
   std::string config_path = nexowm::default_config_path();
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg = argv[i];
     if (arg == "--replace") replace = true;
     else if (arg == "--check-config") check = true;
+    else if (arg == "--print-keys") keys = true;
     else if (arg == "--config" && i + 1 < argc) config_path = argv[++i];
     else if (arg == "--version") {
       std::printf("nexowm %s\n", NEXOWM_VERSION);
@@ -88,6 +97,7 @@ int main(int argc, char **argv) {
     }
   }
   if (check) return check_config(config_path);
+  if (keys) return print_keys(config_path);
 
   if (!install_signals()) {
     nexowm::log_line("cannot set up signals");

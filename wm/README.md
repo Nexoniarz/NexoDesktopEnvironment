@@ -67,6 +67,7 @@ DISPLAY=:5 build/default/nexowm
 | Super+F | fullscreen |
 | Super+D | show the desktop |
 | Super+L | lock the screen (`nexo-lock`) |
+| Print, Alt+Print, Shift+Print | a picture of the screen, the window, or a part (`nexo-screenshot`) |
 | Super+1 … 4, Ctrl+Alt+Left/Right | go to a workspace |
 | Super+Shift+1 … 4 | take the window to a workspace |
 | Super+Return | terminal |
