@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Name[pl]=Terminal
+Comment=Use the command line
+Comment[pl]=Używanie wiersza poleceń
+Exec=nexo-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;commandline;
+Keywords[pl]=powłoka;polecenia;konsola;
+StartupWMClass=nexo-terminal
+StartupNotify=false
