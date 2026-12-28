@@ -19,6 +19,7 @@ constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 constexpr std::uint32_t kLockAfter = 10, kLongestLockAfter = 240;  // minutes
 constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
 constexpr std::uint32_t kLongestTheme = 255;  // it is the name of a folder
+constexpr std::uint32_t kScreenOffAfter = 10;  // minutes, as the X server has it
 constexpr std::uint32_t kLargestCursor = 256;  // pixels
 constexpr std::uint32_t kLongestWait = 7 * 24 * 60;  // minutes
 constexpr std::uint32_t kNoChange = 100;  // the speed that the mouse has by itself
@@ -106,6 +107,8 @@ Store::Store(std::filesystem::path file)
                 {"WallpaperColour", "wallpaper-colour", std::string("blue"), 0, 0, hue_names()},
                 {"LockAfter", "lock-after", kLockAfter, 0, kLongestLockAfter},
                 {"LockOnSleep", "lock-on-sleep", true},
+                {"ScreenOffAfter", "screen-off-after", kScreenOffAfter, 0, kLongestLockAfter},
+                {"SleepAfter", "sleep-after", std::uint32_t{0}, 0, kLongestLockAfter},
                 {"NightLight", "night-light", false},
                 {"NightLightTemperature", "night-light-temperature", kEvening, kWarmest,
                  kDaylight}} {}

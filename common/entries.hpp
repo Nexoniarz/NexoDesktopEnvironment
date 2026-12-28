@@ -21,8 +21,8 @@ std::string with_key(std::string_view text, std::string_view group, std::string_
                      const std::optional<std::string> &value);
 
 std::optional<std::string> read_key(const std::filesystem::path &file, std::string_view group, std::string_view key);
-// False if it can't be saved, or if what is there can't be read.
-bool save_key(const std::filesystem::path &file, std::string_view group, std::string_view key, const std::string &value);
+// Without a value the key goes away. False if it can't be saved, or if what is there can't be read.
+bool save_key(const std::filesystem::path &file, std::string_view group, std::string_view key, const std::optional<std::string> &value);
 
 // Makes the program the one for these types. False if it can't be saved.
 // The terminal to use from now on, in the user's xdg-terminals.list.

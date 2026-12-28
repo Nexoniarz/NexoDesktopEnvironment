@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:45+0100\n"
+"POT-Creation-Date: 2026-12-28 02:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,10 +37,11 @@ msgid "Close"
 msgstr ""
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
+#: screenshot/src/main.cpp:99
 msgid "Open"
 msgstr ""
 
-#: settings/src/main.cpp:41
+#: settings/src/main.cpp:42
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -50,7 +51,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settings/src/main.cpp:48
+#: settings/src/main.cpp:49
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
@@ -680,6 +681,57 @@ msgstr ""
 
 #: common/theme_import.cpp:203
 msgid "Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+msgstr ""
+
+#: screenshot/src/main.cpp:63
+msgid "Screenshots"
+msgstr ""
+
+#. TRANSLATORS: the name of a file; %s is the date and time
+#: screenshot/src/main.cpp:67
+#, c-format
+msgid "Screenshot %s.png"
+msgstr ""
+
+#: screenshot/src/main.cpp:90
+msgid "Picture of the screen"
+msgstr ""
+
+#: screenshot/src/main.cpp:139
+msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
+msgstr ""
+
+#: screenshot/src/main.cpp:145
+msgid "nexo-screenshot: there is no active window\n"
+msgstr ""
+
+#: screenshot/src/main.cpp:155
+#, c-format
+msgid "nexo-screenshot: cannot write %s\n"
+msgstr ""
+
+#: screenshot/src/main.cpp:169
+msgid ""
+"Usage: nexo-screenshot [OPTION]...\n"
+"Takes a picture of the screen, for a file and the clipboard.\n"
+"\n"
+"  --screen          the whole screen; without an option too\n"
+"  --window          the active window\n"
+"  --area            a part of the screen, chosen with the mouse\n"
+"  --delay=SECONDS   wait first, up to a minute\n"
+"  --output=FILE     write to FILE, not to a new one among the pictures\n"
+"  --version         show the version and exit\n"
+"  --help            show this help and exit\n"
+msgstr ""
+
+#: screenshot/src/main.cpp:214
+#, c-format
+msgid "nexo-screenshot: unknown option \"%s\"\n"
+msgstr ""
+
+#: screenshot/src/area.cpp:94
+msgid ""
+"Draw over the part you want. Enter takes the whole screen, Escape nothing."
 msgstr ""
 
 #: common/device_lists.cpp:104

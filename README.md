@@ -74,6 +74,12 @@ open it, and so does Super+A; the wheel over them changes the volume.
 - What the computer doesn't have isn't shown. "All settings" appears when the settings program is
   installed (`org.nexodesktop.Settings.desktop`; it is given a page, such as `--page=network`).
 
+## nexo-screenshot
+
+`nexo-screenshot` takes a picture of the screen (`--window`: of the active window, `--area`: of a part that is drawn
+with the mouse; `--delay=SECONDS`, `--output=FILE`). It goes into the folder "Screenshots" among the user's pictures and
+onto the clipboard, and a notification opens it. NexoWM starts it with Print, Alt+Print and Shift+Print.
+
 ## nexo-desktop
 
 The wallpaper and the files on the desktop.
@@ -119,6 +125,8 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperShuffled`     | `b`  | In no order                                    |
 | `CursorTheme`           | `s`  | Folder name of the pointer's theme; empty: as before |
 | `CursorSize`            | `u`  | Its size in pixels, up to 256; 0: as before    |
+| `ScreenOffAfter`        | `u`  | Minutes without input until the screen goes dark; 0: never |
+| `SleepAfter`            | `u`  | The same until the computer sleeps             |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `WallpaperFit`          | `s`  | `fill`, `fit`, `center`, `stretch`, `tile`     |

@@ -112,7 +112,7 @@ std::optional<std::string> read_key(const fs::path &file, std::string_view group
   return out;
 }
 
-bool save_key(const fs::path &file, std::string_view group, std::string_view key, const std::string &value) {
+bool save_key(const fs::path &file, std::string_view group, std::string_view key, const std::optional<std::string> &value) {
   const std::string text = content(file);
   return !lost(file, text) && save(file, with_key(text, group, key, value));
 }

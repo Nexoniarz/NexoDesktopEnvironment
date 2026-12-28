@@ -17,6 +17,7 @@
 #include "night_light.hpp"
 #include "other_toolkits.hpp"
 #include "quit_signals.hpp"
+#include "screen_power.hpp"
 #include "service.hpp"
 #include "settings_client.hpp"
 
@@ -82,6 +83,7 @@ int main(int argc, char **argv) {
       XFlush(n_display);
     };
     std::unique_ptr<nde::Input> input;
+    std::unique_ptr<nde::ScreenPower> power;
     std::unique_ptr<nde::OtherToolkits> others;
     // Our own look, which the themes for others are made of.
     const auto look_so = [&] {
@@ -93,6 +95,7 @@ int main(int argc, char **argv) {
         [&](const std::string &name) {
           if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
           else if (name == nde::kDisplays) place_displays();
+          else if (name == nde::kScreenOffAfter) { if (power) power->set(store.number(nde::kScreenOffAfter)); }
           else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners) {
             tell_look();
             look_so();
@@ -104,6 +107,8 @@ int main(int argc, char **argv) {
     tell_look();
     place_displays();
     input = std::make_unique<nde::Input>(store);
+    power = std::make_unique<nde::ScreenPower>();
+    power->set(store.number(nde::kScreenOffAfter));
     others = std::make_unique<nde::OtherToolkits>(store);
     look_so();
     shine();  // not before the bus says that we are the only one

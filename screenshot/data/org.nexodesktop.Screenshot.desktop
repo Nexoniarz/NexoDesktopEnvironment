@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Name[pl]=Zrzut ekranu
+Comment=Take a picture of a part of the screen
+Comment[pl]=Zrób zdjęcie części ekranu
+Exec=nexo-screenshot --area --delay=1
+Icon=applets-screenshooter
+Categories=Utility;
+OnlyShowIn=NDE;

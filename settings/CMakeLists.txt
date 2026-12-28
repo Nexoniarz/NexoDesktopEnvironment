@@ -7,9 +7,10 @@ target_include_directories(settings_logic PUBLIC src)
 target_link_libraries(settings_logic PUBLIC nde_programs)
 
 pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11)
+pkg_check_modules(DPMS REQUIRED IMPORTED_TARGET xcb-dpms)
 add_executable(nexo-settingsd src/main.cpp src/service.cpp src/night_light.cpp src/input.cpp
-  src/xsettings.cpp src/gtk_theme.cpp src/gtk2_theme.cpp src/other_toolkits.cpp src/cursors.cpp)
-target_link_libraries(nexo-settingsd PRIVATE settings_logic nde_common nde_displays PkgConfig::XI ntk::ntk ntk::images)
+  src/xsettings.cpp src/gtk_theme.cpp src/gtk2_theme.cpp src/other_toolkits.cpp src/cursors.cpp src/screen_power.cpp)
+target_link_libraries(nexo-settingsd PRIVATE settings_logic nde_common nde_displays PkgConfig::XI PkgConfig::DPMS ntk::ntk ntk::images)
 target_compile_definitions(nexo-settingsd PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-settingsd)

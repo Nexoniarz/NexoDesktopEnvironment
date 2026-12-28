@@ -25,19 +25,6 @@ bool is_picture(const fs::path &file) {
   return (end == ".png" || end == ".jpg" || end == ".jpeg") && !file.filename().string().starts_with('.');
 }
 
-// "$HOME/Pictures", as xdg-user-dirs has it.
-fs::path pictures_folder(const fs::path &home) {
-  fs::path out = home / "Pictures";
-  read_lines(config_folders().front() / "user-dirs.dirs", [&](std::string_view key, const std::string &value) {
-    if (key != "XDG_PICTURES_DIR" || value.size() < 2 || value.front() != '"' || value.back() != '"') return;
-    const std::string inside = value.substr(1, value.size() - 2);
-    constexpr std::string_view kHome = "$HOME/";
-    if (inside.starts_with(kHome)) out = home / inside.substr(kHome.size());
-    else if (inside.starts_with('/')) out = inside;
-  });
-  return out;
-}
-
 }  // namespace
 
 std::vector<fs::path> pictures_in(const fs::path &folder, std::size_t most) {
@@ -58,10 +45,26 @@ std::vector<fs::path> pictures_in(const fs::path &folder, std::size_t most) {
 
 fs::path own_backgrounds() { return data_folders().front() / "backgrounds"; }
 
+fs::path pictures_folder() {
+  const char *start = std::getenv("HOME");
+  if (!start || *start != '/') return {};
+  const fs::path home = start;
+  fs::path out = home / "Pictures";
+  // "$HOME/Pictures", in quotes
+  read_lines(config_folders().front() / "user-dirs.dirs", [&](std::string_view key, const std::string &value) {
+    if (key != "XDG_PICTURES_DIR" || value.size() < 2 || value.front() != '"' || value.back() != '"') return;
+    const std::string inside = value.substr(1, value.size() - 2);
+    constexpr std::string_view kHome = "$HOME/";
+    if (inside.starts_with(kHome)) out = home / inside.substr(kHome.size());
+    else if (inside.starts_with('/')) out = inside;
+  });
+  return out;
+}
+
 std::vector<PictureFolder> picture_folders() {
   using Kind = PictureFolder::Kind;
   std::vector<PictureFolder> out{{Kind::Own, own_backgrounds()}};
-  if (const char *home = std::getenv("HOME"); home && *home == '/') out.push_back({Kind::Pictures, pictures_folder(home)});
+  if (const fs::path pictures = pictures_folder(); !pictures.empty()) out.push_back({Kind::Pictures, pictures});
   const std::vector<fs::path> data = data_folders();
   for (std::size_t i = 1; i < data.size(); ++i)
     for (const char *name : {"backgrounds", "wallpapers"}) out.push_back({Kind::System, data[i] / name});

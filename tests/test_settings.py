@@ -8,6 +8,8 @@ import shutil
 
 import pytest
 from conftest import Desktop, wait_for
+from jeepney import DBusAddress, MessageType, new_method_call
+from jeepney.io.blocking import open_dbus_connection
 from Xlib.ext import randr
 
 
@@ -178,3 +180,53 @@ def test_displays(desk):
     wait_for(lambda: size(desk) == before, "as at the start of a session")
     desk.daemon = desk.start_settings()
     wait_for(lambda: size(desk) == (1024, 768), "the same again")
+
+
+def saver(d):
+    """After how many seconds the screen goes dark."""
+    d.dpy.sync()
+    return d.dpy.get_screen_saver().timeout
+
+
+def idle(d):
+    return d.root.screensaver_query_info().idle / 1000
+
+
+def call_saver(bus, method, signature=None, body=()):
+    address = DBusAddress("/org/freedesktop/ScreenSaver", "org.freedesktop.ScreenSaver", "org.freedesktop.ScreenSaver")
+    return bus.send_and_get_reply(new_method_call(address, method, signature, body), timeout=5)
+
+
+def test_dark_screen(tmp_path):
+    d = Desktop(tmp_path)
+    try:
+        d.dpy.set_screen_saver(77, 5, 1, 1)
+        d.dpy.sync()
+        program = d.start_settings()
+        wait_for(lambda: saver(d) == 600, "ten minutes")
+        d.setting("ScreenOffAfter", ("u", 0))
+        wait_for(lambda: saver(d) == 0, "never")
+        d.setting("ScreenOffAfter", ("u", 240))
+        wait_for(lambda: saver(d) == 240 * 60, "four hours")
+        program.terminate()
+        program.wait(5)
+        assert saver(d) == 77, "as it was"
+    finally:
+        d.close()
+
+
+def test_films_keep_the_screen_on(desk):
+    film, other = (open_dbus_connection(desk.env["DBUS_SESSION_BUS_ADDRESS"]) for _ in range(2))
+    failed = MessageType.error
+    try:
+        desk.click(5, 5)
+        wait_for(lambda: idle(desk) > 1.2, "nobody is there")
+        number = call_saver(film, "Inhibit", "ss", ("player", "a film")).body[0]
+        wait_for(lambda: idle(desk) < 1, "awake")
+        assert call_saver(other, "UnInhibit", "u", (number,)).header.message_type == failed, "only its own"
+        assert call_saver(film, "Inhibit", "s", ("player",)).header.message_type == failed
+        assert call_saver(film, "UnInhibit", "u", (number,)).header.message_type == MessageType.method_return
+        assert call_saver(film, "UnInhibit", "u", (number,)).header.message_type == failed, "once"
+    finally:
+        film.close()
+        other.close()

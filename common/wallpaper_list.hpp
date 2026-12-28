@@ -22,6 +22,7 @@ struct PictureFolder {
 // Where pictures usually are, if there are any: those the user has added, their
 // own pictures, and the ones that came with the system.
 std::vector<PictureFolder> picture_folders();
+std::filesystem::path pictures_folder();  // of the user, as xdg-user-dirs has it; empty without a home
 std::filesystem::path own_backgrounds();  // where added ones go
 
 // The one after `current`; in no order with `shuffled`, by `chance`. Never the
