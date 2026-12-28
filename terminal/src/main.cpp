@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "i18n.hpp"
+#include "icons.hpp"
 #include "quit_signals.hpp"
 #include "window.hpp"
 
@@ -78,6 +79,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-terminal: cannot set up signals\n", stderr);
     return 1;
   }
+  nde::set_program_icon("utilities-terminal");
   try {
     nexo::TerminalWindow window(std::move(start));
     window.show();
