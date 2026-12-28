@@ -1,0 +1,68 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexowm package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexowm\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 01:57+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.cpp:47
+msgid ""
+"Usage: nexowm [OPTION]...\n"
+"The X11 window manager of the Nexo Desktop Environment.\n"
+"\n"
+"  --replace         take over from the running window manager\n"
+"  --config FILE     read FILE instead of the usual settings file\n"
+"  --check-config    report mistakes in the settings file and exit\n"
+"  --print-keys      show which keys do what, and exit\n"
+"  --version         show the version and exit\n"
+"  --help            show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:95
+#, c-format
+msgid "nexowm: unknown or incomplete option \"%s\"\n"
+msgstr ""
+
+#: src/overlay.cpp:173
+msgid "This session runs on the X.Org Server"
+msgstr ""
+
+#: src/overlay.cpp:174
+msgid ""
+"NDE works on it, but does not recommend it: it gets fewer security fixes "
+"than XPrism and XLibre. Please consider switching to one of them.\n"
+"\n"
+"Click to close."
+msgstr ""
+
+#. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
+#: src/properties.cpp:285
+#, c-format
+msgid "Workspace %u"
+msgstr ""
+
+#: compositor/main.cpp:26
+msgid ""
+"Usage: nexo-compositor [OPTION]\n"
+"Shadows, round corners and see-through windows.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: compositor/main.cpp:33
+#, c-format
+msgid "nexo-compositor: unknown option \"%s\"\n"
+msgstr ""
