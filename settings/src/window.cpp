@@ -50,6 +50,10 @@ const std::vector<PageInfo> &pages() {
       {Page::Devices, Hardware, "devices", {"battery-symbolic", "battery-full-symbolic", "input-gaming-symbolic"}},
       {Page::Network, Hardware, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
       {Page::Bluetooth, Hardware, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
+      {Page::Shortcuts, Hardware, "shortcuts", {"preferences-desktop-keyboard-shortcuts-symbolic", "input-keyboard-symbolic"}},
+      {Page::Printers, Hardware, "printers", {"printer-symbolic", "document-print-symbolic"}},
+      {Page::Power, System, "power", {"preferences-system-power-symbolic", "battery-good-symbolic", "system-shutdown-symbolic"}},
+      {Page::DateTime, System, "date-time", {"preferences-system-time-symbolic", "x-office-calendar-symbolic", "alarm-symbolic"}},
       {Page::DefaultApps, System, "default-apps",
        {"preferences-desktop-apps-symbolic", "application-x-executable-symbolic", "view-app-grid-symbolic"}},
       {Page::Startup, System, "startup", {"system-run-symbolic", "media-playback-start-symbolic"}},
@@ -83,6 +87,10 @@ std::string page_label(Page page) {
     case Page::Devices: return _("Devices");
     case Page::Network: return _("Network");
     case Page::Bluetooth: return _("Bluetooth");
+    case Page::Shortcuts: return _("Shortcuts");
+    case Page::Printers: return _("Printers");
+    case Page::Power: return _("Power");
+    case Page::DateTime: return _("Date and time");
     case Page::DefaultApps: return _("Default programs");
     case Page::Startup: return _("Startup");
     case Page::About: return _("About");
@@ -104,7 +112,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       bluetooth_([this] { refresh(); }),
       pairing_([this] { refresh(); }),
       sound_([this] { refresh(); }),
-      batteries_([this] { if (page_ == Page::Devices) refresh(); }),
+      batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
       thumbnails_([this] { if (page_ == Page::Background) page_group_->redraw(); }),
@@ -134,6 +142,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
   size_range(kLeastWidth, kLeastHeight);
   ready_ = true;
   if (page_ == Page::DefaultApps || page_ == Page::Startup) load_apps();
+  ask_for_page();
   fill();
 }
 
@@ -162,6 +171,10 @@ void SettingsWindow::resize(int x, int y, int w, int h) {
 }
 
 int SettingsWindow::handle(int event) {
+  if (!keys_for_.empty() && (event == NTK_KEYBOARD || event == NTK_SHORTCUT)) {
+    if (event == NTK_KEYBOARD) catch_event();
+    return 1;
+  }
   const int used = N_Double_Window::handle(event);
   if (event == NTK_RELEASE && fill_later_ && !asking()) fill();
   return used;
@@ -191,6 +204,10 @@ void SettingsWindow::show_page(Page page) {
   networks_.stop_asking();
   vpns_.stop_asking();
   network_trouble_.clear();
+  stop_catching();
+  asked_.reset();
+  page_trouble_.clear();
+  ask_for_page();
   scanned_ = false;
   if (page == Page::DefaultApps || page == Page::Startup) load_apps();
   page_group_->scroll_to(0, 0);
@@ -229,6 +246,10 @@ void SettingsWindow::fill() {
     case Page::Taskbar: fill_taskbar(); break;
     case Page::Weather: fill_weather(); break;
     case Page::Windows: fill_windows(); break;
+    case Page::Shortcuts: fill_shortcuts(); break;
+    case Page::Printers: fill_printers(); break;
+    case Page::Power: fill_power(); break;
+    case Page::DateTime: fill_date_time(); break;
     case Page::DefaultApps: fill_default_apps(); break;
     case Page::Startup: fill_startup(); break;
     case Page::Displays: fill_displays(); break;

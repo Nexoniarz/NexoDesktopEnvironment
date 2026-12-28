@@ -30,12 +30,7 @@ void save_for_manager(const char *key, const std::string &value) {
     std::fprintf(stderr, "nexo-settings: cannot save nexowm.conf\n");
     return;
   }
-  const nde::X11 x;
-  if (!x.ok()) return;
-  x.ask(x.root(), x.atom("_NEXO_RELOAD"), {});
-  // An answer means that the server has read it, before the connection closes.
-  const nde::Reply<xcb_get_input_focus_reply_t> synced(
-      xcb_get_input_focus_reply(x.conn(), xcb_get_input_focus(x.conn()), nullptr));
+  reload_manager();
 }
 
 int manager_number(const char *key, int otherwise) {
@@ -75,6 +70,15 @@ std::vector<std::string> names_of(const std::vector<const nde::App *> &apps) {
 }
 
 }  // namespace
+
+void reload_manager() {
+  const nde::X11 x;
+  if (!x.ok()) return;
+  x.ask(x.root(), x.atom("_NEXO_RELOAD"), {});
+  // An answer means that the server has read it, before the connection closes.
+  const nde::Reply<xcb_get_input_focus_reply_t> synced(
+      xcb_get_input_focus_reply(x.conn(), xcb_get_input_focus(x.conn()), nullptr));
+}
 
 std::string window_manager_name() {
   const nde::X11 x;

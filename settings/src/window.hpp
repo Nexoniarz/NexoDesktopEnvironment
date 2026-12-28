@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "answers.hpp"
 #include "apps.hpp"
 #include "batteries.hpp"
 #include "camera.hpp"
@@ -47,7 +48,7 @@ struct FixedAddress;
 enum class Page {
   Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
-  DefaultApps, Startup, About
+  Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
 
 class SettingsWindow : public N_Double_Window {
@@ -74,6 +75,22 @@ class SettingsWindow : public N_Double_Window {
   void fill_night_light();
   void fill_notifications();
   void fill_lock();
+  // These are in computer_pages.cpp.
+  void fill_power();
+  void fill_date_time();
+  void fill_printers();
+  void add_time_field();
+  void add_zone_choice();
+  void ask_program(std::vector<std::string> words, std::function<void(const nde::Command::Result &)> done);
+  void tell_program(std::vector<std::string> words);
+  void ask_for_page();
+  void fill_shortcuts();  // and these in shortcuts_page.cpp
+  void add_shortcut(const std::string &label, const std::string &action);
+  void save_keys(const std::vector<std::pair<std::string, std::string>> &changes);
+  void reset_keys();
+  void catch_keys(const std::string &action);
+  void stop_catching();
+  void catch_event();
   void fill_taskbar();  // these are in taskbar_pages.cpp
   void fill_weather();
   void fill_about();    // this one is in about_page.cpp
@@ -210,7 +227,17 @@ class SettingsWindow : public N_Double_Window {
   int seconds_left_ = 0;                 // to say that the new ones are fine
   bool refused_ = false;
 
-  Typing place_typed_, code_typed_;
+  std::unique_ptr<nde::Command> asked_;  // of a page; one question at a time
+  std::string page_trouble_;
+  ProfileAnswer profiles_;
+  std::optional<ClockAnswer> clock_;
+  std::vector<std::string> zones_;
+  std::string zone_region_ = "-";  // that is shown; none yet
+  PrinterAnswer printers_;
+  std::optional<KeyLines> keys_;
+  std::string keys_for_;  // the action that gets the next keys that are pressed
+
+  Typing place_typed_, code_typed_, time_typed_, command_typed_;
   nde::Download search_;
   bool searching_ = false;
   // Of the last search; none: it didn't work.
@@ -236,6 +263,7 @@ class SettingsWindow : public N_Double_Window {
 
 // Who draws the windows frames, as it calls itself; "" if there is none.
 std::string window_manager_name();
+void reload_manager();  // it reads its settings again
 
 // "night-light" and so on, as in --page; the first page for others.
 Page page_by_name(std::string_view name);

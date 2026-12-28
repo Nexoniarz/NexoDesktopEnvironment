@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:45+0100\n"
+"POT-Creation-Date: 2026-12-28 02:10+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,91 +39,107 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr "nexo-settings: nieznana opcja \"%s\"\n"
 
-#: src/window.cpp:62
+#: src/window.cpp:66
 msgid "Personal"
 msgstr "Osobiste"
 
-#: src/window.cpp:63 src/about_page.cpp:187
+#: src/window.cpp:67 src/about_page.cpp:187
 msgid "Hardware"
 msgstr "Sprzęt"
 
-#: src/window.cpp:64 src/about_page.cpp:149
+#: src/window.cpp:68 src/about_page.cpp:149
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:71 src/appearance_page.cpp:100
+#: src/window.cpp:75 src/appearance_page.cpp:100
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/window.cpp:72 src/background_page.cpp:99
+#: src/window.cpp:76 src/background_page.cpp:99
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:73 src/taskbar_pages.cpp:49
+#: src/window.cpp:77 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:74 src/taskbar_pages.cpp:108 src/about_page.cpp:202
+#: src/window.cpp:78 src/taskbar_pages.cpp:108 src/about_page.cpp:202
 msgid "Weather"
 msgstr "Pogoda"
 
-#: src/window.cpp:75 src/system_pages.cpp:90
+#: src/window.cpp:79 src/system_pages.cpp:94
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:76 src/pages.cpp:184
+#: src/window.cpp:80 src/pages.cpp:184
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:77 src/pages.cpp:204
+#: src/window.cpp:81 src/pages.cpp:204
 msgid "Lock screen"
 msgstr "Ekran blokady"
 
-#: src/window.cpp:78 src/hardware_pages.cpp:82
+#: src/window.cpp:82 src/hardware_pages.cpp:82
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:79 src/pages.cpp:169 src/pages.cpp:172
+#: src/window.cpp:83 src/pages.cpp:169 src/pages.cpp:172
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:80 src/device_pages.cpp:99 src/about_page.cpp:201
+#: src/window.cpp:84 src/device_pages.cpp:99 src/about_page.cpp:201
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:81 src/hardware_pages.cpp:230
+#: src/window.cpp:85 src/hardware_pages.cpp:230
 msgid "Mouse and touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/window.cpp:82 src/hardware_pages.cpp:245
+#: src/window.cpp:86 src/hardware_pages.cpp:245
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/window.cpp:83 src/hardware_pages.cpp:272
+#: src/window.cpp:87 src/hardware_pages.cpp:272
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:84 src/network_page.cpp:66 src/network_dialogs.cpp:85
+#: src/window.cpp:88 src/network_page.cpp:66 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:85 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:89 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:86 src/system_pages.cpp:111
+#: src/window.cpp:90 src/shortcuts_page.cpp:166
+msgid "Shortcuts"
+msgstr "Skróty"
+
+#: src/window.cpp:91 src/computer_pages.cpp:218
+msgid "Printers"
+msgstr "Drukarki"
+
+#: src/window.cpp:92 src/computer_pages.cpp:136
+msgid "Power"
+msgstr "Zasilanie"
+
+#: src/window.cpp:93 src/computer_pages.cpp:162
+msgid "Date and time"
+msgstr "Data i czas"
+
+#: src/window.cpp:94 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:87 src/system_pages.cpp:157
+#: src/window.cpp:95 src/system_pages.cpp:161
 msgid "Startup"
 msgstr "Autostart"
 
-#: src/window.cpp:88
+#: src/window.cpp:96
 msgid "About"
 msgstr "O systemie"
 
-#: src/window.cpp:118
+#: src/window.cpp:126
 msgid "Settings"
 msgstr "Ustawienia"
 
@@ -169,7 +185,8 @@ msgstr[2] "Po %d minutach"
 
 #: src/pages.cpp:206
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
-msgstr "Program nexo-lock, który jest częścią NexoLogin, nie jest zainstalowany."
+msgstr ""
+"Program nexo-lock, który jest częścią NexoLogin, nie jest zainstalowany."
 
 #: src/pages.cpp:207
 msgid "Nobody gets at your programs then without your password."
@@ -318,7 +335,7 @@ msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać kursory z internetu, jako archiwum lub folder."
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:245 src/system_pages.cpp:106
+#: src/appearance_page.cpp:245 src/system_pages.cpp:110
 #, c-format
 msgid "%d px"
 msgstr "%d px"
@@ -331,7 +348,9 @@ msgstr "Rozmiar"
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
-msgstr "Uruchomione już programy mogą pokazać nowy kursor dopiero po ponownym uruchomieniu."
+msgstr ""
+"Uruchomione już programy mogą pokazać nowy kursor dopiero po ponownym "
+"uruchomieniu."
 
 #: src/appearance_page.cpp:255
 msgid "Add more"
@@ -385,7 +404,7 @@ msgstr "Bez obrazu"
 msgid "Add to the gallery…"
 msgstr "Dodaj do galerii…"
 
-#: src/background_page.cpp:134 src/system_pages.cpp:59
+#: src/background_page.cpp:134 src/system_pages.cpp:54
 msgid "Pictures"
 msgstr "Obrazy"
 
@@ -451,7 +470,9 @@ msgstr "Folder z obrazami"
 msgid ""
 "There are no pictures here. “Add to the gallery…” brings some in, or choose "
 "another folder."
-msgstr "Nie ma tu obrazów. Dodasz je przez „Dodaj do galerii…”, albo wybierz inny folder."
+msgstr ""
+"Nie ma tu obrazów. Dodasz je przez „Dodaj do galerii…”, albo wybierz inny "
+"folder."
 
 #: src/background_page.cpp:275
 msgid "Show more"
@@ -492,6 +513,289 @@ msgstr "Kolejny obraz z tego folderu"
 #: src/background_page.cpp:299
 msgid "In no order"
 msgstr "W losowej kolejności"
+
+#: src/computer_pages.cpp:61
+msgid "Save energy"
+msgstr "Oszczędzaj energię"
+
+#: src/computer_pages.cpp:62
+msgid "Balanced"
+msgstr "Zrównoważony"
+
+#: src/computer_pages.cpp:63
+msgid "Fast"
+msgstr "Szybko"
+
+#: src/computer_pages.cpp:98
+msgid "The system refused to do that."
+msgstr "System odmówił."
+
+#: src/computer_pages.cpp:99
+#, c-format
+msgid "The system refused to do that: %s"
+msgstr "System odmówił: %s"
+
+#: src/computer_pages.cpp:143
+msgid "The computer should"
+msgstr "Tryb pracy komputera"
+
+#: src/computer_pages.cpp:153
+msgid "When nobody does anything"
+msgstr "Gdy nikt nic nie robi"
+
+#: src/computer_pages.cpp:154
+msgid "The screen goes dark"
+msgstr "Ekran gaśnie"
+
+#: src/computer_pages.cpp:155
+msgid "The computer sleeps"
+msgstr "Komputer zasypia"
+
+#: src/computer_pages.cpp:156
+msgid "The computer can only sleep by itself when NexoLogin is installed."
+msgstr "Komputer może sam zasypiać tylko wtedy, gdy zainstalowany jest NexoLogin."
+
+#: src/computer_pages.cpp:157
+msgid "Films keep the screen on, when their player asks for it."
+msgstr "Filmy nie pozwalają ekranowi zgasnąć, jeśli odtwarzacz o to poprosi."
+
+#: src/computer_pages.cpp:166
+msgid "This system has no timedatectl, so the clock can't be set here."
+msgstr "Ten system nie ma timedatectl, więc nie da się tu ustawić zegara."
+
+#: src/computer_pages.cpp:167 src/computer_pages.cpp:240
+#: src/shortcuts_page.cpp:168 src/device_pages.cpp:72
+msgid "One moment…"
+msgstr "Chwileczkę…"
+
+#: src/computer_pages.cpp:167
+msgid "The system doesn't tell about its clock."
+msgstr "System nie podaje informacji o zegarze."
+
+#: src/computer_pages.cpp:169
+msgid "Set by the network"
+msgstr "Ustawiaj przez sieć"
+
+#: src/computer_pages.cpp:170
+msgid "The clock is exact."
+msgstr "Zegar jest dokładny."
+
+#: src/computer_pages.cpp:170
+msgid "No time server has answered yet."
+msgstr "Żaden serwer czasu jeszcze nie odpowiedział."
+
+#: src/computer_pages.cpp:178
+msgid "Date and time, such as 2026-12-28 15:30"
+msgstr "Data i czas, na przykład 2026-12-28 15:30"
+
+#: src/computer_pages.cpp:182
+msgid "There is no such date and time."
+msgstr "Nie ma takiej daty i godziny."
+
+#: src/computer_pages.cpp:186
+msgid "Set"
+msgstr "Ustaw"
+
+#: src/computer_pages.cpp:191
+#, c-format
+msgid "Time zone: %s"
+msgstr "Strefa czasowa: %s"
+
+#. TRANSLATORS: time zones that belong to no part of the world, such as UTC
+#: src/computer_pages.cpp:199
+msgid "Others"
+msgstr "Inne"
+
+#: src/computer_pages.cpp:200
+msgid "Time zone"
+msgstr "Strefa czasowa"
+
+#: src/computer_pages.cpp:202
+msgid "Part of the world"
+msgstr "Część świata"
+
+#: src/computer_pages.cpp:212
+msgid "Place"
+msgstr "Miejsce"
+
+#: src/computer_pages.cpp:219
+msgid "CUPS, which prints, isn't installed."
+msgstr "CUPS, który obsługuje drukowanie, nie jest zainstalowany."
+
+#: src/computer_pages.cpp:222
+msgid "Prints"
+msgstr "Drukuje"
+
+#: src/computer_pages.cpp:223
+msgid "Stopped"
+msgstr "Zatrzymana"
+
+#: src/computer_pages.cpp:224
+msgid "Ready"
+msgstr "Gotowa"
+
+#. TRANSLATORS: %s is the state of a printer, such as "Ready"
+#: src/computer_pages.cpp:228
+#, c-format
+msgid "%s, the usual one"
+msgstr "%s, domyślna"
+
+#: src/computer_pages.cpp:239
+msgid "Press one to make it the usual printer."
+msgstr "Naciśnij drukarkę, aby była domyślna."
+
+#: src/computer_pages.cpp:240
+msgid "No printers"
+msgstr "Brak drukarek"
+
+#: src/computer_pages.cpp:242
+msgid "Waiting to be printed"
+msgstr "Czekają na wydruk"
+
+#: src/computer_pages.cpp:251
+msgid "Add and set up…"
+msgstr "Dodaj i skonfiguruj…"
+
+#: src/computer_pages.cpp:255
+msgid "Look again"
+msgstr "Odśwież"
+
+#: src/shortcuts_page.cpp:36
+msgid "Start screen"
+msgstr "Ekran startowy"
+
+#: src/shortcuts_page.cpp:37
+msgid "Quick settings"
+msgstr "Szybkie ustawienia"
+
+#: src/shortcuts_page.cpp:38 src/system_pages.cpp:151
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/shortcuts_page.cpp:39
+msgid "Lock the screen"
+msgstr "Zablokuj ekran"
+
+#: src/shortcuts_page.cpp:40
+msgid "Picture of the screen"
+msgstr "Zrzut ekranu"
+
+#: src/shortcuts_page.cpp:41
+msgid "Picture of the window"
+msgstr "Zrzut okna"
+
+#: src/shortcuts_page.cpp:42
+msgid "Picture of a part of the screen"
+msgstr "Zrzut części ekranu"
+
+#: src/shortcuts_page.cpp:43
+msgid "Next window"
+msgstr "Następne okno"
+
+#: src/shortcuts_page.cpp:44
+msgid "Previous window"
+msgstr "Poprzednie okno"
+
+#: src/shortcuts_page.cpp:45
+msgid "Close the window"
+msgstr "Zamknij okno"
+
+#: src/shortcuts_page.cpp:46
+msgid "Minimize the window"
+msgstr "Zminimalizuj okno"
+
+#: src/shortcuts_page.cpp:47
+msgid "Maximize the window"
+msgstr "Zmaksymalizuj okno"
+
+#: src/shortcuts_page.cpp:48
+msgid "Window on the whole screen"
+msgstr "Okno na cały ekran"
+
+#: src/shortcuts_page.cpp:49
+msgid "Window on the left half"
+msgstr "Okno na lewej połowie"
+
+#: src/shortcuts_page.cpp:50
+msgid "Window on the right half"
+msgstr "Okno na prawej połowie"
+
+#: src/shortcuts_page.cpp:51
+msgid "Window on the upper half"
+msgstr "Okno na górnej połowie"
+
+#: src/shortcuts_page.cpp:52
+msgid "Window on the lower half"
+msgstr "Okno na dolnej połowie"
+
+#: src/shortcuts_page.cpp:53
+msgid "Window above all others"
+msgstr "Okno nad wszystkimi innymi"
+
+#: src/shortcuts_page.cpp:54
+msgid "Show the desktop"
+msgstr "Pokaż pulpit"
+
+#: src/shortcuts_page.cpp:55
+msgid "Previous workspace"
+msgstr "Poprzedni obszar roboczy"
+
+#: src/shortcuts_page.cpp:56
+msgid "Next workspace"
+msgstr "Następny obszar roboczy"
+
+#: src/shortcuts_page.cpp:58
+#, c-format
+msgid "Workspace %d"
+msgstr "Obszar roboczy %d"
+
+#: src/shortcuts_page.cpp:60
+#, c-format
+msgid "Move the window to workspace %d"
+msgstr "Przenieś okno na obszar roboczy %d"
+
+#: src/shortcuts_page.cpp:94 src/shortcuts_page.cpp:207
+msgid "The settings of the window manager can't be saved."
+msgstr "Nie udało się zapisać ustawień menedżera okien."
+
+#: src/shortcuts_page.cpp:105
+msgid "Another program has the keyboard now."
+msgstr "Klawiaturę ma teraz inny program."
+
+#: src/shortcuts_page.cpp:132
+msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
+msgstr "Przytrzymaj też Super, Ctrl lub Alt, bo inaczej nie dałoby się pisać liter."
+
+#. TRANSLATORS: shown while the program waits for the new keys of a shortcut
+#: src/shortcuts_page.cpp:154
+msgid "Press the keys…"
+msgstr "Naciśnij klawisze…"
+
+#: src/shortcuts_page.cpp:167 src/system_pages.cpp:96
+msgid "These settings are for NexoWM, but another window manager runs."
+msgstr "Te ustawienia są dla NexoWM, a działa inny menedżer okien."
+
+#: src/shortcuts_page.cpp:168
+msgid "The program nexowm doesn't answer."
+msgstr "Program nexowm nie odpowiada."
+
+#: src/shortcuts_page.cpp:169
+msgid ""
+"Press a key on the right, and then the new keys. Escape leaves all as it is, "
+"Backspace takes them away."
+msgstr "Naciśnij przycisk po prawej, a potem nowe klawisze. Escape zostawia wszystko bez zmian, Backspace usuwa skrót."
+
+#: src/shortcuts_page.cpp:175
+msgid "Commands of your own"
+msgstr "Własne polecenia"
+
+#: src/shortcuts_page.cpp:193
+msgid "Choose its keys"
+msgstr "Wybierz klawisze"
+
+#: src/shortcuts_page.cpp:195
+msgid "All as at first"
+msgstr "Przywróć domyślne"
 
 #. TRANSLATORS: how often a monitor shows a new picture, such as "59.94 Hz"
 #: src/hardware_pages.cpp:60
@@ -674,79 +978,71 @@ msgstr ""
 "Nie da się stwierdzić, czy jakiś program podgląda ekran: X11 tego nie "
 "zapisuje."
 
-#: src/system_pages.cpp:54
+#: src/system_pages.cpp:49
 msgid "Web"
 msgstr "Internet"
 
-#: src/system_pages.cpp:55
+#: src/system_pages.cpp:50
 msgid "E-mail"
 msgstr "Poczta"
 
-#: src/system_pages.cpp:56
+#: src/system_pages.cpp:51
 msgid "Folders"
 msgstr "Foldery"
 
-#: src/system_pages.cpp:57
+#: src/system_pages.cpp:52
 msgid "Texts"
 msgstr "Teksty"
 
-#: src/system_pages.cpp:58
+#: src/system_pages.cpp:53
 msgid "Documents"
 msgstr "Dokumenty"
 
-#: src/system_pages.cpp:60
+#: src/system_pages.cpp:55
 msgid "Music"
 msgstr "Muzyka"
 
-#: src/system_pages.cpp:61
+#: src/system_pages.cpp:56
 msgid "Films"
 msgstr "Filmy"
 
-#: src/system_pages.cpp:62
+#: src/system_pages.cpp:57
 msgid "Archives"
 msgstr "Archiwa"
 
-#: src/system_pages.cpp:92
-msgid "These settings are for NexoWM, but another window manager runs."
-msgstr "Te ustawienia są dla NexoWM, a działa inny menedżer okien."
-
-#: src/system_pages.cpp:93
+#: src/system_pages.cpp:97
 msgid "The keyboard goes to"
 msgstr "Klawiatura trafia do"
 
-#: src/system_pages.cpp:95
+#: src/system_pages.cpp:99
 msgid "The window that is clicked"
 msgstr "Klikniętego okna"
 
-#: src/system_pages.cpp:96
+#: src/system_pages.cpp:100
 msgid "The window under the pointer"
 msgstr "Okna pod wskaźnikiem"
 
-#: src/system_pages.cpp:101
+#: src/system_pages.cpp:105
 msgid "Workspaces"
 msgstr "Obszary robocze"
 
-#: src/system_pages.cpp:104
+#: src/system_pages.cpp:108
 msgid "Windows stick to edges that are this near"
 msgstr "Okna przyklejają się do krawędzi z odległości"
 
-#: src/system_pages.cpp:112
+#: src/system_pages.cpp:116
 msgid "What opens links and files."
 msgstr "Co otwiera odnośniki i pliki."
 
-#: src/system_pages.cpp:147
-msgid "Terminal"
-msgstr "Terminal"
-
-#: src/system_pages.cpp:158
+#: src/system_pages.cpp:162
 msgid "What starts together with the desktop."
 msgstr "Co uruchamia się razem z pulpitem."
 
-#: src/system_pages.cpp:168
+#: src/system_pages.cpp:172
 msgid "Add a program"
 msgstr "Dodaj program"
 
-#: src/system_pages.cpp:179
+#: src/system_pages.cpp:183
 msgid "Nothing yet."
 msgstr "Na razie nic."
 
@@ -786,10 +1082,6 @@ msgstr "Szukaj urządzeń"
 #, c-format
 msgid "Pairing with %s"
 msgstr "Parowanie z: %s"
-
-#: src/device_pages.cpp:72
-msgid "One moment…"
-msgstr "Chwileczkę…"
 
 #: src/device_pages.cpp:74
 #, c-format

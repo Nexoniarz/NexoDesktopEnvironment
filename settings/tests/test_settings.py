@@ -71,6 +71,12 @@ def click(d, x, y):
     d.click(left + x, top + y)
 
 
+def click_field(d, x, y):
+    """Letters could otherwise overtake the click, which goes through the window manager."""
+    click(d, x, y)
+    rest(d)
+
+
 def test_night_light(desk):
     desk.start_settings()
     open_page(desk, "night-light")
@@ -410,16 +416,17 @@ def test_weather(desk):
         open_page(desk, "weather")
         field = TOP + 56 + 26 + 18
         assert not server.asked
-        click(desk, LEFT + 60, field)
+        click_field(desk, LEFT + 60, field)
         desk.type("hamlet")
         desk.type_key("Return")
-        wait_for(lambda: len(server.asked) == 1 and "q=hamlet" in server.asked[0], "one search")
+        wait_for(lambda: server.asked, "a search")
+        assert len(server.asked) == 1 and "q=hamlet" in server.asked[0], server.asked
         rest(desk)
         click(desk, LEFT + 60, field + 30 + 6 + 56 + 26)
         wait_for(lambda: desk.setting("WeatherPlace").startswith("51.75;20.50;Hamlet;"), "the second one")
         rest(desk)
         field += 60  # below the key to have no weather
-        click(desk, LEFT + 60, field)
+        click_field(desk, LEFT + 60, field)
         for key in "4 9 period 5 comma space 1 9 period 2 5".split():
             desk.type_key(key)
         desk.type_key("Return")
@@ -524,6 +531,112 @@ def test_lock(desk):
     rest(desk)
     click(desk, LEFT + 80, TOP + 34 + 96 + 18)
     wait_for(lambda: (desk.tmp_path / "locked").exists(), "locked")
+
+
+def programs(d, **scripts):
+    """Programs of the system that note how they were called, and answer as told."""
+    folder = d.tmp_path / "bin"
+    folder.mkdir(exist_ok=True)
+    for name, script in scripts.items():
+        file = folder / name.replace("_", "-")
+        file.write_text(f'#!/bin/sh\necho "$(basename "$0") $*" >> "{d.tmp_path}/called"\n{script}\n', encoding="utf-8")
+        file.chmod(0o755)
+    d.env["PATH"] = f"{folder}:{d.env['PATH']}"
+
+
+def called(d):
+    file = d.tmp_path / "called"
+    return file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+
+
+def test_clock(desk):
+    state = desk.tmp_path / "ntp"
+    state.write_text("yes", encoding="utf-8")
+    programs(desk, timedatectl=f"""case $1 in
+        show) printf 'Timezone=Europe/Warsaw\\nCanNTP=yes\\nNTP=%s\\nNTPSynchronized=yes\\n' "$(cat {state})";;
+        list-timezones) printf 'Africa/Cairo\\nEurope/Berlin\\nEurope/Warsaw\\nUTC\\n';;
+        set-ntp) echo no > {state};;
+        set-timezone) echo 'Access denied' >&2; exit 1;; esac""")
+    open_page(desk, "date-time")
+    wait_for(lambda: "timedatectl list-timezones" in called(desk), "its questions")
+    rest(desk)
+    switch = TOP + 52 + 18
+    click(desk, LEFT + 20, switch)
+    wait_for(lambda: "timedatectl set-ntp false" in called(desk), "by hand")
+    rest(desk)
+    field = TOP + 52 + 48 + 26 + 18
+    click_field(desk, LEFT + 60, field)
+    desk.type("2026-02-30 10:00")
+    desk.type_key("Return")
+    rest(desk)
+    assert not any("set-time " in line for line in called(desk)), "there is no such day"
+    click_field(desk, LEFT + 60, field)
+    desk.keys("Control_L", "a")
+    desk.type("2026-02-28 10:00")
+    desk.type_key("Return")
+    wait_for(lambda: "timedatectl set-time 2026-02-28 10:00:00" in called(desk), "the time")
+    rest(desk)
+    pick(desk, field + 48 + 26 + 48, -1)
+    wait_for(lambda: "timedatectl set-timezone Europe/Berlin" in called(desk), "the zone")
+
+
+def test_printers(desk):
+    programs(desk, lpstat="""printf 'printer Laser is idle.  enabled\\nprinter Ink disabled since now -\\n\\tpaper\\n'
+        printf 'system default destination: Laser\\nInk-7 me 1024 now\\n'""", lpoptions="", cancel="")
+    open_page(desk, "printers")
+    wait_for(lambda: called(desk), "the question")
+    rest(desk)
+    click(desk, LEFT + 100, TOP + 34 + 56 + 28)
+    wait_for(lambda: "lpoptions -d Ink" in called(desk), "the usual one")
+    rest(desk)
+    click(desk, LEFT + room(desk) - 26, TOP + 34 + 2 * 56 + 12 + 26 + 28)
+    wait_for(lambda: "cancel Ink-7" in called(desk), "not printed")
+
+
+def test_power(desk):
+    programs(desk, powerprofilesctl="""printf '  performance:\\n    Driver: x\\n\\n* balanced:\\n\\n  power-saver:\\n'""",
+             nexo_lock_watch="")
+    desk.start_settings()
+    open_page(desk, "power")
+    wait_for(lambda: called(desk), "the question")
+    rest(desk)
+    click(desk, LEFT + 40, TOP + 26 + 18)
+    wait_for(lambda: "powerprofilesctl set power-saver" in called(desk), "saves energy")
+    rest(desk)
+    first = TOP + 26 + 60 + 26 + 18
+    pick(desk, first, -1)
+    wait_for(lambda: desk.setting("ScreenOffAfter") == 5, "a dark screen")
+    rest(desk)
+    pick(desk, first + 48, 6)
+    wait_for(lambda: desk.setting("SleepAfter") == 30, "sleep")
+
+
+def test_shortcuts(desk):
+    config = desk.tmp_path / "nexo/nexowm.conf"
+    desk.env["PATH"] = f"{os.path.dirname(os.environ['NEXOWM'])}:{desk.env['PATH']}"
+    open_page(desk, "shortcuts")
+    rest(desk)
+
+    def keys():
+        text = config.read_text(encoding="utf-8")
+        return set(text.split("[keys]\n")[1].splitlines()) if "[keys]" in text else set()
+
+    def line(number):
+        return TOP + 56 + number * 42 + 18
+    right = LEFT + room(desk) - 60
+    click(desk, right, line(1))  # the quick settings, of Super+A
+    rest(desk)
+    desk.type_key("b")
+    rest(desk)
+    assert not keys(), "a letter alone"
+    desk.keys("Super_L", "d")  # which the window manager has for itself
+    wait_for(lambda: {k.replace(" ", "") for k in keys()} == {"Super+A=none", "Super+D=quick-settings"}, "saved")
+    rest(desk)
+    click(desk, right, line(2))
+    rest(desk)
+    desk.type_key("Escape")
+    rest(desk)
+    assert len(keys()) == 2, "as it was"
 
 
 def look_part(d, number):
@@ -671,11 +784,11 @@ def test_themes_of_programs(desk):
 
 
 def pick(d, y, downs):
-    """Opens the list in the line at y, and takes the entry that many below the current one."""
+    """Opens the list in the line at y, and takes the entry that many below the current one (or above)."""
     click(d, LEFT + room(d) - 60, y)
     rest(d)
-    for _ in range(downs):
-        d.type_key("Down")
+    for _ in range(abs(downs)):
+        d.type_key("Down" if downs > 0 else "Up")
     d.type_key("Return")
     rest(d)
 

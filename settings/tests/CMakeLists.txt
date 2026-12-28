@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
 
+add_executable(settings-unit-tests unit_tests.cpp)
+target_link_libraries(settings-unit-tests PRIVATE settings_answers)
+add_test(NAME settings-unit COMMAND settings-unit-tests)
+
 # With an X server, a bus and services of their own, from the tests of NDE.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(NEXOWM "${CMAKE_SOURCE_DIR}/../NexoWindowManager-X11/build/default/nexowm"
