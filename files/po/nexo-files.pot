@@ -1,0 +1,925 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Nexoniarz
+# This file is distributed under the same license as the nexo-files package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: nexo-files\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 01:45+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.cpp:66
+msgid ""
+"Usage: nexo-files [OPTION] [FOLDER | FILE | ADDRESS]...\n"
+"The file manager of the Nexo Desktop Environment.\n"
+"\n"
+"Opens a window for each folder; a file is shown in its folder, and\n"
+"\"trash:\" is the trash, \"computer:\" all disks. An address is one of a "
+"drive in the network,\n"
+"such as \"smb://nas/music\".\n"
+"\n"
+"  --version  show the version and exit\n"
+"  --help     show this help and exit\n"
+msgstr ""
+
+#: src/main.cpp:78
+#, c-format
+msgid "nexo-files: unknown option \"%s\"\n"
+msgstr ""
+
+#: src/main.cpp:109
+#, c-format
+msgid "nexo-files: there is no \"%s\"\n"
+msgstr ""
+
+#: src/window.cpp:77
+msgid "Desktop"
+msgstr ""
+
+#: src/window.cpp:78
+msgid "Documents"
+msgstr ""
+
+#: src/window.cpp:79
+msgid "Downloads"
+msgstr ""
+
+#: src/window.cpp:80
+msgid "Music"
+msgstr ""
+
+#: src/window.cpp:81 src/preferences.cpp:33
+msgid "Pictures"
+msgstr ""
+
+#: src/window.cpp:82
+msgid "Videos"
+msgstr ""
+
+#: src/window.cpp:112 src/actions.cpp:11
+msgid "Files"
+msgstr ""
+
+#: src/window.cpp:116 src/actions.cpp:39
+msgid "Back"
+msgstr ""
+
+#: src/window.cpp:117 src/actions.cpp:40
+msgid "Forward"
+msgstr ""
+
+#: src/window.cpp:118 src/actions.cpp:41
+msgid "To the folder above"
+msgstr ""
+
+#: src/window.cpp:121
+msgid "Filter"
+msgstr ""
+
+#: src/window.cpp:124
+msgid "Icons or a list"
+msgstr ""
+
+#: src/window.cpp:129
+msgid "Menu"
+msgstr ""
+
+#: src/window.cpp:150
+msgid "Stop"
+msgstr ""
+
+#: src/window.cpp:264 src/window.cpp:281 src/window.cpp:434
+msgid "Trash"
+msgstr ""
+
+#: src/window.cpp:265 src/window.cpp:282 src/window.cpp:430 src/actions.cpp:43
+msgid "Computer"
+msgstr ""
+
+#: src/window.cpp:266 src/window.cpp:283 src/window.cpp:447
+#: src/file_view.cpp:119
+msgid "Network"
+msgstr ""
+
+#: src/window.cpp:429 src/actions.cpp:11
+msgid "Places"
+msgstr ""
+
+#: src/window.cpp:431 src/path_bar.cpp:73 src/actions.cpp:42
+msgid "Home"
+msgstr ""
+
+#: src/window.cpp:436
+msgid "Bookmarks"
+msgstr ""
+
+#: src/window.cpp:439
+msgid "Devices"
+msgstr ""
+
+#: src/window.cpp:440 src/window.cpp:738
+msgid "File system"
+msgstr ""
+
+#. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
+#: src/window.cpp:443 src/window.cpp:740
+#, c-format
+msgid "Disk, %s"
+msgstr ""
+
+#: src/window.cpp:448
+msgid "Whole network"
+msgstr ""
+
+#: src/window.cpp:464 src/window_files.cpp:312
+msgid "Add a network drive…"
+msgstr ""
+
+#: src/window.cpp:507
+msgid "This disk can't be mounted."
+msgstr ""
+
+#: src/window.cpp:520 src/window_files.cpp:135 src/window_files.cpp:229
+#: src/window_files.cpp:246 src/actions.cpp:23
+msgid "Open"
+msgstr ""
+
+#: src/window.cpp:522 src/window_files.cpp:232 src/actions.cpp:24
+msgid "Open in a new tab"
+msgstr ""
+
+#: src/window.cpp:523 src/window_files.cpp:258
+msgid "Open in a new window"
+msgstr ""
+
+#: src/window.cpp:525 src/window_files.cpp:233 src/window_files.cpp:259
+#: src/actions.cpp:27
+msgid "Open a terminal here"
+msgstr ""
+
+#: src/window.cpp:527 src/window_files.cpp:210
+msgid "Empty the trash…"
+msgstr ""
+
+#: src/window.cpp:529 src/window.cpp:535
+msgid "Remove from this list"
+msgstr ""
+
+#: src/window.cpp:531 src/window_files.cpp:234 src/window_files.cpp:308
+msgid "Unmount this disk"
+msgstr ""
+
+#: src/window.cpp:533
+msgid "Disconnect"
+msgstr ""
+
+#: src/window.cpp:537 src/window.cpp:578 src/window_files.cpp:251
+msgid "The network drives can't be saved."
+msgstr ""
+
+#: src/window.cpp:550
+#, c-format
+msgid "Still connecting to %s."
+msgstr ""
+
+#: src/window.cpp:563
+#, c-format
+msgid "There is no connection to %s: %s"
+msgstr ""
+
+#: src/window.cpp:595
+msgid "The disk can be taken out now."
+msgstr ""
+
+#: src/window.cpp:596
+msgid "The disk can't be unmounted. Is a program still using it?"
+msgstr ""
+
+#: src/window.cpp:606
+#, c-format
+msgid "The drive can't be disconnected: %s"
+msgstr ""
+
+#: src/window.cpp:630
+#, c-format
+msgid "There is no %s."
+msgstr ""
+
+#: src/window.cpp:732 src/window.cpp:876
+#, c-format
+msgid "%s free"
+msgstr ""
+
+#: src/window.cpp:773 src/window.cpp:816
+msgid "Looking around…"
+msgstr ""
+
+#: src/window.cpp:814
+#, c-format
+msgid "This folder can't be read: %s"
+msgstr ""
+
+#: src/window.cpp:815
+#, c-format
+msgid "The network can't be shown: %s"
+msgstr ""
+
+#: src/window.cpp:817
+msgid "Nothing was found in the network."
+msgstr ""
+
+#: src/window.cpp:818 src/window.cpp:877
+msgid "Searching in the folders below…"
+msgstr ""
+
+#: src/window.cpp:819
+msgid "Nothing has this in its name."
+msgstr ""
+
+#: src/window.cpp:820
+msgid "The trash is empty."
+msgstr ""
+
+#: src/window.cpp:820
+msgid "This folder is empty."
+msgstr ""
+
+#: src/window.cpp:873
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.cpp:878
+#, c-format
+msgid "Connecting to %s…"
+msgstr ""
+
+#: src/window.cpp:913
+msgid "The bookmark can't be saved."
+msgstr ""
+
+#. TRANSLATORS: the next three are times, for strftime()
+#: src/file_view.cpp:101
+#, no-c-format
+msgid "Today %H:%M"
+msgstr ""
+
+#: src/file_view.cpp:103
+#, no-c-format
+msgid "Yesterday %H:%M"
+msgstr ""
+
+#: src/file_view.cpp:105
+#, no-c-format
+msgid "%A %H:%M"
+msgstr ""
+
+#. TRANSLATORS: a date and a time, for strftime()
+#: src/file_view.cpp:109
+#, no-c-format
+msgid "%Y-%m-%d %H:%M"
+msgstr ""
+
+#: src/file_view.cpp:115
+#, c-format
+msgid "%d thing"
+msgid_plural "%d things"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/file_view.cpp:120 src/properties.cpp:103 src/network_dialogs.cpp:28
+msgid "Folder"
+msgstr ""
+
+#: src/file_view.cpp:179
+msgid "Deleted"
+msgstr ""
+
+#: src/file_view.cpp:179 src/properties.cpp:109
+msgid "Changed"
+msgstr ""
+
+#: src/file_view.cpp:180 src/properties.cpp:107 src/window_files.cpp:178
+msgid "Size"
+msgstr ""
+
+#: src/file_view.cpp:181
+msgid "From"
+msgstr ""
+
+#: src/file_view.cpp:181 src/properties.cpp:102 src/window_files.cpp:178
+msgid "Type"
+msgstr ""
+
+#: src/file_view.cpp:182 src/properties.cpp:101 src/network_dialogs.cpp:30
+#: src/window_files.cpp:178
+msgid "Name"
+msgstr ""
+
+#: src/properties.cpp:55 src/window_files.cpp:242 src/actions.cpp:28
+msgid "Properties"
+msgstr ""
+
+#: src/properties.cpp:87
+msgid "Counting…"
+msgstr ""
+
+#: src/properties.cpp:105
+msgid "Leads to"
+msgstr ""
+
+#: src/properties.cpp:110
+msgid "Owner"
+msgstr ""
+
+#: src/properties.cpp:111
+msgid "Access"
+msgstr ""
+
+#: src/properties.cpp:117
+msgid "May be run as a program"
+msgstr ""
+
+#: src/properties.cpp:133 src/window_files.cpp:139 src/window_files.cpp:393
+#: src/window_files.cpp:401 src/window_files.cpp:432 src/window_files.cpp:542
+#, c-format
+msgid "That didn't work with %s: %s"
+msgstr ""
+
+#: src/network_dialogs.cpp:22
+msgid "Add a network drive"
+msgstr ""
+
+#: src/network_dialogs.cpp:23
+msgid "Kind"
+msgstr ""
+
+#: src/network_dialogs.cpp:24
+msgid "Windows or NAS (SMB)"
+msgstr ""
+
+#: src/network_dialogs.cpp:27
+msgid "Server"
+msgstr ""
+
+#: src/network_dialogs.cpp:29 src/network_dialogs.cpp:57
+msgid "User"
+msgstr ""
+
+#: src/network_dialogs.cpp:31
+msgid "The password is asked for when it is needed, and isn't kept."
+msgstr ""
+
+#: src/network_dialogs.cpp:34 src/network_dialogs.cpp:52
+#: src/network_dialogs.cpp:67
+msgid "Connect"
+msgstr ""
+
+#: src/network_dialogs.cpp:40
+msgid "This can't be the name of a server."
+msgstr ""
+
+#: src/network_dialogs.cpp:54
+msgid "That was wrong. Try again."
+msgstr ""
+
+#: src/network_dialogs.cpp:60
+msgid "Domain"
+msgstr ""
+
+#: src/network_dialogs.cpp:64
+msgid "Password"
+msgstr ""
+
+#: src/window_files.cpp:51 src/preferences.cpp:77
+msgid "Copying"
+msgstr ""
+
+#: src/window_files.cpp:52
+msgid "Moving"
+msgstr ""
+
+#: src/window_files.cpp:53
+msgid "Moving to the trash"
+msgstr ""
+
+#: src/window_files.cpp:54
+msgid "Putting back"
+msgstr ""
+
+#: src/window_files.cpp:55
+msgid "Deleting"
+msgstr ""
+
+#: src/window_files.cpp:56
+msgid "Undoing"
+msgstr ""
+
+#: src/window_files.cpp:57
+msgid "Doing it again"
+msgstr ""
+
+#: src/window_files.cpp:65
+msgid "a folder can't go into itself"
+msgstr ""
+
+#: src/window_files.cpp:66
+msgid "there is something with this name already"
+msgstr ""
+
+#: src/window_files.cpp:67
+msgid "nobody has noted where it was"
+msgstr ""
+
+#: src/window_files.cpp:68
+msgid "the copy isn't the same as the original, or the disk is failing"
+msgstr ""
+
+#: src/window_files.cpp:109 src/window_files.cpp:135 src/window_files.cpp:385
+#: src/window_files.cpp:453 src/window_files.cpp:460 src/window_files.cpp:513
+msgid "Cancel"
+msgstr ""
+
+#: src/window_files.cpp:109
+msgid "Open all"
+msgstr ""
+
+#: src/window_files.cpp:110
+#, c-format
+msgid "Really open %d things at once?"
+msgstr ""
+
+#: src/window_files.cpp:134
+#, c-format
+msgid "%s is a program. What is to be done with it?"
+msgstr ""
+
+#: src/window_files.cpp:135
+msgid "Run"
+msgstr ""
+
+#: src/window_files.cpp:159
+msgid "Open with"
+msgstr ""
+
+#: src/window_files.cpp:176
+msgid "Order"
+msgstr ""
+
+#: src/window_files.cpp:178
+msgid "Time"
+msgstr ""
+
+#: src/window_files.cpp:184
+msgid "Backwards"
+msgstr ""
+
+#: src/window_files.cpp:186 src/preferences.cpp:16 src/actions.cpp:11
+msgid "View"
+msgstr ""
+
+#: src/window_files.cpp:239
+msgid "Put back"
+msgstr ""
+
+#: src/window_files.cpp:240 src/actions.cpp:36
+msgid "Delete forever…"
+msgstr ""
+
+#: src/window_files.cpp:248
+msgid "Keep in the list at the left"
+msgstr ""
+
+#: src/window_files.cpp:260 src/actions.cpp:46
+msgid "In the list at the left"
+msgstr ""
+
+#: src/window_files.cpp:263
+msgid "Show it in its folder"
+msgstr ""
+
+#: src/window_files.cpp:361 src/window_files.cpp:431
+#, c-format
+msgid "There is something named %s already."
+msgstr ""
+
+#: src/window_files.cpp:362
+#, c-format
+msgid "%d thing with such a name is there already."
+msgid_plural "%d things with such names are there already."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window_files.cpp:366
+msgid "Skip"
+msgstr ""
+
+#: src/window_files.cpp:366
+msgid "Keep both"
+msgstr ""
+
+#: src/window_files.cpp:366
+msgid "Replace"
+msgstr ""
+
+#: src/window_files.cpp:367
+msgid "What is replaced goes to the trash."
+msgstr ""
+
+#: src/window_files.cpp:382
+msgid "Move here"
+msgstr ""
+
+#: src/window_files.cpp:383
+msgid "Copy here"
+msgstr ""
+
+#: src/window_files.cpp:391 src/actions.cpp:25
+msgid "New folder"
+msgstr ""
+
+#: src/window_files.cpp:399
+msgid "New file"
+msgstr ""
+
+#: src/window_files.cpp:430
+#, c-format
+msgid "%s can't be the name of a file."
+msgstr ""
+
+#: src/window_files.cpp:450
+#, c-format
+msgid "Delete %s forever?"
+msgstr ""
+
+#: src/window_files.cpp:451
+#, c-format
+msgid "Delete %d thing forever?"
+msgid_plural "Delete %d things forever?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window_files.cpp:453 src/window_files.cpp:513
+msgid "Delete"
+msgstr ""
+
+#: src/window_files.cpp:460
+msgid "Empty"
+msgstr ""
+
+#: src/window_files.cpp:460
+msgid "Delete all that is in the trash forever?"
+msgstr ""
+
+#: src/window_files.cpp:506
+msgid "Not everything worked:"
+msgstr ""
+
+#: src/window_files.cpp:510
+#, c-format
+msgid ""
+"%d thing is on another disk and can't go to the trash. Delete it forever?"
+msgid_plural ""
+"%d things are on another disk and can't go to the trash. Delete them forever?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window_files.cpp:540
+msgid "There is no terminal."
+msgstr ""
+
+#: src/window_files.cpp:546
+msgid "Go on"
+msgstr ""
+
+#: src/window_files.cpp:546
+msgid "Stop and close"
+msgstr ""
+
+#: src/window_files.cpp:547
+msgid "This window is still working on files. Stop that?"
+msgstr ""
+
+#: src/preferences.cpp:14
+msgid "File Manager Preferences"
+msgstr ""
+
+#: src/preferences.cpp:17
+msgid "Side"
+msgstr ""
+
+#: src/preferences.cpp:18
+msgid "Behaviour"
+msgstr ""
+
+#: src/preferences.cpp:19
+msgid "More"
+msgstr ""
+
+#: src/preferences.cpp:20
+msgid "Shortcuts"
+msgstr ""
+
+#: src/preferences.cpp:24
+msgid "Folders"
+msgstr ""
+
+#: src/preferences.cpp:25
+msgid "Show files"
+msgstr ""
+
+#: src/preferences.cpp:25 src/actions.cpp:48
+msgid "As icons"
+msgstr ""
+
+#: src/preferences.cpp:25 src/actions.cpp:49
+msgid "As a list"
+msgstr ""
+
+#: src/preferences.cpp:25 src/actions.cpp:50
+msgid "As icons with the names beside"
+msgstr ""
+
+#: src/preferences.cpp:28 src/preferences.cpp:60
+msgid "Size of the icons, in pixels"
+msgstr ""
+
+#: src/preferences.cpp:29
+msgid "Each folder keeps its own view"
+msgstr ""
+
+#: src/preferences.cpp:30
+msgid "Folders before files"
+msgstr ""
+
+#: src/preferences.cpp:31 src/actions.cpp:51
+msgid "Hidden files"
+msgstr ""
+
+#: src/preferences.cpp:32
+msgid "Sizes in steps of 1024 (MiB)"
+msgstr ""
+
+#: src/preferences.cpp:34
+msgid "Show pictures as what they are"
+msgstr ""
+
+#: src/preferences.cpp:34
+msgid "Always"
+msgstr ""
+
+#: src/preferences.cpp:34
+msgid "Not in the network"
+msgstr ""
+
+#: src/preferences.cpp:34
+msgid "Never"
+msgstr ""
+
+#: src/preferences.cpp:35
+msgid "Largest file for that, in MiB (0: any)"
+msgstr ""
+
+#: src/preferences.cpp:36
+msgid "With a frame around them"
+msgstr ""
+
+#: src/preferences.cpp:37
+msgid "Dates"
+msgstr ""
+
+#: src/preferences.cpp:44
+msgid "My own"
+msgstr ""
+
+#: src/preferences.cpp:46
+msgid "Format"
+msgstr ""
+
+#: src/preferences.cpp:51
+msgid "My own format"
+msgstr ""
+
+#: src/preferences.cpp:51
+msgid "As for the program date: %d.%m.%Y %H:%M"
+msgstr ""
+
+#: src/preferences.cpp:53
+msgid "Window"
+msgstr ""
+
+#: src/preferences.cpp:54
+msgid "The icon of the folder is that of the window"
+msgstr ""
+
+#: src/preferences.cpp:58 src/actions.cpp:52
+msgid "Places at the left"
+msgstr ""
+
+#: src/preferences.cpp:59
+msgid "Show them"
+msgstr ""
+
+#: src/preferences.cpp:61
+msgid "Simple icons, in the colour of the text"
+msgstr ""
+
+#: src/preferences.cpp:65
+msgid "Opening"
+msgstr ""
+
+#: src/preferences.cpp:66
+msgid "Files and folders open with"
+msgstr ""
+
+#: src/preferences.cpp:66
+msgid "Two clicks"
+msgstr ""
+
+#: src/preferences.cpp:66
+msgid "One click"
+msgstr ""
+
+#: src/preferences.cpp:67 src/actions.cpp:11
+msgid "Tabs and windows"
+msgstr ""
+
+#: src/preferences.cpp:68
+msgid "The middle button opens a folder in a new tab"
+msgstr ""
+
+#: src/preferences.cpp:69
+msgid "When started again, open a tab in the window that is there"
+msgstr ""
+
+#: src/preferences.cpp:70
+msgid "The whole path on the tabs"
+msgstr ""
+
+#: src/preferences.cpp:71
+msgid "Open the tabs of the last time at the start"
+msgstr ""
+
+#: src/preferences.cpp:72
+msgid "Menus"
+msgstr ""
+
+#: src/preferences.cpp:73
+msgid "Offer to delete files forever"
+msgstr ""
+
+#: src/preferences.cpp:78
+msgid "Give a file its name only when it is complete"
+msgstr ""
+
+#: src/preferences.cpp:79
+msgid "Read each copy again and compare it"
+msgstr ""
+
+#: src/preferences.cpp:80
+msgid "Searching"
+msgstr ""
+
+#: src/preferences.cpp:81
+msgid "Also in the folders below"
+msgstr ""
+
+#: src/preferences.cpp:82
+msgid "Safety"
+msgstr ""
+
+#: src/preferences.cpp:83
+msgid "Opening a script or a program"
+msgstr ""
+
+#: src/preferences.cpp:83
+msgid "Never runs it"
+msgstr ""
+
+#: src/preferences.cpp:83
+msgid "Asks"
+msgstr ""
+
+#: src/preferences.cpp:83
+msgid "Runs it"
+msgstr ""
+
+#: src/preferences.cpp:95
+msgid "All shortcuts as at first"
+msgstr ""
+
+#: src/actions.cpp:13
+msgid "New tab"
+msgstr ""
+
+#: src/actions.cpp:14
+msgid "New window"
+msgstr ""
+
+#: src/actions.cpp:15
+msgid "Open the closed tab again"
+msgstr ""
+
+#: src/actions.cpp:16
+msgid "Close the tab"
+msgstr ""
+
+#: src/actions.cpp:17
+msgid "Close the window"
+msgstr ""
+
+#: src/actions.cpp:18
+msgid "Next tab"
+msgstr ""
+
+#: src/actions.cpp:19
+msgid "Previous tab"
+msgstr ""
+
+#: src/actions.cpp:20
+msgid "Two folders side by side"
+msgstr ""
+
+#: src/actions.cpp:21
+msgid "To the other side"
+msgstr ""
+
+#: src/actions.cpp:22
+msgid "Preferences…"
+msgstr ""
+
+#: src/actions.cpp:26
+msgid "New empty file"
+msgstr ""
+
+#: src/actions.cpp:29
+msgid "Undo"
+msgstr ""
+
+#: src/actions.cpp:30
+msgid "Do it again"
+msgstr ""
+
+#: src/actions.cpp:31
+msgid "Cut"
+msgstr ""
+
+#: src/actions.cpp:32
+msgid "Copy"
+msgstr ""
+
+#: src/actions.cpp:33
+msgid "Paste"
+msgstr ""
+
+#: src/actions.cpp:34
+msgid "Rename…"
+msgstr ""
+
+#: src/actions.cpp:35
+msgid "Move to the trash"
+msgstr ""
+
+#: src/actions.cpp:37
+msgid "Select all"
+msgstr ""
+
+#: src/actions.cpp:38
+msgid "Select the others instead"
+msgstr ""
+
+#: src/actions.cpp:44
+msgid "Type a path or an address"
+msgstr ""
+
+#: src/actions.cpp:45
+msgid "Search"
+msgstr ""
+
+#: src/actions.cpp:47
+msgid "Read the folder again"
+msgstr ""
+
+#: src/actions.cpp:53
+msgid "Larger icons"
+msgstr ""
+
+#: src/actions.cpp:54
+msgid "Smaller icons"
+msgstr ""
+
+#: src/actions.cpp:55
+msgid "Usual size of the icons"
+msgstr ""

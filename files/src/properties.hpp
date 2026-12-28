@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// What there is to know about files, in a window of its own.
+#pragma once
+
+#include <vector>
+
+#include "listing.hpp"
+
+namespace nexo {
+
+// The window deletes itself when it is closed.
+void show_properties(const std::vector<Item> &items, const nde::MimeTypes &types);  // `types` stay
+
+}  // namespace nexo

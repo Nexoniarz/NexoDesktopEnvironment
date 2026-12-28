@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[pl]=Pliki
+Comment=Look at files and folders, copy and move them
+Comment[pl]=Przeglądanie, kopiowanie i przenoszenie plików i folderów
+Exec=nexo-files %U
+Icon=system-file-manager
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=folder;manager;explore;disk;trash;
+Keywords[pl]=folder;katalog;menedżer;dysk;kosz;
+StartupWMClass=nexo-files
+StartupNotify=false
