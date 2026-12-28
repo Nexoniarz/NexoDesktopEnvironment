@@ -15,6 +15,7 @@
 
 #include "file_work.hpp"
 #include "i18n.hpp"
+#include "icons.hpp"
 #include "quit_signals.hpp"
 #include "service.hpp"
 #include "window.hpp"
@@ -90,6 +91,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-files: cannot set up signals\n", stderr);
     return 1;
   }
+  nde::set_program_icon("system-file-manager");
   nexo::Shared shared;
   if (shared.options.one_program) {
     std::vector<std::string> wanted;

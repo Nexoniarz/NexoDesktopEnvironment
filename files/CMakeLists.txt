@@ -47,7 +47,7 @@ target_include_directories(nexo_files_core PUBLIC src)
 target_link_libraries(nexo_files_core PUBLIC nde_programs Threads::Threads)
 
 add_executable(nexo-files src/main.cpp src/shared.cpp src/window.cpp src/window_files.cpp src/file_view.cpp src/path_bar.cpp
-  src/properties.cpp src/clipboard.cpp src/thumbnails.cpp src/jobs.cpp
+  src/properties.cpp src/clipboard.cpp src/jobs.cpp
   src/connection.cpp src/network_dialogs.cpp src/preferences.cpp src/service.cpp)
 target_link_libraries(nexo-files PRIVATE nexo_files_core nde_devices nde_system)
 target_compile_definitions(nexo-files PRIVATE

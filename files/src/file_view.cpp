@@ -381,7 +381,7 @@ void FileView::draw_picture(int i, int px, int py, int pw, int ph, int size) {
   constexpr std::uint64_t kMiB = 1024 * 1024;
   const std::uint64_t biggest = options_.picture_size > 0 ? static_cast<std::uint64_t>(options_.picture_size) * kMiB
                                                           : std::numeric_limits<std::uint64_t>::max();
-  N_Image *icon = pictures ? thumbnails_.of(item(i), biggest) : nullptr;
+  N_Image *icon = pictures ? thumbnails_.of({item(i).path, item(i).type, item(i).size, item(i).time}, biggest) : nullptr;
   if (icon && options_.picture_frames) {
     n_color(N_Relief::color(RELIEF_LINE));
     n_rect(px + (pw - icon->w()) / 2 - 2, py + (ph - icon->h()) / 2 - 2, icon->w() + 4, icon->h() + 4);

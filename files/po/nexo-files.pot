@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:28+0100\n"
+"POT-Creation-Date: 2026-12-28 01:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/main.cpp:65
+#: src/main.cpp:66
 msgid ""
 "Usage: nexo-files [OPTION] [FOLDER | FILE | ADDRESS]...\n"
 "The file manager of the Nexo Desktop Environment.\n"
@@ -32,12 +32,12 @@ msgid ""
 "  --help     show this help and exit\n"
 msgstr ""
 
-#: src/main.cpp:77
+#: src/main.cpp:78
 #, c-format
 msgid "nexo-files: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/main.cpp:107
+#: src/main.cpp:109
 #, c-format
 msgid "nexo-files: there is no \"%s\"\n"
 msgstr ""
@@ -299,7 +299,7 @@ msgid_plural "%d things"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/file_view.cpp:120 src/properties.cpp:103 src/network_dialogs.cpp:101
+#: src/file_view.cpp:120 src/properties.cpp:103 src/network_dialogs.cpp:28
 msgid "Folder"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/file_view.cpp:182 src/properties.cpp:101 src/network_dialogs.cpp:103
+#: src/file_view.cpp:182 src/properties.cpp:101 src/network_dialogs.cpp:30
 #: src/window_files.cpp:178
 msgid "Name"
 msgstr ""
@@ -358,54 +358,48 @@ msgstr ""
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: src/network_dialogs.cpp:65 src/window_files.cpp:109 src/window_files.cpp:135
-#: src/window_files.cpp:385 src/window_files.cpp:453 src/window_files.cpp:460
-#: src/window_files.cpp:513
-msgid "Cancel"
-msgstr ""
-
-#: src/network_dialogs.cpp:95
+#: src/network_dialogs.cpp:22
 msgid "Add a network drive"
 msgstr ""
 
-#: src/network_dialogs.cpp:96
+#: src/network_dialogs.cpp:23
 msgid "Kind"
 msgstr ""
 
-#: src/network_dialogs.cpp:97
+#: src/network_dialogs.cpp:24
 msgid "Windows or NAS (SMB)"
 msgstr ""
 
-#: src/network_dialogs.cpp:100
+#: src/network_dialogs.cpp:27
 msgid "Server"
 msgstr ""
 
-#: src/network_dialogs.cpp:102 src/network_dialogs.cpp:130
+#: src/network_dialogs.cpp:29 src/network_dialogs.cpp:57
 msgid "User"
 msgstr ""
 
-#: src/network_dialogs.cpp:104
+#: src/network_dialogs.cpp:31
 msgid "The password is asked for when it is needed, and isn't kept."
 msgstr ""
 
-#: src/network_dialogs.cpp:107 src/network_dialogs.cpp:125
-#: src/network_dialogs.cpp:140
+#: src/network_dialogs.cpp:34 src/network_dialogs.cpp:52
+#: src/network_dialogs.cpp:67
 msgid "Connect"
 msgstr ""
 
-#: src/network_dialogs.cpp:113
+#: src/network_dialogs.cpp:40
 msgid "This can't be the name of a server."
 msgstr ""
 
-#: src/network_dialogs.cpp:127
+#: src/network_dialogs.cpp:54
 msgid "That was wrong. Try again."
 msgstr ""
 
-#: src/network_dialogs.cpp:133
+#: src/network_dialogs.cpp:60
 msgid "Domain"
 msgstr ""
 
-#: src/network_dialogs.cpp:137
+#: src/network_dialogs.cpp:64
 msgid "Password"
 msgstr ""
 
@@ -451,6 +445,11 @@ msgstr ""
 
 #: src/window_files.cpp:68
 msgid "the copy isn't the same as the original, or the disk is failing"
+msgstr ""
+
+#: src/window_files.cpp:109 src/window_files.cpp:135 src/window_files.cpp:385
+#: src/window_files.cpp:453 src/window_files.cpp:460 src/window_files.cpp:513
+msgid "Cancel"
 msgstr ""
 
 #: src/window_files.cpp:109

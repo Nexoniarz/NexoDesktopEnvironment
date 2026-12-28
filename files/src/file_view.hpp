@@ -121,7 +121,7 @@ class FileView : public N_Group {
   Host host_;
   const nde::MimeTypes &types_;
   const Options &options_;
-  Thumbnails thumbnails_;
+  nde::Thumbnails thumbnails_;
   std::vector<Item> items_;
   std::string nothing_;
   Paths selected_;
