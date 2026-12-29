@@ -211,7 +211,7 @@ void SettingsWindow::fill_programs_look() {
   // TRANSLATORS: how the programs of the desktop itself draw their buttons
   add_theme_menu(_("Style of the desktop"), nde::kScheme, {"ReliefUI", _("Plain"), "Plastic", "GTK+", "Gleam", "Oxy"},
                  {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}, {});
-  add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."), 2);
+  add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."));
   add_import(_("Themes for GTK from the web can be added here, as an archive or a folder."));
 }
 
@@ -248,7 +248,7 @@ void SettingsWindow::fill_cursors() {
     if (i >= 0 && static_cast<std::size_t>(i) < kSizes.size())
       settings_.set(nde::kCursorSize, std::int64_t{kSizes[static_cast<std::size_t>(i)]});
   });
-  add_text(_("Programs that run already may show the new pointer only when they are started again."), 2);
+  add_text(_("Programs that run already may show the new pointer only when they are started again."));
 }
 
 void SettingsWindow::add_import(const std::string &text) {
@@ -264,7 +264,7 @@ void SettingsWindow::add_import(const std::string &text) {
     import_theme(error ? std::string() : path.lexically_normal().string());
   });
   y_ += kKey + kGap;
-  if (!import_trouble_.empty()) add_text(import_trouble_, 2);
+  if (!import_trouble_.empty()) add_text(import_trouble_);
 }
 
 void SettingsWindow::import_theme(std::string source) {

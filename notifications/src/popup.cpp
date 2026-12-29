@@ -57,7 +57,7 @@ int line_height(Relief_Type type, N_Font font) {
 }
 
 // `text` cut to `lines` lines of `width`, and the height it needs.
-std::pair<std::string, int> fit(const std::string &text, Relief_Type type, N_Font font, int width,
+std::pair<std::string, int> fit_text(const std::string &text, Relief_Type type, N_Font font, int width,
                                 int lines) {
   if (text.empty()) return {"", 0};
   const int limit = line_height(type, font) * lines;
@@ -174,11 +174,11 @@ void Popup::arrange() {
   // The program's name and its light are on the first line, next to the key
   // that closes.
   y += line_height(RELIEF_TYPE_CAPTION, NTK_HELVETICA) + 4;
-  const auto title = fit(n_.title, RELIEF_TYPE_STRONG, NTK_HELVETICA_BOLD, text_width_,
+  const auto title = fit_text(n_.title, RELIEF_TYPE_STRONG, NTK_HELVETICA_BOLD, text_width_,
                          expanded_ ? 3 : 1);
   title_ = {title.first, y, title.second};
   y += title.second + (title.second ? 2 : 0);
-  const auto body = fit(n_.body, RELIEF_TYPE_BODY, NTK_HELVETICA, text_width_,
+  const auto body = fit_text(n_.body, RELIEF_TYPE_BODY, NTK_HELVETICA, text_width_,
                         expanded_ ? kLinesOpen : kLinesClosed);
   body_ = {body.first, y, body.second};
   y += body.second;

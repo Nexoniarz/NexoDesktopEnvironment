@@ -93,7 +93,7 @@ void SettingsWindow::load_apps() { apps_.load(nde::data_folders(), nde::AppConte
 void SettingsWindow::fill_windows() {
   add_title(_("Windows"));
   if (window_manager_name() != "NexoWM")
-    return add_text(_("These settings are for NexoWM, but another window manager runs."), 2);
+    return add_text(_("These settings are for NexoWM, but another window manager runs."));
   add_heading(_("The keyboard goes to"));
   auto *focus = new N_Segmented(left(), y_, room(), kKey);
   focus->add(_("The window that is clicked"));

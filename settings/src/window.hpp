@@ -160,7 +160,9 @@ class SettingsWindow : public N_Double_Window {
   };
   N_Input *add_field(Typing &typing, int width, std::function<void()> entered);
   void add_title(const std::string &text);
-  void add_text(const std::string &text, int lines = 1);
+  void add_text(const std::string &text);
+  // A layout as wide as the page and as high as it needs to be there; the next part goes below it.
+  void place(N_Widget *layout);
   void add_switch(const std::string &text, bool on, std::function<void(bool)> changed);
   void add_setting_switch(const std::string &text, const char *setting);
   struct Range {

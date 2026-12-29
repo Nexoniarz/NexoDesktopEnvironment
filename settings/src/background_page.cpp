@@ -256,8 +256,8 @@ void SettingsWindow::add_gallery() {
     gallery_trouble_.clear();
     refresh();
   });
-  if (!gallery_trouble_.empty()) add_text(gallery_trouble_, 2);
-  if (gallery_.empty()) add_text(_("There are no pictures here. “Add to the gallery…” brings some in, or choose another folder."), 2);
+  if (!gallery_trouble_.empty()) add_text(gallery_trouble_);
+  if (gallery_.empty()) add_text(_("There are no pictures here. “Add to the gallery…” brings some in, or choose another folder."));
   thumbnails_.room(kPictureWidth, kPictureHeight);
   const int columns = std::max((room() + kGap) / (kPictureWidth + kGap), 1);
   const int width = (room() + kGap) / columns - kGap;

@@ -67,7 +67,7 @@ void SettingsWindow::fill_network() {
   if (!network_.available()) return add_text(_("NetworkManager isn't running."));
   add_text(nde::network_text(network_));
   if (network_.has_wifi()) add_wifi();
-  if (!network_trouble_.empty()) add_text(network_trouble_, 3);
+  if (!network_trouble_.empty()) add_text(network_trouble_);
   add_vpns();
   add_cards();
 }

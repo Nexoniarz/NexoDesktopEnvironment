@@ -5,6 +5,7 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Choice.H>
+#include <NTK/N_Flex.H>
 #include <NTK/N_Input.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
@@ -51,12 +52,16 @@ void SettingsWindow::add_title(const std::string &text) {
   y_ += kHeight + kGap;
 }
 
-void SettingsWindow::add_text(const std::string &text, int lines) {
-  auto *box = new N_Box(left(), y_, room(), lines * kLine);
-  box->copy_label(text.c_str());
-  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_TOP | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
+void SettingsWindow::place(N_Widget *layout) {
+  const int height = layout->height_for(room());
+  layout->resize(left(), y_, room(), height);
+  y_ += height + kGap;
+}
+
+void SettingsWindow::add_text(const std::string &text) {
+  auto *box = new N_Text(text.c_str());
   box->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
-  y_ += lines * kLine + kGap;
+  place(box);
 }
 
 void SettingsWindow::add_switch(const std::string &text, bool on, std::function<void(bool)> changed) {
@@ -153,7 +158,7 @@ void SettingsWindow::add_facts(const Facts &facts) {
 
 bool SettingsWindow::has_settings() {
   if (settings_.available()) return true;
-  add_text(_("The settings service, nexo-settingsd, doesn't answer. Is it installed?"), 2);
+  add_text(_("The settings service, nexo-settingsd, doesn't answer. Is it installed?"));
   return false;
 }
 
@@ -184,7 +189,7 @@ void SettingsWindow::fill_notifications() {
   add_title(_("Notifications"));
   if (!has_settings()) return;
   add_setting_switch(_("Do not disturb"), nde::kDoNotDisturb);
-  add_text(_("Only critical notifications are shown then, such as an empty battery."), 2);
+  add_text(_("Only critical notifications are shown then, such as an empty battery."));
 }
 
 void SettingsWindow::add_minutes(const std::string &text, const char *setting) {
@@ -203,7 +208,7 @@ void SettingsWindow::fill_lock() {
   constexpr const char *kLock = "nexo-lock";
   add_title(_("Lock screen"));
   if (!has_settings()) return;
-  if (!nde::has_program(kLock)) return add_text(_("The program nexo-lock, which is part of NexoLogin, isn't installed."), 2);
+  if (!nde::has_program(kLock)) return add_text(_("The program nexo-lock, which is part of NexoLogin, isn't installed."));
   add_text(_("Nobody gets at your programs then without your password."));
   add_minutes(_("Lock when nobody does anything"), nde::kLockAfter);
   add_setting_switch(_("Lock before the computer sleeps"), nde::kLockOnSleep);

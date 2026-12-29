@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// A window with lines of fields, and two keys. It is open while run() lasts.
+// A window with lines of fields, and two keys. It is open while run() lasts. It is as large as its
+// texts need, and scrolls if the screen is too low for that.
 #pragma once
 
-#include <NTK/N_Box.H>
 #include <NTK/N_Double_Window.H>
+#include <NTK/N_Flex.H>
 
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace nde {
 
@@ -17,15 +19,14 @@ class Form : public N_Double_Window {
   // `name` is the one of the program, for the window manager.
   Form(const char *title, const char *name);
 
-  void add_text(const std::string &text);              // in bold
-  void add_hint(const std::string &text, int lines = 1);
-  void hint(const std::string &text);                  // instead of the last one's text
+  void add_text(const std::string &text);  // in bold
+  void add_hint(const std::string &text);
+  void hint(const std::string &text);      // instead of the last one's text
 
   template <class Field>
   Field *add(const char *name) {
-    add_name(name);
-    auto *field = new Field(kEdge + kName, below_, kWidth - 2 * kEdge - kName, kLine);
-    below_ += kLine + kGap;
+    auto *field = new Field(0, 0, 0, 0);
+    add_line(name, field);
     return field;
   }
 
@@ -33,13 +34,17 @@ class Form : public N_Double_Window {
   bool run(const char *accept, const std::function<bool()> &good);
 
  private:
-  static constexpr int kWidth = 500, kEdge = 20, kName = 150, kLine = 36, kGap = 10, kKeyWidth = 120;
-  void add_name(const char *name);
-  N_Box *add_line(int height, const std::string &text, N_Font font);
+  struct Line {
+    N_Widget *name;  // none: the field is as wide as the form
+    N_Widget *field;
+  };
+  void add_line(const char *name, N_Widget *field);
+  N_Widget *make_lines();
+  N_Widget *make_keys(const char *accept, const std::function<bool()> &good);
 
-  int below_ = kEdge;
+  std::vector<Line> lines_;
   bool accepted_ = false;
-  N_Box *hint_ = nullptr;
+  N_Text *hint_ = nullptr;
 };
 
 }  // namespace nde

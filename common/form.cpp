@@ -3,65 +3,107 @@
 #include "form.hpp"
 
 #include <NTK/N_Button.H>
+#include <NTK/N_Grid.H>
+#include <NTK/N_Relief.H>
 #include <NTK/N_Return_Button.H>
+#include <NTK/N_Scroll.H>
 #include <NTK/Ntk.H>
 
-#include "fit.hpp"
 #include "i18n.hpp"
 
 namespace nde {
 
-Form::Form(const char *title, const char *name) : N_Double_Window(kWidth, 100) {
+namespace {
+
+constexpr int kLeastWidth = 480;  // room to type an address, however short the names are
+constexpr int kEdge = 20, kNameGap = 16;
+
+}  // namespace
+
+Form::Form(const char *title, const char *name) : N_Double_Window(kLeastWidth, 0) {
   copy_label(title);
   xclass(name);
   set_modal();
   callback([](N_Widget *form, void *) { form->hide(); });
 }
 
-void Form::add_text(const std::string &text) { add_line(kLine, text, NTK_HELVETICA_BOLD); }
+void Form::add_text(const std::string &text) {
+  auto *box = new N_Text(text.c_str());
+  box->labelfont(NTK_HELVETICA_BOLD);
+  lines_.push_back({nullptr, box});
+}
 
-void Form::add_hint(const std::string &text, int lines) {
-  constexpr int kMore = 18;  // for each line after the first
-  hint_ = add_line(kLine + (lines - 1) * kMore, text, NTK_HELVETICA);
+void Form::add_hint(const std::string &text) {
+  hint_ = new N_Text(text.c_str());
+  lines_.push_back({nullptr, hint_});
 }
 
 void Form::hint(const std::string &text) {
-  if (hint_) hint_->copy_label(text.c_str());
+  if (hint_) hint_->label(text.c_str());
 }
 
-void Form::add_name(const char *name) {
-  auto *box = new N_Box(kEdge, below_, kName, kLine);
-  box->copy_label(name);
-  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+void Form::add_line(const char *name, N_Widget *field) {
+  auto *box = new N_Box(0, 0, 0, 0, name);
+  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  lines_.push_back({box, field});
 }
 
-bool Form::run(const char *accept, const std::function<bool()> &good) {
-  below_ += kGap;
-  auto *yes = new N_Return_Button(kWidth - kEdge - kKeyWidth, below_, kKeyWidth, kLine);
-  yes->copy_label(accept);
+// The lines in a table that scrolls when it has to.
+N_Widget *Form::make_lines() {
+  auto *scroll = new N_Scroll(0, 0, 0, 0);
+  scroll->type(N_Scroll::VERTICAL);
+  scroll->box(NTK_NO_BOX);
+  auto *table = new N_Grid(0, 0, 0, 0);
+  table->layout(static_cast<int>(lines_.size()), 2, 0, N_Relief::space(10));
+  table->fit_all();
+  table->col_gap(0, kNameGap);
+  table->col_weight(0, 0);  // the names take what they need, the fields the rest
+  int row = 0;
+  for (const Line &line : lines_) {
+    if (line.name) {
+      table->add(line.name);
+      table->widget(line.name, row, 0);
+    }
+    table->add(line.field);
+    if (line.name) table->widget(line.field, row, 1);
+    else table->widget(line.field, row, 0, 1, 2);
+    ++row;
+  }
+  table->end();
+  scroll->end();
+  scroll->content(table);
+  return scroll;
+}
+
+N_Widget *Form::make_keys(const char *accept, const std::function<bool()> &good) {
+  auto *keys = new N_Row;
+  keys->space();
+  auto *no = new N_Button(0, 0, 0, 0, _("Cancel"));
+  no->on([this] { hide(); });
+  auto *yes = new N_Return_Button(0, 0, 0, 0, accept);
   yes->on([this, good] {
     if (!good()) return;
     accepted_ = true;
     hide();
   });
-  auto *no = new N_Button(kWidth - kEdge - 2 * kKeyWidth - kGap, below_, kKeyWidth, kLine);
-  no->copy_label(_("Cancel"));
-  no->on([this] { hide(); });
+  keys->end();
+  return keys;
+}
+
+bool Form::run(const char *accept, const std::function<bool()> &good) {
+  N_Widget *focus = Ntk::focus();
+  auto *page = new N_Column(N_Relief::space(16));
+  page->margin(kEdge);
+  page->grow(make_lines());
+  make_keys(accept, good);
+  page->end();
   end();
-  constexpr int kFoot = kGap + kLine + kEdge;  // the two keys can always be seen
-  fit_contents(*this, below_ + kLine + kEdge, kFoot);
+  content(page);
+  fit();
+  if (focus && contains(focus)) focus->take_focus();  // moving it into the table has taken it away
   show();
   while (shown()) Ntk::wait();
   return accepted_;
-}
-
-N_Box *Form::add_line(int height, const std::string &text, N_Font font) {
-  auto *box = new N_Box(kEdge, below_, kWidth - 2 * kEdge, height);
-  box->copy_label(text.c_str());
-  box->labelfont(font);
-  box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
-  below_ += height + kGap;
-  return box;
 }
 
 }  // namespace nde

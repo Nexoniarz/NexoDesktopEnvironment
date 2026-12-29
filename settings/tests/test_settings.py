@@ -24,8 +24,9 @@ from test_desktop import png  # noqa: E402
 from web_server import Server  # noqa: E402
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
+TEXT = 39  # a line of text and the gap below it
 VPN = 26 + 48  # its heading and key, without a list
-LIST = TOP + 34 + 48  # the lists, below a line of text and a switch
+LIST = TOP + TEXT + 48  # the lists, below a line of text and a switch
 
 
 @pytest.fixture
@@ -80,9 +81,9 @@ def click_field(d, x, y):
 def test_night_light(desk):
     desk.start_settings()
     open_page(desk, "night-light")
-    click(desk, LEFT + 20, TOP + 34 + 18)
+    click(desk, LEFT + 20, TOP + TEXT + 18)
     wait_for(lambda: desk.setting("NightLight") is True, "on")
-    line = TOP + 34 + 48 + 26 + 14
+    line = TOP + TEXT + 48 + 26 + 14
     click(desk, LEFT + 440, line)
     warm = wait_for(lambda: desk.setting("NightLightTemperature") < 3000
                     and desk.setting("NightLightTemperature"), "warmer to the right")
@@ -143,7 +144,7 @@ def test_wifi_with_a_password(desk):
     assert settings["802-11-wireless-security"]["psk"] == ("s", "longenough")
     assert "longenough" not in desk.output(), "passwords don't belong into logs"
     rest(desk)
-    click(desk, LEFT + 20, TOP + 34 + 18)
+    click(desk, LEFT + 20, TOP + TEXT + 18)
     wait_for(lambda: nm.objects[NM_PATH][NM]["WirelessEnabled"][1] is False, "Wi-Fi off")
 
 
@@ -300,7 +301,7 @@ def test_pairing(desk, same):
     wait_for(lambda: bluez.called("Pair") == [(device, ())], "pairing")
     rest(desk)
     assert bluez.objects[device][DEVICE]["Paired"][1] is False, "not without an answer"
-    click(desk, LEFT + (40 if same else 170 + 12 + 40), new + 34 + 18)
+    click(desk, LEFT + (40 if same else 170 + 12 + 40), new + TEXT + 18)
     if same:
         wait_for(lambda: bluez.called("Connect") == [(device, ())], "paired and connected")
         assert bluez.objects[device][DEVICE]["Trusted"] == ("b", True)
@@ -371,7 +372,7 @@ def test_sound(desk):
         return next((line for line in found.splitlines() if line.strip().startswith(what)), "")
     wait_for(lambda: "100%" in program("Volume:"), "the player")
     rest(desk)
-    player = volume + 40 + 48 + 26 + 34 + 26  # its name, below the microphone
+    player = volume + 40 + 48 + 26 + TEXT + 26  # its name, below the microphone
     click(desk, LEFT + 60, player + 26 + 14)
     wait_for(lambda: program("Volume:") and "100%" not in program("Volume:"), "only the player quieter")
     rest(desk)
@@ -461,7 +462,7 @@ def test_about(desk):
     seen = {desk.root.get_image(x + LEFT, y + tabs + 40, 400, 300, X.ZPixmap, 0xffffffff).data}
     for tab in (1, 2):
         rest(desk)
-        click(desk, LEFT + (2 * tab + 1) * (room(desk) - 182) // 6, tabs)
+        click(desk, LEFT + 40 + 75 * tab, tabs)
         rest(desk)
         seen.add(desk.root.get_image(x + LEFT, y + tabs + 40, 400, 300, X.ZPixmap, 0xffffffff).data)
     assert len(seen) == 3, "the system, the credits and the license"
@@ -524,12 +525,12 @@ def test_lock(desk):
     desk.env["PATH"] = f"{programs}:{desk.env['PATH']}"
     desk.start_settings()
     open_page(desk, "lock")
-    pick(desk, TOP + 34 + 18, 1)
+    pick(desk, TOP + TEXT + 18, 1)
     wait_for(lambda: desk.setting("LockAfter") == 15, "the next one after ten minutes")
-    click(desk, LEFT + 20, TOP + 34 + 48 + 18)
+    click(desk, LEFT + 20, TOP + TEXT + 48 + 18)
     wait_for(lambda: desk.setting("LockOnSleep") is False, "off")
     rest(desk)
-    click(desk, LEFT + 80, TOP + 34 + 96 + 18)
+    click(desk, LEFT + 80, TOP + TEXT + 96 + 18)
     wait_for(lambda: (desk.tmp_path / "locked").exists(), "locked")
 
 
@@ -586,10 +587,10 @@ def test_printers(desk):
     open_page(desk, "printers")
     wait_for(lambda: called(desk), "the question")
     rest(desk)
-    click(desk, LEFT + 100, TOP + 34 + 56 + 28)
+    click(desk, LEFT + 100, TOP + TEXT + 56 + 28)
     wait_for(lambda: "lpoptions -d Ink" in called(desk), "the usual one")
     rest(desk)
-    click(desk, LEFT + room(desk) - 26, TOP + 34 + 2 * 56 + 12 + 26 + 28)
+    click(desk, LEFT + room(desk) - 26, TOP + TEXT + 2 * 56 + 12 + 26 + 28)
     wait_for(lambda: "cancel Ink-7" in called(desk), "not printed")
 
 
@@ -668,7 +669,7 @@ def test_cursors(desk):
     open_page(desk, "appearance")
     look_part(desk, 3)
     x, y = corner(desk)
-    first = TOP + 60 + 26 + 34 + 48  # below the keys to add more
+    first = TOP + 60 + 26 + TEXT + 48  # below the keys to add more
     step = (room(desk) + 12) // 2
     assert "ff0000" in desk.pixels(x + LEFT + step, y + first, 196, 84), "it is shown"
     click(desk, LEFT + step + 90, first + 40)
@@ -686,7 +687,7 @@ def import_archive(d, archive):
     d.start_settings()
     open_page(d, "appearance")
     look_part(d, 3)
-    click(d, LEFT + 80, TOP + 60 + 26 + 34 + 18)
+    click(d, LEFT + 80, TOP + 60 + 26 + TEXT + 18)
     wait_for(lambda: d.active() not in (None, 0, d.window.id), "the file chooser")
     rest(d)
     d.type(str(archive))
@@ -813,7 +814,7 @@ def test_displays(desk):
     open_page(desk, "displays")
     resolution = TOP + 220 + 12 + 18
     apply = TOP + 220 + 12 + 3 * 48 + 18
-    question = TOP + 2 * 34 + 18
+    question = TOP + 2 * TEXT + 18
 
     def change():
         pick(desk, resolution, 1)
@@ -890,21 +891,21 @@ def test_programs(desk):
         (folder / f"{name}.desktop").write_text(
             f"[Desktop Entry]\nType=Application\nName={name}\nExec=sh\nCategories=TerminalEmulator;\n", encoding="utf-8")
     open_page(desk, "default-apps")
-    pick(desk, TOP + 34 + 18, 1)
+    pick(desk, TOP + TEXT + 18, 1)
     wait_for(lambda: "text/plain=Berta.desktop;" in
              (desk.tmp_path / "mimeapps.list").read_text(encoding="utf-8"), "the other editor")
     rest(desk)
-    pick(desk, TOP + 34 + 48 + 18, 1)
+    pick(desk, TOP + TEXT + 48 + 18, 1)
     chosen = desk.tmp_path / "xdg-terminals.list"
     wait_for(lambda: chosen.exists() and chosen.read_text(encoding="utf-8") == "Tilda.desktop\n", "the terminal")
     desk.program.terminate()
     desk.program.wait(TIMEOUT)
     wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")
     open_page(desk, "startup")
-    pick(desk, TOP + 34 + 18, 1)
+    pick(desk, TOP + TEXT + 18, 1)
     entry = next(iter(wait_for(lambda: list((desk.tmp_path / "autostart").glob("*.desktop")), "a new entry")))
     assert "Hidden" not in entry.read_text(encoding="utf-8")
-    click(desk, LEFT + 20, TOP + 34 + 48 + 18)
+    click(desk, LEFT + 20, TOP + TEXT + 48 + 18)
     wait_for(lambda: "Hidden=true" in entry.read_text(encoding="utf-8"), "switched off")
 
 

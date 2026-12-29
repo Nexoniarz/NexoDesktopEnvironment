@@ -296,7 +296,7 @@ void SettingsWindow::fill_devices() {
     add_text(camera_.users().empty() ? std::string(_("Nobody uses the camera."))
                                      : nde::format(_("Uses the camera: %s"), together(camera_.users())));
   else add_text(_("There is no camera."));
-  add_text(_("Whether a program looks at the screen can't be told: X11 has no record of it."), 2);
+  add_text(_("Whether a program looks at the screen can't be told: X11 has no record of it."));
 }
 
 }  // namespace nexo

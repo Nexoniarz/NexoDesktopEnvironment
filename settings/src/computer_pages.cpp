@@ -155,7 +155,7 @@ void SettingsWindow::fill_power() {
   if (nde::has_program("nexo-lock-watch")) add_minutes(_("The computer sleeps"), nde::kSleepAfter);
   else add_text(_("The computer can only sleep by itself when NexoLogin is installed."));
   add_text(_("Films keep the screen on, when their player asks for it."));
-  if (!page_trouble_.empty()) add_text(page_trouble_, 2);
+  if (!page_trouble_.empty()) add_text(page_trouble_);
 }
 
 void SettingsWindow::fill_date_time() {
@@ -163,14 +163,14 @@ void SettingsWindow::fill_date_time() {
   constexpr int kClockHeight = 40;
   new Clock(left(), y_, room(), kClockHeight);
   y_ += kClockHeight + kGap;
-  if (!nde::has_program("timedatectl")) return add_text(_("This system has no timedatectl, so the clock can't be set here."), 2);
+  if (!nde::has_program("timedatectl")) return add_text(_("This system has no timedatectl, so the clock can't be set here."));
   if (!clock_) return add_text(asked_ ? _("One moment…") : _("The system doesn't tell about its clock."));
   if (clock_->can_network)
     add_switch(_("Set by the network"), clock_->by_network, [this](bool on) { tell_program({"timedatectl", "set-ntp", on ? "true" : "false"}); });
   if (clock_->by_network) add_text(clock_->exact ? _("The clock is exact.") : _("No time server has answered yet."));
   else add_time_field();
   add_zone_choice();
-  if (!page_trouble_.empty()) add_text(page_trouble_, 2);
+  if (!page_trouble_.empty()) add_text(page_trouble_);
 }
 
 void SettingsWindow::add_time_field() {
@@ -254,7 +254,7 @@ void SettingsWindow::fill_printers() {
   });
   add_key(_("Look again"), left() + 170 + kGap)->on([this] { ask_for_page(); });
   y_ += kKey + kGap;
-  if (!page_trouble_.empty()) add_text(page_trouble_, 2);
+  if (!page_trouble_.empty()) add_text(page_trouble_);
 }
 
 }  // namespace nexo

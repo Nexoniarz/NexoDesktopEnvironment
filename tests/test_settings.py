@@ -210,7 +210,7 @@ def test_dark_screen(tmp_path):
         wait_for(lambda: saver(d) == 240 * 60, "four hours")
         program.terminate()
         program.wait(5)
-        assert saver(d) == 77, "as it was"
+        wait_for(lambda: saver(d) == 77, "as it was")  # the server may hear us before its last words
     finally:
         d.close()
 

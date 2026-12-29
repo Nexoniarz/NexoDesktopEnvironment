@@ -91,7 +91,12 @@ def test_long_form_scrolls(desk):
         desk.click(x + 60, y + 100, 5)  # the wheel
     desk.settled_pixels(x, y, w, h)
     assert desk.root.get_image(x + 10, y + 10, w - 60, 150, 2, 0xFFFFFFFF).data != top, "it scrolls"
-    desk.click(x + w - 20 - 120 - 10 - 60, y + h - 20 - 18)  # "Cancel" can still be seen
+    # "Cancel" can still be seen: the first key in the lowest line, wherever its text puts it.
+    for at in range(w // 2, w - 20, 20):
+        desk.click(x + at, y + h - 20 - 18)
+        desk.settled_pixels(x, y, w, h)
+        if not form():
+            break
     wait_for(lambda: not form(), "closed")
 
 

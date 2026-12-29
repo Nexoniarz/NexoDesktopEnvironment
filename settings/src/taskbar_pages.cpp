@@ -77,7 +77,7 @@ void SettingsWindow::fill_taskbar() {
   });
   y_ += kKey + kGap;
   add_text(_("Smart: it hides only while a window needs its place. A hidden taskbar comes back when the pointer goes to "
-             "its edge of the screen."), 2);
+             "its edge of the screen."));
   add_setting_switch(_("Small taskbar"), nde::kTaskbarSmall);
   add_setting_switch(_("Floating taskbar"), nde::kTaskbarFloats);
 }
@@ -110,11 +110,11 @@ void SettingsWindow::fill_weather() {
   const auto place = nde::place_from_text(settings_.text(nde::kWeatherPlace));
   if (place) {
     const std::string name = nde::printable(place->name), region = nde::printable(place->region);
-    add_text(nde::format(_("The taskbar shows the weather in: %s"), region.empty() ? name : name + ", " + region), 2);
+    add_text(nde::format(_("The taskbar shows the weather in: %s"), region.empty() ? name : name + ", " + region));
     add_key(_("No weather"), left())->on([this] { settings_.set(nde::kWeatherPlace, std::string()); });
     y_ += kKey + 2 * kGap;
   } else {
-    add_text(_("Choose a place, and the taskbar shows its weather. Until then nothing is asked from the internet."), 2);
+    add_text(_("Choose a place, and the taskbar shows its weather. Until then nothing is asked from the internet."));
   }
 
   add_heading(_("City, village or hamlet, or coordinates such as 49.75, 19.97"));
@@ -146,7 +146,7 @@ void SettingsWindow::fill_weather() {
   unit->on([this, unit] { settings_.set(nde::kWeatherFahrenheit, unit->value() == 1); });
   y_ += kKey + kGap;
   add_text(_("Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through Photon. They get what you "
-             "search for and the rounded coordinates of the place."), 2);
+             "search for and the rounded coordinates of the place."));
 }
 
 }  // namespace nexo

@@ -164,10 +164,10 @@ void SettingsWindow::add_shortcut(const std::string &label, const std::string &a
 
 void SettingsWindow::fill_shortcuts() {
   add_title(_("Shortcuts"));
-  if (window_manager_name() != "NexoWM") return add_text(_("These settings are for NexoWM, but another window manager runs."), 2);
+  if (window_manager_name() != "NexoWM") return add_text(_("These settings are for NexoWM, but another window manager runs."));
   if (!keys_) return add_text(asked_ ? _("One moment…") : _("The program nexowm doesn't answer."));
-  add_text(_("Press a key on the right, and then the new keys. Escape leaves all as it is, Backspace takes them away."), 2);
-  if (!page_trouble_.empty()) add_text(page_trouble_, 2);
+  add_text(_("Press a key on the right, and then the new keys. Escape leaves all as it is, Backspace takes them away."));
+  if (!page_trouble_.empty()) add_text(page_trouble_);
   const std::vector<Action> all = actions();
   for (const Action &action : all) add_shortcut(action.label, action.id);
 

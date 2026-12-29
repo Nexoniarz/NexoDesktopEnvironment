@@ -147,7 +147,7 @@ std::optional<FixedAddress> ask_address(const std::string &title, FixedAddress n
   gateway->value(now.gateway.c_str());
   auto *dns = form.add<N_Input>(_("Name servers"));
   dns->value(now.dns.c_str());
-  form.add_hint(_("Several name servers have commas between them; empty: those of the network."), 2);
+  form.add_hint(_("Several name servers have commas between them; empty: those of the network."));
   const auto fit = [=] {
     for (N_Input *field : {address, gateway}) kind->value() == 1 ? field->activate() : field->deactivate();
   };

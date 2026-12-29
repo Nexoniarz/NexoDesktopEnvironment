@@ -4,6 +4,7 @@
 // The page about the desktop and the computer it runs on.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_Flex.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
 #include <NTK/N_Task.H>
@@ -30,13 +31,13 @@ namespace nexo {
 
 namespace {
 
-constexpr int kKey = 36, kLine = 22, kGap = 12;
+constexpr int kGap = 12;
 constexpr const char *kDesktop = "Nexo Desktop Environment";
 
 // Four tiles, as on the Start button, in the colours of the start screen.
 class Logo : public N_Widget {
  public:
-  Logo(int x, int y, int size) : N_Widget(x, y, size, size) {}
+  explicit Logo(int size) : N_Widget(0, 0, size, size) {}
 
  protected:
   void draw() override {
@@ -131,58 +132,63 @@ void SettingsWindow::fill_about() {
                 },
                 this);
   }
-  constexpr int kLogo = 72, kTitle = 38, kCopyWidth = 170;
-  new Logo(left(), y_, kLogo);
-  const int x = left() + kLogo + 2 * kGap, width = room() - kLogo - 2 * kGap;
-  auto *title = new N_Box(x, y_ + 2, width, kTitle);
-  title->label(kDesktop);
-  title->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+  constexpr int kLogo = 72;
+  auto *head = new N_Row(2 * kGap);
+  head->across(N_Flex::CENTER);
+  new Logo(kLogo);
+  auto *names = new N_Column(0);
+  auto *title = new N_Text(kDesktop);
   title->labelsize(N_Relief::type(RELIEF_TYPE_2XL).size);
   title->labelfont(NTK_HELVETICA_BOLD);
-  auto *version = new N_Box(x, y_ + kTitle + 4, width, kLine);
-  version->copy_label((nde::format(_("Version %s"), NDE_VERSION) + " · " + _("Made by Nexoniarz.")).c_str());
-  version->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+  auto *version = new N_Text((nde::format(_("Version %s"), NDE_VERSION) + " · " + _("Made by Nexoniarz.")).c_str());
   version->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
-  y_ += kLogo + 2 * kGap;
+  names->end();
+  head->end();
+  head->grow(names);
+  place(head);
+  y_ += kGap;
 
-  auto *tabs = new N_Segmented(left(), y_, std::min(room() - kCopyWidth - kGap, 420), kKey);
+  auto *line = new N_Row(kGap);
+  auto *tabs = new N_Segmented(0, 0, 0, 0);
   for (const char *name : {_("System"), _("Credits"), _("License")}) tabs->add(name);
   tabs->value(about_tab_);
   tabs->on([this, tabs] {
     about_tab_ = tabs->value();
     refresh();
   });
+  line->space();
   if (about_tab_ == 0) {
-    N_Button *copy = add_key(_("Copy details"), left() + room() - kCopyWidth);
+    auto *copy = new N_Button(0, 0, 0, 0, _("Copy details"));
     copy->on([this, copy] {
       copy_text(software(), hardware());
-      copy->copy_label(_("Copied"));
+      copy->label(_("Copied"));
     });
   }
-  y_ += kKey + 2 * kGap;
+  line->end();
+  place(line);
+  y_ += kGap;
   if (about_tab_ == 1) return add_credits();
   if (about_tab_ == 2) return add_license();
   add_system();
 }
 
 void SettingsWindow::add_system() {
-  constexpr int kIcon = 48, kLinkWidth = 170;
+  constexpr int kIcon = 48;
   const nde::SystemInfo &system = about_->system;
-  N_Image *icon = system.logo.empty() ? nullptr : nde::find_icon(system.logo, kIcon);
-  const int indent = icon ? kIcon + kGap : 0;
-  if (icon) (new N_Box(left(), y_, kIcon, kIcon))->image(icon);
-  auto *name = new N_Box(left() + indent, y_, room() - indent - kLinkWidth - kGap, kIcon);
-  name->copy_label(nde::printable(system.name).c_str());
-  name->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+  auto *line = new N_Row(kGap);
+  line->across(N_Flex::CENTER);
+  if (N_Image *icon = system.logo.empty() ? nullptr : nde::find_icon(system.logo, kIcon)) (new N_Box(0, 0, kIcon, kIcon))->image(icon);
+  auto *name = new N_Text(nde::printable(system.name).c_str());
   name->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size + 5);
   name->labelfont(NTK_HELVETICA_BOLD);
   if (system.home.starts_with("https://")) {
-    auto *link = new N_Button(left() + room() - kLinkWidth, y_ + (kIcon - kKey) / 2, kLinkWidth, kKey);
-    link->copy_label(_("Website"));
+    auto *link = new N_Button(0, 0, 0, 0, _("Website"));
     link->copy_tooltip(nde::printable(system.home).c_str());
     link->on([this, home = system.home] { open_link(home); });
   }
-  y_ += kIcon + kGap;
+  line->end();
+  line->grow(name);
+  place(line);
 
   add_heading(_("Hardware"));
   add_facts(hardware());
@@ -207,12 +213,15 @@ void SettingsWindow::add_credits() {
 }
 
 void SettingsWindow::add_license() {
-  add_text(_("Copyright 2026 Nexoniarz. The desktop is free software under the Apache License, Version 2.0."), 2);
+  add_text(_("Copyright 2026 Nexoniarz. The desktop is free software under the Apache License, Version 2.0."));
   add_text(_("You may use, change and share it, also for money, as long as the license and the notices stay with it. "
-             "It comes without any warranty."), 2);
+             "It comes without any warranty."));
   add_text(_("The parts that others made have their own licenses."));
-  add_key(_("Read the license"), left())->on([this] { open_link("https://www.apache.org/licenses/LICENSE-2.0"); });
-  y_ += kKey + kGap;
+  auto *line = new N_Row;
+  auto *key = new N_Button(0, 0, 0, 0, _("Read the license"));
+  key->on([this] { open_link("https://www.apache.org/licenses/LICENSE-2.0"); });
+  line->end();
+  place(line);
 }
 
 }  // namespace nexo
