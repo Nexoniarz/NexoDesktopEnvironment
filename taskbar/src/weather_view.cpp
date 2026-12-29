@@ -6,6 +6,7 @@
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_SVG_Image.H>
+#include <NTK/N_Scroll.H>
 #include <NTK/n_draw.H>
 
 #include <algorithm>
@@ -133,13 +134,14 @@ void WeatherView::Sheet::draw() {
   const auto &place = source_.place();
   const Forecast *forecast = source_.forecast();
   if (!place) return;
-  text(printable(place->name), kEdge, kEdge - 4, kInner, 26, 20, RELIEF_TEXT, NTK_ALIGN_LEFT, NTK_HELVETICA_BOLD);
-  text(printable(place->region), kEdge, kEdge + 22, kInner, 18, 12, RELIEF_TEXT_MUTED);
+  int y = this->y() + kEdge;  // it may be scrolled
+  text(printable(place->name), kEdge, y - 4, kInner, 26, 20, RELIEF_TEXT, NTK_ALIGN_LEFT, NTK_HELVETICA_BOLD);
+  text(printable(place->region), kEdge, y + 22, kInner, 18, 12, RELIEF_TEXT_MUTED);
   if (!forecast) {
-    text(_("Waiting for the forecast…"), kEdge, kEdge + kHead, kInner, kNow, 14, RELIEF_TEXT_SECONDARY);
+    text(_("Waiting for the forecast…"), kEdge, y + kHead, kInner, kNow, 14, RELIEF_TEXT_SECONDARY);
     return;
   }
-  int y = kEdge + kHead;
+  y += kHead;
   draw_now(*forecast, y);
   y += kNow;
   if (!forecast->hours.empty()) {
@@ -198,7 +200,11 @@ void WeatherView::Sheet::draw_days(const Forecast &f, int top) const {
 
 WeatherView::WeatherView(const WeatherSource &source, std::function<void()> open_settings) : N_Popover(kWidth, 300) {
   copy_label(_("Weather"));
+  scroll_ = new N_Scroll(0, 0, kWidth, 300 - kFoot);
+  scroll_->type(N_Scroll::VERTICAL);
+  scroll_->box(NTK_NO_BOX);
   sheet_ = new Sheet(source);
+  scroll_->end();
   auto *credit = new N_Box(kEdge, 0, kInner - kFoot, kFoot);
   // Their licences ask for these names, which aren't translated.
   credit->label("Open-Meteo.com · © OpenStreetMap");
@@ -220,15 +226,21 @@ WeatherView::WeatherView(const WeatherSource &source, std::function<void()> open
   resizable(nullptr);
 }
 
-void WeatherView::refresh(bool fahrenheit) {
+void WeatherView::refresh(bool fahrenheit, int most) {
   sheet_->fahrenheit = fahrenheit;
   const Forecast *f = sheet_->forecast();
   int height = kEdge + kHead + kNow;
   if (f && !f->hours.empty()) height += kHours;
   if (f) height += 12 + static_cast<int>(std::min(f->days.size(), static_cast<std::size_t>(kMostDays))) * kDay;
+  constexpr int kBelow = kFoot + 4;
+  const int seen = std::clamp(height, 1, std::max(most - kBelow, 1));
+  const int scrolled = std::min(scroll_->yposition(), height - seen);
+  scroll_->scroll_to(0, 0);
+  scroll_->resize(0, 0, kWidth, seen);
   sheet_->resize(0, 0, kWidth, height);
-  for (const int i : {1, 2}) child(i)->position(child(i)->x(), height);
-  if (h() != height + kFoot + 4) size(kWidth, height + kFoot + 4);
+  scroll_->scroll_to(0, scrolled);
+  for (const int i : {1, 2}) child(i)->position(child(i)->x(), seen);
+  if (h() != seen + kBelow) size(kWidth, seen + kBelow);
   redraw();
 }
 

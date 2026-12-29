@@ -6,6 +6,7 @@
 #include <NTK/N_Return_Button.H>
 #include <NTK/Ntk.H>
 
+#include "fit.hpp"
 #include "i18n.hpp"
 
 namespace nde {
@@ -47,8 +48,8 @@ bool Form::run(const char *accept, const std::function<bool()> &good) {
   no->copy_label(_("Cancel"));
   no->on([this] { hide(); });
   end();
-  size(kWidth, below_ + kLine + kEdge);
-  size_range(w(), h(), w(), h());
+  constexpr int kFoot = kGap + kLine + kEdge;  // the two keys can always be seen
+  fit_contents(*this, below_ + kLine + kEdge, kFoot);
   show();
   while (shown()) Ntk::wait();
   return accepted_;

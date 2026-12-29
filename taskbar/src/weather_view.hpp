@@ -16,6 +16,7 @@
 #include "weather.hpp"
 
 class N_Image;
+class N_Scroll;
 
 namespace nde {
 
@@ -50,10 +51,12 @@ class WeatherView : public N_Popover {
  public:
   WeatherView(const WeatherSource &source, std::function<void()> open_settings);
 
-  void refresh(bool fahrenheit);
+  // No higher than `most`: the forecast scrolls then.
+  void refresh(bool fahrenheit, int most);
 
  private:
   class Sheet;
+  N_Scroll *scroll_ = nullptr;
   Sheet *sheet_ = nullptr;
 };
 

@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "fit.hpp"
 #include "i18n.hpp"
 #include "network_dialogs.hpp"
 
@@ -140,6 +141,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
   end();
   resizable(page_group_);
   size_range(kLeastWidth, kLeastHeight);
+  nde::fit_to_screen(*this);
   ready_ = true;
   if (page_ == Page::DefaultApps || page_ == Page::Startup) load_apps();
   ask_for_page();

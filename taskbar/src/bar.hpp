@@ -61,6 +61,7 @@ class Bar : public N_Shell_Window {
   Rect screen_rect() const;
   Rect work_area() const;
   void open_beside(N_Popover &window, N_Widget &part);
+  int most_beside() const;  // how high such a window can be
   void add_place_settings(Menu &menu);
 
   // Hiding: see bar_hiding.cpp.

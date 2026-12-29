@@ -522,6 +522,11 @@ void Bar::open_beside(N_Popover &window, N_Widget &part) {
   window.position(r.x, r.y);
 }
 
+int Bar::most_beside() const {
+  constexpr int kAround = 2 * 8;  // as BarPlace::beside() leaves it
+  return place_.rest(screen_rect(), work_area()).h - kAround;
+}
+
 void Bar::open_weather() {
   if (!weather_view_) {
     std::function<void()> settings;
@@ -531,7 +536,7 @@ void Bar::open_weather() {
     weather_view_->closed.connect([this] { pass_click(weather_button_); });
   }
   if (weather_view_->shown()) return weather_view_->close();
-  weather_view_->refresh(sources_->settings.on(kWeatherFahrenheit));
+  weather_view_->refresh(sources_->settings.on(kWeatherFahrenheit), most_beside());
   open_beside(*weather_view_, *weather_button_);
 }
 
@@ -541,7 +546,7 @@ void Bar::weather_changed() {
   if (weather_button_->refresh(weather_, fahrenheit)) weather_button_->show();
   else weather_button_->hide();
   if (weather_view_ && weather_view_->shown()) {
-    if (weather_.place()) weather_view_->refresh(fahrenheit);
+    if (weather_.place()) weather_view_->refresh(fahrenheit, most_beside());
     else weather_view_->close();
   }
   arrange();

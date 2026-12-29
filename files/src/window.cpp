@@ -24,6 +24,7 @@
 
 #include "discovery.hpp"
 #include "file_work.hpp"
+#include "fit.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "lines.hpp"
@@ -153,6 +154,7 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
   end();
   resizable(nullptr);
   size_range(kLeastWidth, kLeastHeight);
+  nde::fit_to_screen(*this);
   callback([](N_Widget *window, void *) { static_cast<FilesWindow *>(window)->close(); });
   here().place = place;
   fill_places();

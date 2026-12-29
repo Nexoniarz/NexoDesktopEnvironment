@@ -39,8 +39,9 @@ def wait_for(condition, what, timeout=TIMEOUT):
 
 
 class Desktop:
-    def __init__(self, tmp_path, language="C", env=None, manager=True):
+    def __init__(self, tmp_path, language="C", env=None, manager=True, screen=SCREEN):
         self.tmp_path = tmp_path
+        self.screen = screen
         self.processes = []
         self.log_path = tmp_path / "log"
         self.log = open(self.log_path, "wb")
@@ -120,12 +121,12 @@ class Desktop:
 
     def start_taskbar(self):
         self.program = self.start([os.environ["NEXO_TASKBAR"]])
-        wait_for(lambda: self.prop(self.root, "_NET_WORKAREA")[3] < SCREEN[1], "the taskbar")
+        wait_for(lambda: self.prop(self.root, "_NET_WORKAREA")[3] < self.screen[1], "the taskbar")
 
     def start_desktop(self):
         """The wallpaper; the ground of the X server is black."""
         self.program = self.start([os.environ["NEXO_DESKTOP"]])
-        wait_for(lambda: self.pixels(SCREEN[0] - 1, 0, 1, 1) != {"000000"}, "the desktop")
+        wait_for(lambda: self.pixels(self.screen[0] - 1, 0, 1, 1) != {"000000"}, "the desktop")
 
     def start_x(self):
         binary = os.environ.get("NDE_TEST_XSERVER") or shutil.which("Xvfb")
@@ -135,7 +136,7 @@ class Desktop:
             read_fd, write_fd = os.pipe()
             process = subprocess.Popen(
                 [binary, f":{number}", "-displayfd", str(write_fd), "-screen", "0",
-                 f"{SCREEN[0]}x{SCREEN[1]}x24", "-nolisten", "tcp"],
+                 f"{self.screen[0]}x{self.screen[1]}x24", "-nolisten", "tcp"],
                 pass_fds=[write_fd], stdout=self.log, stderr=self.log)
             os.close(write_fd)
             with os.fdopen(read_fd, encoding="ascii") as pipe:

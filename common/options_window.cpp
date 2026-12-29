@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "fit.hpp"
 #include "i18n.hpp"
 
 namespace nde {
@@ -87,6 +88,7 @@ OptionsWindow::OptionsWindow(const char *title, const char *name, std::function<
   tabs_->on([this] { fill(); });
   end();
   size_range(kWidth, kHeight / 2);
+  fit_to_screen(*this);
 }
 
 void OptionsWindow::show_pages(std::vector<Page> pages) {

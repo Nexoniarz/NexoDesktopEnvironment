@@ -21,6 +21,7 @@
 
 #include "facts.hpp"
 #include "file_view.hpp"
+#include "fit.hpp"
 #include "i18n.hpp"
 #include "system_info.hpp"
 #include "text.hpp"
@@ -120,8 +121,7 @@ class Properties : public N_Double_Window {
       below += kKey + kEdge;
     }
     end();
-    size(kWidth, below);
-    size_range(kWidth, below, kWidth, below);
+    nde::fit_contents(*this, below, 0);
     redraw();
   }
 
