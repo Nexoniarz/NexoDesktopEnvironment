@@ -8,6 +8,7 @@
 
 #include "colours.hpp"
 #include "lines.hpp"
+#include "look.hpp"
 
 namespace nde {
 
@@ -74,7 +75,7 @@ Store::Store(std::filesystem::path file)
                 {"Accent", "accent", std::string("blue"), 0, 0,
                  {"mono", "blue", "signal", "green", "violet", "rose"}},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
-                {"Scheme", "scheme", std::string("relief"), 0, 0, {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}},
+                {"Style", "style", std::string(kOwnStyle), 0, 0, {}, kNameLetters},
                 {"IconTheme", "icon-theme", std::string(), 0, kLongestTheme},
                 {"GtkTheme", "gtk-theme", std::string(), 0, kLongestTheme},
                 {"CursorTheme", "cursor-theme", std::string(), 0, kLongestTheme},

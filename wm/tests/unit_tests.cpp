@@ -153,6 +153,10 @@ void test_theme() {
   CHECK(c.theme == ThemeName::Dark && c.accent == Accent::Blue);
   apply_theme(c, "");
   CHECK(c.theme == ThemeName::Dark);
+  CHECK(c.colors.empty());
+  apply_theme(c, "light mono square plane=102030 text=GG0000 text=12345 line=1234567 other=000000");
+  CHECK(c.theme == ThemeName::Light && c.colors.size() == 2);  // and one that no part has
+  CHECK(c.colors.at("plane") == 0xFF102030U);
 }
 
 void test_soft_edges() {

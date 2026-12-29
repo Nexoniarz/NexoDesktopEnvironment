@@ -11,12 +11,19 @@ class N_Window;
 
 namespace nde {
 
-// Names as in the settings; unknown ones change nothing. A theme asked for with
-// NTK_RELIEF_THEME stays, so one program can be tried in another.
-void use_look(const std::string &theme, const std::string &accent, const std::string &corners);
+// The style without which nothing needs to be said about it: ReliefUI.
+constexpr const char *kOwnStyle = "reliefui";
 
-// How NTK draws keys and fields, and the icons; an empty name is the usual one.
-void use_style(const std::string &scheme, const std::string &icons);
+// Names as in the settings; unknown ones change nothing. A theme asked for with
+// NTK_RELIEF_THEME or NTK_THEME stays, so one program can be tried in another.
+struct Look {
+  std::string theme, accent, corners;
+  std::string style = kOwnStyle;  // the id of one of NTK's themes; only our own takes the corners
+};
+void use_look(const Look &look);
+
+// The icons in programs of the desktop; an empty name is the usual theme.
+void use_icons(const std::string &theme);
 
 // How high a window without a title bar stands above what is behind it.
 enum class Height { Flat = 0, Panel = 1, Window = 2 };

@@ -514,6 +514,10 @@ def test_appearance(desk):
     wait_for(lambda: shared() == "oled violet round", "another accent")
     click(desk, LEFT + 40, accents + 44 + 24 + 26 + 18)
     wait_for(lambda: shared() == "oled violet square", "other corners")
+    assert desk.setting("Style") == "reliefui"
+    pick(desk, accents + 44 + 24 + 26 + 36 + 24 + 18, -1)
+    wait_for(lambda: desk.setting("Style") == "nord", "the style before our own")
+    wait_for(lambda: shared().startswith("oled violet square plane="), "its colours for the title bars")
 
 
 def test_lock(desk):
@@ -767,7 +771,7 @@ def test_themes_of_programs(desk):
     desk.start_settings()
     open_page(desk, "appearance")
     first = TOP + 60 + 18
-    gtk, qt, scheme = first, first + 48, first + 96
+    gtk, qt = first, first + 48
     look_part(desk, 2)
     pick(desk, first, 1)
     wait_for(lambda: desk.setting("IconTheme") == "Pictures", "other icons")
@@ -776,8 +780,6 @@ def test_themes_of_programs(desk):
     wait_for(lambda: desk.setting("GtkTheme") == "Theirs", "another theme")
     click(desk, LEFT + 20, qt)
     wait_for(lambda: desk.setting("QtColours") is False, "Qt is left alone")
-    pick(desk, scheme, 2)
-    wait_for(lambda: desk.setting("Scheme") == "plastic", "another way to draw")
     rest(desk)
     x, y = corner(desk)
     colours = desk.pixels(x + LEFT + 400, y + 24, 100, 30)  # beside the title

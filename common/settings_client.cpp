@@ -5,7 +5,6 @@
 #include <stdexcept>
 #include <utility>
 
-#include "look.hpp"
 
 namespace nde {
 
@@ -74,10 +73,14 @@ bool SettingsClient::handle(DBusMessage *message) {
 
 void SettingsClient::report() {
   if (available()) {
-    use_look(text(kTheme), text(kAccent), text(kCorners));
-    use_style(text(kScheme), text(kIconTheme));
+    use_look(look());
+    use_icons(text(kIconTheme));
   }
   changed_();
+}
+
+Look SettingsClient::look() const {
+  return {.theme = text(kTheme), .accent = text(kAccent), .corners = text(kCorners), .style = text(kStyle)};
 }
 
 void SettingsClient::set(const char *name, const Value &value) {

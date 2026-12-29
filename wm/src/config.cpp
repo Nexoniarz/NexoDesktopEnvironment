@@ -116,11 +116,29 @@ Outcome set_general(Config &c, std::string_view key, std::string_view value) {
 
 }  // namespace
 
+namespace {
+
+// "text=RRGGBB"
+bool set_color(Config &config, std::string_view word) {
+  constexpr std::size_t kDigits = 6;
+  constexpr int kHex = 16;
+  constexpr std::uint32_t kOpaque = 0xFF000000U;
+  const std::size_t equals = word.find('=');
+  if (equals == std::string_view::npos || word.size() - equals - 1 != kDigits) return false;
+  std::uint32_t rgb = 0;
+  const auto [end, error] = std::from_chars(word.data() + equals + 1, word.data() + word.size(), rgb, kHex);
+  if (error != std::errc{} || end != word.data() + word.size()) return false;
+  config.colors.insert_or_assign(std::string(word.substr(0, equals)), kOpaque | rgb);
+  return true;
+}
+
+}  // namespace
+
 void apply_theme(Config &config, std::string_view text) {
   while (!text.empty()) {
     const std::size_t end = std::min(text.find(' '), text.size());
     const std::string_view word = text.substr(0, end);
-    if (set_general(config, "theme", word) != Outcome::Ok) set_general(config, "accent", word);
+    if (!set_color(config, word) && set_general(config, "theme", word) != Outcome::Ok) set_general(config, "accent", word);
     text.remove_prefix(std::min(end + 1, text.size()));
   }
 }

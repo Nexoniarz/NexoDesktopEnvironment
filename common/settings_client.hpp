@@ -8,6 +8,7 @@
 #include <functional>
 #include <memory>
 
+#include "look.hpp"
 #include "objects.hpp"
 
 namespace nde {
@@ -27,7 +28,7 @@ constexpr const char *kWallpaperOf = "WallpaperOf";  // of single monitors; see 
 constexpr const char *kTheme = "Theme";      // light, dark, oled
 constexpr const char *kAccent = "Accent";    // mono, blue, signal, green, violet, rose
 constexpr const char *kCorners = "Corners";  // square, soft, round
-constexpr const char *kScheme = "Scheme";        // how NTK draws: relief, or one of its older ways
+constexpr const char *kStyle = "Style";      // the id of a theme of NTK's
 constexpr const char *kIconTheme = "IconTheme";  // empty: the one the user has elsewhere
 constexpr const char *kGtkTheme = "GtkTheme";    // empty: ours; or an installed one; or:
 constexpr const char *kLeaveAlone = "-";
@@ -65,6 +66,7 @@ class SettingsClient {
   bool on(const char *name) const { return get<bool>(values_, name); }
   std::string text(const char *name) const { return get<std::string>(values_, name); }
   int number(const char *name) const { return static_cast<int>(get<std::int64_t>(values_, name)); }
+  Look look() const;  // as use_look() wants it
   void set(const char *name, const Value &value);  // a bool, a string, or a number from 0 on
 
  private:

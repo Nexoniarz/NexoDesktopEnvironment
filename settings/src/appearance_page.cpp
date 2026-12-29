@@ -8,7 +8,6 @@
 #include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
-#include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
 
@@ -175,12 +174,24 @@ void SettingsWindow::fill_colours() {
     const auto at = static_cast<std::size_t>(corners->value());
     if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
   });
-  y_ += kKey + kGap;
+  if (settings_.text(nde::kStyle) != nde::kOwnStyle) corners->deactivate();  // the others have their own
+  y_ += kKey + 2 * kGap;
+
+  read_themes();
+  std::vector<std::string> names, ids;
+  for (const N_Theme::Info &style : styles_) {
+    names.push_back(nde::printable(style.name));
+    ids.push_back(style.id);
+  }
+  // TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
+  add_theme_menu(_("Style of the desktop"), nde::kStyle, names, ids, {});
 }
 
 void SettingsWindow::read_themes() {
   if (themes_read_) return;
   themes_read_ = true;
+  styles_ = N_Theme::list();
+  std::erase_if(styles_, [](const N_Theme::Info &style) { return !style.error.empty(); });
   gtk_themes_ = nde::gtk_themes(nde::theme_folders("themes"));
   icon_themes_ = nde::icon_themes(nde::theme_folders("icons"));
   cursor_themes_.clear();
@@ -202,15 +213,12 @@ void SettingsWindow::add_theme_menu(const std::string &text, const char *setting
   });
 }
 
-// What the programs of others look like, and the older ways of NTK's to draw.
+// What the programs of others look like.
 void SettingsWindow::fill_programs_look() {
   read_themes();
   add_theme_menu(_("GTK programs"), nde::kGtkTheme, {_("Like the desktop (ReliefUI)"), _("Leave them alone")}, {"", nde::kLeaveAlone},
                  gtk_themes_);
   add_setting_switch(_("Qt and KDE programs get the colours of the desktop"), nde::kQtColours);
-  // TRANSLATORS: how the programs of the desktop itself draw their buttons
-  add_theme_menu(_("Style of the desktop"), nde::kScheme, {"ReliefUI", _("Plain"), "Plastic", "GTK+", "Gleam", "Oxy"},
-                 {"relief", "none", "plastic", "gtk+", "gleam", "oxy"}, {});
   add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."));
   add_import(_("Themes for GTK from the web can be added here, as an archive or a folder."));
 }

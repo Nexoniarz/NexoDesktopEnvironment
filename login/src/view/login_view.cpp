@@ -281,9 +281,11 @@ void LoginView::set_place(int w, int h, Place place) {
 void LoginView::take_look() {
   if (chosen_ >= accounts_.size()) return;
   std::istringstream words(accounts_[chosen_].look);
-  std::string theme, accent, corners, ground;
-  words >> theme >> accent >> corners >> ground;
-  nde::use_look(theme, accent, corners);
+  // Without the style: its file could be one of the user's.
+  nde::Look look;
+  std::string ground;
+  words >> look.theme >> look.accent >> look.corners >> ground;
+  nde::use_look(look);
   ground_ = nde::hue_by_name(ground).value_or(nde::Hue::Blue);
 }
 

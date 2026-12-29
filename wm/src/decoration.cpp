@@ -11,6 +11,8 @@
 #include <cstring>
 #include <memory>
 #include <numbers>
+#include <string_view>
+#include <utility>
 
 namespace nexowm {
 
@@ -249,6 +251,12 @@ Style make_style(const Config &config, double scale) {
     case ThemeName::Light: NEXOWM_PALETTE(LIGHT) break;
   }
 #undef NEXOWM_PALETTE
+  const std::array<std::pair<std::string_view, std::uint32_t *>, 13> parts{
+      {{"plane", &c.plane}, {"line", &c.line}, {"hover", &c.hover}, {"key", &c.key}, {"key-edge", &c.key_edge},
+       {"key-lip", &c.key_lip}, {"text", &c.text}, {"text-muted", &c.text_muted}, {"text-muted", &c.line_active},
+       {"led-off", &c.led_off}, {"accent", &c.accent}, {"on-accent", &c.accent_on}, {"danger", &c.danger}}};
+  for (const auto &[name, color] : parts)
+    if (const auto it = config.colors.find(name); it != config.colors.end()) *color = it->second;
   return s;
 }
 

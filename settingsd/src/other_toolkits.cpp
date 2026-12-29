@@ -68,7 +68,8 @@ void OtherToolkits::show_gtk() {
   XSettingsValues values;
   const bool ours = wanted.empty();
   if (ours && home_.is_absolute()) {
-    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), store_.text(kCorners));
+    const bool own = store_.text(kStyle) == kOwnStyle;
+    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), store_.text(own ? kCorners : kStyle));
     // Not in XDG_DATA_HOME, where GTK 2 doesn't look.
     if (write_gtk_theme(home_ / ".themes", name)) values["Net/ThemeName"] = name;
     else complain("a theme for GTK");
@@ -122,7 +123,8 @@ void OtherToolkits::show_qt() {
   const std::string icons = store_.text(kIconTheme);
   const fs::path folder = config_file("");
   if (store_.on(kQtColours)) {
-    const std::string name = "NDE-" + store_.text(kTheme) + "-" + store_.text(kAccent);
+    const std::string name = "NDE-" + store_.text(kTheme) + "-" + store_.text(kAccent) +
+                             (store_.text(kStyle) == kOwnStyle ? "" : "-" + store_.text(kStyle));
     // The name changes with the look, which qt5ct and qt6ct notice.
     const fs::path palette = folder / ("qt-" + name + ".conf");
     if (write_file(palette, N_Relief::export_theme(RELIEF_EXPORT_QTCT))) {

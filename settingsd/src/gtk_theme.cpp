@@ -251,9 +251,9 @@ void remove_ours(const fs::path &themes, const std::string &except) {
 
 }  // namespace
 
-std::string gtk_theme_name(const std::string &theme, const std::string &accent, const std::string &corners) {
+std::string gtk_theme_name(const std::string &theme, const std::string &accent, const std::string &shape) {
   // Programs take "-dark" at the end for a dark theme.
-  return "NDE-" + theme + "-" + accent + "-" + corners + (N_Relief::is_dark() ? "-dark" : "");
+  return "NDE-" + theme + "-" + accent + "-" + shape + (N_Relief::is_dark() ? "-dark" : "");
 }
 
 bool write_gtk_theme(const fs::path &themes, const std::string &name) {

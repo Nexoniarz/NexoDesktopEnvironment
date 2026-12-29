@@ -651,7 +651,7 @@ void TerminalWindow::use_ground() {
 
 void TerminalWindow::use_desktop_look() {
   if (!settings_.available()) return;
-  nde::use_look(settings_.text(nde::kTheme), settings_.text(nde::kAccent), settings_.text(nde::kCorners));
+  nde::use_look(settings_.look());
   if (!search_) return;  // it is being made
   color(N_Relief::color(RELIEF_GROUND));
   search_->color(N_Relief::color(RELIEF_PLANE));

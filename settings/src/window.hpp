@@ -7,6 +7,7 @@
 #pragma once
 
 #include <NTK/N_Double_Window.H>
+#include <NTK/N_Theme.H>
 
 #include <functional>
 #include <memory>
@@ -198,6 +199,7 @@ class SettingsWindow : public N_Double_Window {
     std::vector<std::shared_ptr<N_RGB_Image>> pictures;
   };
   std::vector<CursorSample> cursor_themes_;
+  std::vector<N_Theme::Info> styles_;  // those that can be used
   bool themes_read_ = false;
   enum class LookPart { Colours, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
   std::unique_ptr<nde::ThemeImport> import_;

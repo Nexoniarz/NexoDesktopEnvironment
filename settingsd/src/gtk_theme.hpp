@@ -10,7 +10,7 @@
 namespace nde {
 
 // Of the look in use. The name says which, so programs notice another one.
-std::string gtk_theme_name(const std::string &theme, const std::string &accent, const std::string &corners);
+std::string gtk_theme_name(const std::string &theme, const std::string &accent, const std::string &shape);
 
 // Writes it to this folder of themes, and removes the ones we made before.
 bool write_gtk_theme(const std::filesystem::path &themes, const std::string &name);

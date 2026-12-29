@@ -185,3 +185,21 @@ def test_another_manager_stays(tmp_path):
         assert d.dpy.get_selection_owner(atom) == window
     finally:
         d.close()
+
+
+def test_styles(desk):
+    """A theme of NTK's as the desktop's style: also for GTK and the title bars, and one that is gone does no harm."""
+    look = desk.dpy.intern_atom("_NEXO_THEME")
+
+    def words():
+        found = desk.root.get_full_property(look, X.AnyPropertyType)
+        return found.value.decode().split() if found else []
+    wait_for(lambda: words() == ["light", "blue", "round"], "our own style")
+    desk.setting("Style", ("s", "windows-classic"))
+    wait_for(lambda: "plane=C0C0C0" in words(), "the grey of its windows")
+    wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-windows-classic", "the theme for GTK")
+    desk.setting("Style", ("s", "no-such-style"))
+    wait_for(lambda: "plane=FFFFFF" in words(), "our own again")
+    desk.setting("Style", ("s", "reliefui"))
+    wait_for(lambda: words() == ["light", "blue", "round"], "nothing to add")
+    assert desk.daemon.poll() is None

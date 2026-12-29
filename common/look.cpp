@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <numbers>
 #include <string_view>
@@ -62,56 +63,55 @@ std::vector<XRectangle> rounded(int width, int height, int radius) {
 
 }  // namespace
 
-void use_look(const std::string &theme, const std::string &accent, const std::string &corners) {
-  if (!std::getenv("NTK_RELIEF_THEME"))
-    for (const auto &[name, value] : kThemes)
-      if (name == theme && N_Relief::theme() != value) N_Relief::theme(value);
-  static std::string accent_in_use, corners_in_use;
-  if (accent != accent_in_use)
-    for (const auto &[name, value] : kAccents)
-      if (name == accent) {
-        accent_in_use = accent;
-        N_Relief::accent(value);
-      }
-  if (corners == corners_in_use) return;
-  const auto it = std::ranges::find(kCorners, corners, &Corners::name);
-  if (it == kCorners.end()) return;
-  corners_in_use = corners;
+namespace {
+
+// Our own style, with the corners that the user wants.
+N_Theme *with_corners(const std::string &name) {
   static N_Theme rounder("NDE");
-  rounder.radius(RELIEF_RADIUS_SMALL, it->small);
-  rounder.radius(RELIEF_RADIUS_KEY, it->key);
-  rounder.radius(RELIEF_RADIUS_PLANE, it->plane);
-  N_Theme::use(&rounder);
+  const auto it = std::ranges::find(kCorners, name, &Corners::name);
+  if (it != kCorners.end()) {
+    rounder.radius(RELIEF_RADIUS_SMALL, it->small);
+    rounder.radius(RELIEF_RADIUS_KEY, it->key);
+    rounder.radius(RELIEF_RADIUS_PLANE, it->plane);
+  }
+  return &rounder;
 }
 
-void use_style(const std::string &scheme, const std::string &icons) {
-  static std::string scheme_in_use = "relief", icons_in_use;
-  if (!std::getenv("NTK_ICON_THEME") && icons != icons_in_use) {
-    icons_in_use = icons;
-    N_Icon::theme(icons.empty() ? nullptr : icons.c_str());
-    Ntk::redraw();
+void use_shape(const std::string &style, const std::string &corners) {
+  static std::string style_in_use, corners_in_use;
+  if (std::getenv("NTK_THEME") || (style == style_in_use && corners == corners_in_use)) return;
+  style_in_use = style;
+  corners_in_use = corners;
+  N_Theme *theme = nullptr;
+  if (!style.empty() && style != kOwnStyle) {
+    std::string trouble;
+    theme = N_Theme::named(style.c_str(), &trouble);
+    if (!theme) std::fprintf(stderr, "The style \"%s\" can't be used: %s\n", style.c_str(), trouble.c_str());
   }
-  const bool other = !scheme.empty() && scheme != scheme_in_use;
-  if (other) {
-    scheme_in_use = scheme;
-    Ntk::scheme(scheme.c_str());
-  }
-  if (scheme_in_use == "relief") return;
-  // The older ways have light colours of their own; here they get those of the theme.
-  using Set = void (*)(uchar, uchar, uchar);
-  static std::array<N_Color, 4> colours_in_use{};
-  const std::array<N_Color, 4> wanted{N_Relief::rgb(RELIEF_GROUND), N_Relief::rgb(RELIEF_WELL), N_Relief::rgb(RELIEF_TEXT),
-                                      N_Relief::rgb(RELIEF_ACCENT)};
-  if (!other && wanted == colours_in_use) return;
-  colours_in_use = wanted;
-  const std::array<Set, 3> set{Ntk::background, Ntk::background2, Ntk::foreground};
-  for (std::size_t i = 0; i < set.size(); ++i) {
-    uchar r = 0, g = 0, b = 0;
-    Ntk::get_color(wanted.at(i), r, g, b);
-    set.at(i)(r, g, b);
-  }
-  Ntk::set_color(NTK_SELECTION_COLOR, wanted[3]);
-  Ntk::reload_scheme();  // some have a pattern, made of the colour of the ground
+  N_Theme::use(theme ? theme : with_corners(corners));
+}
+
+}  // namespace
+
+void use_look(const Look &look) {
+  if (!std::getenv("NTK_RELIEF_THEME"))
+    for (const auto &[name, value] : kThemes)
+      if (name == look.theme && N_Relief::theme() != value) N_Relief::theme(value);
+  static std::string accent_in_use;
+  if (look.accent != accent_in_use)
+    for (const auto &[name, value] : kAccents)
+      if (name == look.accent) {
+        accent_in_use = look.accent;
+        N_Relief::accent(value);
+      }
+  use_shape(look.style, look.corners);
+}
+
+void use_icons(const std::string &theme) {
+  static std::string in_use;
+  if (std::getenv("NTK_ICON_THEME") || theme == in_use) return;
+  in_use = theme;
+  N_Icon::theme(theme.empty() ? nullptr : theme.c_str());
   Ntk::redraw();
 }
 

@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
 
+#include <array>
 #include <clocale>
 #include <cstdio>
 #include <exception>
 #include <memory>
+#include <string>
 #include <string_view>
+#include <utility>
 
 #include "displays.hpp"
 #include "i18n.hpp"
@@ -24,6 +28,26 @@
 namespace {
 bool running = true;
 }
+
+namespace {
+
+// What window frames need of the style in use, for nexowm: " plane=RRGGBB line=RRGGBB ..."
+std::string title_bar_colours() {
+  constexpr std::array<std::pair<const char *, Relief_Role>, 12> kParts{
+      {{"plane", RELIEF_PLANE}, {"line", RELIEF_LINE}, {"hover", RELIEF_HOVER}, {"key", RELIEF_KEY_HOVER},
+       {"key-edge", RELIEF_KEY_EDGE}, {"key-lip", RELIEF_KEY_LIP}, {"text", RELIEF_TEXT}, {"text-muted", RELIEF_TEXT_MUTED},
+       {"led-off", RELIEF_LED_OFF}, {"accent", RELIEF_ACCENT}, {"on-accent", RELIEF_ON_ACCENT}, {"danger", RELIEF_DANGER}}};
+  std::string out;
+  for (const auto &[name, role] : kParts) {
+    std::array<char, sizeof "RRGGBB"> digits{};
+    // NTK has a colour's index in the lowest byte.
+    std::snprintf(digits.data(), digits.size(), "%06X", static_cast<unsigned>(N_Relief::rgb(role)) >> 8 & 0xFFFFFFU);
+    out += std::string(" ") + name + "=" + digits.data();
+  }
+  return out;
+}
+
+}  // namespace
 
 int main(int argc, char **argv) {
   std::setlocale(LC_ALL, "");
@@ -72,10 +96,17 @@ int main(int argc, char **argv) {
     const auto shine = [&] {
       light.set(store.on(nde::kNightLight), store.number(nde::kNightLightTemperature));
     };
-    // The window manager reads it from the root window.
+    const auto our_look = [&] {
+      return nde::Look{.theme = store.text(nde::kTheme), .accent = store.text(nde::kAccent),
+                       .corners = store.text(nde::kCorners), .style = store.text(nde::kStyle)};
+    };
+    // The window manager reads it from the root window. It has the colours of our own style itself.
+    std::string told;
     const auto tell_look = [&] {
-      const std::string look =
-          store.text(nde::kTheme) + " " + store.text(nde::kAccent) + " " + store.text(nde::kCorners);
+      std::string look = store.text(nde::kTheme) + " " + store.text(nde::kAccent) + " " + store.text(nde::kCorners);
+      if (store.text(nde::kStyle) != nde::kOwnStyle) look += title_bar_colours();
+      if (look == told) return;
+      told = look;
       XChangeProperty(n_display, RootWindow(n_display, n_screen),
                       XInternAtom(n_display, "_NEXO_THEME", False), XInternAtom(n_display, "UTF8_STRING", False),
                       8, PropModeReplace, reinterpret_cast<const unsigned char *>(look.data()),
@@ -87,7 +118,8 @@ int main(int argc, char **argv) {
     std::unique_ptr<nde::OtherToolkits> others;
     // Our own look, which the themes for others are made of.
     const auto look_so = [&] {
-      nde::use_look(store.text(nde::kTheme), store.text(nde::kAccent), store.text(nde::kCorners));
+      nde::use_look(our_look());
+      tell_look();
       if (others) others->show();
     };
     const nde::Service service(
@@ -96,15 +128,12 @@ int main(int argc, char **argv) {
           if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
           else if (name == nde::kDisplays) place_displays();
           else if (name == nde::kScreenOffAfter) { if (power) power->set(store.number(nde::kScreenOffAfter)); }
-          else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners) {
-            tell_look();
-            look_so();
-          } else if (name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
+          else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners || name == nde::kStyle ||
+                   name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
                    name == nde::kCursorSize) look_so();
           else if (input) input->changed(name);
         },
         [] { running = false; });
-    tell_look();
     place_displays();
     input = std::make_unique<nde::Input>(store);
     power = std::make_unique<nde::ScreenPower>();
