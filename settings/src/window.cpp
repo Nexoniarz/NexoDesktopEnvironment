@@ -182,8 +182,8 @@ int SettingsWindow::handle(int event) {
 
 void SettingsWindow::refresh() {
   if (!ready_) return;
-  // Not under the user's fingers: a held slider, or a password half typed.
-  if (Ntk::pushed() || asking()) {
+  // Not while a password is half typed.
+  if (asking()) {
     fill_later_ = true;
     return;
   }
@@ -192,7 +192,13 @@ void SettingsWindow::refresh() {
   Ntk::add_timeout(0, on_fill, this);
 }
 
-void SettingsWindow::on_fill(void *self) { static_cast<SettingsWindow *>(self)->fill(); }
+void SettingsWindow::on_fill(void *self) {
+  // Not under the user's fingers, such as a held slider. Whoever is held gets the release and we
+  // don't hear of it, so look again.
+  constexpr double kSoon = 0.03;
+  if (Ntk::pushed()) Ntk::repeat_timeout(kSoon, on_fill, self);
+  else static_cast<SettingsWindow *>(self)->fill();
+}
 
 void SettingsWindow::show_page(Page page) {
   if (page_ == Page::Bluetooth && page != page_) {
