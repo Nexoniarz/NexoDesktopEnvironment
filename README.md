@@ -14,7 +14,7 @@ NDE is a desktop for X11, made for [XPrism](https://github.com/XPrismOrg/xserver
 | `settings`      | [NexoSettings](settings/README.md), the settings program                    |
 | `files`         | [NexoFiles](files/README.md), the file manager                              |
 | `terminal`      | [NexoTerminal](terminal/README.md)                                          |
-| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `monitor`, `session`, `settingsd` | Below           |
+| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `monitor`, `calculator`, `session`, `settingsd` | Below           |
 | `common`        | What they share                                                             |
 | `tests`         | Tests of the parts below, and what all tests start: an X server and a bus   |
 
@@ -121,6 +121,19 @@ The task manager; Ctrl+Shift+Escape opens it, and so does a right click on the t
   have no figures yet.
 - The memory of a process is what it doesn't share. How much each uses the network, only the administrator could see.
 - It reads `/proc` and `/sys`. On other systems it asks `ps`, and shows only processes and the memory.
+
+## nexo-calculator
+
+- Calculates what one writes, `2sin(30) + √2`, with 50 decimal digits (32 are shown), so 0.1 + 0.2 is 0.3. The result is there
+  while one writes; Enter keeps it in the history, which is gone with the window. `ans` is the last result, `a = 5` keeps a
+  value, and a fraction is shown for what is one.
+- `2pi` and `1/2pi` multiply as if `×` were written: the latter is π/2. `200 + 10%` is 220. Where numbers have a comma, `;` is
+  between the values of a function; a point is read too.
+- Programmer: whole numbers of 8 to 64 bits in bases 16, 10, 8 and 2, with every bit to turn over. In base 10 they have a sign.
+- Graph: four functions of x; the wheel makes it larger at the pointer, which reads the values.
+- Units: an amount, or a calculation, in all units of its kind. No currencies: these would have to be asked for on the network.
+- `nexo-calculator --evaluate "2^64"` prints the result, with angles in radians.
+- [libmpdec](https://www.bytereef.org/mpdecimal/) (BSD 2-clause) has the decimal numbers.
 
 ## nexo-desktop
 

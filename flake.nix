@@ -26,6 +26,8 @@
             libepoxy freetype fontconfig harfbuzz libpng zlib
             # the picture viewer
             libwebp libtiff libavif
+            # the calculator
+            mpdecimal
             # the login manager
             linux-pam
           ];

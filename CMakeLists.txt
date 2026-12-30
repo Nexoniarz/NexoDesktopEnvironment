@@ -49,7 +49,7 @@ foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop 
   add_subdirectory(${part})
 endforeach()
 # Its programs
-foreach(part settings files terminal monitor)
+foreach(part settings files terminal monitor calculator)
   add_subdirectory(${part})
 endforeach()
 if(BUILD_TESTING)
@@ -64,4 +64,6 @@ nde_translations(nde
   common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
   taskbar/src/battery_alert.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
   common/form.cpp viewer/src/main.cpp viewer/src/window.cpp
-  monitor/src/main.cpp monitor/src/window.cpp monitor/src/performance.cpp)
+  monitor/src/main.cpp monitor/src/window.cpp monitor/src/performance.cpp
+  calculator/src/main.cpp calculator/src/window.cpp calculator/src/parts.cpp calculator/src/calculator_page.cpp
+  calculator/src/programmer_page.cpp calculator/src/graph_page.cpp calculator/src/units_page.cpp calculator/src/units.cpp)

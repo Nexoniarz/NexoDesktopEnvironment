@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:15+0100\n"
+"POT-Creation-Date: 2026-12-30 05:31+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -123,7 +123,7 @@ msgstr "Obraz"
 msgid "Clipboard"
 msgstr "Schowek"
 
-#: clipboard/src/chooser.cpp:167
+#: clipboard/src/chooser.cpp:167 calculator/src/calculator_page.cpp:128
 msgid "Forget all"
 msgstr "Zapomnij wszystko"
 
@@ -1213,7 +1213,8 @@ msgstr "Naciśnij klawisze..."
 msgid "None"
 msgstr "Brak"
 
-#: common/options_window.cpp:221
+#: common/options_window.cpp:221 calculator/src/calculator_page.cpp:107
+#: calculator/src/programmer_page.cpp:152
 msgid "Clear"
 msgstr "Wyczyść"
 
@@ -1562,11 +1563,12 @@ msgstr "Każdy procesor"
 msgid "Use"
 msgstr "Użycie"
 
-#: monitor/src/performance.cpp:289
+#: monitor/src/performance.cpp:289 calculator/src/units.cpp:61
 msgid "Speed"
 msgstr "Szybkość"
 
 #: monitor/src/performance.cpp:290 monitor/src/performance.cpp:363
+#: calculator/src/units.cpp:60
 msgid "Temperature"
 msgstr "Temperatura"
 
@@ -1658,6 +1660,619 @@ msgstr "Jej pamięć"
 #, c-format
 msgid "%d W"
 msgstr "%d W"
+
+#: calculator/src/main.cpp:49
+msgid ""
+"Usage: nexo-calculator [OPTION]\n"
+"Calculates, draws graphs and converts units.\n"
+"\n"
+"  --evaluate TEXT  print the result of this, with angles in radians\n"
+"  --version        show the version and exit\n"
+"  --help           show this help and exit\n"
+msgstr ""
+"Użycie: nexo-calculator [OPCJA]\n"
+"Oblicza, rysuje wykresy i przelicza jednostki.\n"
+"\n"
+"  --evaluate TEKST  wypisz wynik tego obliczenia, z kątami w radianach\n"
+"  --version         pokaż wersję i zakończ\n"
+"  --help            pokaż tę pomoc i zakończ\n"
+
+#: calculator/src/main.cpp:58
+#, c-format
+msgid "nexo-calculator: unknown option \"%s\"\n"
+msgstr "nexo-calculator: nieznana opcja \"%s\"\n"
+
+#: calculator/src/window.cpp:33 calculator/src/window.cpp:37
+msgid "Calculator"
+msgstr "Kalkulator"
+
+#: calculator/src/window.cpp:37
+msgid "Programmer"
+msgstr "Programista"
+
+#: calculator/src/window.cpp:37
+msgid "Graph"
+msgstr "Wykres"
+
+#: calculator/src/window.cpp:37
+msgid "Units"
+msgstr "Jednostki"
+
+#: calculator/src/window.cpp:41
+msgid "History"
+msgstr "Historia"
+
+#: calculator/src/parts.cpp:20
+msgid "This can't be read"
+msgstr "Nie można tego odczytać"
+
+#: calculator/src/parts.cpp:21
+#, c-format
+msgid "\"%s\" isn't known, or can't have a value of its own"
+msgstr "Nazwa „%s” jest nieznana albo nie może mieć własnej wartości"
+
+#: calculator/src/parts.cpp:22
+#, c-format
+msgid "\"%s\" needs another number of values"
+msgstr "Funkcja „%s” potrzebuje innej liczby wartości"
+
+#: calculator/src/parts.cpp:23
+msgid "Division by zero"
+msgstr "Dzielenie przez zero"
+
+#: calculator/src/parts.cpp:24
+msgid "This has no result"
+msgstr "To nie ma wyniku"
+
+#: calculator/src/parts.cpp:24
+#, c-format
+msgid "\"%s\" has no result for this"
+msgstr "Funkcja „%s” nie ma tu wyniku"
+
+#: calculator/src/parts.cpp:25
+msgid "This gets too large"
+msgstr "Wynik jest zbyt duży"
+
+#: calculator/src/parts.cpp:26
+msgid "Only for whole numbers"
+msgstr "Tylko dla liczb całkowitych"
+
+#: calculator/src/parts.cpp:27
+msgid "This is too long"
+msgstr "To jest za długie"
+
+#: calculator/src/parts.cpp:170
+msgid "Click to copy"
+msgstr "Kliknij, aby skopiować"
+
+#: calculator/src/parts.cpp:184 calculator/src/units_page.cpp:78
+msgid "Copied"
+msgstr "Skopiowano"
+
+#: calculator/src/calculator_page.cpp:68
+msgid "What you calculate will be here"
+msgstr "Tu pojawią się obliczenia"
+
+#: calculator/src/calculator_page.cpp:90
+msgid "Degrees"
+msgstr "Stopnie"
+
+#: calculator/src/calculator_page.cpp:91
+msgid "Radians"
+msgstr "Radiany"
+
+#: calculator/src/calculator_page.cpp:92
+msgid "Gradians"
+msgstr "Gradusy"
+
+#: calculator/src/calculator_page.cpp:100
+msgid "Write a calculation, such as 2sin(30) + √2, or a = 5 to keep a value"
+msgstr ""
+"Wpisz obliczenie, na przykład 2sin(30) + √2, albo a = 5, żeby zapamiętać "
+"wartość"
+
+#: calculator/src/calculator_page.cpp:106
+#: calculator/src/programmer_page.cpp:155
+msgid "The last result"
+msgstr "Ostatni wynik"
+
+#: calculator/src/calculator_page.cpp:109
+msgid "More functions"
+msgstr "Więcej funkcji"
+
+#: calculator/src/calculator_page.cpp:204
+msgid "Rounded"
+msgstr "Zaokrąglone"
+
+#: calculator/src/calculator_page.cpp:226
+msgid "Powers and logarithms"
+msgstr "Potęgi i logarytmy"
+
+#: calculator/src/calculator_page.cpp:227
+msgid "Angles"
+msgstr "Kąty"
+
+#: calculator/src/calculator_page.cpp:228
+msgid "Hyperbolic"
+msgstr "Hiperboliczne"
+
+#: calculator/src/calculator_page.cpp:229
+msgid "Rounding"
+msgstr "Zaokrąglanie"
+
+#: calculator/src/calculator_page.cpp:230
+msgid "Whole numbers"
+msgstr "Liczby całkowite"
+
+#: calculator/src/calculator_page.cpp:231
+msgid "Many numbers"
+msgstr "Wiele liczb"
+
+#: calculator/src/calculator_page.cpp:232
+msgid "Constants"
+msgstr "Stałe"
+
+#: calculator/src/calculator_page.cpp:234
+msgid "Your values"
+msgstr "Twoje wartości"
+
+#: calculator/src/programmer_page.cpp:141
+msgid "0x, 0o and 0b begin numbers of other bases; & | ^ ~ << >> are for bits"
+msgstr ""
+"0x, 0o i 0b zaczynają liczby w innych systemach; & | ^ ~ << >> działają na "
+"bitach"
+
+#: calculator/src/graph_page.cpp:219
+msgid "Back to the middle"
+msgstr "Wróć do środka"
+
+#: calculator/src/graph_page.cpp:256
+msgid ""
+"Functions of x, such as x² − 2 or sin(x). Angles are in radians; x° is one "
+"in degrees. Drag to move, turn the wheel for larger or smaller."
+msgstr ""
+"Funkcje x, na przykład x² − 2 albo sin(x). Kąty są w radianach; x° to kąt w "
+"stopniach. Przeciągnij, żeby przesunąć, a kółkiem powiększ lub pomniejsz."
+
+#: calculator/src/units.cpp:15
+msgid "metres"
+msgstr "metry"
+
+#: calculator/src/units.cpp:15
+msgid "kilometres"
+msgstr "kilometry"
+
+#: calculator/src/units.cpp:15
+msgid "centimetres"
+msgstr "centymetry"
+
+#: calculator/src/units.cpp:15
+msgid "millimetres"
+msgstr "milimetry"
+
+#: calculator/src/units.cpp:16
+msgid "micrometres"
+msgstr "mikrometry"
+
+#: calculator/src/units.cpp:16
+msgid "nanometres"
+msgstr "nanometry"
+
+#: calculator/src/units.cpp:16
+msgid "inches"
+msgstr "cale"
+
+#: calculator/src/units.cpp:16
+msgid "feet"
+msgstr "stopy"
+
+#: calculator/src/units.cpp:17
+msgid "yards"
+msgstr "jardy"
+
+#: calculator/src/units.cpp:17
+msgid "miles"
+msgstr "mile"
+
+#: calculator/src/units.cpp:17
+msgid "nautical miles"
+msgstr "mile morskie"
+
+#: calculator/src/units.cpp:18
+msgid "light-years"
+msgstr "lata świetlne"
+
+#: calculator/src/units.cpp:20
+msgid "kilograms"
+msgstr "kilogramy"
+
+#: calculator/src/units.cpp:20
+msgid "grams"
+msgstr "gramy"
+
+#: calculator/src/units.cpp:20
+msgid "milligrams"
+msgstr "miligramy"
+
+#: calculator/src/units.cpp:20
+msgid "tonnes"
+msgstr "tony"
+
+#: calculator/src/units.cpp:21
+msgid "decagrams"
+msgstr "dekagramy"
+
+#: calculator/src/units.cpp:21
+msgid "pounds"
+msgstr "funty"
+
+#: calculator/src/units.cpp:21
+msgid "ounces"
+msgstr "uncje"
+
+#: calculator/src/units.cpp:22
+msgid "stones"
+msgstr "kamienie"
+
+#: calculator/src/units.cpp:22
+msgid "carats"
+msgstr "karaty"
+
+#: calculator/src/units.cpp:23
+msgid "degrees Celsius"
+msgstr "stopnie Celsjusza"
+
+#: calculator/src/units.cpp:24
+msgid "degrees Fahrenheit"
+msgstr "stopnie Fahrenheita"
+
+#: calculator/src/units.cpp:25
+msgid "kelvins"
+msgstr "kelwiny"
+
+#: calculator/src/units.cpp:27
+msgid "square metres"
+msgstr "metry kwadratowe"
+
+#: calculator/src/units.cpp:27
+msgid "square kilometres"
+msgstr "kilometry kwadratowe"
+
+#: calculator/src/units.cpp:27
+msgid "square centimetres"
+msgstr "centymetry kwadratowe"
+
+#: calculator/src/units.cpp:28
+msgid "square millimetres"
+msgstr "milimetry kwadratowe"
+
+#: calculator/src/units.cpp:28
+msgid "ares"
+msgstr "ary"
+
+#: calculator/src/units.cpp:28
+msgid "hectares"
+msgstr "hektary"
+
+#: calculator/src/units.cpp:29
+msgid "acres"
+msgstr "akry"
+
+#: calculator/src/units.cpp:29
+msgid "square feet"
+msgstr "stopy kwadratowe"
+
+#: calculator/src/units.cpp:29
+msgid "square inches"
+msgstr "cale kwadratowe"
+
+#: calculator/src/units.cpp:30
+msgid "square miles"
+msgstr "mile kwadratowe"
+
+#: calculator/src/units.cpp:32
+msgid "litres"
+msgstr "litry"
+
+#: calculator/src/units.cpp:32
+msgid "millilitres"
+msgstr "mililitry"
+
+#: calculator/src/units.cpp:32
+msgid "cubic metres"
+msgstr "metry sześcienne"
+
+#: calculator/src/units.cpp:32
+msgid "cubic centimetres"
+msgstr "centymetry sześcienne"
+
+#: calculator/src/units.cpp:33
+msgid "US gallons"
+msgstr "galony amerykańskie"
+
+#: calculator/src/units.cpp:33
+msgid "imperial gallons"
+msgstr "galony angielskie"
+
+#: calculator/src/units.cpp:33
+msgid "US pints"
+msgstr "pinty amerykańskie"
+
+#: calculator/src/units.cpp:34
+msgid "US cups"
+msgstr "szklanki amerykańskie"
+
+#: calculator/src/units.cpp:34
+msgid "US fluid ounces"
+msgstr "uncje płynu (USA)"
+
+#: calculator/src/units.cpp:34
+msgid "teaspoons"
+msgstr "łyżeczki"
+
+#: calculator/src/units.cpp:35
+msgid "tablespoons"
+msgstr "łyżki"
+
+#: calculator/src/units.cpp:35
+msgid "cubic feet"
+msgstr "stopy sześcienne"
+
+#: calculator/src/units.cpp:35
+msgid "barrels of oil"
+msgstr "baryłki ropy"
+
+#: calculator/src/units.cpp:36
+msgid "kilometres per hour"
+msgstr "kilometry na godzinę"
+
+#: calculator/src/units.cpp:36
+msgid "metres per second"
+msgstr "metry na sekundę"
+
+#: calculator/src/units.cpp:36
+msgid "miles per hour"
+msgstr "mile na godzinę"
+
+#: calculator/src/units.cpp:37
+msgid "knots"
+msgstr "węzły"
+
+#: calculator/src/units.cpp:37
+msgid "feet per second"
+msgstr "stopy na sekundę"
+
+#: calculator/src/units.cpp:37
+msgid "speed of light"
+msgstr "prędkość światła"
+
+#: calculator/src/units.cpp:39
+msgid "seconds"
+msgstr "sekundy"
+
+#: calculator/src/units.cpp:39
+msgid "milliseconds"
+msgstr "milisekundy"
+
+#: calculator/src/units.cpp:39
+msgid "microseconds"
+msgstr "mikrosekundy"
+
+#: calculator/src/units.cpp:39
+msgid "nanoseconds"
+msgstr "nanosekundy"
+
+#: calculator/src/units.cpp:40
+msgid "minutes"
+msgstr "minuty"
+
+#: calculator/src/units.cpp:40
+msgid "hours"
+msgstr "godziny"
+
+#: calculator/src/units.cpp:40
+msgid "days"
+msgstr "dni"
+
+#: calculator/src/units.cpp:40
+msgid "weeks"
+msgstr "tygodnie"
+
+#: calculator/src/units.cpp:41
+msgid "years of 365.25 days"
+msgstr "lata po 365,25 dnia"
+
+#: calculator/src/units.cpp:43
+msgid "bytes"
+msgstr "bajty"
+
+#: calculator/src/units.cpp:43
+msgid "bits"
+msgstr "bity"
+
+#: calculator/src/units.cpp:43
+msgid "kilobytes"
+msgstr "kilobajty"
+
+#: calculator/src/units.cpp:43
+msgid "megabytes"
+msgstr "megabajty"
+
+#: calculator/src/units.cpp:44
+msgid "gigabytes"
+msgstr "gigabajty"
+
+#: calculator/src/units.cpp:44
+msgid "terabytes"
+msgstr "terabajty"
+
+#: calculator/src/units.cpp:44
+msgid "kibibytes"
+msgstr "kibibajty"
+
+#: calculator/src/units.cpp:44
+msgid "mebibytes"
+msgstr "mebibajty"
+
+#: calculator/src/units.cpp:45
+msgid "gibibytes"
+msgstr "gibibajty"
+
+#: calculator/src/units.cpp:45
+msgid "tebibytes"
+msgstr "tebibajty"
+
+#: calculator/src/units.cpp:45
+msgid "megabits"
+msgstr "megabity"
+
+#: calculator/src/units.cpp:46
+msgid "gigabits"
+msgstr "gigabity"
+
+#: calculator/src/units.cpp:47
+msgid "joules"
+msgstr "dżule"
+
+#: calculator/src/units.cpp:47
+msgid "kilojoules"
+msgstr "kilodżule"
+
+#: calculator/src/units.cpp:47
+msgid "calories"
+msgstr "kalorie"
+
+#: calculator/src/units.cpp:48
+msgid "kilocalories"
+msgstr "kilokalorie"
+
+#: calculator/src/units.cpp:48
+msgid "watt-hours"
+msgstr "watogodziny"
+
+#: calculator/src/units.cpp:48
+msgid "kilowatt-hours"
+msgstr "kilowatogodziny"
+
+#: calculator/src/units.cpp:49
+msgid "electronvolts"
+msgstr "elektronowolty"
+
+#: calculator/src/units.cpp:49
+msgid "British thermal units"
+msgstr "brytyjskie jednostki ciepła"
+
+#: calculator/src/units.cpp:50
+msgid "watts"
+msgstr "waty"
+
+#: calculator/src/units.cpp:50
+msgid "kilowatts"
+msgstr "kilowaty"
+
+#: calculator/src/units.cpp:50
+msgid "megawatts"
+msgstr "megawaty"
+
+#: calculator/src/units.cpp:51
+msgid "metric horsepower"
+msgstr "konie mechaniczne"
+
+#: calculator/src/units.cpp:51
+msgid "mechanical horsepower"
+msgstr "konie mechaniczne (brytyjskie)"
+
+#: calculator/src/units.cpp:52
+msgid "pascals"
+msgstr "paskale"
+
+#: calculator/src/units.cpp:52
+msgid "hectopascals"
+msgstr "hektopaskale"
+
+#: calculator/src/units.cpp:52
+msgid "kilopascals"
+msgstr "kilopaskale"
+
+#: calculator/src/units.cpp:53
+msgid "bars"
+msgstr "bary"
+
+#: calculator/src/units.cpp:53
+msgid "atmospheres"
+msgstr "atmosfery"
+
+#: calculator/src/units.cpp:54
+msgid "millimetres of mercury"
+msgstr "milimetry słupa rtęci"
+
+#: calculator/src/units.cpp:54
+msgid "pounds per square inch"
+msgstr "funty na cal kwadratowy"
+
+#: calculator/src/units.cpp:55
+msgid "degrees"
+msgstr "stopnie"
+
+#: calculator/src/units.cpp:55
+msgid "radians"
+msgstr "radiany"
+
+#: calculator/src/units.cpp:56
+msgid "gradians"
+msgstr "gradusy"
+
+#: calculator/src/units.cpp:56
+msgid "turns"
+msgstr "obroty"
+
+#: calculator/src/units.cpp:56
+msgid "minutes of arc"
+msgstr "minuty kątowe"
+
+#: calculator/src/units.cpp:57
+msgid "seconds of arc"
+msgstr "sekundy kątowe"
+
+#: calculator/src/units.cpp:60
+msgid "Length"
+msgstr "Długość"
+
+#: calculator/src/units.cpp:60
+msgid "Mass"
+msgstr "Masa"
+
+#: calculator/src/units.cpp:61
+msgid "Area"
+msgstr "Powierzchnia"
+
+#: calculator/src/units.cpp:61
+msgid "Volume"
+msgstr "Objętość"
+
+#: calculator/src/units.cpp:61
+msgid "Time"
+msgstr "Czas"
+
+#: calculator/src/units.cpp:62
+msgid "Data"
+msgstr "Dane"
+
+#: calculator/src/units.cpp:62
+msgid "Energy"
+msgstr "Energia"
+
+#: calculator/src/units.cpp:62
+msgid "Power output"
+msgstr "Moc"
+
+#: calculator/src/units.cpp:62
+msgid "Pressure"
+msgstr "Ciśnienie"
+
+#: calculator/src/units.cpp:63
+msgid "Angle"
+msgstr "Kąt"
 
 #~ msgid "Small buttons"
 #~ msgstr "Małe przyciski"
