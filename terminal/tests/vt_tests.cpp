@@ -152,6 +152,18 @@ void test_resizing() {
   CHECK(shown(w) == "ab日本|");
   w.resize(1, 1);
   w.resize(6, 2);
+  // A shell writes its prompt anew, counting from where it was: it must not have moved.
+  Terminal p(10, 4, 10);
+  p.write("0123456789\r\n$ ls    me");
+  p.resize(6, 4, true);
+  CHECK(shown(p) == "012345|6789|$ ls|");
+  p.write("\r\x1b[J$ ls");
+  p.resize(12, 4, true);
+  CHECK(shown(p) == "0123456789|$ ls||");
+  Terminal q(10, 4, 10);  // one of two lines, of which the shell tells
+  q.write("\x1b]133;A\x07" "aaaaaaaaaa\r\n$ ");
+  q.resize(5, 4, true);
+  CHECK(shown(q) == "aaaaa|$||");
   // The alternate screen isn't wrapped, but what is under it is.
   Terminal a(10, 2, 10);
   a.write("0123456789\x1b[?1049h\x1b[Habc");

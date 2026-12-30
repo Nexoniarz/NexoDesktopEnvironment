@@ -415,11 +415,11 @@ void Terminal::clear_history() {
   std::erase_if(placements_[0], [this](const Placement &p) { return p.line + p.rows <= dropped_; });
 }
 
-void Terminal::resize(int columns, int rows) {
+void Terminal::resize(int columns, int rows, bool at_prompt) {
   columns = std::max(columns, 1);
   rows = std::max(rows, 1);
   if (columns == columns_ && rows == rows_) return;
-  reflow(columns, rows);
+  reflow(columns, rows, at_prompt && !alternate_);
   if (!other_.empty()) {
     other_.resize(static_cast<std::size_t>(rows));
     for (Line &line : other_) {
@@ -442,13 +442,24 @@ void Terminal::resize(int columns, int rows) {
 }
 
 // The main screen and its history, wrapped for another width.
-void Terminal::reflow(int columns, int rows) {
+void Terminal::reflow(int columns, int rows, bool at_prompt) {
   int &cursor_x = alternate_ ? saved_.x : x_, &cursor_y = alternate_ ? saved_.y : y_;
   const std::size_t cursor_line = lines_.size() - static_cast<std::size_t>(rows_ - std::min(cursor_y, rows_ - 1));
   const auto is_empty = [](const Line &line) {
     return std::ranges::all_of(line.cells, [](const Cell &c) { return c == Cell{}; });
   };
   while (lines_.size() > cursor_line + 1 && is_empty(lines_[lines_.size() - 1])) lines_.drop_last();
+
+  // From here on lines are cut off instead: those of the prompt.
+  std::size_t uncut = lines_.size();
+  if (at_prompt) {
+    uncut = cursor_line;
+    while (uncut > 0 && lines_[uncut - 1].wrapped) --uncut;
+    if (const std::int64_t told = prompt_ - dropped_; prompt_ >= 0 && told >= 0 && told < static_cast<std::int64_t>(uncut) &&
+                                                      static_cast<std::int64_t>(cursor_line) - told < rows_)
+      uncut = static_cast<std::size_t>(told);
+  }
+  prompt_ = -1;  // the shell tells it again
 
   Ring before = std::move(lines_);
   lines_ = {};
@@ -485,7 +496,12 @@ void Terminal::reflow(int columns, int rows) {
       if (!tilings_.empty() && line.cells.size() > width)
         for (auto cell = text.end() - static_cast<std::ptrdiff_t>(line.cells.size() - width); cell != text.end(); ++cell)
           if (cell->ch >= kTiles) *cell = {};
-      more = line.wrapped;
+      more = line.wrapped && i < uncut;
+      if (i >= uncut && text.size() > width) {
+        text.resize(width);
+        if (text.back().attributes & kWide) text.back() = {};
+        if (cursor_at != std::string::npos) cursor_at = std::min(cursor_at, width - 1);
+      }
       // A wide letter had no room in the last column.
       if (more && i + 1 < before.size() && text.back() == Cell{} && before[i + 1].cells.front().attributes & kWide)
         text.pop_back();

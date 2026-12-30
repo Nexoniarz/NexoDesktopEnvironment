@@ -105,7 +105,7 @@ Screen::Screen(int x, int y, int w, int h, const Options &options, Host host)
 }
 
 Screen::~Screen() {
-  for (const N_Timeout_Handler handler : {on_redraw, on_blink, on_drag, on_plain, on_bar, on_flash}) Ntk::remove_timeout(handler, this);
+  for (const N_Timeout_Handler handler : {on_redraw, on_blink, on_drag, on_plain, on_bar, on_flash, on_fit}) Ntk::remove_timeout(handler, this);
   delete surface_;  // while there still is a painter to be put away
 }
 
@@ -178,11 +178,27 @@ void Screen::fit() {
   redraw_soon();
 }
 
+void Screen::fit_soon() {
+  if (!session_ || !shown_once_) return fit();
+  constexpr double kStill = 0.06;
+  Ntk::remove_timeout(on_fit, this);
+  Ntk::add_timeout(kStill, on_fit, this);
+  redraw_soon();
+}
+
+void Screen::settle() {
+  if (!Ntk::has_timeout(on_fit, this)) return;
+  Ntk::remove_timeout(on_fit, this);
+  fit();
+}
+
+void Screen::on_fit(void *self) { static_cast<Screen *>(self)->fit(); }
+
 void Screen::resize(int x, int y, int w, int h) {
   N_Group::resize(x, y, w, h);
   if (!surface_) return;
   surface_->resize(x, y, w, h);
-  fit();
+  fit_soon();
 }
 
 void Screen::show_session(Session *session) {
@@ -194,7 +210,9 @@ void Screen::show_session(Session *session) {
   held_ = false;
   if (!session) return;
   screen_line_ = session->hold()->screen_line();
+  shown_once_ = false;  // its first size comes at once
   fit();
+  shown_once_ = true;
   restart_blinking();
 }
 

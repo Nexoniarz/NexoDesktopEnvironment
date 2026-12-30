@@ -152,6 +152,7 @@ int SplitView::handle(int event) {
     case NTK_RELEASE:
       if (dragged_ < 0) break;
       dragged_ = -1;
+      for (Screen *screen : screens_) screen->settle();
       return 1;
     default: break;
   }

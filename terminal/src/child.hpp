@@ -36,6 +36,7 @@ class Child {
   void send(std::string_view bytes);  // from any thread; never waits
   void resize(Size size);
   bool busy() const;  // the shell runs something
+  bool at_prompt() const { return is_shell_ && !busy(); }
   std::string folder() const;  // where the program is; "" if the system doesn't tell
 
  private:
@@ -45,6 +46,7 @@ class Child {
 
   int terminal_ = -1;
   pid_t pid_ = -1;
+  bool is_shell_ = false;  // and no program of the user's choice
   std::shared_ptr<Pipe> wake_;
   std::function<void(std::string_view)> got_;
   std::function<void()> ended_;

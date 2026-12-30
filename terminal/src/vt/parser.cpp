@@ -914,6 +914,9 @@ void Terminal::end_string() {
     case 7: folder_ = folder_of(text); break;
     case 8: link_command(text); break;
     case 52: copy_command(text); break;
+    case 133:  // of all these marks only the beginning of a prompt matters here
+      if (text.starts_with('A') && !alternate_) prompt_ = screen_line() + y_;
+      break;
     default: colour_command(command, text);
   }
 }

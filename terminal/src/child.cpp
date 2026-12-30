@@ -148,6 +148,7 @@ Child::Child(const Command &command, const std::string &folder, Size size,
   key(VDISCARD, 15);
   key(VMIN, 1);
   key(VTIME, 0);
+  is_shell_ = command.words.size() == 1 && command.words[0] == shell();
   pid_ = forkpty(&terminal_, nullptr, &settings, &window);
   if (pid_ < 0) throw std::system_error(errno, std::generic_category(), "cannot open a terminal");
   if (pid_ == 0) become(program.c_str(), argv.data(), envp.data(), folder.c_str());

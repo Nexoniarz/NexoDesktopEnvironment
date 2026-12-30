@@ -67,7 +67,10 @@ class Terminal {
   Terminal(int columns, int rows, int history);
 
   void write(std::string_view bytes);
-  void resize(int columns, int rows);
+  // `at_prompt`: a shell waits for a command. It writes its lines anew for the
+  // new size, from where they began; wrapped they would begin elsewhere, and
+  // leave pieces behind each time.
+  void resize(int columns, int rows, bool at_prompt = false);
   void set_letter_size(int width, int height);  // in pixels, for images
   void set_habits(const Habits &habits);
   // What has to be sent to the program: answers to its questions.
@@ -218,7 +221,7 @@ class Terminal {
   void next_tab(int count);
   void save_cursor();
   void restore_cursor();
-  void reflow(int columns, int rows);
+  void reflow(int columns, int rows, bool at_prompt);
 
   // Lines that come and go only at the ends, without moving the others.
   class Ring {
@@ -246,6 +249,7 @@ class Terminal {
   Ring lines_;                   // the history, and after it the screen
   std::vector<Line> other_;      // the alternate screen
   std::int64_t dropped_ = 0;
+  std::int64_t prompt_ = -1;     // the line where the shell says that its prompt begins (OSC 133)
   std::vector<bool> tabs_;
   std::vector<std::u32string> clusters_;
   std::unordered_map<std::u32string, char32_t> cluster_numbers_;

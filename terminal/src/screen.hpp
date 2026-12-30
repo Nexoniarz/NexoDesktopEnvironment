@@ -60,6 +60,7 @@ class Screen : public N_Group {
   void take_keyboard();
 
   void resize(int x, int y, int w, int h) override;
+  void settle();  // the size is the last one for now
   int event(int event);  // for the window that is drawn on
   void paint_gl();
   void forget_gl() { painter_.reset(); }
@@ -72,6 +73,7 @@ class Screen : public N_Group {
   void make_font();
   void make_surface(bool with_gl);
   void fit();                       // the session gets the size there is
+  void fit_soon();                  // when it no longer changes: each size makes a shell write its prompt anew
   bool prepare();                   // the picture for a frame; false if there is nothing to draw
   void redraw_soon();
   static void on_redraw(void *self);
@@ -79,6 +81,8 @@ class Screen : public N_Group {
   static void on_drag(void *self);
   static void on_plain(void *self);
   static void on_flash(void *self);
+  static void on_fit(void *self);
+  bool shown_once_ = false;
   void hide_pointer(bool hide);
   void restart_blinking();
   void show_bar();

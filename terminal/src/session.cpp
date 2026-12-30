@@ -46,7 +46,7 @@ void Session::got(std::string_view bytes) {
 }
 
 void Session::resize(Child::Size size) {
-  hold()->resize(size.columns, size.rows);
+  hold()->resize(size.columns, size.rows, child_.at_prompt());
   child_.resize(size);
 }
 
