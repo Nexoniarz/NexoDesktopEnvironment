@@ -28,6 +28,20 @@ void StartButton::draw() {
       n_rounded_rectf(left + column * (kTile + kGap), top + row * (kTile + kGap), kTile, kTile, kRound);
 }
 
+void ClockButton::light(bool on) {
+  if (on == light_) return;
+  light_ = on;
+  redraw();
+}
+
+void ClockButton::draw() {
+  N_Button::draw();
+  if (!light_) return;
+  constexpr int kLight = 8, kFromEdge = 4;
+  n_color(N_Relief::color(RELIEF_DANGER));
+  n_pie(x() + w() - kLight - kFromEdge, y() + kFromEdge, kLight, kLight, 0, 360);
+}
+
 SignsButton::SignsButton() : N_Button(0, 0, 10, 10) {}
 
 void SignsButton::add(N_Image *icon, std::string text) { signs_.push_back({icon, std::move(text)}); }

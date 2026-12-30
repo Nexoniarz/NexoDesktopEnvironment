@@ -25,6 +25,7 @@
 #include "lines.hpp"
 #include "menus.hpp"
 #include "text.hpp"
+#include "times.hpp"
 #include "tray.hpp"
 
 namespace nde {
@@ -40,24 +41,6 @@ constexpr int kClockPad = 12;
 constexpr double kMaxTick = 10;  // seconds: after a suspend the clock is soon right again
 
 Bar *the_bar = nullptr;  // for NTK's global event handler, which takes no data
-
-std::string format_time(const char *format, const std::tm &time) {
-  std::array<char, 128> text{};
-  // Not a literal, as each language orders a date its own way. strftime()
-  // reads no arguments but the time, so a wrong format can do no harm.
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wformat-nonliteral"
-  return {text.data(), std::strftime(text.data(), text.size(), format, &time)};
-#pragma GCC diagnostic pop
-}
-
-// Whether people here write 3:00 PM or 15:00.
-bool twelve_hours() {
-  const std::string_view format = nl_langinfo(T_FMT);
-  return format.find("%I") != std::string_view::npos ||
-         format.find("%r") != std::string_view::npos ||
-         format.find("%p") != std::string_view::npos;
-}
 
 // NTK takes the keyboard with the time of its last event. The key went to
 // NexoWM, and with an older time the server refuses.
@@ -111,7 +94,7 @@ Bar::Bar(std::function<void()> quit)
   prepare(weather_button_);
   weather_button_->on([this] { open_weather(); });
   weather_button_->hide();
-  clock_ = new N_Button(0, 0, 10, 10);
+  clock_ = new ClockButton(0, 0, 10, 10);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
   clock_->on([this] { open_calendar(); });
@@ -135,6 +118,7 @@ Bar::Bar(std::function<void()> quit)
           }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); });
   media_keys_ = std::make_unique<MediaKeys>(*sources_);
+  missed_ = std::make_unique<MissedNotifications>([this] { missed_changed(); });
   take_place();
   on_tick(this);
   update();
@@ -498,27 +482,59 @@ void Bar::pass_click(const N_Widget *anchor) {
 
 void Bar::open_calendar() {
   if (!calendar_) {
-    constexpr int kSide = 300, kEdge = 12;
-    calendar_ = std::make_unique<N_Popover>(kSide + 2 * kEdge, kSide + 2 * kEdge);
-    new N_Calendar(kEdge, kEdge, kSide, kSide);
-    calendar_->end();
+    calendar_ = std::make_unique<ClockPanel>([this] { missed_->clear(); });
     calendar_->closed.connect([this] { pass_click(clock_); });
   }
   if (calendar_->shown()) return calendar_->close();
   const std::time_t now = std::time(nullptr);
   std::tm local{};
-  if (localtime_r(&now, &local))
-    if (auto *days = dynamic_cast<N_Calendar *>(calendar_->child(0)))
-      days->show_month(local.tm_year + 1900, local.tm_mon + 1);
+  if (localtime_r(&now, &local)) calendar_->show_month(local.tm_year + 1900, local.tm_mon + 1);
+  load_apps();
+  fill_calendar();
+  missed_->look_at_all();
+  clock_->light(false);
   open_beside(*calendar_, *clock_);
+}
+
+void Bar::fill_calendar() {
+  std::vector<ListRow> rows;
+  for (const Missed &m : missed_->all()) {
+    const App *app = apps_.get(m.entry + ".desktop");
+    const std::string id = app ? app->id : "", name = !m.app.empty() ? m.app : app ? app->name : "";
+    ListRow row = missed_row(m, name, app ? app->icon : "");
+    row.press = [this, number = m.id, id] {
+      calendar_->close();
+      // Its program may have been closed since.
+      missed_->open(number, static_cast<std::uint32_t>(n_event_time), [this, id] {
+        if (!id.empty()) start_id(id);
+      });
+    };
+    row.forget = [this, number = m.id] { missed_->forget(number); };
+    rows.push_back(std::move(row));
+  }
+  calendar_->fill(rows, most_beside());
+}
+
+void Bar::missed_changed() {
+  if (!missed_) return;  // it is still being made
+  if (calendar_ && calendar_->shown()) {
+    missed_->look_at_all();
+    fill_calendar();
+    put_beside(*calendar_, *clock_);
+  }
+  clock_->light(missed_->has_new());
 }
 
 // NTK opens popovers below or above a widget; beside a bar that stands is ours.
 void Bar::open_beside(N_Popover &window, N_Widget &part) {
   come();
+  window.popup(&part);
+  put_beside(window, part);
+}
+
+void Bar::put_beside(N_Popover &window, const N_Widget &part) {
   const Rect at{part.x() + x_root(), part.y() + y_root(), part.w(), part.h()};
   const Rect r = place_.beside(at, window.w(), window.h(), screen_rect(), work_area());
-  window.popup(&part);
   window.position(r.x, r.y);
 }
 

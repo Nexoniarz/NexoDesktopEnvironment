@@ -544,3 +544,42 @@ def test_floats(bar):
     bar.setting("TaskbarFloats", ("b", False))
     wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == TOP, "at the edge again")
     wait_for(lambda: bar.pixels(200, SCREEN[1] - 4, 1, 1) != {"000000"}, "down to the edge")
+
+
+# --- notifications nobody has seen ---------------------------------------------------
+
+def lit(d):
+    """Something red in the clock's corner."""
+    data = d.pixels(SCREEN[0] - 110, TOP, 100, 14)
+    return any(int(c[:2], 16) > 180 and int(c[2:4], 16) < 110 and int(c[4:], 16) < 130 for c in data)
+
+
+def test_missed_notifications_above_the_calendar(bar):
+    taskbar = bar.program
+    bar.start_notify()
+    notify, bar.program = bar.program, taskbar
+    clock = (SCREEN[0] - 60, MIDDLE)
+    bar.click(*clock)
+    calendar = still_menus(bar, 1)[0]
+    bar.click(200, 200)
+    still_menus(bar, 0)
+    assert not lit(bar)
+    for title, entry in (("First", "one"), ("Second", "two")):
+        bar.notify(title, "Text", timeout=1000, hints={"desktop-entry": ("s", entry)})
+        bar.program = notify
+        bar.settled(1)
+        bar.settled(0)
+        bar.program = taskbar
+    wait_for(lambda: lit(bar), "a light at the clock")
+    bar.click(*clock)
+    x, y, w, h = still_menus(bar, 1)[0]
+    assert w == calendar[2] and h > calendar[3] + 100 and y + h == calendar[1] + calendar[3]
+    wait_for(lambda: not lit(bar), "seen now")
+    bar.click(x + 100, y + 12 + 36 + 25)  # the newest is first; its program doesn't run
+    wait_for(lambda: started(bar, "two") == 1, "the program started")
+    still_menus(bar, 0)
+    bar.click(*clock)
+    x, y, w, h2 = still_menus(bar, 1)[0]
+    assert h2 < h, "one less"
+    bar.click(x + w - 50, y + 12 + 16)  # remove all
+    wait_for(lambda: still_menus(bar, 1)[0][3] == calendar[3], "only the calendar")

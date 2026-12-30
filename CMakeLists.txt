@@ -62,5 +62,5 @@ nde_translations(nde
   taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/theme_import.cpp
   screenshot/src/main.cpp screenshot/src/area.cpp common/device_lists.cpp taskbar/src/power.cpp
   common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
-  taskbar/src/battery_alert.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
+  taskbar/src/battery_alert.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
   common/form.cpp)

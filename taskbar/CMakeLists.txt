@@ -2,12 +2,12 @@
 # Copyright 2026 Nexoniarz
 
 # Neither display nor toolkit in here, so the unit tests need none.
-add_library(taskbar_logic STATIC src/settings.cpp src/place.cpp)
+add_library(taskbar_logic STATIC src/settings.cpp src/place.cpp src/times.cpp)
 target_include_directories(taskbar_logic PUBLIC src)
 target_link_libraries(taskbar_logic PUBLIC nde_programs)
 
 add_executable(nexo-taskbar src/main.cpp src/bar.cpp src/bar_buttons.cpp src/bar_hiding.cpp src/tasks.cpp
-  src/weather_view.cpp
+  src/weather_view.cpp src/missed.cpp src/clock_panel.cpp
   src/tray_items.cpp src/embedded_tray.cpp src/tray.cpp src/start_screen.cpp src/power.cpp
   src/quick_panel.cpp src/brightness.cpp src/media_keys.cpp src/battery_alert.cpp)
 target_link_libraries(nexo-taskbar PRIVATE taskbar_logic nde_devices nde_weather)

@@ -13,6 +13,7 @@
 
 #include "bus.hpp"
 #include "center.hpp"
+#include "missed_bus.hpp"
 #include "i18n.hpp"
 #include "quit_signals.hpp"
 #include "settings_client.hpp"
@@ -69,11 +70,15 @@ int main(int argc, char **argv) {
          .close = [&](std::uint32_t id) { return center.close(id, nde::CloseReason::Closed); },
          .lost = [] { running = false; }},
         replace);
-    center.connect(&bus);
+    nde::MissedBus missed({.list = [&] { return center.missed(); },
+                           .open = [&](std::uint32_t id, std::uint32_t time) { return center.open_missed(id, time); },
+                           .forget = [&](std::uint32_t id) { center.forget(id); },
+                           .clear = [&] { center.forget_all(); }});
+    center.connect(&bus, &missed);
     const nde::SettingsClient settings([&] { center.quiet(settings.on(nde::kDoNotDisturb)); });
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);
-    center.connect(nullptr);
+    center.connect(nullptr, nullptr);
   } catch (const std::exception &error) {
     std::fprintf(stderr, "nexo-notify: %s\n", error.what());
     return 1;

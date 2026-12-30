@@ -281,11 +281,12 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
       N_Relief::style(forget, RELIEF_STYLE_QUIET);
       if (N_Image *icon = first_icon({"user-trash-symbolic", "edit-delete-symbolic"}, kIcon - 4)) forget->image(icon);
       else forget->label("×");
-      forget->copy_tooltip(_("Forget"));
+      forget->copy_tooltip(row.forget_hint.empty() ? _("Forget") : row.forget_hint.c_str());
       forget->on(row.forget);
     }
     auto *key = new RowKey(x, below, width - (row.forget ? kForget + 4 : 0), row.name, row.state,
-                           first_icon({row.icon.c_str(), "network-wireless-symbolic"}, kIcon), row.lit);
+                           first_icon({row.icon.c_str(), row.spare_icon.c_str()}, kIcon), row.lit);
+    if (!row.hint.empty()) key->copy_tooltip(row.hint.c_str());
     key->on(row.press);
     below += kRowHeight;
     if (!row.password) continue;

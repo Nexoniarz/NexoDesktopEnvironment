@@ -7,6 +7,8 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <ctime>
+#include <utility>
 
 namespace nde {
 
@@ -16,6 +18,7 @@ constexpr int kMargin = 16;        // from the edges of the screen
 constexpr int kBetween = 10;
 constexpr std::size_t kMaxShown = 4;
 constexpr std::size_t kMaxWaiting = 50;  // a program gone wild can't use up the memory
+constexpr std::size_t kMaxMissed = 50;
 constexpr int kDefaultMs = 6000;
 constexpr int kMinMs = 1000;
 constexpr int kMaxMs = 60 * 60 * 1000;
@@ -45,7 +48,9 @@ Center::~Center() {
 }
 
 std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
+  n.when = std::time(nullptr);
   if (replaces != 0) {
+    if (std::erase_if(missed_, [&](const Notification &m) { return m.id == replaces; }) > 0) missed_changed();
     for (Popup *p : shown_)
       if (p->notification().id == replaces) {
         p->replace(std::move(n));
@@ -56,6 +61,7 @@ std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
       if (w.id == replaces) {
         n.id = replaces;
         w = std::move(n);
+        missed_changed();
         return replaces;
       }
   }
@@ -63,12 +69,14 @@ std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
   n.id = last_id_;
   if (waiting_.size() >= kMaxWaiting) {
     const std::uint32_t dropped = waiting_.front().id;
+    keep(std::move(waiting_.front()));
     waiting_.pop_front();
     if (bus_) bus_->send_closed(dropped, CloseReason::Undefined);
   }
   waiting_.push_back(std::move(n));
   const std::uint32_t id = last_id_;
   show_next();
+  missed_changed();
   return id;
 }
 
@@ -92,6 +100,7 @@ void Center::show_next() {
 void Center::quiet(bool on) {
   quiet_ = on;
   show_next();
+  missed_changed();
 }
 
 void Center::arrange() {
@@ -108,6 +117,7 @@ bool Center::close(std::uint32_t id, CloseReason reason) {
       shown_, [id](const Popup *p) { return p->notification().id == id; });
   if (it != shown_.end()) {
     Popup *popup = *it;
+    if (reason == CloseReason::Expired) keep(popup->notification());
     shown_.erase(it);
     Ntk::remove_timeout(on_timer, popup);
     popup->hide();
@@ -118,6 +128,7 @@ bool Center::close(std::uint32_t id, CloseReason reason) {
   if (bus_) bus_->send_closed(id, reason);
   show_next();
   arrange();
+  missed_changed();
   return true;
 }
 
@@ -131,14 +142,74 @@ void Center::open(Popup &popup) {
 void Center::act(Popup &popup, const std::string &key) {
   const std::uint32_t id = popup.notification().id;
   const bool stays = popup.notification().resident;
-  if (bus_) {
-    // The time of the click, in the form toolkits know from startup
-    // notification: with it the window manager lets the program come forward.
-    bus_->send_token(id, "nexo-notify-" + std::to_string(getpid()) + "-" + std::to_string(id) +
-                             "_TIME" + std::to_string(n_event_time));
-    bus_->send_action(id, std::string(key));
-  }
+  tell_program(id, std::string(key), static_cast<std::uint32_t>(n_event_time));
   if (!stays) close(id, CloseReason::Dismissed);
+}
+
+void Center::tell_program(std::uint32_t id, const std::string &key, std::uint32_t time) {
+  if (!bus_) return;
+  // The time of the click, in the form toolkits know from startup
+  // notification: with it the window manager lets the program come forward.
+  bus_->send_token(id, "nexo-notify-" + std::to_string(getpid()) + "-" + std::to_string(id) +
+                           "_TIME" + std::to_string(time));
+  bus_->send_action(id, key);
+}
+
+void Center::keep(Notification n) {
+  if (n.transient || n.urgency == Urgency::Low) return;
+  n.picture = {};  // it isn't listed, and is large
+  if (missed_.size() >= kMaxMissed) missed_.pop_front();
+  missed_.push_back(std::move(n));
+}
+
+void Center::missed_changed() {
+  if (missed_bus_) missed_bus_->send_changed();
+}
+
+std::vector<MissedBus::Entry> Center::missed() const {
+  std::vector<MissedBus::Entry> entries;
+  for (const Notification &n : missed_) entries.push_back({&n, false});
+  for (const Notification &n : waiting_) entries.push_back({&n, true});
+  // Many can come in one second.
+  std::ranges::sort(entries, {}, [](const MissedBus::Entry &e) { return std::pair{e.notification->when, e.notification->id}; });
+  std::ranges::reverse(entries);
+  return entries;
+}
+
+bool Center::open_missed(std::uint32_t id, std::uint32_t time) {
+  const auto is_it = [id](const Notification &n) { return n.id == id; };
+  if (const auto it = std::ranges::find_if(waiting_, is_it); it != waiting_.end()) {
+    const xcb_window_t window = windows_.find(*it);
+    const bool asks = it->has_default;  // its program still knows it, and handles the click itself
+    if (asks) tell_program(id, "default", time);
+    else if (window != XCB_WINDOW_NONE) windows_.activate(window);
+    close(id, CloseReason::Dismissed);
+    return asks || window != XCB_WINDOW_NONE;
+  }
+  const auto it = std::ranges::find_if(missed_, is_it);
+  if (it == missed_.end()) return true;  // gone meanwhile: nothing is to be started for it
+  const xcb_window_t window = windows_.find(*it);
+  missed_.erase(it);
+  missed_changed();
+  if (window == XCB_WINDOW_NONE) return false;
+  windows_.activate(window);
+  return true;
+}
+
+void Center::forget(std::uint32_t id) {
+  if (std::erase_if(missed_, [id](const Notification &n) { return n.id == id; }) > 0) return missed_changed();
+  if (std::ranges::any_of(waiting_, [id](const Notification &n) { return n.id == id; }))
+    close(id, CloseReason::Dismissed);
+}
+
+void Center::forget_all() {
+  missed_.clear();
+  while (!waiting_.empty()) {
+    const std::uint32_t id = waiting_.front().id;
+    waiting_.pop_front();
+    if (bus_) bus_->send_closed(id, CloseReason::Dismissed);
+  }
+  missed_changed();
 }
 
 void Center::start_timer(Popup &popup) {

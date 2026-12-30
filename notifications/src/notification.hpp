@@ -38,9 +38,11 @@ struct Notification {
   std::vector<Action> actions;  // without the default one
   bool has_default = false;     // the program handles a click itself
   bool resident = false;        // stays after an action
+  bool transient = false;       // not worth keeping, the program says
   Urgency urgency = Urgency::Normal;
   int timeout_ms = -1;          // -1: ours to choose, 0: never
   std::uint32_t sender_pid = 0;  // 0: unknown
+  std::int64_t when = 0;         // it came, in seconds since 1970
 };
 
 }  // namespace nde

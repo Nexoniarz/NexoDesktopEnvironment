@@ -30,6 +30,8 @@ the top right corner.
 - The cross or a right click takes it away; under the pointer it doesn't time out.
 - Critical ones have a red light and stay until they are closed.
 - Up to four show at a time; the others wait for their turn.
+- What nobody has clicked away is kept for the taskbar's clock, also what comes during "do not disturb": the last 50, only
+  in memory. Unimportant ones, and those a program calls passing, are not.
 
 ## nexo-taskbar
 
@@ -43,7 +45,8 @@ The bar at an edge of the screen.
   a menu with the program's own actions, and to pin, unpin and close. Pinned ones are dragged
   into another order.
 - A right click on an empty place arranges the windows (cascade, stacked, side by side) and has
-  the settings of the bar. A click on the clock opens a calendar.
+  the settings of the bar. A click on the clock opens a calendar, and above it the notifications nobody has seen; a red
+  light in its corner tells that there are new ones. A click on one goes to its program, or starts it.
 - It is at the bottom, the top, the left or the right, normal or small. It is always shown, hides
   when a window needs the room, or hides whenever it isn't in use. What is left then is a line of
   two pixels that brings it back; so do the quick settings and windows that want attention.

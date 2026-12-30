@@ -7,7 +7,8 @@ import random
 import time
 
 from conftest import SCREEN, wait_for
-from jeepney import MessageType
+from jeepney import DBusAddress, MessageType, new_method_call
+from jeepney.io.blocking import open_dbus_connection
 from Xlib import Xatom
 
 EXPIRED, DISMISSED, CLOSED = 1, 2, 3
@@ -164,3 +165,91 @@ def test_second_one_is_refused_and_replace_takes_over(desktop):
     wait_for(desktop.has_owner, "the new one")
     desktop.notify()
     desktop.settled(1)
+
+
+# --- those nobody has seen -----------------------------------------------------------
+
+MISSED = DBusAddress("/org/nexodesktop/Notifications", "org.nexodesktop.Notifications",
+                     "org.nexodesktop.Notifications")
+
+
+def missed(d, method="List", signature=None, body=()):
+    bus = open_dbus_connection(d.env["DBUS_SESSION_BUS_ADDRESS"])
+    try:
+        reply = bus.send_and_get_reply(new_method_call(MISSED, method, signature, body), timeout=5)
+    finally:
+        bus.close()
+    assert reply.header.message_type == MessageType.method_return, reply.body
+    return reply.body[0] if reply.body else None
+
+
+def titles(d):
+    return [entry[3] for entry in missed(d)]
+
+
+def test_what_nobody_has_seen_is_kept(desktop):
+    now = time.time()
+    i = desktop.notify("Late", "Line 1\nLine 2", timeout=1000, hints={"desktop-entry": ("s", "org.example.chat")})
+    seen = desktop.notify("Seen", timeout=0)
+    desktop.notify("Unimportant", timeout=1000, hints={"urgency": ("y", 0)})
+    desktop.notify("Passing", timeout=1000, hints={"transient": ("b", True)})
+    assert titles(desktop) == [], "all are on the screen"
+    desktop.call("CloseNotification", "u", (seen,))
+    desktop.settled(0)
+    number, app, entry, title, text, when, waiting = missed(desktop)[0]
+    assert (number, app, entry, title, text, waiting) == (i, "Test", "org.example.chat", "Late", "Line 1\nLine 2", False)
+    assert abs(when - now) < 60 and titles(desktop) == ["Late"]
+    missed(desktop, "Forget", "u", (i,))
+    assert titles(desktop) == []
+
+
+def test_missed_one_leads_to_its_window(desktop):
+    chat = desktop.window("chat", "org.example.Chat")
+    desktop.window("work")
+    i = desktop.notify("Hello", timeout=1000, hints={"desktop-entry": ("s", "org.example.chat")})
+    gone = desktop.notify("Bye", timeout=1000, hints={"desktop-entry": ("s", "org.example.none")})
+    desktop.settled(0)
+    assert missed(desktop, "Open", "uu", (gone, 0)) is False
+    assert missed(desktop, "Open", "uu", (i, 0)) is True
+    wait_for(lambda: desktop.active() == chat.id, "the chat window")
+    assert titles(desktop) == []
+
+
+def test_newer_text_replaces_a_missed_one(desktop):
+    i = desktop.notify("Old", timeout=1000)
+    desktop.settled(0)
+    assert titles(desktop) == ["Old"]
+    desktop.notify("New", timeout=1000, replaces=i)
+    assert titles(desktop) == []
+    desktop.settled(0)
+    assert titles(desktop) == ["New"]
+
+
+def test_missed_ones_have_a_limit(desktop):
+    for i in range(60):
+        desktop.notify(str(i), timeout=1000)
+    wait_for(lambda: len(missed(desktop)) == 50 and not desktop.popups(), "all of them gone", timeout=40)
+    missed(desktop, "Clear")
+    assert titles(desktop) == []
+
+
+def test_missed_ones_are_listed_from_the_newest(desktop):
+    for name in ("a", "b", "c"):
+        desktop.notify(name, timeout=1000)
+    desktop.settled(3)
+    desktop.settled(0)
+    assert titles(desktop) == ["c", "b", "a"]
+
+
+def test_quiet_ones_can_be_read_before_they_are_shown(desktop):
+    desktop.start_settings()
+    desktop.setting("DoNotDisturb", ("b", True))
+    time.sleep(0.3)  # nexo-notify has heard of it
+    i = desktop.notify("Later", actions=[("default", "Open")])
+    assert not desktop.popups()
+    assert [(e[3], e[6]) for e in missed(desktop)] == [("Later", True)]
+    assert missed(desktop, "Open", "uu", (i, 1234)) is True
+    number, token = desktop.signal("ActivationToken")
+    assert number == i and token.endswith("_TIME1234")
+    assert desktop.signal("ActionInvoked") == (i, "default")
+    assert titles(desktop) == []

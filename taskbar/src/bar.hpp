@@ -6,7 +6,6 @@
 #pragma once
 
 #include <NTK/N_Button.H>
-#include <NTK/N_Calendar.H>
 #include <NTK/N_Popover.H>
 #include <NTK/N_Shell_Window.H>
 
@@ -18,7 +17,9 @@
 #include "battery_alert.hpp"
 #include "apps.hpp"
 #include "bar_buttons.hpp"
+#include "clock_panel.hpp"
 #include "media_keys.hpp"
+#include "missed.hpp"
 #include "place.hpp"
 #include "power.hpp"
 #include "settings.hpp"
@@ -61,6 +62,7 @@ class Bar : public N_Shell_Window {
   Rect screen_rect() const;
   Rect work_area() const;
   void open_beside(N_Popover &window, N_Widget &part);
+  void put_beside(N_Popover &window, const N_Widget &part);
   int most_beside() const;  // how high such a window can be
   void add_place_settings(Menu &menu);
 
@@ -81,6 +83,8 @@ class Bar : public N_Shell_Window {
   void open_start();
   void open_start_menu();
   void open_calendar();
+  void fill_calendar();
+  void missed_changed();
   void open_quick();
   void open_weather();
   void weather_changed();
@@ -104,11 +108,13 @@ class Bar : public N_Shell_Window {
   Tasks tasks_;
   Power power_;
   std::unique_ptr<StartScreen> start_screen_;
-  std::unique_ptr<N_Popover> calendar_;
+  std::unique_ptr<ClockPanel> calendar_;
+  std::unique_ptr<MissedNotifications> missed_;
   std::unique_ptr<QuickPanel> quick_;
   WeatherSource weather_;
   std::unique_ptr<WeatherView> weather_view_;
-  N_Button *start_ = nullptr, *clock_ = nullptr, *desktop_ = nullptr;
+  N_Button *start_ = nullptr, *desktop_ = nullptr;
+  ClockButton *clock_ = nullptr;
   StatusButton *status_ = nullptr;
   WeatherButton *weather_button_ = nullptr;
   Tray *tray_ = nullptr;

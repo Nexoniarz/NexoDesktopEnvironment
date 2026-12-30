@@ -31,6 +31,9 @@ struct ListRow {
   std::function<void()> press;
   std::function<void(const std::string &)> password;  // set: asks for one, below it
   std::function<void()> forget = nullptr;  // set: there is a key for that at its end
+  std::string forget_hint = {};  // instead of "Forget"
+  std::string hint = {};         // all of it, where the line is too short
+  std::string spare_icon = "network-wireless-symbolic";
   int least = 8;  // letters of the password; WPA's fewest, as nobody has fewer with WPA3
 };
 

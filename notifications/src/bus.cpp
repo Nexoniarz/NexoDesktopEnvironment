@@ -72,6 +72,8 @@ void read_hints(DBusMessageIter *array, Notification &n) {
       n.picture = read_picture(value);
     } else if (key == "icon_data") {
       old_picture = read_picture(value);
+    } else if (key == "transient") {
+      n.transient = read_basic<dbus_bool_t>(value, DBUS_TYPE_BOOLEAN).value_or(0) != 0;
     } else if (key == "resident") {
       n.resident = read_basic<dbus_bool_t>(value, DBUS_TYPE_BOOLEAN).value_or(0) != 0;
     }

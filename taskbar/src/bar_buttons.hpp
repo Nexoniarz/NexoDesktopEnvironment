@@ -30,6 +30,19 @@ class StartButton : public N_Button {
   void draw() override;
 };
 
+// With a light while there are notifications that nobody has looked at.
+class ClockButton : public N_Button {
+ public:
+  using N_Button::N_Button;
+  void light(bool on);
+
+ protected:
+  void draw() override;
+
+ private:
+  bool light_ = false;
+};
+
 // Symbols one after the other, some with a text.
 class SignsButton : public N_Button {
  public:
