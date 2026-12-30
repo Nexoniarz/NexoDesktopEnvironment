@@ -41,9 +41,7 @@ It isn't made to be tried on a computer that has no other way in: keep a console
 4. `share/nexo-login/nexo-login.service` to `/etc/systemd/system`, and
    `systemctl disable` the login manager in use, `systemctl enable nexo-login`.
 
-On NixOS, `security.pam.services` makes the rules (`nexo-login.startSession = true;`,
-`nexo-lock = { };`), `users.users` the user, and `systemd.services.display-manager` the service. The
-X server is `Server=` in `login.conf`.
+On NixOS `services.displayManager.nexo-login.enable = true;` does all of it, see the [README](../README.md) above.
 
 ## Building
 
@@ -53,7 +51,8 @@ installed, for its `login.conf`.
 `tests/run-isolated.sh` gives the tests users, passwords and rules for PAM of their own in Linux namespaces;
 nothing of the computer is changed. It needs a range for you in `/etc/subuid` and `/etc/subgid`.
 
-The part for logind (`pam_systemd`, the seat and the terminal) is tested with a stand-in only.
+There the part for logind (`pam_systemd`, the seat and the terminal) is a stand-in; the real one is tested in the virtual
+machine of `nix flake check`.
 
 ## License
 

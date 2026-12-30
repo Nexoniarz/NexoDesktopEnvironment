@@ -303,6 +303,20 @@ build/default/notifications/nexo-notify --replace
 notify-send "Hello" "It works" --action=yes=Yes --action=no=No
 ```
 
+## On NixOS
+
+```nix
+inputs.nde.url = "github:Nexoniarz/NexoDesktopEnvironment";
+# in a module:
+imports = [ inputs.nde.nixosModules.default ];
+services.xserver.desktopManager.nde.enable = true;     # the desktop, for any login manager
+services.displayManager.nexo-login.enable = true;      # NexoLogin
+services.displayManager.nexo-login.settings = { };     # lines for its login.conf
+```
+
+`nix build` makes the package alone. `nix flake check` starts whole computers in virtual machines: one logs in with a
+password and by itself, starts programs, locks the screen and logs out.
+
 ## Translations
 
 The programs with a folder `po` have texts of their own; the others share the one here. Add the language to

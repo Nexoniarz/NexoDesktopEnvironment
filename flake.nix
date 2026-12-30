@@ -3,12 +3,28 @@
   description = "The Nexo Desktop Environment";
 
   inputs.nixpkgs.url = "nixpkgs";
+  inputs.novatoolkit = {
+    url = "github:Nexoniarz/novatoolkit";
+    flake = false;
+  };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, novatoolkit }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      packageFor = pkgs: pkgs.callPackage ./nix/package.nix {
+        ntk = pkgs.callPackage ./nix/ntk.nix { src = novatoolkit; };
+      };
     in {
+      packages = forAllSystems (pkgs: { default = packageFor pkgs; });
+      # services.xserver.desktopManager.nde.enable = true;
+      # services.displayManager.nexo-login.enable = true;
+      nixosModules.default.imports = [ (import ./nix/module.nix packageFor) (import ./nix/login.nix packageFor) ];
+      # A whole computer that logs in, in a virtual machine: nix flake check
+      checks = forAllSystems (pkgs: {
+        session = pkgs.testers.runNixOSTest (import ./nix/test.nix self.nixosModules.default);
+      });
+
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           # Or the compiler gets -O2 behind our back, also where building has to be fast;

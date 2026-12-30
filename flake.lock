@@ -13,9 +13,26 @@
         "type": "indirect"
       }
     },
+    "novatoolkit": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798646286,
+        "narHash": "sha256-h+J8xCk9FKCm7iEbyAR4lz4+s88GIz3bpfQq5jdH420=",
+        "owner": "Nexoniarz",
+        "repo": "novatoolkit",
+        "rev": "b8be9bb96c94cbe84c02816275513644c9c05746",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Nexoniarz",
+        "repo": "novatoolkit",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "novatoolkit": "novatoolkit"
       }
     }
   },
