@@ -242,9 +242,12 @@ bool Performance::has_each() const { return chosen_ == "processor" && !parts_.em
 void Performance::place() {
   constexpr int kKeyHeight = 32;
   const int list = w() < kLeastForWide ? kNarrowList : kListWidth;
+  // Not yposition(), which counts from the first card: the gap above it would be added each time.
+  const int all = kGap + static_cast<int>(cards_.size()) * (kCard + kGap);
+  const int scrolled = cards_.empty() ? 0 : std::clamp(list_->y() + kGap - cards_[0]->y(), 0, std::max(all - h(), 0));
   list_->resize(x(), y(), list, h());
   for (std::size_t i = 0; i < cards_.size(); ++i)
-    cards_[i]->resize(x() + kGap, y() + kGap + static_cast<int>(i) * (kCard + kGap) - list_->yposition(), list - kGap - kBar, kCard);
+    cards_[i]->resize(x() + kGap, y() + kGap + static_cast<int>(i) * (kCard + kGap) - scrolled, list - kGap - kBar, kCard);
   const bool many = has_each();
   detail_->resize(x() + list, y(), w() - list, h());
   each_key_->resize(x() + w() - kPad - kKeyWidth, y() + 4 + (kTitle - kKeyHeight) / 2, kKeyWidth, kKeyHeight);
@@ -392,7 +395,7 @@ void Performance::show_parts() {
     cards_.clear();
     list_->begin();
     for (std::size_t i = 0; i < parts_.size(); ++i)
-      cards_.push_back(new PartCard(0, 0, 10, *this, i));  // place() below knows where
+      cards_.push_back(new PartCard(0, list_->y() + kGap, 10, *this, i));  // place() below knows where
     list_->end();
     place();
     list_->redraw();

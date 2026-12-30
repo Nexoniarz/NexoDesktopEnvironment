@@ -146,6 +146,32 @@ def test_pages_and_options(desk):
     assert desk.program.wait(5) == 0
 
 
+def test_the_list_stays_when_the_window_grows(desk):
+    start(desk)
+    desk.keys("Control_L", "2")
+    first = (30, 56 + 6 + 10, 90, 48)  # the first card, from the window's corner
+    p = desk.window.translate_coords(desk.root, 0, 0)
+
+    def colours():  # its title and curve are there, and not the ground
+        return len(desk.pixels(-p.x + first[0], -p.y + first[1], *first[2:]))
+    wait_for(lambda: colours() > 2, "the processor")
+    g = desk.window.get_geometry()
+
+    def top():
+        """How far down the first card, the chosen one, begins."""
+        ground = desk.pixels(-p.x + 2, -p.y + g.height // 2, 1, 1)
+        return next(y for y in range(200) if desk.pixels(-p.x + 14, -p.y + 40 + y, 1, 1) != ground)
+    before = top()
+    for step in range(1, 13):
+        desk.window.configure(width=g.width + 4 * step, height=g.height + 2 * step)
+        desk.dpy.sync()
+        time.sleep(0.05)
+    wait_for(lambda: desk.window.get_geometry().width == g.width + 48, "the larger window")
+    desk.settled_pixels(-p.x, -p.y + 40, 20, 200)
+    p = desk.window.translate_coords(desk.root, 0, 0)
+    assert top() == before
+
+
 def test_broken_options(desk):
     (desk.tmp_path / "nexo" / "monitor.conf").write_text("page=99\nsort=-4\nevery=1\ndown=x\n=\n", encoding="utf-8")
     start(desk)
