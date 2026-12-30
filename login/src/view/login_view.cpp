@@ -87,6 +87,49 @@ class PersonKey : public ScreenKey {
   const N_Color ground_, text_;
 };
 
+// Words on the ground. The toolkit's own keys have the colours of the theme,
+// and white words on a white key can't be read.
+class TextKey : public ScreenKey {
+ public:
+  enum class Kind { Quiet, Choice, Chosen };
+  TextKey(int x, int y, int w, int h, Kind kind, const std::string &text, int size, N_Color ground, N_Color ink)
+      : ScreenKey(x, y, w, h), kind_(kind), ground_(ground), ink_(ink) {
+    copy_label(text.c_str());
+    labelsize(size);
+  }
+
+ protected:
+  void draw() override {
+    constexpr int kThick = 2, kInside = 12;
+    const bool marked = Ntk::belowmouse() == this || Ntk::focus() == this;
+    const bool full = kind_ == Kind::Chosen || (marked && !value());
+    const double radius = N_Relief::radius(RELIEF_RADIUS_KEY);
+    n_rectf(x(), y(), w(), h(), ground_);
+    if (full || marked || kind_ == Kind::Choice) N_Theme::fill_rounded(x(), y(), w(), h(), radius, ink_);
+    // The chosen one is always full, so a line inside shows the mark.
+    if (!full) N_Theme::fill_rounded(x() + kThick, y() + kThick, w() - 2 * kThick, h() - 2 * kThick, std::max(0.0, radius - kThick), ground_);
+    if (full && marked && kind_ == Kind::Chosen) {
+      n_color(ground_);
+      n_rectf(x() + kInside, y() + h() - 3 * kThick, w() - 2 * kInside, kThick);
+    }
+    n_color(full ? ground_ : ink_);
+    n_font(labelfont(), labelsize());
+    const int tick = kind_ == Kind::Chosen ? h() / 3 : 0;  // others are full too, under the mouse
+    const int room = w() - 2 * kInside - (tick > 0 ? tick + kInside : 0);
+    n_draw(nde::shortened(label(), room).c_str(), x() + kInside, y(), room, h(), NTK_ALIGN_LEFT, nullptr, 0);
+    if (tick > 0) {
+      const int right = x() + w() - kInside, middle = y() + h() / 2;
+      n_line_style(NTK_SOLID | NTK_CAP_ROUND | NTK_JOIN_ROUND, kThick);
+      n_line(right - tick, middle, right - tick * 2 / 3, middle + tick / 3, right, middle - tick / 3);
+      n_line_style(0);
+    }
+  }
+
+ private:
+  const Kind kind_;
+  const N_Color ground_, ink_;
+};
+
 class PortraitBox : public N_Widget {
  public:
   PortraitBox(int x, int y, int side, const Account &account) : N_Widget(x, y, side, side), portrait_(account.shown, account.picture) {}
@@ -397,12 +440,7 @@ void LoginView::fill_password() {
   show_caps();
   if (locked_ && handlers_.switch_user) add_switch_key(x, y + s(70));
   if (locked_ || sessions_.size() < 2) return;
-  auto *options = new N_Button(x, y + s(70), s(180), s(32));
-  options->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
-  N_Relief::style(options, RELIEF_STYLE_QUIET);
-  options->copy_label(_("Sign-in options"));
-  options->labelcolor(text_);
-  options->labelsize(s(15));
+  auto *options = new TextKey(x, y + s(70), s(180), s(32), TextKey::Kind::Quiet, _("Sign-in options"), s(15), color(), text_);
   options->on([this] {
     options_ = !options_;
     fill();
@@ -411,10 +449,8 @@ void LoginView::fill_password() {
   int below = y + s(110);
   for (const Session &one : sessions_) {
     if (below + s(36) > place_.y + place_.h) break;
-    auto *key = new N_Button(x, below, s(kField), s(36));
-    key->copy_label(nde::shortened(nde::printable(one.name), s(kField - 20)).c_str());
-    key->labelsize(s(15));
-    if (one.id == session_) N_Relief::style(key, RELIEF_STYLE_PRIMARY);
+    auto *key = new TextKey(x, below, s(kField), s(36), one.id == session_ ? TextKey::Kind::Chosen : TextKey::Kind::Choice,
+                            nde::printable(one.name), s(15), color(), text_);
     key->on([this, id = one.id] {
       session_ = id;
       options_ = false;
@@ -425,12 +461,7 @@ void LoginView::fill_password() {
 }
 
 void LoginView::add_switch_key(int x, int y) {
-  auto *key = new N_Button(x, y, s(180), s(32));
-  key->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
-  N_Relief::style(key, RELIEF_STYLE_QUIET);
-  key->copy_label(_("Switch user"));
-  key->labelcolor(text_);
-  key->labelsize(s(15));
+  auto *key = new TextKey(x, y, s(180), s(32), TextKey::Kind::Quiet, _("Switch user"), s(15), color(), text_);
   key->on([this] { handlers_.switch_user(); });
 }
 

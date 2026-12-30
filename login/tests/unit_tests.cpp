@@ -13,6 +13,7 @@
 #include "config.hpp"
 #include "look_words.hpp"
 #include "picture_size.hpp"
+#include "server.hpp"
 #include "worker.hpp"
 
 namespace {
@@ -114,6 +115,13 @@ void test_start() {
   CHECK(nexo::Start::from_text("").command.empty() && nexo::Start::from_text("a\nb\nc\nd\ne").command.empty());
 }
 
+void test_server_arguments() {
+  using Words = std::vector<std::string>;
+  CHECK(nexo::lasting({}).empty());
+  CHECK(nexo::lasting({"-nolisten", "tcp", "-terminate", "-background", "none"}) == Words{"-nolisten", "tcp", "-background", "none"});
+  CHECK(nexo::lasting({"-terminate", "10", "-noreset", "-terminate"}) == Words{"-noreset"});
+}
+
 void test_look() {
   CHECK(nexo::look_of_settings("") == "light blue round blue");
   CHECK(nexo::look_of_settings("theme=dark\naccent=violet\nwallpaper-colour=none\ncorners=x y\nother=1") == "dark violet round none");
@@ -138,6 +146,7 @@ int main() {
   test_sessions();
   test_memory();
   test_start();
+  test_server_arguments();
   test_look();
   test_picture_size();
   if (failures) return 1;

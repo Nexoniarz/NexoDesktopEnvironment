@@ -9,10 +9,16 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "config.hpp"
 
 namespace nexo {
+
+// The arguments without -terminate, which systems such as NixOS give to every
+// display manager: the server would end with the first program of a session
+// that ends. XLibre doesn't let -noreset override it.
+std::vector<std::string> lasting(const std::vector<std::string> &arguments);
 
 class XServer {
  public:

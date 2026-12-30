@@ -64,6 +64,16 @@ fs::path write_secret(const fs::path &folder, const std::string &text, uid_t use
 
 }  // namespace
 
+std::vector<std::string> lasting(const std::vector<std::string> &arguments) {
+  const auto is_delay = [](const std::string &word) { return !word.empty() && word.find_first_not_of("0123456789") == std::string::npos; };
+  std::vector<std::string> out;
+  for (std::size_t i = 0; i < arguments.size(); ++i) {
+    if (arguments[i] != "-terminate") out.push_back(arguments[i]);
+    else if (i + 1 < arguments.size() && is_delay(arguments[i + 1])) ++i;
+  }
+  return out;
+}
+
 XServer::XServer(const Config &config) : folder_(config.run_folder), cookie_(new_cookie()) {
   own_ = write_secret(folder_, authority(cookie_), geteuid(), getegid());
   std::array<int, 2> ready{};
@@ -97,7 +107,8 @@ void XServer::start(const Config &config, int ready) {
   if (config.terminal > 0) words.push_back("vt" + std::to_string(config.terminal));
   if (!config.seat.empty() && config.seat != "seat0") words.insert(words.end(), {"-seat", config.seat});
   words.insert(words.end(), {"-displayfd", std::to_string(ready), "-auth", own_.string()});
-  words.insert(words.end(), config.server_arguments.begin(), config.server_arguments.end());
+  const std::vector<std::string> given = lasting(config.server_arguments);
+  words.insert(words.end(), given.begin(), given.end());
   std::vector<char *> argv = pointers(words);
   pid_ = fork_plain();
   if (pid_ < 0) throw std::system_error(errno, std::generic_category(), "fork");

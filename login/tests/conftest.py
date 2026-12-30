@@ -108,8 +108,12 @@ class Screen:
         for letter in text:
             self.key({" ": "space"}.get(letter, letter))
 
-    def click(self, x, y):
+    def move(self, x, y):
         xtest.fake_input(self.dpy, X.MotionNotify, x=x, y=y)
+        self.dpy.sync()
+
+    def click(self, x, y):
+        self.move(x, y)
         xtest.fake_input(self.dpy, X.ButtonPress, 1)
         xtest.fake_input(self.dpy, X.ButtonRelease, 1)
         self.dpy.sync()

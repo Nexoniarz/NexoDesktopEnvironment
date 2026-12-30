@@ -18,6 +18,8 @@ HOME = Path("/run/home")
 FIRST = (SCREEN[0] // 2 - 130, SCREEN[1] // 2)  # Anna, left of jan
 SECOND = (SCREEN[0] // 2 + 130, SCREEN[1] // 2)
 
+OPTIONS = (SCREEN[0] // 2 - 54, SCREEN[1] // 2 + 92, 100, 22)  # the words "Sign-in options"
+
 
 def log_in(screen, person=FIRST, password=PASSWORD):
     screen.click(*person)
@@ -62,6 +64,15 @@ def test_the_login_screen_comes_back(computer):
     screen.type(PASSWORD)
     screen.key("Return")
     computer.session("anna")
+
+
+def test_the_server_stays_for_the_whole_session(computer):
+    """NixOS says -terminate: the first program that ends would take the server with it."""
+    computer.add_session("test", "Test", "xdpyinfo > /dev/null; sleep 0.5; xdpyinfo > /dev/null && echo $$ > $HOME/pid; "
+                                         "exec sleep 1000")
+    arguments = f"-screen 0 {SCREEN[0]}x{SCREEN[1]}x24 -nolisten tcp -terminate -noreset"
+    log_in(computer.start(ServerArguments=arguments).screen())
+    assert alive(computer.session("anna"))
 
 
 def test_a_wrong_password(computer):
@@ -233,6 +244,25 @@ def test_the_session_is_one_of_the_list(computer):
                                   'heard(); send("begin", "/bin/evil")')
     computer.session("anna")  # the usual one instead
     assert b"accepted" in heard()
+
+
+def test_words_can_be_read_under_the_mouse(computer):
+    """White words on a white key: the colours of the theme aren't for the coloured ground."""
+    computer.add_session("other", "Other", "exec sleep 1000")
+    screen = computer.start().screen()
+    screen.click(*FIRST)
+    time.sleep(0.3)
+    screen.settled()
+    ground = screen.ground()
+    x, y, w, h = OPTIONS
+    assert len(screen.pixels(*OPTIONS)) > 1, "the words are there"
+    screen.click(x + w // 2, y + h // 2)
+    screen.settled()
+    assert {ground, "ffffff"} <= screen.pixels(*OPTIONS), "words in the colour of the ground, on white"
+    for below in (42, 84):  # the two desktops
+        screen.move(x + w // 2, y + h // 2 + below)
+        screen.settled()
+        assert {ground, "ffffff"} <= screen.pixels(x, y + below, w, h), f"the desktop {below} pixels below"
 
 
 class Locked:
