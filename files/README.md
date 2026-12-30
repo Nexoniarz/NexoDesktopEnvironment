@@ -3,6 +3,8 @@
 The file manager of the Nexo Desktop Environment. Made by Nexoniarz.
 
 - Tabs, and two folders side by side.
+- Other programs ask for files with the same window: through nexo-portal, or with `nexo-files --choose=open|folder|save`.
+- A "/" begins a path to type, also while files are chosen.
 - Icons of six sizes with small pictures of PNG and JPEG files, icons with the names beside them, or
   a list with columns to order by; for all folders, or for each its own.
 - What was done with files can be undone and done again: copying, moving, renaming, new files and the

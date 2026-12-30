@@ -71,8 +71,12 @@ def desk(tmp_path):
 
 
 def window(d):
+    """The file manager's window, with the folder read."""
     wait_for(lambda: d.active() in (d.prop(d.root, "_NET_CLIENT_LIST") or []), "the window")
-    return d.dpy.create_resource_object("window", d.active())
+    found = d.dpy.create_resource_object("window", d.active())
+    place, size = found.translate_coords(d.root, 0, 0), found.get_geometry()
+    d.settled_pixels(-place.x, -place.y, size.width, size.height)
+    return found
 
 
 def test_look(desk):
@@ -146,14 +150,68 @@ def test_save_several(desk):
     names = [b"a.txt\0", b"b.txt\0"]
     serial = desk.portal.files("SaveFiles", current_folder=desk.where, files=("aay", names))
     window(desk)
-    desk.type(str(desk.folder))
-    desk.type_key("Return")  # goes there
-    desk.type_key("Return")  # and takes it
+    desk.type_key("Return")  # the folder that is shown
     response, results = desk.portal.answer(serial).body
     assert response == 0
     first, second = results["uris"][1]
     assert first != f"file://{desk.folder}/a.txt" and first.startswith(f"file://{desk.folder}/a")
     assert second == f"file://{desk.folder}/b.txt"
+
+
+def test_several_and_only_what_fits(desk):
+    (desk.folder / "b.TXT").write_text("b", encoding="utf-8")
+    texts = ("Texts", [(0, "*.txt")])
+    serial = desk.portal.files("OpenFile", current_folder=desk.where, multiple=("b", True), filters=("a(sa(us))", [texts]))
+    window(desk)
+    desk.keys("Control_L", "a")
+    desk.type_key("Return")
+    response, results = desk.portal.answer(serial).body
+    assert response == 0
+    assert results["uris"] == ("as", [f"file://{desk.folder}/a.txt", f"file://{desk.folder}/b.TXT"])
+
+
+def test_only_one_if_one_is_wanted(desk):
+    serial = desk.portal.files("OpenFile", current_folder=desk.where)
+    window(desk)
+    desk.keys("Control_L", "a")
+    desk.type_key("Return")
+    desk.type_key("a")
+    desk.type_key("Return")
+    assert desk.portal.answer(serial).body[1]["uris"] == ("as", [f"file://{desk.folder}/a.txt"])
+
+
+def test_a_folder(desk):
+    (desk.folder / "inner").mkdir()
+    serial = desk.portal.files("OpenFile", current_folder=desk.where, directory=("b", True))
+    window(desk)
+    desk.type("inner")
+    desk.type_key("Return")  # goes into it
+    window(desk)
+    desk.type_key("Return")
+    assert desk.portal.answer(serial).body[1]["uris"] == ("as", [f"file://{desk.folder}/inner"])
+
+
+def test_starts_where_the_last_one_was(desk):
+    serial = desk.portal.files("SaveFile", current_folder=desk.where, current_name=("s", "one.txt"))
+    window(desk)
+    desk.type_key("Return")
+    assert desk.portal.answer(serial).body[0] == 0
+    wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")
+    serial = desk.portal.files("SaveFile", current_name=("s", "two.txt"))
+    window(desk)
+    desk.type_key("Return")
+    assert desk.portal.answer(serial).body[1]["uris"] == ("as", [f"file://{desk.folder}/two.txt"])
+
+
+def test_without_the_file_manager(tmp_path):
+    d = Desktop(tmp_path)
+    try:
+        d.env["PATH"] = str(tmp_path / "none")
+        portal = Portal(d)
+        assert portal.answer(portal.files("OpenFile")).body == (2, {})
+        portal.bus.close()
+    finally:
+        d.close()
 
 
 def test_program_closes_it_and_parent(desk):

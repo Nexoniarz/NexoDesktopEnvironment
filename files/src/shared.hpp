@@ -14,6 +14,7 @@
 #include "apps.hpp"
 #include "clipboard.hpp"
 #include "drives.hpp"
+#include "file_question.hpp"
 #include "history.hpp"
 #include "mime.hpp"
 #include "options.hpp"
@@ -68,6 +69,12 @@ class Shared {
   std::vector<NetworkDrive> network_drives;
   std::filesystem::path home, data_home, bookmarks_file;
   History history;
+
+  // While another program waits for files: what it wants, and what it gets.
+  std::optional<nde::FileQuestion> question;
+  nde::FileAnswer answer;
+  std::filesystem::path folder_to_choose_in() const;
+  void keep_chosen_folder(const std::filesystem::path &folder) const;
 
   bool save_network_drives();  // and shows them everywhere
   void changed();  // the places at the left

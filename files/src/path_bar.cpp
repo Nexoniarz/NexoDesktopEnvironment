@@ -100,14 +100,14 @@ void PathBar::fill() {
   redraw();
 }
 
-void PathBar::edit() {
+void PathBar::edit(const std::string &typed) {
   if (field_) return static_cast<void>(field_->take_focus());
   for (int i = 0; i < children(); ++i) child(i)->hide();
   begin();
   field_ = new N_Input(x(), y(), w(), h());
   end();
-  field_->value(folder_.empty() ? "" : folder_.c_str());
-  field_->insert_position(0, field_->size());
+  field_->value(!typed.empty() ? typed.c_str() : folder_.c_str());
+  field_->insert_position(typed.empty() ? 0 : field_->size(), field_->size());
   field_->when(NTK_WHEN_ENTER_KEY_ALWAYS);
   field_->on([this] {
     std::string text = field_->value();

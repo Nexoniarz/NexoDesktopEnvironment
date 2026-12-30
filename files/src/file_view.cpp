@@ -653,16 +653,19 @@ bool FileView::key() {
     case NTK_Page_Down: go(at + page, shift); return true;
     case NTK_Home: go(0, shift); return true;
     case NTK_End: go(count() - 1, shift); return true;
-    case NTK_Enter: case NTK_KP_Enter: if (!selected_.empty()) host_.open(); return true;
-    case NTK_Escape:
+    case NTK_Enter: case NTK_KP_Enter:
       if (selected_.empty()) return false;
+      host_.open();
+      return true;
+    case NTK_Escape:
+      if (selected_.empty() || pass_escape_) return false;
       selected_.clear();
       changed_selection();
       return true;
     default: break;
   }
   const std::string text(Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length()));
-  if (control || text.empty() || static_cast<unsigned char>(text[0]) <= ' ' || text[0] == '\x7f') return false;
+  if (control || text.empty() || static_cast<unsigned char>(text[0]) <= ' ' || text[0] == '\x7f' || text == "/") return false;  // the last begins a path
   jump(text);
   return true;
 }

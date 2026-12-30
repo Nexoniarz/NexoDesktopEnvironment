@@ -22,6 +22,7 @@ namespace {
 constexpr const char *kOptions = "files.conf";
 constexpr const char *kLooks = "folder-looks.conf";
 constexpr const char *kTabs = "files-tabs.conf";
+constexpr const char *kChosen = "files-chosen.conf";
 constexpr const char *kNetworkDrives = "network-drives.conf";
 }  // namespace
 
@@ -145,6 +146,19 @@ void Shared::keep_tabs(const std::vector<Place> &places, std::size_t at) const {
   std::string text = "at=" + std::to_string(at) + "\n";
   for (const Place &place : places) text += "tab=" + nde::escape_path(address_of(place)) + "\n";
   static_cast<void>(nde::write_file(nde::config_file(kTabs), text));  // not worth a question
+}
+
+std::filesystem::path Shared::folder_to_choose_in() const {
+  std::filesystem::path folder;
+  nde::read_lines(nde::config_file(kChosen), [&folder](std::string_view name, const std::string &value) {
+    if (name == "folder") folder = nde::unescape_path(value);
+  });
+  std::error_code error;
+  return folder.is_absolute() && std::filesystem::is_directory(folder, error) ? folder : home;
+}
+
+void Shared::keep_chosen_folder(const std::filesystem::path &folder) const {
+  static_cast<void>(nde::write_file(nde::config_file(kChosen), "folder=" + nde::escape_path(folder.string()) + "\n"));  // only a comfort
 }
 
 void Shared::open_kept_tabs() {

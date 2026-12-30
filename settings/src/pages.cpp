@@ -25,7 +25,6 @@
 #include "i18n.hpp"
 #include "launch.hpp"
 #include "look.hpp"
-#include "picture_chooser.hpp"
 #include "senders.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"

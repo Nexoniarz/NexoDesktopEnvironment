@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "command.hpp"
+#include "file_question.hpp"
 
 namespace nde {
 
@@ -58,7 +59,6 @@ class ThemeImport {
   std::unique_ptr<Command> command_;
 };
 
-// Asks for an archive; "" if none was chosen.
-std::string choose_archive();
+FileQuestion archive_question();
 
 }  // namespace nde

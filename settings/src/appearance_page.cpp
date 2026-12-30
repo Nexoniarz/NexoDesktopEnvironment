@@ -4,7 +4,6 @@
 // The look: colours, and the themes of programs, icons and pointers.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
-#include <NTK/N_File_Chooser.H>
 #include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
@@ -264,12 +263,12 @@ void SettingsWindow::add_import(const std::string &text) {
   add_text(text);
   if (import_) return add_text(_("Adding…"));
   N_Button *archive = add_key(_("From an archive…"), left());
-  archive->on([this] { import_theme(nde::choose_archive()); });
+  archive->on([this] { ask_for_file(nde::archive_question(), [this](const std::string &file) { import_theme(file); }); });
   add_key(_("From a folder…"), left() + archive->w() + kGap)->on([this] {
-    const char *folder = n_dir_chooser(_("Folder with a theme"), nullptr);
-    std::error_code error;
-    const auto path = folder ? std::filesystem::absolute(folder, error) : std::filesystem::path();
-    import_theme(error ? std::string() : path.lexically_normal().string());
+    nde::FileQuestion question;
+    question.kind = nde::FileQuestion::Kind::Folder;
+    question.title = _("Folder with a theme");
+    ask_for_file(std::move(question), [this](const std::string &folder) { import_theme(folder); });
   });
   y_ += kKey + kGap;
   if (!import_trouble_.empty()) add_text(import_trouble_);

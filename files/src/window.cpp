@@ -22,6 +22,7 @@
 #include <system_error>
 #include <utility>
 
+#include "choose_bar.hpp"
 #include "discovery.hpp"
 #include "file_work.hpp"
 #include "fit.hpp"
@@ -117,7 +118,9 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
   back_key_ = add_key("go-previous-symbolic", _("Back"), [this] { step(&Pane::back, &Pane::forward); });
   forward_key_ = add_key("go-next-symbolic", _("Forward"), [this] { step(&Pane::forward, &Pane::back); });
   up_key_ = add_key("go-up-symbolic", _("To the folder above"), [this] { go_up(); });
-  path_ = new PathBar(0, 0, 10, kKey, [this](const fs::path &path) { go_to(path); });
+  path_ = new PathBar(0, 0, 10, kKey, [this](const fs::path &path) {
+    if (!accept_typed(path)) go_to(path);
+  });
   filter_ = new N_Search_Input(0, 0, 10, kKey);
   filter_->placeholder(_("Filter"));
   filter_->when(NTK_WHEN_CHANGED);
@@ -151,6 +154,7 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
   stop_key_->copy_label(_("Stop"));
   stop_key_->on([this] { jobs_.stop(); });
   for (N_Widget *part : std::initializer_list<N_Widget *>{job_text_, job_bar_, stop_key_}) part->hide();
+  if (shared_.question) make_choose_bar();
   end();
   resizable(nullptr);
   size_range(kLeastWidth, kLeastHeight);
@@ -161,7 +165,9 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
   arrange();
   if (!select.empty()) here().select_next = {select};
   visit(here(), place);
-  here().view->take_focus();
+  if (bar_ && shared_.question->kind == nde::FileQuestion::Kind::Save) bar_->edit_name();
+  else here().view->take_focus();
+  tell_title();
   Ntk::add_timeout(kLookAgain, on_look, this);
 }
 
@@ -208,11 +214,12 @@ void FilesWindow::arrange() {
   } else {
     tab_row_->hide();
   }
-  const int bottom = h() - kStatus - 6 - (jobs_shown_ ? kJob : 0);
+  const int foot = h() - (bar_ ? bar_->height() : 0), bottom = foot - kStatus - 6 - (jobs_shown_ ? kJob : 0);
+  if (bar_) bar_->resize(left, foot, right - left, bar_->height());
   const auto count = static_cast<int>(tab().panes.size()), wide = (right - left - (count - 1) * kGap) / count;
   for (int i = 0; i < count; ++i)
     tab().panes[static_cast<std::size_t>(i)]->view->resize(left + i * (wide + kGap), top, wide, bottom - top);
-  status_->resize(left + 4, h() - kStatus - 4, right - left - 4, kStatus);
+  status_->resize(left + 4, foot - kStatus - 4, right - left - 4, kStatus);
   constexpr int kStop = 90;
   job_text_->resize(left + 4, bottom + 2, right - left - kStop - kGap - 4, kStatus);
   job_bar_->resize(left + 4, bottom + 2 + kStatus, right - left - kStop - kGap - 4, 8);
@@ -238,7 +245,7 @@ std::unique_ptr<Pane> FilesWindow::make_pane() {
                              .open = [this] { open_selected(); },
                              .open_aside = [this](const Item &item) { open_aside(item); },
                              .menu = [this](int x, int y) { show_menu(x, y); },
-                             .selected = [this] { show_status(); },
+                             .selected = [this] { take_name(); show_status(); },
                              .sort = [this](Sort by) { sort_by(by); },
                              .rename = [this](const Item &item, const std::string &name) { rename(item, name); },
                              .drop = [this, p](const std::vector<fs::path> &files, const fs::path &folder) {
@@ -246,6 +253,7 @@ std::unique_ptr<Pane> FilesWindow::make_pane() {
                                dropped(files, folder);
                              }},
                             shared_.types, shared_.options);
+  pane->view->pass_escape(shared_.question.has_value());
   N_Group::current(before);
   return pane;
 }
@@ -279,6 +287,13 @@ void FilesWindow::show_here() {
   show_status();
 }
 
+void FilesWindow::tell_title() {
+  const std::string asked = shared_.question ? nde::printable(shared_.question->title) : std::string();
+  copy_label(asked.empty() ? title_of_tab(here().place).c_str() : asked.c_str());
+}
+
+void FilesWindow::open_elsewhere(const Place &place) { shared_.question ? open_tab(place) : shared_.open_window(place); }
+
 std::string FilesWindow::title_of_tab(const Place &place) const {
   if (place.trash) return _("Trash");
   if (place.computer) return _("Computer");
@@ -291,7 +306,7 @@ void FilesWindow::show_tabs() {
   std::vector<nde::Tabs::Tab> row;
   for (const auto &one : tabs_) row.push_back({title_of_tab(one->here().place)});
   tab_row_->show_tabs(std::move(row), static_cast<int>(tab_));
-  if (shared_.options.keep_tabs) shared_.keep_tabs(places(), tab_);
+  if (shared_.options.keep_tabs && !shared_.question) shared_.keep_tabs(places(), tab_);
 }
 
 std::vector<Place> FilesWindow::places() const {
@@ -326,7 +341,7 @@ void FilesWindow::choose_tab(std::size_t index) {
   arrange();
   here().view->take_focus();
   show_here();
-  copy_label(title_of_tab(here().place).c_str());
+  tell_title();
   if (!here().place.folder.empty() || here().place.trash) look();  // what has changed meanwhile
 }
 
@@ -409,7 +424,7 @@ void FilesWindow::options_changed() {
   fill_places();
   arrange();
   show_here();
-  copy_label(title_of_tab(here().place).c_str());
+  tell_title();
 }
 
 // --- places --------------------------------------------------------------------
@@ -433,7 +448,7 @@ void FilesWindow::fill_places() {
   add(_("Home"), {"user-home-symbolic", "go-home-symbolic"}, {{shared_.home}});
   for (const UserFolder &folder : user_folders(nde::config_folders().front() / "user-dirs.dirs", shared_.home))
     add(folder_name(folder.kind), {folder_icon(folder.kind)}, {{folder.path}});
-  add(_("Trash"), {"user-trash-symbolic"}, {{{}, true}});
+  if (!shared_.question) add(_("Trash"), {"user-trash-symbolic"}, {{{}, true}});
   const auto bookmarks = read_bookmarks(shared_.bookmarks_file);
   if (!bookmarks.empty()) side_->add_heading(_("Bookmarks"));
   for (const auto &[path, name] : bookmarks)
@@ -522,7 +537,7 @@ void FilesWindow::side_menu(int index, int x, int y) {
   menu.add(_("Open"), [this, index] { go_side(index); });
   const bool there = !chosen.place.is_folder() || !chosen.place.folder.empty();
   if (there) menu.add(_("Open in a new tab"), [this, place = chosen.place] { open_tab(place); });
-  if (there) menu.add(_("Open in a new window"), [this, place = chosen.place] { shared_.open_window(place); });
+  if (there && !shared_.question) menu.add(_("Open in a new window"), [this, place = chosen.place] { shared_.open_window(place); });
   const fs::path folder = chosen.place.folder;
   if (!folder.empty()) menu.add(_("Open a terminal here"), [this, folder] { open_terminal(folder); });
   menu.divider();
@@ -704,7 +719,7 @@ void FilesWindow::loaded(Pane &pane, Listing listing) {
   pane.error = listing.error;
   pane.free = listing.free;
   if (&pane == &here()) {  // of what is shown
-    copy_label(title_of_tab(pane.place).c_str());
+    tell_title();
     const std::string kind = pane.place.is_folder() ? "folder" : pane.place.trash ? "user-trash" : "computer";
     constexpr int kWindowIcon = 48;
     if (shared_.options.window_icon) icon(nde::icon_picture(kind, kWindowIcon).get());  // which it copies
@@ -808,11 +823,11 @@ void FilesWindow::show_items(Pane &pane) {
   const std::string wanted = nde::plain(pane.filter);
   std::vector<Item> items;
   for (const Item &item : pane.all) {
-    if (item.hidden && !shared_.options.hidden) continue;
+    if ((item.hidden && !shared_.options.hidden) || !is_offered(item)) continue;
     if (!wanted.empty() && nde::plain(item.name).find(wanted) == std::string::npos) continue;
     items.push_back(item);
   }
-  items.insert(items.end(), pane.found.begin(), pane.found.end());
+  std::ranges::copy_if(pane.found, std::back_inserter(items), [this](const Item &item) { return is_offered(item); });
   FileView &view = *pane.view;
   if (pane.error) view.set_nothing(nde::format(_("This folder can't be read: %s"), std::string(std::strerror(pane.error))));
   else if (!pane.trouble.empty()) view.set_nothing(nde::format(_("The network can't be shown: %s"), nde::printable(pane.trouble)));
@@ -867,6 +882,7 @@ void FilesWindow::find_below(Pane &pane) {
 
 void FilesWindow::show_status() {
   if (tabs_.empty()) return;  // a view that is being made
+  if (bar_) show_what_is_chosen();
   const std::vector<Item> chosen = here().view->selected();
   std::string text = things_text(here().view->items().size());
   if (!chosen.empty() && chosen[0].address.empty()) {

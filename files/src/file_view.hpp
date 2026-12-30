@@ -47,6 +47,7 @@ class FileView : public N_Group {
   void set_look(const Look &look);
   void options_changed();
   void set_trash(bool on) { trash_ = on; }  // then it shows where things were
+  void pass_escape(bool on) { pass_escape_ = on; }  // it is for the window, also while files are selected
   void set_far(bool on) { far_ = on; }  // the files are in the network
   void mark(bool on);  // of two views side by side, the one that is used
   const std::vector<Item> &items() const { return items_; }
@@ -125,7 +126,7 @@ class FileView : public N_Group {
   std::vector<Item> items_;
   std::string nothing_;
   Paths selected_;
-  bool trash_ = false, far_ = false, marked_ = false;
+  bool trash_ = false, far_ = false, marked_ = false, pass_escape_ = false;
   Look look_;
   int top_ = 0;                    // how far it is scrolled
   int cursor_ = -1, anchor_ = -1;  // where the keys are, and where a range begins

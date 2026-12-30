@@ -3,6 +3,9 @@
 #include "request.hpp"
 
 #include <algorithm>
+#include <charconv>
+#include <string_view>
+#include <system_error>
 
 #include "file_work.hpp"
 #include "text.hpp"
@@ -16,6 +19,17 @@ namespace {
 constexpr std::size_t kMostFilters = 50, kMostRules = 200, kMostNames = 1000;
 
 bool is(DBusMessageIter *it, int type) { return dbus_message_iter_get_arg_type(it) == type; }
+
+// "x11:3c00007": the window it belongs to; 0 if it isn't one.
+unsigned long window_of(std::string_view parent) {
+  constexpr std::string_view kX11 = "x11:";
+  constexpr int kHex = 16;
+  if (!parent.starts_with(kX11)) return 0;
+  parent.remove_prefix(kX11.size());
+  std::uint32_t id = 0;
+  const auto [end, error] = std::from_chars(parent.data(), parent.data() + parent.size(), id, kHex);
+  return error == std::errc() && end == parent.data() + parent.size() ? id : 0;
+}
 
 // A name of a file: an array of bytes with a NUL at the end, as it may not be UTF-8.
 std::string read_bytes(DBusMessageIter *it) {
@@ -132,32 +146,25 @@ std::optional<Request> read_request(DBusMessage *message, Request::Kind kind) {
   return request;
 }
 
-std::string filter_text(const std::vector<Filter> &filters, const MimeTypes &types) {
-  constexpr std::size_t kLongest = 1000;  // N_File_Chooser has a limit
-  std::string out;
-  for (const Filter &filter : filters) {
-    std::vector<std::string> patterns;
-    bool all = filter.rules.empty();
-    for (const auto &[kind, text] : filter.rules) {
-      if (kind == Filter::kPattern) patterns.push_back(text);
-      else if (const auto of_type = types.patterns_of(text); !of_type.empty()) patterns.insert(patterns.end(), of_type.begin(), of_type.end());
-      else all = true;  // rather too many files than none
-    }
-    std::string list;
-    for (const std::string &pattern : patterns) {
-      if (pattern == "*" || pattern.empty() || pattern.find_first_of("\t(){},|") != std::string::npos) all = true;
-      list += (list.empty() ? "" : ",") + pattern;
-    }
-    if (all || list.size() > kLongest) list = "*";
-    else if (patterns.size() > 1) list = "{" + list + "}";
-    std::string name = printable(filter.name);
-    // What programs add themselves, "Pictures (*.png)", would be taken for the pattern.
-    if (const auto at = name.find('('); at != std::string::npos) name.resize(at);
-    while (name.ends_with(' ')) name.pop_back();
-    std::ranges::replace(name, '\t', ' ');
-    out += (out.empty() ? "" : "\t") + name + " (" + list + ")";
+FileQuestion question_of(const Request &request, const MimeTypes &types) {
+  FileQuestion question;
+  question.kind = request.kind == Request::Kind::Save                             ? FileQuestion::Kind::Save
+                  : request.kind == Request::Kind::SaveSeveral || request.folder ? FileQuestion::Kind::Folder
+                                                                                  : FileQuestion::Kind::Open;
+  question.several = request.several && request.kind == Request::Kind::Open;
+  question.title = request.title;
+  question.accept = printable(request.accept);
+  question.name = request.name;
+  question.filter = request.filter;
+  question.where = request.where;
+  question.parent = window_of(request.parent);
+  for (const Filter &filter : request.filters) {
+    FileQuestion::Filter &to = question.filters.emplace_back(printable(filter.name));
+    for (const auto &[kind, text] : filter.rules) to.rules.push_back(kind == Filter::kPattern ? text : "type:" + text);
+    if (std::ranges::any_of(filter.rules, [&types](const auto &rule) { return rule.first == Filter::kType && types.patterns_of(rule.second).empty(); }))
+      to.rules.clear();
   }
-  return out;
+  return question;
 }
 
 Message make_answer(DBusMessage *to, Response response, const std::vector<fs::path> &files, const Filter *filter) {

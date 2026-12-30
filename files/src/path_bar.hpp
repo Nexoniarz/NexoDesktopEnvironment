@@ -20,7 +20,7 @@ class PathBar : public N_Group {
 
   void show_folder(const std::filesystem::path &folder);
   void show_name(const std::string &name);  // of what isn't a folder, such as the trash
-  void edit();
+  void edit(const std::string &typed = {});  // from this on; empty: the folder it shows
   void stop_editing();
 
   int handle(int event) override;

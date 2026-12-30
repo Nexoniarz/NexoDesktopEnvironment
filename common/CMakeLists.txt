@@ -12,7 +12,7 @@ target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
-add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp
+add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp file_question.cpp
   entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp senders.cpp colour_profile.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # Where the server's keyboard layouts are; found at run time too.
@@ -44,9 +44,9 @@ configure_file(logos.hpp.in logos.hpp @ONLY)
 
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
-  wallpaper.cpp picture_chooser.cpp side_list.cpp facts.cpp run_app.cpp
+  wallpaper.cpp side_list.cpp facts.cpp run_app.cpp
   tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp
-  theme_import.cpp thumbnails.cpp)
+  theme_import.cpp thumbnails.cpp ask_for_files.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 

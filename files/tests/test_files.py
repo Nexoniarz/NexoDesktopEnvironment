@@ -1071,3 +1071,63 @@ def test_command_line(desk):
     run = subprocess.run([os.environ["NEXO_FILES"], "--nonsense"], env=desk.env, capture_output=True,
                          text=True, timeout=TIMEOUT, check=False)
     assert run.returncode == 2 and "nonsense" in run.stderr
+
+
+def choose_files(d, *options):
+    """As another program asks for files (common/file_question.hpp); the answer comes on standard output."""
+    d.program = subprocess.Popen([os.environ["NEXO_FILES"], *options], env=d.env, stdout=subprocess.PIPE, stderr=d.log, text=True)
+    use_window(d, wait_for(lambda: clients(d), "the window")[0])
+
+
+def answered(d):
+    out, _ = d.program.communicate(timeout=TIMEOUT)
+    return d.program.returncode, out.splitlines()
+
+
+def test_choosing_a_typed_path(desk):
+    make(desk.docs, "a.txt")
+    choose_files(desk, "--choose=open", "--title=Which one", str(desk.home))
+    assert title(desk) == "Which one"
+    desk.type(f"{desk.docs}/a.txt")
+    desk.type_key("Return")
+    assert answered(desk) == (0, ["filter=0", f"file://{desk.docs}/a.txt"])
+
+
+def test_choosing_another_filter(desk):
+    make(desk.docs, "a.txt", "b.png")
+    choose_files(desk, "--choose=open", "--filter=Texts\t*.txt", "--filter=Pictures\t*.png", str(desk.docs))
+    click(desk, LEFT + 60, 640 - 26)
+    rest(desk)
+    desk.type_key("Down")
+    desk.type_key("Return")
+    rest(desk)
+    double_click(desk, *cell(0))
+    assert answered(desk) == (0, ["filter=1", f"file://{desk.docs}/b.png"])
+
+
+def test_saving_takes_the_name_of_a_file(desk):
+    make(desk.docs, "a.txt")
+    choose_files(desk, "--choose=save", "--name=new.txt", str(desk.docs))
+    pick(desk, 0)
+    click(desk, 980 - 60, 640 - 26)
+    dialog(desk, "Escape")  # keeps the old one
+    rest(desk)
+    desk.type("b")  # in place of what was before the ending
+    desk.type_key("Return")
+    assert answered(desk) == (0, ["filter=0", f"file://{desk.docs}/b.txt"])
+    assert names(desk.docs) == ["a.txt"], "choosing doesn't write"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can write everywhere")
+def test_saving_where_one_cannot(desk):
+    desk.docs.chmod(0o500)
+    choose_files(desk, "--choose=save", "--name=new.txt", str(desk.docs))
+    desk.type_key("Return")
+    dialog(desk, "Return")
+    desk.type_key("Escape")
+    assert answered(desk) == (0, ["filter=0"])
+
+
+def test_wrong_questions(desk):
+    for wrong in (["--choose=all"], ["--title=x"], ["--choose=open", "--filter-at=x"]):
+        assert subprocess.run([os.environ["NEXO_FILES"], *wrong], env=desk.env, capture_output=True, timeout=TIMEOUT).returncode == 2

@@ -4,7 +4,6 @@
 // The background: a gallery, pictures that change by themselves, and patterns.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
-#include <NTK/N_File_Chooser.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/N_Segmented.H>
@@ -22,7 +21,6 @@
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "look.hpp"
-#include "picture_chooser.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 #include "wallpaper_list.hpp"
@@ -119,13 +117,12 @@ void SettingsWindow::fill_background() {
     y_ += kKey + kGap;
   };
   key(_("Choose a picture…"), [this] {
-    const std::string file = nde::choose_picture(style_.picture);
-    if (!file.empty() && shown()) use_picture(file, {});
+    ask_for_file(nde::background_question(style_.picture), [this](const std::string &file) { use_picture(file, {}); });
   });
   if (!settings_.text(nde::kWallpaper).empty())
     key(_("Without a picture"), [this] { settings_.set(nde::kWallpaper, std::string()); });
   // TRANSLATORS: copies a picture to the backgrounds of the user
-  key(_("Add to the gallery…"), [this] { add_to_gallery(nde::choose_picture({})); });
+  key(_("Add to the gallery…"), [this] { ask_for_file(nde::background_question({}), [this](const std::string &file) { add_to_gallery(file); }); });
   y_ = std::max(y_, below);
   if (!style_.picture.empty()) add_fit();
   add_monitor_choice();
@@ -237,6 +234,13 @@ void SettingsWindow::read_gallery() {
   gallery_shown_ = kAtOnce;
 }
 
+void SettingsWindow::show_gallery(const fs::path &folder) {
+  gallery_folder_ = folder;
+  gallery_read_ = false;
+  gallery_trouble_.clear();
+  refresh();
+}
+
 void SettingsWindow::add_gallery() {
   read_gallery();
   std::vector<std::string> names;
@@ -245,16 +249,13 @@ void SettingsWindow::add_gallery() {
   const auto at = std::ranges::find(gallery_folders_, gallery_folder_, &nde::PictureFolder::folder);
   add_menu(_("Pictures from"), names, at == gallery_folders_.end() ? -1 : static_cast<int>(at - gallery_folders_.begin()), [this](int i) {
     if (i < 0) return;
-    if (static_cast<std::size_t>(i) < gallery_folders_.size()) {
-      gallery_folder_ = gallery_folders_[static_cast<std::size_t>(i)].folder;
-    } else {
-      const char *folder = n_dir_chooser(_("Folder with pictures"), nullptr);
-      std::error_code error;
-      if (folder) gallery_folder_ = fs::absolute(folder, error).lexically_normal();
-    }
-    gallery_read_ = false;
-    gallery_trouble_.clear();
-    refresh();
+    if (static_cast<std::size_t>(i) < gallery_folders_.size()) return show_gallery(gallery_folders_[static_cast<std::size_t>(i)].folder);
+    refresh();  // or the menu would say so while nothing is chosen
+    nde::FileQuestion question;
+    question.kind = nde::FileQuestion::Kind::Folder;
+    question.title = _("Folder with pictures");
+    question.where = gallery_folder_;
+    ask_for_file(std::move(question), [this](const std::string &folder) { show_gallery(folder); });
   });
   if (!gallery_trouble_.empty()) add_text(gallery_trouble_);
   if (gallery_.empty()) add_text(_("There are no pictures here. “Add to the gallery…” brings some in, or choose another folder."));

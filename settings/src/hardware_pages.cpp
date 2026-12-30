@@ -5,7 +5,6 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Input.H>
-#include <NTK/N_Native_File_Chooser.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
 #include <NTK/N_Theme.H>
@@ -240,12 +239,14 @@ void SettingsWindow::use_colour_profile(const std::string &monitor, const std::s
 }
 
 void SettingsWindow::add_profile_file(const std::string &monitor) {
-  N_Native_File_Chooser chooser(N_Native_File_Chooser::BROWSE_FILE);
-  chooser.title(_("Add a colour profile"));
-  // TRANSLATORS: a kind of files; what follows the tab isn't for translation
-  chooser.filter(_("Colour profiles\t*.{icc,icm,ICC,ICM}"));
-  if (chooser.show() != 0 || !chooser.filename() || !shown()) return;
-  const std::filesystem::path kept = nde::keep_colour_profile(chooser.filename());
+  nde::FileQuestion question;
+  question.title = _("Add a colour profile");
+  question.filters = {{_("Colour profiles"), {"*.icc", "*.icm"}}};
+  ask_for_file(std::move(question), [this, monitor](const std::string &file) { keep_profile(monitor, file); });
+}
+
+void SettingsWindow::keep_profile(const std::string &monitor, const std::string &file) {
+  const std::filesystem::path kept = nde::keep_colour_profile(file);
   if (kept.empty()) {
     profile_refused_ = true;
     return refresh();

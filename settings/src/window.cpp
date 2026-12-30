@@ -5,6 +5,7 @@
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/Ntk.H>
+#include <NTK/n_ask.H>
 
 #include <algorithm>
 #include <utility>
@@ -148,6 +149,15 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
   if (page_ == Page::DefaultApps || page_ == Page::Startup || page_ == Page::Notifications) load_apps();
   ask_for_page();
   fill();
+}
+
+void SettingsWindow::ask_for_file(nde::FileQuestion question, std::function<void(const std::string &)> then) {
+  question.parent = nde::id_of(*this);
+  file_window_ = nde::ask_for_files(question, [this, then = std::move(then)](const nde::FileAnswer &answer, bool worked) {
+    const auto old = std::move(file_window_);  // `then` may ask again
+    if (!worked) n_alert("%s", _("The file manager can't be started."));
+    else if (!answer.files.empty()) then(answer.files[0].string());
+  });
 }
 
 SettingsWindow::~SettingsWindow() {

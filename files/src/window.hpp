@@ -28,6 +28,7 @@ class Tabs;
 
 namespace nexo {
 
+class ChooseBar;
 class PathBar;
 
 class FilesWindow : public N_Double_Window {
@@ -74,6 +75,8 @@ class FilesWindow : public N_Double_Window {
   void split();  // or one again
   void other_side();
   std::string title_of_tab(const Place &place) const;
+  void tell_title();
+  void open_elsewhere(const Place &place);  // in another window, or a tab if there is to be only this one
   void each_pane(const std::function<void(Pane &)> &call) const;
   bool is_shown(const Pane &pane) const;
   void set_look(const Look &look);
@@ -144,6 +147,17 @@ class FilesWindow : public N_Double_Window {
   void run(Action action);
   bool shortcut();
 
+  // While files are chosen for another program.
+  void make_choose_bar();
+  bool is_offered(const Item &item) const;
+  std::vector<std::filesystem::path> chosen_files() const;
+  void show_what_is_chosen();
+  void take_name();  // of the file that is selected, to save as
+  void accept();
+  void accept_name();
+  bool accept_typed(const std::filesystem::path &path);  // true if that was what is wanted
+  void answer(std::vector<std::filesystem::path> files);
+
   static void on_look(void *self);
   static void on_progress(void *self);
   static void on_find(void *self);
@@ -167,6 +181,7 @@ class FilesWindow : public N_Double_Window {
   nde::Tabs *tab_row_;
   N_Box *status_, *job_text_;
   N_Progress *job_bar_;
+  ChooseBar *bar_ = nullptr;
   Jobs jobs_;  // last: it calls the others
 };
 

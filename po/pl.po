@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:53+0100\n"
+"POT-Creation-Date: 2026-12-30 16:34+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -35,8 +35,7 @@ msgstr "nexo-notify: nieznana opcja \"%s\"\n"
 msgid "Close"
 msgstr "Zamknij"
 
-#: notifications/src/popup.cpp:129 portal/src/file_dialog.cpp:58
-#: portal/src/file_dialog.cpp:60 desktop/src/screen.cpp:332
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
 #: screenshot/src/main.cpp:99
 msgid "Open"
 msgstr "Otwórz"
@@ -220,24 +219,6 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr "nexo-portal: nieznana opcja \"%s\"\n"
 
-#: portal/src/file_dialog.cpp:58 portal/src/file_dialog.cpp:60
-msgid "Save"
-msgstr "Zapisz"
-
-#: portal/src/file_dialog.cpp:100
-#, c-format
-msgid "There is a file \"%s\" already. Replace it?"
-msgstr "Plik „%s” już istnieje. Zastąpić go?"
-
-#: portal/src/file_dialog.cpp:101 taskbar/src/power.cpp:32 common/form.cpp:81
-#: monitor/src/window.cpp:449 monitor/src/window.cpp:472
-msgid "Cancel"
-msgstr "Anuluj"
-
-#: portal/src/file_dialog.cpp:101
-msgid "Replace"
-msgstr "Zastąp"
-
 #: desktop/src/main.cpp:226
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
@@ -266,7 +247,7 @@ msgstr "Nowy folder"
 msgid "There is no terminal."
 msgstr "Nie ma terminala."
 
-#: desktop/src/main.cpp:333
+#: desktop/src/main.cpp:336
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -280,7 +261,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: desktop/src/main.cpp:340
+#: desktop/src/main.cpp:343
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
@@ -831,16 +812,16 @@ msgstr "Fioletowy"
 msgid "Pattern"
 msgstr "Wzór"
 
-#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: common/picture_chooser.cpp:16
+#: common/ask_for_files.cpp:30
 msgid "Picture as the background"
 msgstr "Obraz jako tło"
 
-#: common/picture_chooser.cpp:17
-msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
-msgstr "Obrazy (*.{png,jpg,jpeg,gif,bmp,svg})"
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:289
+#: viewer/src/window.cpp:337
+msgid "Pictures"
+msgstr "Obrazy"
 
-#: common/theme_import.cpp:124
+#: common/theme_import.cpp:123
 msgid ""
 "This isn't an archive with a theme. Those "
 "are .tar.gz, .tar.xz, .tar.bz2, .tar.zst or .zip."
@@ -848,41 +829,40 @@ msgstr ""
 "To nie jest archiwum z motywem. Takie mają "
 "końcówki .tar.gz, .tar.xz, .tar.bz2, .tar.zst albo .zip."
 
-#: common/theme_import.cpp:128 common/theme_import.cpp:190
+#: common/theme_import.cpp:127 common/theme_import.cpp:189
 #, c-format
 msgid "There is no place for it: %s"
 msgstr "Nie ma na to miejsca: %s"
 
-#: common/theme_import.cpp:140
+#: common/theme_import.cpp:139
 #, c-format
 msgid "The program %s is needed for this, and isn't installed."
 msgstr "Potrzebny jest do tego program %s, a nie jest zainstalowany."
 
-#: common/theme_import.cpp:158
+#: common/theme_import.cpp:157
 msgid "The archive can't be unpacked; it may not be complete."
 msgstr "Nie udało się rozpakować archiwum; może być niekompletne."
 
-#: common/theme_import.cpp:159
+#: common/theme_import.cpp:158
 msgid "The files of the theme can't be read."
 msgstr "Nie udało się odczytać plików motywu."
 
-#: common/theme_import.cpp:179
+#: common/theme_import.cpp:178
 #, c-format
 msgid "The theme %s is there already, and can't be replaced."
 msgstr "Motyw %s już jest i nie udało się go zastąpić."
 
-#: common/theme_import.cpp:197
+#: common/theme_import.cpp:196
 msgid "There is no theme in it for pointers, icons or GTK."
 msgstr "Nie ma w tym motywu kursorów, ikon ani GTK."
 
-#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: common/theme_import.cpp:203
+#: common/theme_import.cpp:202
 msgid "Archive with a theme"
 msgstr "Archiwum z motywem"
 
 #: common/theme_import.cpp:203
-msgid "Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
-msgstr "Archiwa (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+msgid "Archives"
+msgstr "Archiwa"
 
 #: screenshot/src/main.cpp:63
 msgid "Screenshots"
@@ -998,6 +978,11 @@ msgstr "Połącz"
 #: common/device_lists.cpp:284
 msgid "Forget"
 msgstr "Zapomnij"
+
+#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:449
+#: monitor/src/window.cpp:472
+msgid "Cancel"
+msgstr "Anuluj"
 
 #: taskbar/src/power.cpp:55
 msgid "Lock"
@@ -1299,10 +1284,6 @@ msgstr "W tym folderze nie ma obrazów."
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
-
-#: viewer/src/window.cpp:289 viewer/src/window.cpp:337
-msgid "Pictures"
-msgstr "Obrazy"
 
 #: viewer/src/window.cpp:291
 msgid "Open pictures"
@@ -2273,6 +2254,22 @@ msgstr "Ciśnienie"
 #: calculator/src/units.cpp:63
 msgid "Angle"
 msgstr "Kąt"
+
+#~ msgid "Save"
+#~ msgstr "Zapisz"
+
+#, c-format
+#~ msgid "There is a file \"%s\" already. Replace it?"
+#~ msgstr "Plik „%s” już istnieje. Zastąpić go?"
+
+#~ msgid "Replace"
+#~ msgstr "Zastąp"
+
+#~ msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
+#~ msgstr "Obrazy (*.{png,jpg,jpeg,gif,bmp,svg})"
+
+#~ msgid "Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+#~ msgstr "Archiwa (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
 
 #~ msgid "Small buttons"
 #~ msgstr "Małe przyciski"

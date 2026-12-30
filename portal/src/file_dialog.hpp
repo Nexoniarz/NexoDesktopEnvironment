@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// A window for opening or saving files, for another program.
+// A window of the file manager for opening or saving files, for another program.
 #pragma once
 
-#include <NTK/N_File_Chooser.H>
-
-#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include "ask_for_files.hpp"
 #include "request.hpp"
 
 namespace nde {
@@ -26,13 +24,13 @@ class FileDialog {
   const std::string &handle() const { return request_.handle; }
 
  private:
-  void show();
-  std::vector<std::filesystem::path> chosen() const;
+  Message answer_with(const FileAnswer &answer) const;
 
   const Request request_;
   const Message message_;
-  std::unique_ptr<N_File_Chooser> window_;
-  bool closed_ = false;
+  std::optional<FileAnswer> answer_;
+  bool worked_ = true;
+  std::unique_ptr<Command> window_;  // last: it calls us
 };
 
 }  // namespace nde

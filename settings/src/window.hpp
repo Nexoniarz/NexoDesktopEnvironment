@@ -33,6 +33,7 @@
 #include "side_list.hpp"
 #include "system_info.hpp"
 #include "theme_import.hpp"
+#include "ask_for_files.hpp"
 #include "thumbnails.hpp"
 #include "wallpaper.hpp"
 #include "wallpaper_list.hpp"
@@ -114,6 +115,9 @@ class SettingsWindow : public N_Double_Window {
   void add_vpns();
   void add_cards();
   void import_vpn();
+  void add_vpn(const std::string &file);
+  void ask_for_file(nde::FileQuestion question, std::function<void(const std::string &)> then);  // or a folder
+  void keep_profile(const std::string &monitor, const std::string &file);
   void change_address(const nde::NetworkCard &card);
   void use_address(const nde::NetworkCard &card, const FixedAddress &wanted);
   // `done` may set `network_trouble_`, which the page shows.
@@ -154,6 +158,7 @@ class SettingsWindow : public N_Double_Window {
   void add_fit();
   void add_monitor_choice();
   void add_gallery();
+  void show_gallery(const std::filesystem::path &folder);
   void add_slideshow();
   void read_gallery();
   void draw_thumbnail(std::size_t index, int x, int y, int w, int h);
@@ -221,6 +226,7 @@ class SettingsWindow : public N_Double_Window {
   bool gallery_read_ = false;
   std::string gallery_trouble_;
   nde::Thumbnails thumbnails_;
+  std::unique_ptr<nde::Command> file_window_;
   nde::NetworkRows networks_;
   nde::VpnRows vpns_;
   std::unique_ptr<nde::Command> nmcli_;  // one question at a time

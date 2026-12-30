@@ -60,6 +60,7 @@ class Desktop:
         self.env = {**os.environ, "DISPLAY": self.display, "LC_ALL": language, "LANGUAGE": "",
                     "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path),
                     "XDG_RUNTIME_DIR": str(tmp_path), "NTK_BACKEND": "x11",
+                    "PATH": f"{os.environ['PATH']}:{Path(os.environ['NEXO_FILES']).parent}",  # which asks for files
                     "ASAN_OPTIONS": "detect_leaks=1",
                     "LSAN_OPTIONS": f"suppressions={SUPPRESSIONS}:print_suppressions=0",
                     **(env or {})}

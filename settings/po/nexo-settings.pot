@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:54+0100\n"
+"POT-Creation-Date: 2026-12-30 16:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,501 +37,505 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:68
+#: src/window.cpp:69
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:69 src/about_page.cpp:193
+#: src/window.cpp:70 src/about_page.cpp:193
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:70 src/about_page.cpp:153
+#: src/window.cpp:71 src/about_page.cpp:153
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:77 src/appearance_page.cpp:99
+#: src/window.cpp:78 src/appearance_page.cpp:98
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:78 src/background_page.cpp:99
+#: src/window.cpp:79 src/background_page.cpp:97
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:79 src/taskbar_pages.cpp:49
+#: src/window.cpp:80 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:80 src/taskbar_pages.cpp:108 src/about_page.cpp:208
+#: src/window.cpp:81 src/taskbar_pages.cpp:108 src/about_page.cpp:208
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:81 src/system_pages.cpp:94
+#: src/window.cpp:82 src/system_pages.cpp:94
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:82 src/pages.cpp:190
+#: src/window.cpp:83 src/pages.cpp:189
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:83 src/pages.cpp:246
+#: src/window.cpp:84 src/pages.cpp:245
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:84 src/pages.cpp:235
+#: src/window.cpp:85 src/pages.cpp:234
 msgid "Clipboard"
 msgstr ""
 
-#: src/window.cpp:85 src/hardware_pages.cpp:84
+#: src/window.cpp:86 src/hardware_pages.cpp:83
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:86 src/pages.cpp:175 src/pages.cpp:178
+#: src/window.cpp:87 src/pages.cpp:174 src/pages.cpp:177
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:87 src/device_pages.cpp:99 src/about_page.cpp:207
+#: src/window.cpp:88 src/device_pages.cpp:99 src/about_page.cpp:207
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:88 src/hardware_pages.cpp:296
+#: src/window.cpp:89 src/hardware_pages.cpp:297
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:89 src/hardware_pages.cpp:311
+#: src/window.cpp:90 src/hardware_pages.cpp:312
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:90 src/hardware_pages.cpp:338
+#: src/window.cpp:91 src/hardware_pages.cpp:339
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:91 src/network_page.cpp:66 src/network_dialogs.cpp:85
+#: src/window.cpp:92 src/network_page.cpp:65 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:92 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:93 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:93 src/shortcuts_page.cpp:173
+#: src/window.cpp:94 src/shortcuts_page.cpp:173
 msgid "Shortcuts"
 msgstr ""
 
-#: src/window.cpp:94 src/computer_pages.cpp:218
+#: src/window.cpp:95 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr ""
 
-#: src/window.cpp:95 src/computer_pages.cpp:136
+#: src/window.cpp:96 src/computer_pages.cpp:136
 msgid "Power"
 msgstr ""
 
-#: src/window.cpp:96 src/computer_pages.cpp:162
+#: src/window.cpp:97 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr ""
 
-#: src/window.cpp:97 src/system_pages.cpp:115
+#: src/window.cpp:98 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:98 src/system_pages.cpp:161
+#: src/window.cpp:99 src/system_pages.cpp:161
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:99
+#: src/window.cpp:100
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:129
+#: src/window.cpp:130
 msgid "Settings"
 msgstr ""
 
-#: src/pages.cpp:162
+#: src/window.cpp:158
+msgid "The file manager can't be started."
+msgstr ""
+
+#: src/pages.cpp:161
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr ""
 
-#: src/pages.cpp:177
+#: src/pages.cpp:176
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr ""
 
-#: src/pages.cpp:180
+#: src/pages.cpp:179
 msgid "Warmth"
 msgstr ""
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:183
+#: src/pages.cpp:182
 #, c-format
 msgid "%d K"
 msgstr ""
 
-#: src/pages.cpp:192
+#: src/pages.cpp:191
 msgid "Do not disturb"
 msgstr ""
 
-#: src/pages.cpp:193
+#: src/pages.cpp:192
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 
-#: src/pages.cpp:199 src/appearance_page.cpp:103 src/device_pages.cpp:174
+#: src/pages.cpp:198 src/appearance_page.cpp:102 src/device_pages.cpp:174
 msgid "Programs"
 msgstr ""
 
-#: src/pages.cpp:218
+#: src/pages.cpp:217
 msgid "Programs will be here when they have sent a notification."
 msgstr ""
 
-#: src/pages.cpp:219
+#: src/pages.cpp:218
 msgid ""
 "Nothing at all is shown or kept from a program that is switched off, not "
 "even what is critical."
 msgstr ""
 
-#: src/pages.cpp:224 src/background_page.cpp:292
+#: src/pages.cpp:223 src/background_page.cpp:293
 msgid "Never"
 msgstr ""
 
-#: src/pages.cpp:226
+#: src/pages.cpp:225
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/pages.cpp:237
+#: src/pages.cpp:236
 msgid "Super+V shows what you have copied before, to use it again."
 msgstr ""
 
-#: src/pages.cpp:238
+#: src/pages.cpp:237
 msgid "Remember what was copied"
 msgstr ""
 
-#: src/pages.cpp:239
+#: src/pages.cpp:238
 msgid "Forget it"
 msgstr ""
 
-#: src/pages.cpp:240
+#: src/pages.cpp:239
 msgid ""
 "It is only in the memory: at the latest it is gone when you log out, and at "
 "once when you switch this off. What password managers copy is never "
 "remembered."
 msgstr ""
 
-#: src/pages.cpp:248
+#: src/pages.cpp:247
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 
-#: src/pages.cpp:249
+#: src/pages.cpp:248
 msgid "Nobody gets at your programs then without your password."
 msgstr ""
 
-#: src/pages.cpp:250
+#: src/pages.cpp:249
 msgid "Lock when nobody does anything"
 msgstr ""
 
-#: src/pages.cpp:251
+#: src/pages.cpp:250
 msgid "Lock before the computer sleeps"
 msgstr ""
 
-#: src/pages.cpp:252
+#: src/pages.cpp:251
 msgid "Lock now"
 msgstr ""
 
-#: src/pages.cpp:253
+#: src/pages.cpp:252
 msgid "The screen can't be locked."
 msgstr ""
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
-#: src/appearance_page.cpp:103 src/hardware_pages.cpp:214
+#: src/appearance_page.cpp:102 src/hardware_pages.cpp:213
 msgid "Colours"
 msgstr ""
 
-#: src/appearance_page.cpp:103 src/appearance_page.cpp:228
+#: src/appearance_page.cpp:102 src/appearance_page.cpp:227
 msgid "Icons"
 msgstr ""
 
-#: src/appearance_page.cpp:103
+#: src/appearance_page.cpp:102
 msgid "Cursors"
 msgstr ""
 
-#: src/appearance_page.cpp:123
+#: src/appearance_page.cpp:122
 msgid "Theme"
 msgstr ""
 
-#: src/appearance_page.cpp:129
+#: src/appearance_page.cpp:128
 msgid "Light"
 msgstr ""
 
-#: src/appearance_page.cpp:130
+#: src/appearance_page.cpp:129
 msgid "Dark"
 msgstr ""
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/appearance_page.cpp:132
+#: src/appearance_page.cpp:131
 msgid "Black"
 msgstr ""
 
-#: src/appearance_page.cpp:146
+#: src/appearance_page.cpp:145
 msgid "Accent colour"
 msgstr ""
 
-#: src/appearance_page.cpp:152
+#: src/appearance_page.cpp:151
 msgid "Plain"
 msgstr ""
 
-#: src/appearance_page.cpp:152
+#: src/appearance_page.cpp:151
 msgid "Blue"
 msgstr ""
 
-#: src/appearance_page.cpp:153
+#: src/appearance_page.cpp:152
 msgid "Orange"
 msgstr ""
 
-#: src/appearance_page.cpp:153
+#: src/appearance_page.cpp:152
 msgid "Green"
 msgstr ""
 
-#: src/appearance_page.cpp:154
+#: src/appearance_page.cpp:153
 msgid "Violet"
 msgstr ""
 
-#: src/appearance_page.cpp:154
+#: src/appearance_page.cpp:153
 msgid "Rose"
 msgstr ""
 
-#: src/appearance_page.cpp:167
+#: src/appearance_page.cpp:166
 msgid "Corners"
 msgstr ""
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/appearance_page.cpp:171
+#: src/appearance_page.cpp:170
 msgid "Square"
 msgstr ""
 
-#: src/appearance_page.cpp:171
+#: src/appearance_page.cpp:170
 msgid "Soft"
 msgstr ""
 
-#: src/appearance_page.cpp:171
+#: src/appearance_page.cpp:170
 msgid "Round"
 msgstr ""
 
 #. TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
-#: src/appearance_page.cpp:187
+#: src/appearance_page.cpp:186
 msgid "Style of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:219
+#: src/appearance_page.cpp:218
 msgid "GTK programs"
 msgstr ""
 
-#: src/appearance_page.cpp:219
+#: src/appearance_page.cpp:218
 msgid "Like the desktop (ReliefUI)"
 msgstr ""
 
-#: src/appearance_page.cpp:219
+#: src/appearance_page.cpp:218
 msgid "Leave them alone"
 msgstr ""
 
-#: src/appearance_page.cpp:221
+#: src/appearance_page.cpp:220
 msgid "Qt and KDE programs get the colours of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:222
+#: src/appearance_page.cpp:221
 msgid ""
 "Other desktops keep their own look: what is changed for these programs goes "
 "back when the session ends."
 msgstr ""
 
-#: src/appearance_page.cpp:223
+#: src/appearance_page.cpp:222
 msgid ""
 "Themes for GTK from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:228 src/appearance_page.cpp:247
-#: src/appearance_page.cpp:251
+#: src/appearance_page.cpp:227 src/appearance_page.cpp:246
+#: src/appearance_page.cpp:250
 msgid "As before"
 msgstr ""
 
-#: src/appearance_page.cpp:229
+#: src/appearance_page.cpp:228
 msgid "Icon themes from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:234
+#: src/appearance_page.cpp:233
 msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr ""
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:253 src/system_pages.cpp:110
+#: src/appearance_page.cpp:252 src/system_pages.cpp:110
 #, c-format
 msgid "%d px"
 msgstr ""
 
-#: src/appearance_page.cpp:255
+#: src/appearance_page.cpp:254
 msgid "Size"
 msgstr ""
 
-#: src/appearance_page.cpp:259
+#: src/appearance_page.cpp:258
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
 msgstr ""
 
-#: src/appearance_page.cpp:263
+#: src/appearance_page.cpp:262
 msgid "Add more"
 msgstr ""
 
-#: src/appearance_page.cpp:265
+#: src/appearance_page.cpp:264
 msgid "Adding…"
 msgstr ""
 
-#: src/appearance_page.cpp:266
+#: src/appearance_page.cpp:265
 msgid "From an archive…"
 msgstr ""
 
-#: src/appearance_page.cpp:268
+#: src/appearance_page.cpp:267
 msgid "From a folder…"
 msgstr ""
 
-#: src/appearance_page.cpp:269
+#: src/appearance_page.cpp:270
 msgid "Folder with a theme"
 msgstr ""
 
-#: src/appearance_page.cpp:300
+#: src/appearance_page.cpp:299
 #, c-format
 msgid "Added: %s"
 msgstr ""
 
-#: src/background_page.cpp:72
+#: src/background_page.cpp:70
 msgid "My gallery"
 msgstr ""
 
-#: src/background_page.cpp:73
+#: src/background_page.cpp:71
 msgid "My pictures"
 msgstr ""
 
 #. TRANSLATORS: the pictures that came with the system; %s is their folder
-#: src/background_page.cpp:75
+#: src/background_page.cpp:73
 #, c-format
 msgid "Of the system: %s"
 msgstr ""
 
-#: src/background_page.cpp:121
+#: src/background_page.cpp:119
 msgid "Choose a picture…"
 msgstr ""
 
-#: src/background_page.cpp:126
+#: src/background_page.cpp:123
 msgid "Without a picture"
 msgstr ""
 
 #. TRANSLATORS: copies a picture to the backgrounds of the user
-#: src/background_page.cpp:128
+#: src/background_page.cpp:125
 msgid "Add to the gallery…"
 msgstr ""
 
-#: src/background_page.cpp:134 src/system_pages.cpp:54
+#: src/background_page.cpp:131 src/system_pages.cpp:54
 msgid "Pictures"
 msgstr ""
 
-#: src/background_page.cpp:134
+#: src/background_page.cpp:131
 msgid "Patterns"
 msgstr ""
 
-#: src/background_page.cpp:147
+#: src/background_page.cpp:144
 msgid "Show files on the desktop"
 msgstr ""
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/background_page.cpp:163
+#: src/background_page.cpp:160
 msgid "Fill"
 msgstr ""
 
-#: src/background_page.cpp:163
+#: src/background_page.cpp:160
 msgid "Show all"
 msgstr ""
 
-#: src/background_page.cpp:163
+#: src/background_page.cpp:160
 msgid "Middle"
 msgstr ""
 
-#: src/background_page.cpp:163
+#: src/background_page.cpp:160
 msgid "Stretch"
 msgstr ""
 
-#: src/background_page.cpp:163
+#: src/background_page.cpp:160
 msgid "Tiles"
 msgstr ""
 
-#: src/background_page.cpp:180
+#: src/background_page.cpp:177
 msgid "All that have none of their own"
 msgstr ""
 
-#: src/background_page.cpp:183
+#: src/background_page.cpp:180
 msgid "Monitor"
 msgstr ""
 
-#: src/background_page.cpp:189
+#: src/background_page.cpp:186
 msgid "Same as the others"
 msgstr ""
 
-#: src/background_page.cpp:215
+#: src/background_page.cpp:212
 #, c-format
 msgid "The picture can't be copied: %s"
 msgstr ""
 
-#: src/background_page.cpp:244
+#: src/background_page.cpp:248
 msgid "Another folder…"
 msgstr ""
 
-#: src/background_page.cpp:246
+#: src/background_page.cpp:250
 msgid "Pictures from"
 msgstr ""
 
-#: src/background_page.cpp:251
+#: src/background_page.cpp:256
 msgid "Folder with pictures"
 msgstr ""
 
-#: src/background_page.cpp:260
+#: src/background_page.cpp:261
 msgid ""
 "There are no pictures here. “Add to the gallery…” brings some in, or choose "
 "another folder."
 msgstr ""
 
-#: src/background_page.cpp:275
+#: src/background_page.cpp:276
 msgid "Show more"
 msgstr ""
 
-#: src/background_page.cpp:292
+#: src/background_page.cpp:293
 msgid "Every minute"
 msgstr ""
 
-#: src/background_page.cpp:292
+#: src/background_page.cpp:293
 msgid "Every 5 minutes"
 msgstr ""
 
-#: src/background_page.cpp:292
+#: src/background_page.cpp:293
 msgid "Every 15 minutes"
 msgstr ""
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:294
 msgid "Every half hour"
 msgstr ""
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:294
 msgid "Every hour"
 msgstr ""
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:294
 msgid "Every 3 hours"
 msgstr ""
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:294
 msgid "Every day"
 msgstr ""
 
-#: src/background_page.cpp:295
+#: src/background_page.cpp:296
 msgid "Another picture of this folder"
 msgstr ""
 
-#: src/background_page.cpp:299
+#: src/background_page.cpp:300
 msgid "In no order"
 msgstr ""
 
@@ -847,224 +851,223 @@ msgid "All as at first"
 msgstr ""
 
 #. TRANSLATORS: how often a monitor shows a new picture, such as "59.94 Hz"
-#: src/hardware_pages.cpp:62
+#: src/hardware_pages.cpp:61
 #, c-format
 msgid "%s Hz"
 msgstr ""
 
-#: src/hardware_pages.cpp:87
+#: src/hardware_pages.cpp:86
 msgid "The X server doesn't tell about any display."
 msgstr ""
 
-#: src/hardware_pages.cpp:123
+#: src/hardware_pages.cpp:122
 msgid "The X server refuses this."
 msgstr ""
 
-#: src/hardware_pages.cpp:125
+#: src/hardware_pages.cpp:124
 msgid "Apply"
 msgstr ""
 
-#: src/hardware_pages.cpp:126
+#: src/hardware_pages.cpp:125
 msgid "Undo"
 msgstr ""
 
-#: src/hardware_pages.cpp:146
+#: src/hardware_pages.cpp:145
 msgid "Use this display"
 msgstr ""
 
-#: src/hardware_pages.cpp:154
+#: src/hardware_pages.cpp:153
 msgid "Main display"
 msgstr ""
 
-#: src/hardware_pages.cpp:174
+#: src/hardware_pages.cpp:173
 msgid "Resolution"
 msgstr ""
 
-#: src/hardware_pages.cpp:185
+#: src/hardware_pages.cpp:184
 msgid "Refresh rate"
 msgstr ""
 
-#: src/hardware_pages.cpp:191
+#: src/hardware_pages.cpp:190
 msgid "Rotation"
 msgstr ""
 
-#: src/hardware_pages.cpp:191
+#: src/hardware_pages.cpp:190
 msgid "Not turned"
 msgstr ""
 
-#: src/hardware_pages.cpp:191
+#: src/hardware_pages.cpp:190
 msgid "To the left"
 msgstr ""
 
-#: src/hardware_pages.cpp:191
+#: src/hardware_pages.cpp:190
 msgid "Upside down"
 msgstr ""
 
-#: src/hardware_pages.cpp:191
+#: src/hardware_pages.cpp:190
 msgid "To the right"
 msgstr ""
 
-#: src/hardware_pages.cpp:200
+#: src/hardware_pages.cpp:199
 msgid "Scale"
 msgstr ""
 
-#: src/hardware_pages.cpp:206
+#: src/hardware_pages.cpp:205
 msgid ""
 "Programs draw for the largest scale, and it is made smaller on the other "
 "displays."
 msgstr ""
 
-#: src/hardware_pages.cpp:208
+#: src/hardware_pages.cpp:207
 msgid "Programs that don't notice the change need to be started again."
 msgstr ""
 
-#: src/hardware_pages.cpp:217
+#: src/hardware_pages.cpp:216
 msgid "No profile"
 msgstr ""
 
-#: src/hardware_pages.cpp:223
+#: src/hardware_pages.cpp:222
 msgid "Colour profile"
 msgstr ""
 
-#: src/hardware_pages.cpp:227
+#: src/hardware_pages.cpp:226
 msgid "This isn't the colour profile of a monitor, or it is damaged."
 msgstr ""
 
-#: src/hardware_pages.cpp:228 src/network_page.cpp:104
+#: src/hardware_pages.cpp:227 src/network_page.cpp:103
 msgid "Add from a file…"
 msgstr ""
 
-#: src/hardware_pages.cpp:229
+#: src/hardware_pages.cpp:228
 msgid ""
 "An ICC profile (.icc or .icm), from the maker of the display or a program "
 "that measures it"
 msgstr ""
 
-#: src/hardware_pages.cpp:244
+#: src/hardware_pages.cpp:243
 msgid "Add a colour profile"
 msgstr ""
 
-#. TRANSLATORS: a kind of files; what follows the tab isn't for translation
-#: src/hardware_pages.cpp:246
-msgid "Colour profiles\t*.{icc,icm,ICC,ICM}"
-msgstr ""
-
-#: src/hardware_pages.cpp:269
-msgid "Is everything fine like this?"
+#: src/hardware_pages.cpp:244
+msgid "Colour profiles"
 msgstr ""
 
 #: src/hardware_pages.cpp:270
+msgid "Is everything fine like this?"
+msgstr ""
+
+#: src/hardware_pages.cpp:271
 #, c-format
 msgid "The displays go back to what they were in %d second."
 msgid_plural "The displays go back to what they were in %d seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/hardware_pages.cpp:274
+#: src/hardware_pages.cpp:275
 msgid "Keep it"
 msgstr ""
 
-#: src/hardware_pages.cpp:275
+#: src/hardware_pages.cpp:276
 msgid "Go back"
 msgstr ""
 
-#: src/hardware_pages.cpp:299
+#: src/hardware_pages.cpp:300
 msgid "Speed of the pointer"
 msgstr ""
 
-#: src/hardware_pages.cpp:302
+#: src/hardware_pages.cpp:303
 msgid "Faster movements go further"
 msgstr ""
 
-#: src/hardware_pages.cpp:303
+#: src/hardware_pages.cpp:304
 msgid "Left-handed: swap the buttons"
 msgstr ""
 
-#: src/hardware_pages.cpp:304
+#: src/hardware_pages.cpp:305
 msgid "The wheel moves the page, not the view"
 msgstr ""
 
-#: src/hardware_pages.cpp:305
+#: src/hardware_pages.cpp:306
 msgid "Touchpad"
 msgstr ""
 
-#: src/hardware_pages.cpp:306
+#: src/hardware_pages.cpp:307
 msgid "A tap is a click"
 msgstr ""
 
-#: src/hardware_pages.cpp:307
+#: src/hardware_pages.cpp:308
 msgid "The page follows the fingers"
 msgstr ""
 
-#: src/hardware_pages.cpp:315
+#: src/hardware_pages.cpp:316
 msgid "As the system has it"
 msgstr ""
 
-#: src/hardware_pages.cpp:321
+#: src/hardware_pages.cpp:322
 msgid "Layout"
 msgstr ""
 
-#: src/hardware_pages.cpp:325
+#: src/hardware_pages.cpp:326
 msgid "Going back to the system's layout takes a new login."
 msgstr ""
 
-#: src/hardware_pages.cpp:326
+#: src/hardware_pages.cpp:327
 msgid "A key that is held down"
 msgstr ""
 
-#: src/hardware_pages.cpp:327
+#: src/hardware_pages.cpp:328
 msgid "Repeats after"
 msgstr ""
 
 #. TRANSLATORS: milliseconds
-#: src/hardware_pages.cpp:329
+#: src/hardware_pages.cpp:330
 #, c-format
 msgid "%d ms"
 msgstr ""
 
-#: src/hardware_pages.cpp:330
+#: src/hardware_pages.cpp:331
 msgid "Letters a second"
 msgstr ""
 
-#: src/hardware_pages.cpp:332
+#: src/hardware_pages.cpp:333
 msgid "Try it here"
 msgstr ""
 
-#: src/hardware_pages.cpp:339
+#: src/hardware_pages.cpp:340
 msgid "Batteries"
 msgstr ""
 
-#: src/hardware_pages.cpp:341
+#: src/hardware_pages.cpp:342
 msgid "No device tells about its battery."
 msgstr ""
 
-#: src/hardware_pages.cpp:357
+#: src/hardware_pages.cpp:358
 msgid "In use now"
 msgstr ""
 
-#: src/hardware_pages.cpp:359
+#: src/hardware_pages.cpp:360
 msgid "Nobody uses the microphone."
 msgstr ""
 
-#: src/hardware_pages.cpp:360
+#: src/hardware_pages.cpp:361
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: src/hardware_pages.cpp:362
+#: src/hardware_pages.cpp:363
 msgid "Nobody uses the camera."
 msgstr ""
 
-#: src/hardware_pages.cpp:363
+#: src/hardware_pages.cpp:364
 #, c-format
 msgid "Uses the camera: %s"
 msgstr ""
 
-#: src/hardware_pages.cpp:364
+#: src/hardware_pages.cpp:365
 msgid "There is no camera."
 msgstr ""
 
-#: src/hardware_pages.cpp:365
+#: src/hardware_pages.cpp:366
 msgid ""
 "Whether a program looks at the screen can't be told: X11 has no record of it."
 msgstr ""
@@ -1254,54 +1257,53 @@ msgid "Let it be heard"
 msgstr ""
 
 #. TRANSLATORS: megabits a second
-#: src/network_page.cpp:37
+#: src/network_page.cpp:36
 #, c-format
 msgid "%d Mb/s"
 msgstr ""
 
-#: src/network_page.cpp:67
+#: src/network_page.cpp:66
 msgid "NetworkManager isn't running."
 msgstr ""
 
-#: src/network_page.cpp:78
+#: src/network_page.cpp:77
 msgid "Wi-Fi"
 msgstr ""
 
-#: src/network_page.cpp:83
+#: src/network_page.cpp:82
 msgid "Looking for networks…"
 msgstr ""
 
-#: src/network_page.cpp:83
+#: src/network_page.cpp:82
 msgid "Wi-Fi is off"
 msgstr ""
 
-#: src/network_page.cpp:88
+#: src/network_page.cpp:87
 #, c-format
 msgid "Couldn't connect to %s."
 msgstr ""
 
-#: src/network_page.cpp:89
+#: src/network_page.cpp:88
 msgid "Hidden network…"
 msgstr ""
 
 #. TRANSLATORS: virtual private networks
-#: src/network_page.cpp:97
+#: src/network_page.cpp:96
 msgid "VPN"
 msgstr ""
 
-#: src/network_page.cpp:105
+#: src/network_page.cpp:104
 msgid ""
 "The file of a WireGuard or OpenVPN connection, as your company or provider "
 "gives it"
 msgstr ""
 
-#: src/network_page.cpp:112
+#: src/network_page.cpp:111
 msgid "Add a VPN"
 msgstr ""
 
-#. TRANSLATORS: a kind of files; what follows the tab isn't for translation
-#: src/network_page.cpp:114
-msgid "VPN connections\t*.{conf,ovpn}"
+#: src/network_page.cpp:112
+msgid "VPN connections"
 msgstr ""
 
 #: src/network_page.cpp:118

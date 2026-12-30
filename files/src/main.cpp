@@ -9,10 +9,12 @@
 #include <clocale>
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <string_view>
 #include <system_error>
 #include <vector>
 
+#include "file_question.hpp"
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
@@ -41,6 +43,23 @@ fs::path path_of(const char *argument) {
   return !path.has_filename() && path.has_relative_path() ? path.parent_path() : path;
 }
 
+// Answers another program that wants files of the user (common/file_question.hpp).
+int choose(nexo::Shared &shared) {
+  const fs::path wanted = shared.question->where;
+  std::error_code error;
+  if (fs::is_directory(wanted, error)) shared.open_window({wanted});
+  else if (fs::is_directory(wanted.parent_path(), error)) shared.open_window({wanted.parent_path()}, wanted);
+  else shared.open_window({shared.folder_to_choose_in()});
+  if (N_Window *window = Ntk::first_window(); window && shared.question->parent) {
+    XSetTransientForHint(n_display, n_xid(window), shared.question->parent);
+    XFlush(n_display);
+  }
+  Ntk::run();
+  const std::string answer = nde::answer_text(shared.answer);
+  const bool written = std::fwrite(answer.data(), 1, answer.size(), stdout) == answer.size();
+  return written && std::fflush(stdout) == 0 ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -50,6 +69,7 @@ int main(int argc, char **argv) {
 
   constexpr int kUsageError = 2;
   std::vector<fs::path> paths;
+  std::optional<nde::FileQuestion> question;
   std::vector<std::string> addresses;  // of drives in the network
   bool trash = false, computer = false, only_paths = false;
   for (int i = 1; i < argc; ++i) {
@@ -68,13 +88,14 @@ int main(int argc, char **argv) {
                    "Opens a window for each folder; a file is shown in its folder, and\n"
                    "\"trash:\" is the trash, \"computer:\" all disks. An address is one of a drive in the network,\n"
                    "such as \"smb://nas/music\".\n\n"
+                   "  --choose=open|folder|save  let the user choose files, and print their addresses\n"
                    "  --version  show the version and exit\n"
                    "  --help     show this help and exit\n"),
                  stdout);
       return 0;
     } else if (arg == "--") {
       only_paths = true;
-    } else {
+    } else if (!nde::read_option(question, argv[i])) {
       std::fprintf(stderr, _("nexo-files: unknown option \"%s\"\n"), argv[i]);
       return kUsageError;
     }
@@ -93,6 +114,11 @@ int main(int argc, char **argv) {
   }
   nde::set_program_icon("org.nexodesktop.Files");
   nexo::Shared shared;
+  if (question) {
+    if (!paths.empty()) question->where = paths[0];
+    shared.question = std::move(question);
+    return choose(shared);
+  }
   if (shared.options.one_program) {
     std::vector<std::string> wanted;
     for (const fs::path &path : paths) wanted.push_back(nde::file_address(path));

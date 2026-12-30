@@ -2,7 +2,6 @@
 // Copyright 2026 Nexoniarz
 #include "theme_import.hpp"
 
-#include <NTK/N_File_Chooser.H>
 #include <NTK/Ntk.H>
 #include <stdlib.h>
 #include <unistd.h>
@@ -198,13 +197,11 @@ ThemeImport::Result ThemeImport::install() const {
   return out;
 }
 
-std::string choose_archive() {
-  // TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-  const char *file = n_file_chooser(_("Archive with a theme"), _("Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"), nullptr);
-  if (!file) return {};
-  std::error_code error;
-  const fs::path path = fs::absolute(file, error);
-  return error ? std::string() : path.string();
+FileQuestion archive_question() {
+  FileQuestion question;
+  question.title = _("Archive with a theme");
+  question.filters = {{_("Archives"), {"*.gz", "*.xz", "*.bz2", "*.zst", "*.tar", "*.tgz", "*.txz", "*.tbz", "*.tbz2", "*.zip"}}};
+  return question;
 }
 
 }  // namespace nde

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:53+0100\n"
+"POT-Creation-Date: 2026-12-30 16:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,8 +37,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: notifications/src/popup.cpp:129 portal/src/file_dialog.cpp:58
-#: portal/src/file_dialog.cpp:60 desktop/src/screen.cpp:332
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
 #: screenshot/src/main.cpp:99
 msgid "Open"
 msgstr ""
@@ -190,24 +189,6 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr ""
 
-#: portal/src/file_dialog.cpp:58 portal/src/file_dialog.cpp:60
-msgid "Save"
-msgstr ""
-
-#: portal/src/file_dialog.cpp:100
-#, c-format
-msgid "There is a file \"%s\" already. Replace it?"
-msgstr ""
-
-#: portal/src/file_dialog.cpp:101 taskbar/src/power.cpp:32 common/form.cpp:81
-#: monitor/src/window.cpp:449 monitor/src/window.cpp:472
-msgid "Cancel"
-msgstr ""
-
-#: portal/src/file_dialog.cpp:101
-msgid "Replace"
-msgstr ""
-
 #: desktop/src/main.cpp:226
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
@@ -236,7 +217,7 @@ msgstr ""
 msgid "There is no terminal."
 msgstr ""
 
-#: desktop/src/main.cpp:333
+#: desktop/src/main.cpp:336
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper and the files on the desktop.\n"
@@ -245,7 +226,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:340
+#: desktop/src/main.cpp:343
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -786,55 +767,54 @@ msgstr ""
 msgid "Pattern"
 msgstr ""
 
-#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: common/picture_chooser.cpp:16
+#: common/ask_for_files.cpp:30
 msgid "Picture as the background"
 msgstr ""
 
-#: common/picture_chooser.cpp:17
-msgid "Pictures (*.{png,jpg,jpeg,gif,bmp,svg})"
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:289
+#: viewer/src/window.cpp:337
+msgid "Pictures"
 msgstr ""
 
-#: common/theme_import.cpp:124
+#: common/theme_import.cpp:123
 msgid ""
 "This isn't an archive with a theme. Those "
 "are .tar.gz, .tar.xz, .tar.bz2, .tar.zst or .zip."
 msgstr ""
 
-#: common/theme_import.cpp:128 common/theme_import.cpp:190
+#: common/theme_import.cpp:127 common/theme_import.cpp:189
 #, c-format
 msgid "There is no place for it: %s"
 msgstr ""
 
-#: common/theme_import.cpp:140
+#: common/theme_import.cpp:139
 #, c-format
 msgid "The program %s is needed for this, and isn't installed."
 msgstr ""
 
-#: common/theme_import.cpp:158
+#: common/theme_import.cpp:157
 msgid "The archive can't be unpacked; it may not be complete."
 msgstr ""
 
-#: common/theme_import.cpp:159
+#: common/theme_import.cpp:158
 msgid "The files of the theme can't be read."
 msgstr ""
 
-#: common/theme_import.cpp:179
+#: common/theme_import.cpp:178
 #, c-format
 msgid "The theme %s is there already, and can't be replaced."
 msgstr ""
 
-#: common/theme_import.cpp:197
+#: common/theme_import.cpp:196
 msgid "There is no theme in it for pointers, icons or GTK."
 msgstr ""
 
-#. TRANSLATORS: the kinds of files in a file chooser; keep what is in the brackets
-#: common/theme_import.cpp:203
+#: common/theme_import.cpp:202
 msgid "Archive with a theme"
 msgstr ""
 
 #: common/theme_import.cpp:203
-msgid "Archives (*.{gz,xz,bz2,zst,tar,tgz,txz,tbz,tbz2,zip})"
+msgid "Archives"
 msgstr ""
 
 #: screenshot/src/main.cpp:63
@@ -940,6 +920,11 @@ msgstr ""
 
 #: common/device_lists.cpp:284
 msgid "Forget"
+msgstr ""
+
+#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:449
+#: monitor/src/window.cpp:472
+msgid "Cancel"
 msgstr ""
 
 #: taskbar/src/power.cpp:55
@@ -1233,10 +1218,6 @@ msgstr ""
 #: viewer/src/window.cpp:268
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
-msgstr ""
-
-#: viewer/src/window.cpp:289 viewer/src/window.cpp:337
-msgid "Pictures"
 msgstr ""
 
 #: viewer/src/window.cpp:291

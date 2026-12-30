@@ -20,7 +20,7 @@
 #include "colours.hpp"
 #include "font.hpp"
 #include "i18n.hpp"
-#include "picture_chooser.hpp"
+#include "ask_for_files.hpp"
 
 namespace nexo {
 
@@ -108,6 +108,18 @@ void Preferences::fill_general() {
   add_switch(_("Ask before pasting several lines"), options_.ask_before_paste);
 }
 
+void Preferences::choose_picture() {
+  nde::FileQuestion question = nde::background_question(options_.picture);
+  question.parent = nde::id_of(*this);
+  file_window_ = nde::ask_for_files(question, [this](const nde::FileAnswer &answer, bool) {
+    const auto old = std::move(file_window_);
+    if (answer.files.empty()) return;
+    options_.picture = answer.files[0].string();
+    changed_();
+    refill();
+  });
+}
+
 void Preferences::fill_look() {
   add_heading(_("Letters"));
   std::vector<std::string> fonts = fixed_width_fonts();
@@ -127,7 +139,7 @@ void Preferences::fill_look() {
   add_menu(_("Behind the letters"), {_("A colour"), _("See-through"), _("A picture")}, static_cast<int>(options_.ground),
            [this](int i) {
              options_.ground = static_cast<Ground>(i);
-             if (options_.ground == Ground::Picture && options_.picture.empty()) options_.picture = nde::choose_picture({});
+             if (options_.ground == Ground::Picture && options_.picture.empty()) choose_picture();
              refill();
            });
   if (options_.ground != Ground::Colour)
@@ -138,13 +150,7 @@ void Preferences::fill_look() {
     const std::string &file = options_.picture;
     choose->copy_label(file.empty() ? _("Choose a picture...") : file.substr(file.rfind('/') + 1).c_str());
     choose->align(NTK_ALIGN_CENTER | NTK_ALIGN_CLIP | NTK_ALIGN_INSIDE);
-    choose->on([this] {
-      std::string chosen = nde::choose_picture(options_.picture);
-      if (chosen.empty()) return;
-      options_.picture = std::move(chosen);
-      changed_();
-      refill();
-    });
+    choose->on([this] { choose_picture(); });
     y_ += kKey + kGap;
   }
   add_heading(_("Windows"));

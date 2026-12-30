@@ -24,7 +24,7 @@
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "lines.hpp"
-#include "picture_chooser.hpp"
+#include "ask_for_files.hpp"
 #include "places.hpp"
 #include "launch.hpp"
 #include "quit_signals.hpp"
@@ -266,8 +266,10 @@ class Desktop {
   }
 
   void choose_picture() {
-    const std::string file = nde::choose_picture(style_.picture);
-    if (!file.empty() && running) settings_.set(kWallpaper, file);
+    file_window_ = ask_for_files(background_question(style_.picture), [this](const FileAnswer &answer, bool) {
+      const auto old = std::move(file_window_);
+      if (!answer.files.empty()) settings_.set(kWallpaper, answer.files[0].string());
+    });
   }
 
   static void on_next(void *data) {
@@ -307,6 +309,7 @@ class Desktop {
   std::pair<long, std::string> turn_;       // the minutes, and for which picture they count
   const Screen *shown_on_ = nullptr;  // which one has the entries
   std::vector<std::unique_ptr<Screen>> screens_;
+  std::unique_ptr<Command> file_window_;
   SettingsClient settings_;  // last: it calls the others
 };
 

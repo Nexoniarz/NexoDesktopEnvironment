@@ -6,9 +6,11 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
+#include "command.hpp"
 #include "options.hpp"
 #include "options_window.hpp"
 
@@ -21,6 +23,7 @@ class Preferences : public nde::OptionsWindow {
  private:
   void fill_general();
   void fill_look();
+  void choose_picture();
   void fill_colours();
   void fill_behaviour();
   void fill_programs();
@@ -35,6 +38,7 @@ class Preferences : public nde::OptionsWindow {
   void add_optional(const char *text, std::optional<std::uint32_t> &value, std::uint32_t otherwise);
 
   Options &options_;
+  std::unique_ptr<nde::Command> file_window_;
 };
 
 }  // namespace nexo

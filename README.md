@@ -189,7 +189,8 @@ The part of [xdg-desktop-portal](https://flatpak.github.io/xdg-desktop-portal/) 
 Flatpak and others ask. It is started when it is needed.
 
 - Tells them whether the theme is dark, and the accent colour; changes too
-- The window for opening and saving files, looking like the rest of the desktop
+- The window for opening and saving files is that of nexo-files, with its places, tabs, thumbnails and search;
+  the programs of the desktop open the same one
 - What it doesn't have, such as pictures of the screen and printing, is left to xdg-desktop-portal-gtk if it is installed
 - The additional choices that a program may want in a file window aren't shown; the program gets its own defaults
 

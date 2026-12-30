@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "dbus.hpp"
+#include "file_question.hpp"
 #include "mime.hpp"
 
 namespace nde {
@@ -37,8 +38,8 @@ struct Request {
 // nullopt if the message isn't as it has to be.
 std::optional<Request> read_request(DBusMessage *message, Request::Kind kind);
 
-// The filters as N_File_Chooser wants them: "Pictures ({*.png,*.jpg})" and so on, with tabs between.
-std::string filter_text(const std::vector<Filter> &filters, const MimeTypes &types);
+// What the file manager is asked. Types that nobody knows would hide everything, so they show all.
+FileQuestion question_of(const Request &request, const MimeTypes &types);
 
 enum class Response : std::uint32_t { Done = 0, Cancelled = 1, Failed = 2 };
 Message make_answer(DBusMessage *to, Response response, const std::vector<std::filesystem::path> &files,

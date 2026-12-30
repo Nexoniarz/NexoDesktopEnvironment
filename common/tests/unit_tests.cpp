@@ -14,6 +14,7 @@
 #include "displays.hpp"
 #include "resources.hpp"
 #include "entries.hpp"
+#include "file_question.hpp"
 #include "file_work.hpp"
 #include "keyboard_layouts.hpp"
 #include "system_info.hpp"
@@ -78,6 +79,43 @@ void test_addresses(const fs::path &dir) {
     CHECK(move_to_trash(dir / "names" / longest, dir / "long") == 0);
   }
   CHECK(std::distance(fs::directory_iterator(dir / "long/Trash/files"), fs::directory_iterator()) == 2);
+}
+
+void test_questions_for_files() {
+  using Question = nde::FileQuestion;
+  Question asked;
+  asked.kind = Question::Kind::Save;
+  asked.several = true;
+  asked.title = "=%s\n--x";
+  asked.accept = "Keep";
+  asked.name = "-a b.png";
+  asked.filters = {{"All", {}}, {"Pic\ttures", {"*.png", "type:image/*"}}};
+  asked.filter = 1;
+  asked.parent = 0x3c00007;
+  asked.where = "/a b/ż";
+  std::optional<Question> got;
+  bool all = true;
+  const std::vector<std::string> options = nde::options_of(asked);
+  for (std::size_t i = 0; i + 2 < options.size(); ++i) all = all && nde::read_option(got, options[i]);
+  CHECK(all && got && options[options.size() - 2] == "--" && options.back() == "/a b/ż");
+  if (!got) return;
+  CHECK(got->kind == asked.kind && got->several && got->title == asked.title && got->accept == asked.accept);
+  CHECK(got->name == asked.name && got->filter == 1 && got->parent == asked.parent);
+  CHECK(got->filters.size() == 2 && got->filters[0].rules.empty() && got->filters[1].name == "Pic tures");
+  CHECK(got->filters[1].rules == asked.filters[1].rules);
+
+  std::optional<Question> none;
+  for (const char *wrong : {"--title=x", "--choose=all", "--choose"}) CHECK(!nde::read_option(none, wrong));
+  for (const char *wrong : {"--filter-at=-1", "--filter-at=", "--parent=0xg", "--several=1", "--other"}) CHECK(!nde::read_option(got, wrong));
+
+  const Question::Filter pictures = asked.filters[1];
+  CHECK(nde::fits(pictures, "A.PNG", "") && nde::fits(pictures, "a", "image/webp") && nde::fits({}, "a", ""));
+  CHECK(!nde::fits(pictures, "a.txt", "text/plain") && nde::fits({"", {"*.[pP]ng"}}, "a.png", ""));
+
+  const nde::FileAnswer answer{{"/a\nb", "/ż 1"}, 3};
+  const nde::FileAnswer back = nde::read_answer(nde::answer_text(answer));
+  CHECK(back.files == answer.files && back.filter == 3);
+  for (const char *wrong : {"", "filter=1", "filter=x\nfile:///a\n", "file:///a\n"}) CHECK(nde::read_answer(wrong).files.empty());
 }
 
 void test_types(const fs::path &dir) {
@@ -599,6 +637,7 @@ int main() {
   for (const char *variable : {"XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_DATA_HOME", "XDG_DATA_DIRS"})
     setenv(variable, (name + "/none").c_str(), 1);
   test_files_to_open();
+  test_questions_for_files();
   test_addresses(name);
   test_types(name);
   test_app_for_type(name);

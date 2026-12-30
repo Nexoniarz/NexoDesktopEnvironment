@@ -5,7 +5,6 @@
 // it: it keeps the passwords of a connection that is changed, and knows the
 // files of each kind of VPN.
 #include <NTK/N_Button.H>
-#include <NTK/N_Native_File_Chooser.H>
 
 #include <algorithm>
 #include <fstream>
@@ -108,12 +107,13 @@ void SettingsWindow::add_vpns() {
 }
 
 void SettingsWindow::import_vpn() {
-  N_Native_File_Chooser chooser(N_Native_File_Chooser::BROWSE_FILE);
-  chooser.title(_("Add a VPN"));
-  // TRANSLATORS: a kind of files; what follows the tab isn't for translation
-  chooser.filter(_("VPN connections\t*.{conf,ovpn}"));
-  if (chooser.show() != 0 || !chooser.filename() || !shown()) return;
-  const std::string file = chooser.filename();
+  nde::FileQuestion question;
+  question.title = _("Add a VPN");
+  question.filters = {{_("VPN connections"), {"*.conf", "*.ovpn"}}};
+  ask_for_file(std::move(question), [this](const std::string &file) { add_vpn(file); });
+}
+
+void SettingsWindow::add_vpn(const std::string &file) {
   ask_nmcli({"connection", "import", "type", vpn_type(file), "file", file}, [this](const nde::Command::Result &result) {
     if (!result.worked) network_trouble_ = _("This file couldn't be added.") + ("\n" + nde::printable(result.errors));
   });

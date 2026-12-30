@@ -94,6 +94,7 @@ int menu_key(const Shortcuts &shortcuts, Action action) {
 
 void FilesWindow::open_selected() {
   const std::vector<Item> items = here().view->selected();
+  if (shared_.question && std::ranges::none_of(items, &Item::folder)) return accept();
   if (here().place.trash) {
     if (!items.empty()) show_properties(items, shared_.types);
     return;
@@ -255,7 +256,7 @@ void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &ite
   if (std::ranges::all_of(items, &Item::folder)) add_choice(menu, Action::OpenInTab);
   if (items.size() == 1 && items[0].folder) {
     const fs::path path = items[0].path;
-    menu.add(_("Open in a new window"), [this, path] { shared_.open_window({path}); });
+    if (!shared_.question) menu.add(_("Open in a new window"), [this, path] { shared_.open_window({path}); });
     menu.add(_("Open a terminal here"), [this, path] { open_terminal(path); });
     menu.add_check(_("In the list at the left"), is_bookmark(path), [this, path] { set_bookmark(path, !is_bookmark(path)); });
   }
@@ -374,6 +375,8 @@ void FilesWindow::transfer(Work::Kind kind, std::vector<fs::path> files, const f
 }
 
 void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &folder) {
+  // While choosing it only shows where the files are.
+  if (shared_.question) return files.empty() ? void() : go_to(files[0]);
   if (here().place.trash) return start(work(Work::Kind::Trash, files));
   if (!here().place.is_folder()) return;
   const fs::path to = folder.empty() ? here().place.folder : folder;
@@ -560,7 +563,7 @@ void FilesWindow::run(Action action) {
   };
   switch (action) {
     case Action::NewTab: return open_tab(place);
-    case Action::NewWindow: return shared_.open_window(place);
+    case Action::NewWindow: return open_elsewhere(place);
     case Action::ReopenTab: return reopen_tab();
     case Action::CloseTab: return close_tab(tab_);
     case Action::CloseWindow: return close();
@@ -628,10 +631,19 @@ bool FilesWindow::shortcut() {
     run(static_cast<Action>(*action));
     return true;
   }
+  if (!typing && std::string_view(Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length())) == "/") {
+    path_->edit("/");
+    return true;
+  }
   if (key != NTK_Escape) return false;
-  if (filter_->size() > 0) {
+  const bool filtered = filter_->size() > 0;
+  if (filtered) {
     filter_->value("");
     filter_changed();
+  }
+  if (shared_.question && !filtered) {
+    close();
+    return true;
   }
   path_->stop_editing();
   here().view->take_focus();
@@ -650,7 +662,12 @@ int FilesWindow::handle(int event) {
   }
   // A group would take Enter for itself, to go to its next part.
   const bool enter = Ntk::event_key() == NTK_Enter || Ntk::event_key() == NTK_KP_Enter;
-  if (event == NTK_SHORTCUT && enter) return shortcut() ? 1 : 0;
+  if (event == NTK_SHORTCUT && enter) {
+    if (shortcut()) return 1;
+    if (!shared_.question || Ntk::focus() != here().view) return 0;
+    accept();  // nothing is selected: the folder itself may be what is wanted
+    return 1;
+  }
   if (N_Double_Window::handle(event)) return 1;
   return event == NTK_SHORTCUT && shortcut() ? 1 : 0;
 }

@@ -56,10 +56,10 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 nde_translations(nde
-  notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp clipboard/src/main.cpp clipboard/src/chooser.cpp polkit/src/main.cpp polkit/src/question.cpp portal/src/main.cpp portal/src/file_dialog.cpp desktop/src/main.cpp
+  notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp clipboard/src/main.cpp clipboard/src/chooser.cpp polkit/src/main.cpp polkit/src/question.cpp portal/src/main.cpp desktop/src/main.cpp
   desktop/src/screen.cpp session/src/main.cpp taskbar/src/main.cpp taskbar/src/bar.cpp
   taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
-  taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/theme_import.cpp
+  taskbar/src/start_screen.cpp common/style_picker.cpp common/ask_for_files.cpp common/theme_import.cpp
   screenshot/src/main.cpp screenshot/src/area.cpp common/device_lists.cpp taskbar/src/power.cpp
   common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
   taskbar/src/battery_alert.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp

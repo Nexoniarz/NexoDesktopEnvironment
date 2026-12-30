@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-terminal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 23:58+0100\n"
+"POT-Creation-Date: 2026-12-30 16:34+0100\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: Nexoniarz\n"
 "Language-Team: Polish\n"
@@ -75,7 +75,7 @@ msgstr "Edycja"
 msgid "View"
 msgstr "Widok"
 
-#: src/window.cpp:521 src/preferences.cpp:206
+#: src/window.cpp:521 src/preferences.cpp:212
 msgid "Tabs"
 msgstr "Karty"
 
@@ -138,7 +138,7 @@ msgstr "Ogólne"
 msgid "Look"
 msgstr "Wygląd"
 
-#: src/preferences.cpp:31 src/preferences.cpp:173
+#: src/preferences.cpp:31 src/preferences.cpp:179
 msgid "Colours"
 msgstr "Kolory"
 
@@ -242,7 +242,7 @@ msgstr "Nigdy"
 msgid "Lines to remember"
 msgstr "Zapamiętywane wiersze"
 
-#: src/preferences.cpp:103 src/preferences.cpp:176
+#: src/preferences.cpp:103 src/preferences.cpp:182
 msgid "Cursor"
 msgstr "Kursor"
 
@@ -278,259 +278,259 @@ msgstr "Od razu kopiuj zaznaczony tekst"
 msgid "Ask before pasting several lines"
 msgstr "Pytaj przed wklejeniem kilku wierszy"
 
-#: src/preferences.cpp:112
+#: src/preferences.cpp:124
 msgid "Letters"
 msgstr "Litery"
 
-#: src/preferences.cpp:117
+#: src/preferences.cpp:129
 msgid "The system's"
 msgstr "Systemowa"
 
-#: src/preferences.cpp:118
+#: src/preferences.cpp:130
 msgid "Font"
 msgstr "Czcionka"
 
-#: src/preferences.cpp:120
+#: src/preferences.cpp:132
 msgid "Size of the letters"
 msgstr "Wielkość liter"
 
-#: src/preferences.cpp:121
+#: src/preferences.cpp:133
 msgid "Width of a letter's place"
 msgstr "Szerokość miejsca na literę"
 
-#: src/preferences.cpp:122
+#: src/preferences.cpp:134
 msgid "Height of a line"
 msgstr "Wysokość wiersza"
 
-#: src/preferences.cpp:123
+#: src/preferences.cpp:135
 msgid "Bold letters"
 msgstr "Pogrubione litery"
 
-#: src/preferences.cpp:124
+#: src/preferences.cpp:136
 msgid "Ligatures, if the font has them"
 msgstr "Ligatury, jeśli ma je czcionka"
 
-#: src/preferences.cpp:125
+#: src/preferences.cpp:137
 msgid "Text may blink"
 msgstr "Tekst może migać"
 
-#: src/preferences.cpp:126 src/preferences.cpp:175
+#: src/preferences.cpp:138 src/preferences.cpp:181
 msgid "Background"
 msgstr "Tło"
 
-#: src/preferences.cpp:127
+#: src/preferences.cpp:139
 msgid "Behind the letters"
 msgstr "Za literami"
 
-#: src/preferences.cpp:127
+#: src/preferences.cpp:139
 msgid "A colour"
 msgstr "Kolor"
 
-#: src/preferences.cpp:127
+#: src/preferences.cpp:139
 msgid "See-through"
 msgstr "Przezroczyste"
 
-#: src/preferences.cpp:127
+#: src/preferences.cpp:139
 msgid "A picture"
 msgstr "Obraz"
 
-#: src/preferences.cpp:134
+#: src/preferences.cpp:146
 msgid "Strength of the colour"
 msgstr "Krycie koloru"
 
-#: src/preferences.cpp:136
+#: src/preferences.cpp:148
 msgid "Picture"
 msgstr "Obraz"
 
-#: src/preferences.cpp:139
+#: src/preferences.cpp:151
 msgid "Choose a picture..."
 msgstr "Wybierz obraz..."
 
-#: src/preferences.cpp:150
+#: src/preferences.cpp:156
 msgid "Windows"
 msgstr "Okna"
 
-#: src/preferences.cpp:151
+#: src/preferences.cpp:157
 msgid "Menu bar"
 msgstr "Pasek menu"
 
-#: src/preferences.cpp:152
+#: src/preferences.cpp:158
 msgid "Show the tabs also when there is only one"
 msgstr "Pokazuj karty także wtedy, gdy jest tylko jedna"
 
-#: src/preferences.cpp:153
+#: src/preferences.cpp:159
 msgid "Title and borders of the window"
 msgstr "Tytuł i ramki okna"
 
-#: src/preferences.cpp:154
+#: src/preferences.cpp:160
 msgid "New windows are maximised"
 msgstr "Nowe okna są zmaksymalizowane"
 
-#: src/preferences.cpp:155
+#: src/preferences.cpp:161
 msgid "Columns of new windows"
 msgstr "Kolumny nowych okien"
 
-#: src/preferences.cpp:156
+#: src/preferences.cpp:162
 msgid "Rows of new windows"
 msgstr "Wiersze nowych okien"
 
-#: src/preferences.cpp:169
+#: src/preferences.cpp:175
 msgid "Set of colours"
 msgstr "Zestaw kolorów"
 
-#: src/preferences.cpp:174 src/actions.cpp:11
+#: src/preferences.cpp:180 src/actions.cpp:11
 msgid "Text"
 msgstr "Tekst"
 
-#: src/preferences.cpp:182
+#: src/preferences.cpp:188
 msgid "The eight colours"
 msgstr "Osiem kolorów"
 
-#: src/preferences.cpp:183
+#: src/preferences.cpp:189
 msgid "The same, brighter"
 msgstr "Te same, jaśniejsze"
 
-#: src/preferences.cpp:184
+#: src/preferences.cpp:190
 msgid "More"
 msgstr "Więcej"
 
-#: src/preferences.cpp:185
+#: src/preferences.cpp:191
 msgid "Own colour for the letter under the cursor"
 msgstr "Własny kolor litery pod kursorem"
 
-#: src/preferences.cpp:186
+#: src/preferences.cpp:192
 msgid "Own colour behind marked text"
 msgstr "Własny kolor tła zaznaczenia"
 
-#: src/preferences.cpp:187
+#: src/preferences.cpp:193
 msgid "Own colour for marked text"
 msgstr "Własny kolor zaznaczonego tekstu"
 
-#: src/preferences.cpp:188
+#: src/preferences.cpp:194
 msgid "Own colour for bold text"
 msgstr "Własny kolor pogrubionego tekstu"
 
-#: src/preferences.cpp:189
+#: src/preferences.cpp:195
 msgid "Bold text is brighter"
 msgstr "Pogrubiony tekst jest jaśniejszy"
 
-#: src/preferences.cpp:193
+#: src/preferences.cpp:199
 msgid "Mouse"
 msgstr "Mysz"
 
-#: src/preferences.cpp:194
+#: src/preferences.cpp:200
 msgid "The right button"
 msgstr "Prawy przycisk"
 
-#: src/preferences.cpp:194
+#: src/preferences.cpp:200
 msgid "Opens a menu"
 msgstr "Otwiera menu"
 
-#: src/preferences.cpp:194
+#: src/preferences.cpp:200
 msgid "Pastes"
 msgstr "Wkleja"
 
-#: src/preferences.cpp:195
+#: src/preferences.cpp:201
 msgid "The middle button closes tabs"
 msgstr "Środkowy przycisk zamyka karty"
 
-#: src/preferences.cpp:196
+#: src/preferences.cpp:202
 msgid "Underline links without holding Ctrl"
 msgstr "Podkreślaj odnośniki bez trzymania Ctrl"
 
-#: src/preferences.cpp:197
+#: src/preferences.cpp:203
 msgid "Hide the pointer while typing"
 msgstr "Ukrywaj wskaźnik podczas pisania"
 
-#: src/preferences.cpp:204
+#: src/preferences.cpp:210
 msgid "What ends a word"
 msgstr "Co kończy słowo"
 
-#: src/preferences.cpp:204
+#: src/preferences.cpp:210
 msgid "For a double click; spaces always do"
 msgstr "Dla podwójnego kliknięcia; odstępy zawsze kończą"
 
-#: src/preferences.cpp:207
+#: src/preferences.cpp:213
 msgid "Open new tabs beside the current one"
 msgstr "Otwieraj nowe karty obok bieżącej"
 
-#: src/preferences.cpp:208
+#: src/preferences.cpp:214
 msgid "Bell"
 msgstr "Dzwonek"
 
-#: src/preferences.cpp:209
+#: src/preferences.cpp:215
 msgid "Make a sound"
 msgstr "Dźwięk"
 
-#: src/preferences.cpp:210
+#: src/preferences.cpp:216
 msgid "Flash"
 msgstr "Błysk"
 
-#: src/preferences.cpp:214
+#: src/preferences.cpp:220
 msgid "Keys"
 msgstr "Klawisze"
 
-#: src/preferences.cpp:215
+#: src/preferences.cpp:221
 msgid "DEL"
 msgstr "DEL"
 
-#: src/preferences.cpp:215
+#: src/preferences.cpp:221
 msgid "Control-H"
 msgstr "Control-H"
 
-#: src/preferences.cpp:215
+#: src/preferences.cpp:221
 msgid "An escape sequence"
 msgstr "Sekwencję sterującą"
 
-#: src/preferences.cpp:216
+#: src/preferences.cpp:222
 msgid "Backspace sends"
 msgstr "Backspace wysyła"
 
-#: src/preferences.cpp:217
+#: src/preferences.cpp:223
 msgid "Delete sends"
 msgstr "Delete wysyła"
 
-#: src/preferences.cpp:218
+#: src/preferences.cpp:224
 msgid "Characters"
 msgstr "Znaki"
 
-#: src/preferences.cpp:219
+#: src/preferences.cpp:225
 msgid "Characters of unclear width"
 msgstr "Znaki o niejednoznacznej szerokości"
 
-#: src/preferences.cpp:219
+#: src/preferences.cpp:225
 msgid "Narrow"
 msgstr "Wąskie"
 
-#: src/preferences.cpp:219
+#: src/preferences.cpp:225
 msgid "Wide"
 msgstr "Szerokie"
 
-#: src/preferences.cpp:220
+#: src/preferences.cpp:226
 msgid "Join emoji made of several characters"
 msgstr "Łącz emoji złożone z kilku znaków"
 
-#: src/preferences.cpp:221
+#: src/preferences.cpp:227
 msgid "What programs may do"
 msgstr "Co wolno programom"
 
-#: src/preferences.cpp:222
+#: src/preferences.cpp:228
 msgid "Make text a link"
 msgstr "Robić z tekstu odnośniki"
 
-#: src/preferences.cpp:223
+#: src/preferences.cpp:229
 msgid "Show pictures"
 msgstr "Pokazywać obrazy"
 
-#: src/preferences.cpp:224
+#: src/preferences.cpp:230
 msgid "Write to the clipboard"
 msgstr "Zapisywać w schowku"
 
-#: src/preferences.cpp:225
+#: src/preferences.cpp:231
 msgid "This page as it was at first"
 msgstr "Przywróć początkowe ustawienia tej strony"
 
-#: src/preferences.cpp:246
+#: src/preferences.cpp:252
 msgid "All shortcuts as at first"
 msgstr "Przywróć wszystkie skróty"
 
