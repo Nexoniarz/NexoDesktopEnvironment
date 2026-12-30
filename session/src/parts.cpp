@@ -9,9 +9,15 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <ranges>
+#include <sstream>
+#include <string_view>
+#include <system_error>
 #include <thread>
+#include <utility>
 
 namespace nde {
 
@@ -23,13 +29,32 @@ constexpr auto kCrashesWithin = std::chrono::minutes(1);
 constexpr auto kTimeToEnd = std::chrono::seconds(3);
 constexpr int kNotFound = 127;  // as shells have it
 
+// What was copied would be gone with it.
+constexpr std::string_view kStays = "nexo-clipboard";
+
+// The file that would be started now, and when it was written; "" if there is none.
+std::string program_of(const std::string &command) {
+  namespace fs = std::filesystem;
+  const char *const path = std::getenv("PATH");
+  std::istringstream folders(path ? path : "");
+  for (std::string folder; std::getline(folders, folder, ':');) {
+    std::error_code error;
+    const fs::path file = fs::canonical(fs::path(folder) / command, error);
+    if (error || access(file.c_str(), X_OK) != 0) continue;
+    const auto written = fs::last_write_time(file, error);
+    if (!error) return file.string() + " " + std::to_string(written.time_since_epoch().count());
+  }
+  return {};
+}
+
 }  // namespace
 
 void Parts::start(const std::string &command, bool vital) {
-  run(parts_.emplace_back(Part{.command = command, .vital = vital, .pid = 0, .crashes = {}}));
+  run(parts_.emplace_back(Part{.command = command, .vital = vital, .pid = 0, .crashes = {}, .program = {}, .seen = {}}));
 }
 
 void Parts::run(Part &part) {
+  part.program = part.seen = program_of(part.command);
   char *const argv[] = {part.command.data(), nullptr};
   std::fflush(nullptr);
   const pid_t pid = fork();
@@ -78,20 +103,37 @@ bool Parts::look_after(Clock::time_point now) {
 void Parts::stop() {
   for (Part &part : std::views::reverse(parts_))
     if (part.pid > 0) kill(part.pid, SIGTERM);
-  const auto end = Clock::now() + kTimeToEnd;
-  for (Part &part : std::views::reverse(parts_)) {
-    while (part.pid > 0) {
-      const pid_t ended = waitpid(part.pid, nullptr, WNOHANG);
-      if (ended == part.pid || (ended < 0 && errno != EINTR)) {
-        part.pid = 0;
-      } else if (Clock::now() < end) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-      } else {
-        kill(part.pid, SIGKILL);
-        while (waitpid(part.pid, nullptr, 0) < 0 && errno == EINTR) {}
-        part.pid = 0;
-      }
+  const auto latest = Clock::now() + kTimeToEnd;
+  for (Part &part : std::views::reverse(parts_)) end(part, latest);
+}
+
+void Parts::end(Part &part, Clock::time_point latest) {
+  while (part.pid > 0) {
+    const pid_t ended = waitpid(part.pid, nullptr, WNOHANG);
+    if (ended == part.pid || (ended < 0 && errno != EINTR)) {
+      part.pid = 0;
+    } else if (Clock::now() < latest) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    } else {
+      kill(part.pid, SIGKILL);
+      while (waitpid(part.pid, nullptr, 0) < 0 && errno == EINTR) {}
+      part.pid = 0;
     }
+  }
+}
+
+void Parts::renew() {
+  for (Part &part : parts_) {
+    if (part.pid == 0 || part.command == kStays) continue;
+    std::string now = program_of(part.command);
+    // Twice the same: the update isn't in the middle of writing it.
+    const bool ready = !now.empty() && now != part.program && now == part.seen;
+    part.seen = std::move(now);
+    if (!ready) continue;
+    std::fprintf(stderr, "nexo-session: %s was updated, so it starts again\n", part.command.c_str());
+    kill(part.pid, SIGTERM);
+    end(part, Clock::now() + kTimeToEnd);
+    run(part);
   }
 }
 

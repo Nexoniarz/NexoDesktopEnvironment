@@ -116,12 +116,18 @@ void autostart() {
 
 // Until a signal says so, the X server is gone, or a vital part is.
 int run_until_end(nde::Parts &parts, const nde::X11 &x) {
+  constexpr int kLookForUpdates = 5000;  // milliseconds
+  auto looked = nde::Parts::Clock::now();
   while (true) {
     std::array<pollfd, 2> fds{{{signal_pipe[0], POLLIN, 0},
                                {xcb_get_file_descriptor(x.conn()), POLLIN, 0}}};
-    if (poll(fds.data(), fds.size(), -1) < 0 && errno != EINTR) {
+    if (poll(fds.data(), fds.size(), kLookForUpdates) < 0 && errno != EINTR) {
       std::perror("nexo-session: poll");
       return 1;
+    }
+    if (const auto now = nde::Parts::Clock::now(); now - looked >= std::chrono::milliseconds(kLookForUpdates)) {
+      looked = now;
+      parts.renew();
     }
     while (const nde::Reply<xcb_generic_event_t> event{xcb_poll_for_event(x.conn())}) {}
     if (xcb_connection_has_error(x.conn())) return 0;  // the X server has ended

@@ -110,6 +110,24 @@ def test_crashed_parts_come_back(desk):
     assert desk.program.poll() is None
 
 
+def test_updated_parts_start_again(desk):
+    """An update puts other programs in their places: they run without logging in again."""
+    start(desk)
+    ready(desk)
+    window = desk.window()
+    before = {name: pids(desk, name) for name in PARTS}
+    for name in ("nexo-taskbar", "nexowm", "nexo-clipboard"):
+        file, new = desk.programs / name, desk.tmp_path / f"new-{name}"
+        script(new, file.read_text(encoding="utf-8").split("\n", 1)[1])
+        new.replace(file)
+    for name in ("nexo-taskbar", "nexowm"):
+        wait_for(lambda n=name: len(pids(desk, n)) == 2, f"the new {name}", 4 * TIMEOUT)
+    ready(desk)
+    wait_for(lambda: window.id in (desk.prop(desk.root, "_NET_CLIENT_LIST") or []), "the programs are still there")
+    for name in ("nexo-clipboard", "nexo-desktop", "nexo-notify"):
+        assert pids(desk, name) == before[name] and running(before[name][0]), f"{name} went on"
+
+
 def test_log_out_from_the_panel(desk):
     start(desk)
     ready(desk)
