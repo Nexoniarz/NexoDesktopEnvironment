@@ -140,6 +140,7 @@ class FilesWindow : public N_Double_Window {
   void work_on(Work::Kind kind, const std::vector<Item> &items);
   void finished(const Work &work, const Outcome &outcome);
   void report(const Work &work, const Outcome &outcome);
+  void browse_pictures(const std::filesystem::path &folder);
   void open_terminal(const std::filesystem::path &folder);
   void set_bookmark(const std::filesystem::path &folder, bool on);
   bool is_bookmark(const std::filesystem::path &folder) const;
@@ -187,6 +188,5 @@ class FilesWindow : public N_Double_Window {
 
 // The key a menu shows beside a choice; how NTK writes them.
 int menu_key(const Shortcuts &shortcuts, Action action);
-std::string shown_name(const std::filesystem::path &path);
 
 }  // namespace nexo

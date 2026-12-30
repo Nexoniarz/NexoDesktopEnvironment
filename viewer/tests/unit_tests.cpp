@@ -70,10 +70,10 @@ void test_order() {
 }
 
 void test_formats() {
-  CHECK(format_by_name("/a/b.JPeG") == Format::Jpeg && format_by_name("/a/png") == Format::None);
+  CHECK(format_by_name("/a/b.JPeG") == Format::Jpeg && format_by_name("/a/png") == Format::Unknown);
   CHECK(format_of(Data{0x89, 'P', 'N', 'G'}, "wrong.jpg") == Format::Png);
-  CHECK(format_of(Data{'<', 's'}, "a.svg") == Format::Svg && format_of(Data{'<', 's'}, "a.png") == Format::None);
-  CHECK(format_of({}, "a.png") == Format::None);
+  CHECK(format_of(Data{'<', 's'}, "a.svg") == Format::Svg && format_of(Data{'<', 's'}, "a.png") == Format::Unknown);
+  CHECK(format_of({}, "a.png") == Format::Unknown);
 }
 
 bool near(double a, double b) { return std::abs(a - b) < 0.001; }
@@ -159,7 +159,8 @@ void test_noise() {
   for (int round = 0; round < 300; ++round)
     for (Data data : starts) {
       for (int i = 0; i < 200; ++i) data.push_back(next());
-      for (const auto decode : {decode_netpbm, decode_qoi, decode_webp, decode_tiff, decode_avif}) decode(data);
+      for (const auto decode : {decode_netpbm, decode_qoi, decode_tiff}) decode(data);
+      for (const auto decode : {decode_webp, decode_avif}) decode(data, kAllPictures);
       count_gif_frames(data);
     }
 }

@@ -4,7 +4,6 @@
 
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
-#include <NTK/N_File_Chooser.H>
 #include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
@@ -16,12 +15,15 @@
 #include <system_error>
 #include <utility>
 
+#include "ask_for_files.hpp"
 #include "file_work.hpp"
+#include "gallery.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
 #include "menus.hpp"
 #include "pictures.hpp"
+#include "places.hpp"
 #include "run_app.hpp"
 #include "text.hpp"
 
@@ -52,9 +54,7 @@ class ViewerWindow::Canvas : public N_Widget {
     } else if (!owner_.reading_) {
       n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_BODY).size);
       n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
-      const std::string text = owner_.file_.empty() ? _("Drop a picture here, or press Ctrl+O.")
-                                                    : _("This picture can't be shown.");
-      n_draw(text.c_str(), x(), y(), w(), h(), NTK_ALIGN_CENTER | NTK_ALIGN_WRAP, nullptr, 0);
+      n_draw(_("This picture can't be shown."), x(), y(), w(), h(), NTK_ALIGN_CENTER | NTK_ALIGN_WRAP, nullptr, 0);
     }
     n_pop_clip();
   }
@@ -109,11 +109,19 @@ class ViewerWindow::Canvas : public N_Widget {
   int from_x_ = 0, from_y_ = 0;
 };
 
-ViewerWindow::ViewerWindow() : N_Double_Window(kWidth, kHeight), settings_([this] { redraw(); }) {
+ViewerWindow::ViewerWindow(const nde::MimeTypes &types) : N_Double_Window(kWidth, kHeight), types_(types), settings_([this] { redraw(); }) {
   xclass("nexo-viewer");
   color(N_Relief::color(RELIEF_PLANE));
   canvas_ = new Canvas(*this);
-  left_ = {add_key("go-previous-symbolic", _("Previous picture"), [this] { step(-1); }),
+  gallery_ = new Gallery(types_, {.open = [this](const fs::path &file) { chosen_.clear(); from_gallery_ = true; show_file(file); },
+                                  .open_only = [this](std::vector<fs::path> files) { from_gallery_ = true; only(std::move(files)); },
+                                  .show_in_files = [this](const fs::path &file) { show_in_files(file); },
+                                  .as_background = settings_.available() ? [this](const fs::path &file) { as_background(file); }
+                                                                         : std::function<void(const fs::path &)>(),
+                                  .went = [this] { tell(); }});
+  gallery_->hide();
+  left_ = {add_key("view-grid-symbolic", _("All pictures in this folder"), [this] { show_gallery(); }),
+           add_key("go-previous-symbolic", _("Previous picture"), [this] { step(-1); }),
            add_key("go-next-symbolic", _("Next picture"), [this] { step(1); })};
   text_ = new N_Box(0, 0, 10, 10);
   text_->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
@@ -138,7 +146,6 @@ ViewerWindow::ViewerWindow() : N_Double_Window(kWidth, kHeight), settings_([this
   end();
   resizable(canvas_);
   size_range(kLeastWidth, kLeastHeight);
-  types_.load(nde::data_folders());
   place();
   tell();
 }
@@ -173,6 +180,7 @@ void ViewerWindow::place() {
   const bool full = fullscreen_active() != 0;
   const int below = h() - (full ? 0 : kBar), top = below + (kBar - kKey) / 2;
   canvas_->resize(0, 0, w(), below);
+  gallery_->resize(0, 0, w(), h());
   view_.room(w(), below);
   int left = kEdge, right = w() - kEdge;
   for (N_Button *key : left_) {
@@ -190,7 +198,7 @@ void ViewerWindow::place() {
 
 void ViewerWindow::resize(int x, int y, int w, int h) {
   N_Double_Window::resize(x, y, w, h);
-  if (!canvas_) return;  // still being made
+  if (!text_ || right_.empty()) return;  // still being made
   place();
   tell();
   redraw();
@@ -200,13 +208,42 @@ std::vector<fs::path> ViewerWindow::all() const {
   return chosen_.empty() ? pictures_beside(file_.parent_path()) : chosen_;
 }
 
+bool ViewerWindow::in_gallery() const { return gallery_->visible() != 0; }
+
 void ViewerWindow::open(const fs::path &wanted) {
   chosen_.clear();
   std::error_code error;
-  if (!fs::is_directory(wanted, error)) return show_file(wanted);
-  const std::vector<fs::path> pictures = pictures_beside(wanted);
-  if (!pictures.empty()) show_file(pictures.front());
-  else n_message("%s", _("There are no pictures in this folder."));
+  const bool folder = fs::is_directory(wanted, error);
+  if (!wanted.empty() && !folder) return show_file(wanted);
+  file_.clear();
+  show_gallery();
+  folder ? gallery_->visit(wanted) : gallery_->visit_first();
+}
+
+void ViewerWindow::show_gallery() {
+  task_.cancel();
+  reading_ = false;
+  Ntk::remove_timeout(on_next, this);
+  if (fullscreen_active()) fullscreen_off();
+  canvas_->hide();
+  text_->hide();
+  for (const auto *keys : {&left_, &right_})
+    for (N_Button *key : *keys) key->hide();
+  gallery_->show();
+  if (!file_.empty()) gallery_->visit(file_.parent_path(), file_);
+  picture_.reset();
+  gallery_->use();
+  tell();
+}
+
+void ViewerWindow::show_picture() {
+  if (!in_gallery() && canvas_->visible()) return;
+  gallery_->hide();
+  canvas_->show();
+  text_->show();
+  for (const auto *keys : {&left_, &right_})
+    for (N_Button *key : *keys) key->show();
+  take_focus();
 }
 
 void ViewerWindow::only(std::vector<fs::path> files) {
@@ -215,6 +252,7 @@ void ViewerWindow::only(std::vector<fs::path> files) {
 }
 
 void ViewerWindow::show_file(const fs::path &file) {
+  show_picture();
   file_ = file;
   quarters_ = 0;
   read();
@@ -270,36 +308,40 @@ void ViewerWindow::to_trash() {
   }
   std::erase(chosen_, gone);
   if (!next.empty() && next != gone) return show_file(next);
-  task_.cancel();
-  reading_ = false;
+  const fs::path folder = gone.parent_path();
   file_.clear();
-  picture_.reset();
-  tell();
-  canvas_->redraw();
+  show_gallery();
+  gallery_->visit(folder);
 }
 
-void ViewerWindow::as_background() { settings_.set(nde::kWallpaper, file_.string()); }
+void ViewerWindow::as_background(const fs::path &file) { settings_.set(nde::kWallpaper, file.string()); }
 
-void ViewerWindow::show_in_folder() {
-  if (nde::has_program("nexo-files") && nde::launch({"nexo-files", "--", file_.string()}, {}) == 0) return;
-  nde::open_file(apps_, file_.parent_path(), "inode/directory");
+void ViewerWindow::show_in_files(const fs::path &file) {
+  if (nde::has_program("nexo-files") && nde::launch({"nexo-files", "--", file.string()}, {}) == 0) return;
+  std::error_code error;
+  apps_.load(nde::data_folders(), nde::AppContext::from_environment());
+  nde::open_file(apps_, fs::is_directory(file, error) ? file : file.parent_path(), "inode/directory");
 }
 
 void ViewerWindow::ask_for_file() {
-  const std::string pictures = std::string(_("Pictures")) + " (*.{png,jpg,jpeg,jpe,gif,webp,avif,bmp,svg,tif,tiff,ppm,pgm,pbm,pnm,pam,qoi,ico,xpm})";
-  const std::string start = file_.empty() ? std::string() : file_.string();
-  N_File_Chooser chooser(start.empty() ? nullptr : start.c_str(), pictures.c_str(), N_File_Chooser::MULTI, _("Open pictures"));
-  chooser.show();
-  while (chooser.shown()) Ntk::wait();
-  std::vector<fs::path> files;
-  for (int i = 1; i <= chooser.count(); ++i)
-    if (const char *file = chooser.value(i)) files.emplace_back(file);
-  if (files.size() == 1) open(files[0]);
-  else if (!files.empty()) only(std::move(files));
+  nde::FileQuestion question;
+  question.title = _("Open pictures");
+  question.several = true;
+  question.filters = {{_("Pictures"), {"type:image/*"}}, {_("All files"), {}}};
+  for (const std::string_view ending : endings()) question.filters[0].rules.push_back("*" + std::string(ending));
+  question.where = in_gallery() ? gallery_->folder() : file_;
+  question.parent = nde::id_of(*this);
+  file_window_ = nde::ask_for_files(question, [this](const nde::FileAnswer &answer, bool worked) {
+    const auto old = std::move(file_window_);
+    if (!worked) n_alert("%s", _("The file manager can't be started."));
+    else if (answer.files.size() == 1) open(answer.files[0]);
+    else if (!answer.files.empty()) only(answer.files);
+  });
 }
 
 void ViewerWindow::open_menu(int x, int y) {
   nde::Menu menu;
+  menu.add(_("All pictures in this folder"), [this] { show_gallery(); });
   menu.add(_("Open…"), [this] { ask_for_file(); });
   if (!file_.empty()) {
     apps_.load(nde::data_folders(), nde::AppContext::from_environment());
@@ -321,8 +363,8 @@ void ViewerWindow::open_menu(int x, int y) {
       menu.disable_last();
     }
     menu.end();
-    menu.add(_("Show in its folder"), [this] { show_in_folder(); });
-    if (picture_ && settings_.available()) menu.add(_("Use as background"), [this] { as_background(); });
+    menu.add(_("Show in its folder"), [this] { show_in_files(file_); });
+    if (picture_ && settings_.available()) menu.add(_("Use as background"), [this] { as_background(file_); });
     menu.divider();
     menu.add(_("Move to the trash"), [this] { to_trash(); });
     menu.divider();
@@ -332,6 +374,7 @@ void ViewerWindow::open_menu(int x, int y) {
 }
 
 void ViewerWindow::tell() {
+  if (in_gallery()) return copy_label(gallery_->folder().empty() ? _("Pictures") : shown_name(gallery_->folder()).c_str());
   std::string name;
   if (!file_.empty()) name = nde::printable(file_.filename().string());
   copy_label((name.empty() ? std::string(_("Pictures")) : name).c_str());
@@ -356,6 +399,15 @@ void ViewerWindow::tell() {
 bool ViewerWindow::press_key() {
   const int key = Ntk::event_key();
   const bool control = Ntk::event_state(NTK_CTRL) != 0;
+  if (in_gallery()) {
+    if (gallery_->press_key()) return true;
+    const bool closes = key == NTK_Escape || (control && (key == 'w' || key == 'q'));
+    if (closes) hide();
+    else if (control && key == 'o') ask_for_file();
+    else if (key == NTK_F + 11) toggle_full();
+    else return false;
+    return true;
+  }
   if (Ntk::event_state(NTK_ALT | NTK_META)) return false;
   if (control) {
     if (key == 'o') ask_for_file();
@@ -375,10 +427,12 @@ bool ViewerWindow::press_key() {
       return true;
     case '1': case NTK_KP + '1': zoom(1 / view_.zoom()); return true;
     case 'r': turn(Ntk::event_state(NTK_SHIFT) ? -1 : 1); return true;
+    case 'g': show_gallery(); return true;
     case 'f': case NTK_F + 11: toggle_full(); return true;
     case NTK_Delete: to_trash(); return true;
     case NTK_Escape:
       if (fullscreen_active()) toggle_full();
+      else if (from_gallery_) show_gallery();
       else hide();
       return true;
     default: return false;

@@ -6,6 +6,7 @@
 #include <NTK/N_PNG_Image.H>
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace nde {
@@ -14,11 +15,21 @@ namespace {
 
 constexpr std::size_t kMostKnown = 2000;
 
+std::optional<Thumbnails::Reader> &reader() {
+  static std::optional<Thumbnails::Reader> it;
+  return it;
+}
+
+bool is_known(const PictureFile &item) {
+  return reader() ? reader()->knows(item.path) : item.type == "image/png" || item.type == "image/jpeg";
+}
+
 std::shared_ptr<N_RGB_Image> make(const PictureFile &item, int most_width, int most_height) {
   std::unique_ptr<N_RGB_Image> whole;
-  if (item.type == "image/png") whole = std::make_unique<N_PNG_Image>(item.path.c_str());
+  if (reader()) whole = reader()->read(item.path);
+  else if (item.type == "image/png") whole = std::make_unique<N_PNG_Image>(item.path.c_str());
   else whole = std::make_unique<N_JPEG_Image>(item.path.c_str());
-  if (whole->fail() || whole->w() <= 0 || whole->h() <= 0) return nullptr;
+  if (!whole || whole->fail() || whole->w() <= 0 || whole->h() <= 0) return nullptr;
   const double scale = std::min({static_cast<double>(most_width) / whole->w(),
                                  static_cast<double>(most_height) / whole->h(), 1.0});
   const int width = std::max(static_cast<int>(whole->w() * scale), 1);
@@ -34,6 +45,8 @@ std::shared_ptr<N_RGB_Image> make(const PictureFile &item, int most_width, int m
 
 }  // namespace
 
+void Thumbnails::read_with(Reader wanted) { reader() = wanted; }
+
 void Thumbnails::room(int width, int height) {
   if (width == width_ && height == height_) return;
   width_ = width;
@@ -45,7 +58,7 @@ void Thumbnails::room(int width, int height) {
 }
 
 N_RGB_Image *Thumbnails::of(const PictureFile &item, std::uint64_t biggest_file) {
-  if ((item.type != "image/png" && item.type != "image/jpeg") || item.size == 0 || item.size > biggest_file)
+  if (!is_known(item) || item.size == 0 || item.size > biggest_file)
     return nullptr;
   const auto it = known_.find(item.path.string());
   if (it != known_.end() && it->second.time == item.time && it->second.size == item.size) return it->second.picture.get();

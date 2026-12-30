@@ -12,8 +12,10 @@
 
 namespace nexo {
 
-enum class Format { None, Png, Jpeg, Gif, Bmp, Svg, Webp, Avif, Tiff, Netpbm, Qoi, Ico, Xpm };
+enum class Format { Unknown, Png, Jpeg, Gif, Bmp, Svg, Webp, Avif, Tiff, Netpbm, Qoi, Ico, Xpm };
 Format format_by_name(const std::filesystem::path &file);
+bool is_picture(const std::filesystem::path &file);  // the same
+std::vector<std::string_view> endings();  // of their names, such as ".png"
 // By how the file starts, as a wrong ending is common. SVG is only text: it counts when the name says so.
 Format format_of(std::span<const unsigned char> start, const std::filesystem::path &file);
 
@@ -22,6 +24,8 @@ bool comes_before(std::string_view a, std::string_view b);
 
 // The pictures in this folder, in this order.
 std::vector<std::filesystem::path> pictures_beside(const std::filesystem::path &folder);
+// How many there are, without looking further into very large folders.
+std::size_t count_pictures(const std::filesystem::path &folder);
 // So many further, around the ends; `current` may be gone meanwhile. Empty if there are none.
 std::filesystem::path neighbour(const std::vector<std::filesystem::path> &all, const std::filesystem::path &current, int step);
 

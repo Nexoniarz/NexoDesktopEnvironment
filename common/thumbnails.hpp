@@ -20,7 +20,7 @@ namespace nde {
 
 struct PictureFile {
   std::filesystem::path path;
-  std::string type;  // image/png or image/jpeg; others have none
+  std::string type;  // image/png or image/jpeg; others only with a Reader
   std::uint64_t size = 0;
   std::int64_t time = 0;  // of the last change
 };
@@ -31,6 +31,13 @@ class Thumbnails {
   ~Thumbnails() { task_.cancel(); }
   Thumbnails(const Thumbnails &) = delete;
   Thumbnails &operator=(const Thumbnails &) = delete;
+
+  // For more kinds of pictures. `read` is called on another thread, and gives nullptr if it can't.
+  struct Reader {
+    bool (*knows)(const std::filesystem::path &file);
+    std::unique_ptr<N_RGB_Image> (*read)(const std::filesystem::path &file);
+  };
+  static void read_with(Reader reader);  // for all of them; before the first is made
 
   // nullptr when it has none, or not yet: `changed` tells when there are more.
   N_RGB_Image *of(const PictureFile &item, std::uint64_t biggest_file);

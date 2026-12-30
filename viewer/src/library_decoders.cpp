@@ -48,10 +48,10 @@ bool can_decode(Format format) {
 #ifndef NEXO_HAS_AVIF
   if (format == Format::Avif) return false;
 #endif
-  return format != Format::None;
+  return format != Format::Unknown;
 }
 
-Decoded decode_webp(Bytes file) {
+Decoded decode_webp(Bytes file, std::size_t most) {
   WebPAnimDecoderOptions options;
   if (!WebPAnimDecoderOptionsInit(&options)) return {};
   options.color_mode = MODE_RGBA;
@@ -69,7 +69,7 @@ Decoded decode_webp(Bytes file) {
   out.turn = webp_turn(WebPAnimDecoderGetDemuxer(decoder.get()));
   const std::size_t bytes = std::size_t{info.canvas_width} * info.canvas_height * Points::kDepth;
   int before = 0;
-  while (WebPAnimDecoderHasMoreFrames(decoder.get()) && has_room(out.frames, bytes)) {
+  while (out.frames.size() < most && WebPAnimDecoderHasMoreFrames(decoder.get()) && has_room(out.frames, bytes)) {
     std::uint8_t *points = nullptr;
     int time = 0;  // when it ends, from the start
     if (!WebPAnimDecoderGetNext(decoder.get(), &points, &time)) break;
@@ -160,7 +160,7 @@ Turn avif_turn(const avifImage &image) {
 
 }  // namespace
 
-Decoded decode_avif(Bytes file) {
+Decoded decode_avif(Bytes file, std::size_t most) {
   const std::unique_ptr<avifDecoder, DeleteAvif> decoder(avifDecoderCreate());
   if (!decoder) return {};
   constexpr int kThreads = 4;
@@ -172,7 +172,7 @@ Decoded decode_avif(Bytes file) {
       avifDecoderParse(decoder.get()) != AVIF_RESULT_OK)
     return {};
   Decoded out;
-  while (avifDecoderNextImage(decoder.get()) == AVIF_RESULT_OK) {
+  while (out.frames.size() < most && avifDecoderNextImage(decoder.get()) == AVIF_RESULT_OK) {
     const avifImage &image = *decoder->image;
     if (!has_room(out.frames, std::size_t{image.width} * image.height * Points::kDepth)) break;
     Points p = make_points(image.width, image.height);
@@ -191,7 +191,7 @@ Decoded decode_avif(Bytes file) {
   return out;
 }
 #else
-Decoded decode_avif(Bytes) { return {}; }
+Decoded decode_avif(Bytes, std::size_t) { return {}; }
 #endif
 
 }  // namespace nexo

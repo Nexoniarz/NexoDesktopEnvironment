@@ -17,7 +17,10 @@
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "picture.hpp"
+#include "pictures.hpp"
 #include "quit_signals.hpp"
+#include "thumbnails.hpp"
 #include "window.hpp"
 
 namespace {
@@ -41,6 +44,8 @@ int main(int argc, char **argv) {
   bindtextdomain("nde", NDE_LOCALE_DIR);
   bind_textdomain_codeset("nde", "UTF-8");
   textdomain("nde");
+  bindtextdomain("nexo-files", NDE_LOCALE_DIR);  // of the view that both programs have
+  bind_textdomain_codeset("nexo-files", "UTF-8");
 
   constexpr int kUsageError = 2;
   std::vector<fs::path> files;
@@ -56,7 +61,8 @@ int main(int argc, char **argv) {
       std::fputs(_("Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
                    "Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM and others.\n\n"
                    "With one, the others in its folder come before and after it; with\n"
-                   "several, only those.\n\n"
+                   "several, only those. Of a folder, or without any, all pictures are\n"
+                   "shown to choose from.\n\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),
                  stdout);
@@ -81,9 +87,12 @@ int main(int argc, char **argv) {
     return 1;
   }
   nde::set_program_icon("org.nexodesktop.Viewer");
-  nexo::ViewerWindow window;
+  nde::Thumbnails::read_with({nexo::is_picture, nexo::Picture::first});
+  nde::MimeTypes types;
+  types.load(nde::data_folders());
+  nexo::ViewerWindow window(types);
   window.show();
-  if (files.size() == 1) window.open(files[0]);
-  else window.only(files);
+  if (files.size() > 1) window.only(files);
+  else window.open(files.empty() ? fs::path() : files[0]);
   return Ntk::run();
 }

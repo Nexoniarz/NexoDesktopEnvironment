@@ -1131,3 +1131,15 @@ def test_saving_where_one_cannot(desk):
 def test_wrong_questions(desk):
     for wrong in (["--choose=all"], ["--title=x"], ["--choose=open", "--filter-at=x"]):
         assert subprocess.run([os.environ["NEXO_FILES"], *wrong], env=desk.env, capture_output=True, timeout=TIMEOUT).returncode == 2
+
+
+def test_browses_pictures(desk):
+    viewer = desk.tmp_path / "programs" / "nexo-viewer"
+    viewer.parent.mkdir()
+    viewer.write_text(f'#!/bin/sh\necho "$@" > {desk.tmp_path}/started\n', encoding="utf-8")
+    viewer.chmod(0o755)
+    desk.env["PATH"] = f"{viewer.parent}:{desk.env['PATH']}"
+    start(desk, desk.home)
+    click(desk, *cell(0), button=3)
+    choose(desk, 3, 13)
+    wait_for(lambda: started(desk) == [f"-- {desk.docs}"], "the viewer with the folder")

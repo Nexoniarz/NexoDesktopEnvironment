@@ -18,8 +18,12 @@ if(AVIF_FOUND)
   target_compile_definitions(viewer_logic PRIVATE NEXO_HAS_AVIF)
 endif()
 
-add_executable(nexo-viewer src/main.cpp src/window.cpp src/picture.cpp)
-target_link_libraries(nexo-viewer PRIVATE viewer_logic nde_ui)
+# Reads all kinds of pictures; nexo-files makes thumbnails with it.
+add_library(nexo_pictures STATIC src/picture.cpp)
+target_link_libraries(nexo_pictures PUBLIC viewer_logic nde_ui)
+
+add_executable(nexo-viewer src/main.cpp src/window.cpp src/gallery.cpp)
+target_link_libraries(nexo-viewer PRIVATE nexo_pictures nexo_files_view nde_devices)
 target_compile_definitions(nexo-viewer PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-viewer)
@@ -27,7 +31,7 @@ install(FILES data/org.nexodesktop.Viewer.desktop DESTINATION ${CMAKE_INSTALL_DA
 
 nde_precompile(std viewer_logic)
 
-nde_precompile(toolkit nexo-viewer)
+nde_precompile(toolkit nexo_pictures nexo-viewer)
 
 if(BUILD_TESTING)
   add_executable(viewer-unit-tests tests/unit_tests.cpp)

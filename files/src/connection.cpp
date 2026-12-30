@@ -142,16 +142,6 @@ bool has_network() {
   });
 }
 
-fs::path mounts_folder() {
-  const char *folder = std::getenv("XDG_RUNTIME_DIR");
-  return folder && *folder == '/' ? fs::path(folder).lexically_normal() / "gvfs" : fs::path();
-}
-
-bool is_remote(const fs::path &path) {
-  const fs::path root = mounts_folder();
-  return !root.empty() && std::ranges::mismatch(root, path).in1 == root.end();
-}
-
 std::vector<fs::path> connected_drives() {
   std::vector<fs::path> out;
   const fs::path root = mounts_folder();

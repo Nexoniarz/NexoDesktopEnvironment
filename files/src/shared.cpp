@@ -13,6 +13,7 @@
 #include "file_view.hpp"
 #include "file_work.hpp"
 #include "lines.hpp"
+#include "places.hpp"
 #include "preferences.hpp"
 #include "window.hpp"
 
@@ -33,7 +34,7 @@ Shared::Shared()
   const char *user_home = std::getenv("HOME");
   home = user_home && *user_home == '/' ? std::filesystem::path(user_home).lexically_normal() : "/";
   data_home = nde::data_folders().front();
-  bookmarks_file = nde::config_folders().front() / "gtk-3.0" / "bookmarks";  // where most programs have them
+  bookmarks_file = nexo::bookmarks_file();
   types.load(nde::data_folders());
   network_drives = read_network_drives(nde::config_file(kNetworkDrives));
   options = read_options(nde::config_file(kOptions));

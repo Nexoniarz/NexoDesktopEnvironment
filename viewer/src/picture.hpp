@@ -19,6 +19,9 @@ class Picture {
   // `quarters`: turned to the right, more than the camera says.
   static std::shared_ptr<Picture> read(const std::filesystem::path &file, int quarters);
 
+  // Only the first one of an animation, for a small picture. nullptr if it can't be shown.
+  static std::unique_ptr<N_RGB_Image> first(const std::filesystem::path &file);
+
   int w() const { return frames_.front().sizes.front()->data_w(); }
   int h() const { return frames_.front().sizes.front()->data_h(); }
   bool moves() const { return frames_.size() > 1; }

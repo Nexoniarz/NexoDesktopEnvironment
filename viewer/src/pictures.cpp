@@ -16,6 +16,12 @@ namespace fs = std::filesystem;
 
 namespace {
 
+constexpr std::array<std::pair<std::string_view, Format>, 19> kEndings{{{".png", Format::Png}, {".jpg", Format::Jpeg},
+    {".jpeg", Format::Jpeg}, {".jpe", Format::Jpeg}, {".gif", Format::Gif}, {".bmp", Format::Bmp}, {".svg", Format::Svg},
+    {".webp", Format::Webp}, {".avif", Format::Avif}, {".tif", Format::Tiff}, {".tiff", Format::Tiff}, {".ppm", Format::Netpbm},
+    {".pgm", Format::Netpbm}, {".pbm", Format::Netpbm}, {".pnm", Format::Netpbm}, {".pam", Format::Netpbm},
+    {".qoi", Format::Qoi}, {".ico", Format::Ico}, {".xpm", Format::Xpm}}};
+
 bool is_digit(char ch) { return ch >= '0' && ch <= '9'; }
 char lower(char ch) { return ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch - 'A' + 'a') : ch; }
 
@@ -80,14 +86,17 @@ Turn turn_in(std::span<const unsigned char> block) {
 Format format_by_name(const fs::path &file) {
   std::string end = file.extension().string();
   std::ranges::transform(end, end.begin(), lower);
-  constexpr std::array<std::pair<std::string_view, Format>, 19> kEndings{{{".png", Format::Png}, {".jpg", Format::Jpeg},
-      {".jpeg", Format::Jpeg}, {".jpe", Format::Jpeg}, {".gif", Format::Gif}, {".bmp", Format::Bmp}, {".svg", Format::Svg},
-      {".webp", Format::Webp}, {".avif", Format::Avif}, {".tif", Format::Tiff}, {".tiff", Format::Tiff}, {".ppm", Format::Netpbm},
-      {".pgm", Format::Netpbm}, {".pbm", Format::Netpbm}, {".pnm", Format::Netpbm}, {".pam", Format::Netpbm},
-      {".qoi", Format::Qoi}, {".ico", Format::Ico}, {".xpm", Format::Xpm}}};
   const auto it = std::ranges::find(kEndings, std::string_view(end), [](const auto &e) { return e.first; });
-  return it == kEndings.end() ? Format::None : it->second;
+  return it == kEndings.end() ? Format::Unknown : it->second;
 }
+
+std::vector<std::string_view> endings() {
+  std::vector<std::string_view> out;
+  for (const auto &[ending, format] : kEndings) out.push_back(ending);
+  return out;
+}
+
+bool is_picture(const fs::path &file) { return format_by_name(file) != Format::Unknown; }
 
 Format format_of(std::span<const unsigned char> start, const fs::path &file) {
   if (starts_with(start, "\x89PNG")) return Format::Png;
@@ -103,7 +112,7 @@ Format format_of(std::span<const unsigned char> start, const fs::path &file) {
   if (start.size() > kKind && starts_with(start.subspan(4), "ftyp") && starts_with(start.subspan(kKind), "avi")) return Format::Avif;
   if (start.size() > 2 && start[0] == 'P' && start[1] >= '1' && start[1] <= '7' && (start[2] <= ' ' || start[2] == '#'))
     return Format::Netpbm;
-  return format_by_name(file) == Format::Svg ? Format::Svg : Format::None;
+  return format_by_name(file) == Format::Svg ? Format::Svg : Format::Unknown;
 }
 
 bool comes_before(std::string_view a, std::string_view b) {
@@ -131,10 +140,20 @@ std::vector<fs::path> pictures_beside(const fs::path &folder) {
   for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
     std::error_code none;
     const std::string name = it->path().filename().string();
-    if (!name.starts_with('.') && format_by_name(it->path()) != Format::None && it->is_regular_file(none)) all.push_back(it->path());
+    if (!name.starts_with('.') && format_by_name(it->path()) != Format::Unknown && it->is_regular_file(none)) all.push_back(it->path());
   }
   std::ranges::sort(all, [](const fs::path &a, const fs::path &b) { return comes_before(a.filename().string(), b.filename().string()); });
   return all;
+}
+
+std::size_t count_pictures(const fs::path &folder) {
+  constexpr int kMostFiles = 5000;
+  std::size_t count = 0;
+  std::error_code error;
+  int files = 0;
+  for (fs::directory_iterator it(folder, error), end; !error && it != end && files < kMostFiles; it.increment(error), ++files)
+    if (is_picture(it->path()) && !it->path().filename().string().starts_with('.')) ++count;
+  return count;
 }
 
 fs::path neighbour(const std::vector<fs::path> &all, const fs::path &current, int step) {

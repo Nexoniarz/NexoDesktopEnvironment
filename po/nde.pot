@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:34+0100\n"
+"POT-Creation-Date: 2026-12-30 16:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgid "Close"
 msgstr ""
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
-#: screenshot/src/main.cpp:99
+#: screenshot/src/main.cpp:99 viewer/src/gallery.cpp:297
 msgid "Open"
 msgstr ""
 
@@ -235,12 +235,12 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-#: desktop/src/screen.cpp:334
+#: desktop/src/screen.cpp:334 viewer/src/gallery.cpp:304
 msgid "Rename…"
 msgstr ""
 
-#: desktop/src/screen.cpp:335 viewer/src/window.cpp:131
-#: viewer/src/window.cpp:327
+#: desktop/src/screen.cpp:335 viewer/src/window.cpp:139
+#: viewer/src/window.cpp:369 viewer/src/gallery.cpp:307
 msgid "Move to the trash"
 msgstr ""
 
@@ -771,8 +771,8 @@ msgstr ""
 msgid "Picture as the background"
 msgstr ""
 
-#: common/ask_for_files.cpp:31 viewer/src/window.cpp:289
-#: viewer/src/window.cpp:337
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:330
+#: viewer/src/window.cpp:377 viewer/src/window.cpp:380
 msgid "Pictures"
 msgstr ""
 
@@ -1022,6 +1022,7 @@ msgid "Brightness"
 msgstr ""
 
 #: taskbar/src/quick_panel.cpp:380 taskbar/src/quick_panel.cpp:382
+#: viewer/src/gallery.cpp:80
 msgid "Back"
 msgstr ""
 
@@ -1150,98 +1151,161 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: viewer/src/main.cpp:56
+#: viewer/src/main.cpp:61
 msgid ""
 "Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
 "Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM and others.\n"
 "\n"
 "With one, the others in its folder come before and after it; with\n"
-"several, only those.\n"
+"several, only those. Of a folder, or without any, all pictures are\n"
+"shown to choose from.\n"
 "\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: viewer/src/main.cpp:67
+#: viewer/src/main.cpp:73
 #, c-format
 msgid "nexo-viewer: unknown option \"%s\"\n"
 msgstr ""
 
-#: viewer/src/window.cpp:55
-msgid "Drop a picture here, or press Ctrl+O."
-msgstr ""
-
-#: viewer/src/window.cpp:56
+#: viewer/src/window.cpp:57
 msgid "This picture can't be shown."
 msgstr ""
 
-#: viewer/src/window.cpp:116
+#: viewer/src/window.cpp:123 viewer/src/window.cpp:344
+msgid "All pictures in this folder"
+msgstr ""
+
+#: viewer/src/window.cpp:124
 msgid "Previous picture"
 msgstr ""
 
-#: viewer/src/window.cpp:117
+#: viewer/src/window.cpp:125
 msgid "Next picture"
 msgstr ""
 
-#: viewer/src/window.cpp:121
+#: viewer/src/window.cpp:129
 msgid "Smaller"
 msgstr ""
 
-#: viewer/src/window.cpp:122
+#: viewer/src/window.cpp:130
 msgid "Original size, or all of it"
 msgstr ""
 
-#: viewer/src/window.cpp:128
+#: viewer/src/window.cpp:136
 msgid "Larger"
 msgstr ""
 
-#: viewer/src/window.cpp:129
+#: viewer/src/window.cpp:137
 msgid "Turn to the left"
 msgstr ""
 
-#: viewer/src/window.cpp:130
+#: viewer/src/window.cpp:138
 msgid "Turn to the right"
 msgstr ""
 
-#: viewer/src/window.cpp:132 viewer/src/window.cpp:330
+#: viewer/src/window.cpp:140 viewer/src/window.cpp:372
 msgid "Full screen"
 msgstr ""
 
-#: viewer/src/window.cpp:133 monitor/src/window.cpp:117
+#: viewer/src/window.cpp:141 monitor/src/window.cpp:117
 msgid "Menu"
 msgstr ""
 
-#: viewer/src/window.cpp:209
-msgid "There are no pictures in this folder."
-msgstr ""
-
-#: viewer/src/window.cpp:268
+#: viewer/src/window.cpp:306 viewer/src/gallery.cpp:322
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr ""
 
-#: viewer/src/window.cpp:291
+#: viewer/src/window.cpp:328
 msgid "Open pictures"
 msgstr ""
 
-#: viewer/src/window.cpp:303
+#: viewer/src/window.cpp:330
+msgid "All files"
+msgstr ""
+
+#: viewer/src/window.cpp:336
+msgid "The file manager can't be started."
+msgstr ""
+
+#: viewer/src/window.cpp:345
 msgid "Open…"
 msgstr ""
 
-#: viewer/src/window.cpp:307
+#: viewer/src/window.cpp:349
 msgid "Open with"
 msgstr ""
 
-#: viewer/src/window.cpp:320
+#: viewer/src/window.cpp:362
 msgid "No other program"
 msgstr ""
 
-#: viewer/src/window.cpp:324
+#: viewer/src/window.cpp:366
 msgid "Show in its folder"
 msgstr ""
 
-#: viewer/src/window.cpp:325
+#: viewer/src/window.cpp:367 viewer/src/gallery.cpp:303
 msgid "Use as background"
+msgstr ""
+
+#: viewer/src/gallery.cpp:47
+#, c-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: viewer/src/gallery.cpp:81
+msgid "To the folder above"
+msgstr ""
+
+#: viewer/src/gallery.cpp:83 viewer/src/gallery.cpp:301
+msgid "Show in the file manager"
+msgstr ""
+
+#: viewer/src/gallery.cpp:151
+msgid "Places"
+msgstr ""
+
+#: viewer/src/gallery.cpp:156
+msgid "Home"
+msgstr ""
+
+#: viewer/src/gallery.cpp:158
+msgid "Bookmarks"
+msgstr ""
+
+#: viewer/src/gallery.cpp:160
+msgid "Devices"
+msgstr ""
+
+#: viewer/src/gallery.cpp:161
+msgid "File system"
+msgstr ""
+
+#: viewer/src/gallery.cpp:176
+msgid "This disk can't be mounted."
+msgstr ""
+
+#: viewer/src/gallery.cpp:216
+#, c-format
+msgid "There is no %s."
+msgstr ""
+
+#: viewer/src/gallery.cpp:247
+#, c-format
+msgid "This folder can't be read: %s"
+msgstr ""
+
+#: viewer/src/gallery.cpp:248
+msgid "There are no pictures in this folder."
+msgstr ""
+
+#: viewer/src/gallery.cpp:314
+#, c-format
+msgid "\"%s\" can't be renamed: %s"
 msgstr ""
 
 #: monitor/src/main.cpp:40

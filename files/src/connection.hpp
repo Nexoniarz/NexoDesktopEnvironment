@@ -63,8 +63,6 @@ std::unique_ptr<nde::Command> disconnect(const std::filesystem::path &folder,
                                     std::function<void(const std::string &error)> done);
 
 bool has_network();                                  // whether gvfs is there
-std::filesystem::path mounts_folder();               // where gvfs has its drives
-bool is_remote(const std::filesystem::path &path);   // on one of them: a look there may take long
 std::vector<std::filesystem::path> connected_drives();
 
 }  // namespace nexo

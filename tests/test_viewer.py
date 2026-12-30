@@ -112,7 +112,7 @@ def test_delete_moves_to_the_trash(desk):
     assert not (desk.folder / "a.png").exists()
     assert (desk.tmp_path / "data/Trash/files/a.png").exists()
     desk.type_key("Delete")
-    wait_for(lambda: desk.window.get_wm_name() == "Pictures", "none left")
+    wait_for(lambda: desk.window.get_wm_name() == "pictures", "none left, so the folder is shown")
 
 
 def test_broken_and_strange_files(desk):
@@ -189,3 +189,134 @@ def test_kinds_without_a_library(desk):
     wait_for(lambda: at(desk) == "ff0000", "the PPM")
     desk.type_key("Right")
     wait_for(lambda: at(desk) == "ffffff", "the PGM")
+
+
+LEFT, TOP, CELL = 224, 60, (188, 188)  # of the first one in the gallery, with the largest pictures
+
+
+def cell(d, i):
+    """The middle of the i-th picture in the gallery."""
+    p, g = d.window.translate_coords(d.root, 0, 0), d.window.get_geometry()
+    room = g.width - 12 - LEFT - 14 - 24
+    wide = room // (room // CELL[0])
+    return -p.x + LEFT + 12 + i % (room // CELL[0]) * wide + wide // 2, -p.y + TOP + 12 + i // (room // CELL[0]) * CELL[1] + 70
+
+
+def colour(d, i):
+    return next(iter(d.pixels(*cell(d, i), 1, 1)))
+
+
+def rest(d):
+    p, g = d.window.translate_coords(d.root, 0, 0), d.window.get_geometry()
+    d.settled_pixels(-p.x, -p.y, g.width, g.height)
+
+
+def title(d):
+    return d.window.get_wm_name()
+
+
+def test_browses_folders(desk):
+    trip = desk.folder / "trip"
+    trip.mkdir()
+    png(trip / "b.png", [GREEN])
+    png(trip / "a.png", [RED])
+    png(desk.folder / "c.png", [BLUE])
+    (desk.folder / "notes.txt").write_text("no picture", encoding="utf-8")
+    start(desk, desk.folder)
+    wait_for(lambda: colour(desk, 1) == "0000ff", "the picture after the folder")
+    rest(desk)
+    x, y = cell(desk, 0)
+    desk.click(x, y)
+    desk.click(x, y)
+    wait_for(lambda: title(desk) == "trip", "in the other folder")
+    wait_for(lambda: (colour(desk, 0), colour(desk, 1)) == ("ff0000", "00ff00"), "by their names")
+    rest(desk)
+    desk.type_key("b")
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "b.png" and at(desk) == "00ff00", "the picture")
+    desk.type_key("Right")
+    wait_for(lambda: title(desk) == "a.png" and at(desk) == "ff0000", "the next one")
+    desk.type_key("Escape")
+    wait_for(lambda: title(desk) == "trip" and colour(desk, 1) == "00ff00", "back among them")
+    rest(desk)
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "a.png", "the last one is still selected")
+    desk.type_key("g")
+    wait_for(lambda: title(desk) == "trip", "back with the other key")
+    rest(desk)
+    desk.type_key("BackSpace")
+    wait_for(lambda: title(desk) == "pictures", "the folder above")
+    rest(desk)
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "trip", "where it came from is selected")
+    desk.type_key("Escape")
+    desk.type_key("Escape")
+    assert desk.program.wait(5) == 0
+
+
+def test_starts_in_the_users_pictures(desk):
+    mine = desk.tmp_path / "Mine"
+    mine.mkdir()
+    (desk.tmp_path / "user-dirs.dirs").write_text('XDG_PICTURES_DIR="$HOME/Mine"\n', encoding="utf-8")
+    start(desk)
+    wait_for(lambda: title(desk) == "Mine", "the folder")
+    png(mine / "a.png", [RED])
+    wait_for(lambda: colour(desk, 0) == "ff0000", "a new picture comes by itself")
+    p = desk.window.translate_coords(desk.root, 0, 0)
+    desk.click(-p.x + 100, -p.y + 63 + 35)  # Home, below Pictures
+    wait_for(lambda: title(desk) == desk.tmp_path.name, "a place at the left")
+
+
+def test_gallery_shows_all_kinds(desk):
+    for name in ("anim.gif", "still.webp"):
+        (desk.folder / name).write_bytes(base64.b64decode(SAMPLES[name]))
+    (desk.folder / "v.ppm").write_bytes(b"P6\n200 100\n255\n" + bytes(GREEN) * 20000)
+    (desk.folder / "x.png").write_bytes(b"broken")
+    start(desk, desk.folder)
+    wait_for(lambda: colour(desk, 0) == "ff0000" and int(colour(desk, 1)[4:], 16) > 250 and colour(desk, 2) == "00ff00", "GIF, WebP, PPM")
+    assert desk.program.poll() is None
+
+
+def test_only_the_selected_ones(desk):
+    for name, colour_ in (("a.png", RED), ("b.png", GREEN), ("c.png", BLUE)):
+        png(desk.folder / name, [colour_])
+    start(desk, desk.folder)
+    wait_for(lambda: colour(desk, 2) == "0000ff", "all of them")
+    rest(desk)
+    desk.type_key("a")
+    desk.keys("Shift_L", "Right")
+    desk.type_key("Return")
+    wait_for(lambda: at(desk) == "ff0000", "the first")
+    desk.type_key("Left")
+    wait_for(lambda: at(desk) == "00ff00", "the second is the last")
+
+
+def test_trash_and_rename_in_the_gallery(desk):
+    png(desk.folder / "a.png", [RED])
+    png(desk.folder / "b.png", [GREEN])
+    start(desk, desk.folder)
+    wait_for(lambda: colour(desk, 1) == "00ff00", "both")
+    rest(desk)
+    desk.type_key("a")
+    desk.type_key("Delete")
+    wait_for(lambda: colour(desk, 0) == "00ff00" and (desk.tmp_path / "data/Trash/files/a.png").exists(), "one left")
+    rest(desk)
+    desk.type_key("Home")
+    desk.type_key("F2")
+    rest(desk)
+    desk.type("new")
+    desk.type_key("Return")
+    wait_for(lambda: [p.name for p in desk.folder.iterdir()] == ["new.png"], "another name")
+    assert title(desk) == "pictures"
+
+
+def test_asks_the_file_manager(desk):
+    png(desk.folder / "a.png", [RED])
+    start(desk, desk.tmp_path)
+    rest(desk)
+    desk.keys("Control_L", "o")
+    wait_for(lambda: desk.active() not in (None, 0, desk.window.id), "the file manager")
+    desk.settled_pixels(150, 60, 980, 670)
+    desk.type(str(desk.folder / "a.png"))
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "a.png" and at(desk) == "ff0000", "the picture")

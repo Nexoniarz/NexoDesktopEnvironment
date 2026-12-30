@@ -74,13 +74,13 @@ Image turned_copy(const N_RGB_Image &from, Turn turn) {
 }
 
 // Only what fits into the memory moves; else the first one stands still.
-std::vector<Shown> decode_gif(const std::filesystem::path &file, Bytes bytes) {
+std::vector<Shown> decode_gif(const std::filesystem::path &file, Bytes bytes, std::size_t most) {
   std::vector<Shown> out;
   constexpr std::size_t kSizes = 10;
   if (bytes.size() < kSizes) return out;
   const auto side = [&bytes](std::size_t at) { return std::size_t{bytes[at]} | std::size_t{bytes[at + 1]} << 8; };
   const std::size_t count = count_gif_frames(bytes), each = side(6) * side(8) * Points::kDepth;
-  if (count > 1 && each > 0 && count <= kMostAnimated / each) {
+  if (most > 1 && count > 1 && each > 0 && count <= kMostAnimated / each) {
     N_Anim_GIF_Image moving(file.c_str(), static_cast<N_Widget *>(nullptr),
                             N_Anim_GIF_Image::DONT_START | N_Anim_GIF_Image::DONT_RESIZE_CANVAS | N_Anim_GIF_Image::DONT_SET_AS_IMAGE);
     for (int i = 0; moving.valid() && i < moving.frames(); ++i) {
@@ -114,14 +114,14 @@ std::vector<Shown> from_library(Decoded decoded, Turn &turn) {
   return out;
 }
 
-std::vector<Shown> decode(const std::filesystem::path &file, Bytes bytes, Format format, Turn &turn) {
+std::vector<Shown> decode(const std::filesystem::path &file, Bytes bytes, Format format, std::size_t most, Turn &turn) {
   switch (format) {
-    case Format::Webp: return from_library(decode_webp(bytes), turn);
-    case Format::Avif: return from_library(decode_avif(bytes), turn);
+    case Format::Webp: return from_library(decode_webp(bytes, most), turn);
+    case Format::Avif: return from_library(decode_avif(bytes, most), turn);
     case Format::Tiff: return from_library(decode_tiff(bytes), turn);
     case Format::Netpbm: return from_library(decode_netpbm(bytes), turn);
     case Format::Qoi: return from_library(decode_qoi(bytes), turn);
-    case Format::Gif: return decode_gif(file, bytes);
+    case Format::Gif: return decode_gif(file, bytes, most);
     default: break;
   }
   std::vector<Shown> out(1);
@@ -153,7 +153,7 @@ std::shared_ptr<Picture> Picture::read(const std::filesystem::path &file, int qu
   const std::vector<unsigned char> bytes = read_file(file);
   const Format format = format_of(bytes, file);
   Turn turn;
-  std::vector<Shown> decoded = decode(file, bytes, format, turn);
+  std::vector<Shown> decoded = decode(file, bytes, format, kAllPictures, turn);
   turn.quarters = (turn.quarters + quarters) % 4;
   auto picture = std::make_shared<Picture>();
   picture->drawing_ = format == Format::Svg;
@@ -168,6 +168,14 @@ std::shared_ptr<Picture> Picture::read(const std::filesystem::path &file, int qu
   if (picture->frames_.empty()) return nullptr;
   if (!picture->moves()) add_sizes(picture->frames_.front().sizes);  // of all of an animation it would be too much
   return picture;
+}
+
+std::unique_ptr<N_RGB_Image> Picture::first(const std::filesystem::path &file) {
+  const std::vector<unsigned char> bytes = read_file(file);
+  Turn turn;
+  std::vector<Shown> decoded = decode(file, bytes, format_of(bytes, file), 1, turn);
+  if (decoded.empty() || !is_good(decoded.front().image.get())) return nullptr;
+  return turn == Turn{} ? std::move(decoded.front().image) : turned_copy(*decoded.front().image, turn);
 }
 
 double Picture::next() {

@@ -18,8 +18,11 @@
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "picture.hpp"
+#include "pictures.hpp"
 #include "quit_signals.hpp"
 #include "service.hpp"
+#include "thumbnails.hpp"
 #include "window.hpp"
 
 namespace {
@@ -113,6 +116,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   nde::set_program_icon("org.nexodesktop.Files");
+  nde::Thumbnails::read_with({nexo::is_picture, nexo::Picture::first});
   nexo::Shared shared;
   if (question) {
     if (!paths.empty()) question->where = paths[0];

@@ -24,6 +24,7 @@
 #include "launch.hpp"
 #include "menus.hpp"
 #include "path_bar.hpp"
+#include "places.hpp"
 #include "properties.hpp"
 #include "run_app.hpp"
 #include "text.hpp"
@@ -39,6 +40,7 @@ namespace {
 
 constexpr double kProgressAgain = 0.15;
 constexpr std::string_view kDisk = "disk:";
+constexpr const char *kViewer = "nexo-viewer";
 
 std::vector<fs::path> paths_of(const std::vector<Item> &items) {
   std::vector<fs::path> out;
@@ -218,6 +220,10 @@ void FilesWindow::add_folder_choices(nde::Menu &menu) {
     add_choice(menu, Action::Paste, "edit-paste");
     add_choice(menu, Action::SelectAll);
     menu.divider();
+    if (std::ranges::any_of(here().all, [](const Item &item) { return item.type.starts_with("image/"); }) && nde::has_program(kViewer)) {
+      menu.add(_("Browse the pictures"), [this, folder = place.folder] { browse_pictures(folder); });
+      menu.divider();
+    }
   }
   add_choice(menu, Action::Undo, "edit-undo");
   if (!shared_.history.can_undo()) menu.disable_last();
@@ -257,6 +263,7 @@ void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &ite
   if (items.size() == 1 && items[0].folder) {
     const fs::path path = items[0].path;
     if (!shared_.question) menu.add(_("Open in a new window"), [this, path] { shared_.open_window({path}); });
+    if (nde::has_program(kViewer)) menu.add(_("Browse the pictures"), [this, path] { browse_pictures(path); });
     menu.add(_("Open a terminal here"), [this, path] { open_terminal(path); });
     menu.add_check(_("In the list at the left"), is_bookmark(path), [this, path] { set_bookmark(path, !is_bookmark(path)); });
   }
@@ -536,6 +543,11 @@ void FilesWindow::on_progress(void *data) {
   self->job_bar_->indeterminate(all == 0);
   if (all > 0) self->job_bar_->value(static_cast<float>(std::min(100.0 * static_cast<double>(done) / static_cast<double>(all), 100.0)));
   Ntk::add_timeout(kProgressAgain, on_progress, data);
+}
+
+void FilesWindow::browse_pictures(const fs::path &folder) {
+  if (const int error = nde::launch({kViewer, "--", folder.string()}, {}))
+    n_alert(_("That didn't work with %s: %s"), kViewer, std::strerror(error));
 }
 
 void FilesWindow::open_terminal(const fs::path &folder) {

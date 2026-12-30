@@ -29,6 +29,9 @@ bool is_server(const std::string &address);
 
 std::string name_of_address(const std::string &address);  // "music on nas"
 
+std::filesystem::path mounts_folder();  // where gvfs has its drives
+bool is_remote(const std::filesystem::path &path);  // on one of them: a look there may take long
+
 // gvfs's folders are called "smb-share:server=nas,share=music".
 bool is_mount_of(const std::string &folder, const std::string &address);
 std::string name_of_mount(const std::string &folder);

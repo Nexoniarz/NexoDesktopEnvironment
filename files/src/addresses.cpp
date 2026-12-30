@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <utility>
@@ -173,6 +174,16 @@ std::vector<NetworkDrive> read_listing(const std::string &text) {
     out.push_back({address, name.empty() ? name_of_address(address) : name});
   }
   return out;
+}
+
+std::filesystem::path mounts_folder() {
+  const char *folder = std::getenv("XDG_RUNTIME_DIR");
+  return folder && *folder == '/' ? std::filesystem::path(folder).lexically_normal() / "gvfs" : std::filesystem::path();
+}
+
+bool is_remote(const std::filesystem::path &path) {
+  const std::filesystem::path root = mounts_folder();
+  return !root.empty() && std::ranges::mismatch(root, path).in1 == root.end();
 }
 
 }  // namespace nexo
