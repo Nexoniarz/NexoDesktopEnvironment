@@ -52,6 +52,7 @@ in
     services.gvfs.enable = lib.mkDefault true;       # drives on the network, and the trash
     services.udisks2.enable = lib.mkDefault true;    # sticks and disks
     services.upower.enable = lib.mkDefault true;     # batteries
+    services.udev.packages = [ cfg.package ];        # and those behind a Logi Bolt receiver
     # Where browsers and others keep passwords; NDE has nothing of its own for it.
     services.gnome.gnome-keyring.enable = lib.mkDefault true;
     # Or the passwords in it would stay locked with the old one.

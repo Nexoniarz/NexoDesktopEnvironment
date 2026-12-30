@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Nexoniarz
+#
+# Whoever sits at the computer may ask a Logi Bolt receiver about the batteries
+# of its keyboards and mice. Only its third interface, which speaks HID++: what
+# is typed goes through the others.
+SUBSYSTEM=="hidraw", ATTRS{modalias}=="usb:v046DpC548*in02", TAG+="uaccess"

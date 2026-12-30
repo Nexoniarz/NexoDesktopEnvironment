@@ -27,6 +27,7 @@ struct Battery {
 };
 
 class KernelBatteries;
+class ReceiverBatteries;
 
 // `known`, by the kernel's names, and those of `charged` that aren't in it.
 std::vector<Battery> with_charged(std::map<std::string, Battery> known, const std::vector<Battery> &charged);
@@ -50,6 +51,7 @@ class Batteries {
   std::string owner_;  // UPower's unique name; signals of others don't count
   std::unique_ptr<DBus> bus_;
   std::unique_ptr<KernelBatteries> kernel_;
+  std::unique_ptr<ReceiverBatteries> receivers_;
 };
 
 // Names of a symbol for it, best first.

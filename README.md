@@ -87,7 +87,8 @@ open it, and so does Super+A; the wheel over them changes the volume.
   needed. Bluetooth (BlueZ): on and off, and the paired devices with their batteries.
 - Night light and "do not disturb", kept by nexo-settingsd.
 - The volume (PulseAudio or PipeWire), and the brightness of a laptop's screen (logind).
-- The microphone, and the batteries of the computer, mice, keyboards, headsets and so on (UPower).
+- The microphone, and the batteries of the computer, mice, keyboards, headsets and so on (UPower). NDE itself asks
+  devices behind a Logi Bolt receiver (it needs the rule for udev in `common/data`) and headphones by Edifier.
   The first two are also beside the clock, with their percentage.
 - A battery that is nearly empty is told about once, with a notification.
 - "Connect" for a Bluetooth device looks for it too when it doesn't answer at once, for up to 40 seconds. A device whose

@@ -8,6 +8,7 @@
 
 #include "i18n.hpp"
 #include "kernel_batteries.hpp"
+#include "receiver_batteries.hpp"
 #include "text.hpp"
 
 namespace nde {
@@ -50,6 +51,7 @@ Battery::Kind kind_of(std::int64_t type) {
 
 Batteries::Batteries(std::function<void()> changed) : changed_(std::move(changed)) {
   kernel_ = std::make_unique<KernelBatteries>([this] { changed_(); });
+  receivers_ = std::make_unique<ReceiverBatteries>([this] { changed_(); });
   try {
     bus_ = std::make_unique<DBus>(DBUS_BUS_SYSTEM, [this](DBusMessage *m) { return handle(m); });
   } catch (const std::runtime_error &) {
@@ -153,6 +155,7 @@ std::vector<Battery> Batteries::all() const {
     native.erase(0, native.rfind('/') + 1);
     known.emplace(native.empty() ? path : native, std::move(battery));
   }
+  for (Battery &battery : receivers_->all()) known.emplace(battery.id, std::move(battery));
   return with_charged(std::move(known), kernel_->charged());
 }
 
