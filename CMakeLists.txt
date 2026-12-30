@@ -56,7 +56,7 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 nde_translations(nde
-  notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp clipboard/src/main.cpp polkit/src/main.cpp polkit/src/question.cpp portal/src/main.cpp portal/src/file_dialog.cpp desktop/src/main.cpp
+  notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp clipboard/src/main.cpp clipboard/src/chooser.cpp polkit/src/main.cpp polkit/src/question.cpp portal/src/main.cpp portal/src/file_dialog.cpp desktop/src/main.cpp
   desktop/src/screen.cpp session/src/main.cpp taskbar/src/main.cpp taskbar/src/bar.cpp
   taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
   taskbar/src/start_screen.cpp common/style_picker.cpp common/picture_chooser.cpp common/theme_import.cpp

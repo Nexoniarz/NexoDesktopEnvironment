@@ -10,10 +10,14 @@
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
+#include "history.hpp"
+#include "item.hpp"
 #include "x11.hpp"
 
 namespace nde {
@@ -29,14 +33,17 @@ class Keeper {
   void work();
   int time_to_wait() const;  // milliseconds until work() is needed without an event, or -1
 
+  // When a program has copied something, and we have all of it.
+  void on_copied(std::function<void(const Items &)> told) { on_copied_ = std::move(told); }
+  // When what we had was removed from the clipboard on purpose.
+  void on_emptied(std::function<void(const Items &)> told) { on_emptied_ = std::move(told); }
+  // Puts it on the clipboard. `time` is that of what the user did.
+  bool offer(const Items &items, xcb_timestamp_t time);
+  Targets targets() const;  // by which one sees what something is
+
  private:
   using Clock = std::chrono::steady_clock;
 
-  struct Item {
-    xcb_atom_t target = XCB_ATOM_NONE, type = XCB_ATOM_NONE;
-    std::uint8_t format = 8;
-    std::vector<std::uint8_t> bytes;
-  };
   // What is being asked of the program that has the clipboard.
   struct Copying {
     std::deque<xcb_atom_t> left;  // targets, after the one asked for now
@@ -80,7 +87,8 @@ class Keeper {
   bool ours_ = false;
   bool secret_now_ = false;  // on the clipboard is what a password manager put there
   xcb_timestamp_t since_ = XCB_CURRENT_TIME;
-  std::vector<std::shared_ptr<const Item>> kept_;
+  Items kept_;
+  std::function<void(const Items &)> on_copied_, on_emptied_;
   std::optional<Copying> copying_;
   unsigned number_ = 0;  // of the last property used
   std::vector<xcb_selection_request_event_t> waiting_;  // programs that end when we have it all

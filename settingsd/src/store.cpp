@@ -18,6 +18,7 @@ namespace {
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
 constexpr std::uint32_t kLockAfter = 10, kLongestLockAfter = 240;  // minutes
+constexpr std::uint32_t kClipboardForget = 60;  // minutes
 constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
 constexpr std::uint32_t kLongestTheme = 255;  // it is the name of a folder
 constexpr std::uint32_t kScreenOffAfter = 10;  // minutes, as the X server has it
@@ -110,6 +111,8 @@ Store::Store(std::filesystem::path file)
                 {"LockOnSleep", "lock-on-sleep", true},
                 {"ScreenOffAfter", "screen-off-after", kScreenOffAfter, 0, kLongestLockAfter},
                 {"SleepAfter", "sleep-after", std::uint32_t{0}, 0, kLongestLockAfter},
+                {"ClipboardHistory", "clipboard-history", true},
+                {"ClipboardForget", "clipboard-forget", kClipboardForget, 0, kLongestLockAfter},
                 {"NightLight", "night-light", false},
                 {"NightLightTemperature", "night-light-temperature", kEvening, kWarmest,
                  kDaylight}} {}

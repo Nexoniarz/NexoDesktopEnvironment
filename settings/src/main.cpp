@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
       std::fputs(_("Usage: nexo-settings [OPTION]\n"
                    "The settings of the Nexo Desktop Environment.\n\n"
                    "  --page=PAGE  open a page: appearance, background, taskbar, weather, windows,\n"
-                   "               notifications, displays, night-light, sound, mouse, keyboard, devices,\n"
+                   "               notifications, clipboard, displays, night-light, sound, mouse, keyboard, devices,\n"
                    "               network, bluetooth, default-apps, startup or about\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),

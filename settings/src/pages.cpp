@@ -204,6 +204,16 @@ void SettingsWindow::add_minutes(const std::string &text, const char *setting) {
   });
 }
 
+void SettingsWindow::fill_clipboard() {
+  add_title(_("Clipboard"));
+  if (!has_settings()) return;
+  add_text(_("Super+V shows what you have copied before, to use it again."));
+  add_setting_switch(_("Remember what was copied"), nde::kClipboardHistory);
+  if (settings_.on(nde::kClipboardHistory)) add_minutes(_("Forget it"), nde::kClipboardForget);
+  add_text(_("It is only in the memory: at the latest it is gone when you log out, and at once when you switch this off. "
+             "What password managers copy is never remembered."));
+}
+
 void SettingsWindow::fill_lock() {
   constexpr const char *kLock = "nexo-lock";
   add_title(_("Lock screen"));

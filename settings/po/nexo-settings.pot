@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 02:45+0100\n"
+"POT-Creation-Date: 2026-12-30 05:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,8 +25,8 @@ msgid ""
 "\n"
 "  --page=PAGE  open a page: appearance, background, taskbar, weather, "
 "windows,\n"
-"               notifications, displays, night-light, sound, mouse, keyboard, "
-"devices,\n"
+"               notifications, clipboard, displays, night-light, sound, "
+"mouse, keyboard, devices,\n"
 "               network, bluetooth, default-apps, startup or about\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
@@ -37,107 +37,111 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:67
+#: src/window.cpp:68
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:68 src/about_page.cpp:193
+#: src/window.cpp:69 src/about_page.cpp:193
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:69 src/about_page.cpp:153
+#: src/window.cpp:70 src/about_page.cpp:153
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:76 src/appearance_page.cpp:99
+#: src/window.cpp:77 src/appearance_page.cpp:99
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:77 src/background_page.cpp:99
+#: src/window.cpp:78 src/background_page.cpp:99
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:78 src/taskbar_pages.cpp:49
+#: src/window.cpp:79 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:79 src/taskbar_pages.cpp:108 src/about_page.cpp:208
+#: src/window.cpp:80 src/taskbar_pages.cpp:108 src/about_page.cpp:208
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:80 src/system_pages.cpp:94
+#: src/window.cpp:81 src/system_pages.cpp:94
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:81 src/pages.cpp:189
+#: src/window.cpp:82 src/pages.cpp:189
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:82 src/pages.cpp:209
+#: src/window.cpp:83 src/pages.cpp:219
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:83 src/hardware_pages.cpp:82
+#: src/window.cpp:84 src/pages.cpp:208
+msgid "Clipboard"
+msgstr ""
+
+#: src/window.cpp:85 src/hardware_pages.cpp:82
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:84 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:86 src/pages.cpp:174 src/pages.cpp:177
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:85 src/device_pages.cpp:99 src/about_page.cpp:207
+#: src/window.cpp:87 src/device_pages.cpp:99 src/about_page.cpp:207
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:86 src/hardware_pages.cpp:230
+#: src/window.cpp:88 src/hardware_pages.cpp:230
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:87 src/hardware_pages.cpp:245
+#: src/window.cpp:89 src/hardware_pages.cpp:245
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:88 src/hardware_pages.cpp:272
+#: src/window.cpp:90 src/hardware_pages.cpp:272
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:89 src/network_page.cpp:66 src/network_dialogs.cpp:85
+#: src/window.cpp:91 src/network_page.cpp:66 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:90 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:92 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:91 src/shortcuts_page.cpp:171
+#: src/window.cpp:93 src/shortcuts_page.cpp:173
 msgid "Shortcuts"
 msgstr ""
 
-#: src/window.cpp:92 src/computer_pages.cpp:218
+#: src/window.cpp:94 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr ""
 
-#: src/window.cpp:93 src/computer_pages.cpp:136
+#: src/window.cpp:95 src/computer_pages.cpp:136
 msgid "Power"
 msgstr ""
 
-#: src/window.cpp:94 src/computer_pages.cpp:162
+#: src/window.cpp:96 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr ""
 
-#: src/window.cpp:95 src/system_pages.cpp:115
+#: src/window.cpp:97 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:96 src/system_pages.cpp:161
+#: src/window.cpp:98 src/system_pages.cpp:161
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:97
+#: src/window.cpp:99
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:127
+#: src/window.cpp:129
 msgid "Settings"
 msgstr ""
 
@@ -178,27 +182,46 @@ msgid_plural "After %d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/pages.cpp:210
+msgid "Super+V shows what you have copied before, to use it again."
+msgstr ""
+
 #: src/pages.cpp:211
-msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
+msgid "Remember what was copied"
 msgstr ""
 
 #: src/pages.cpp:212
-msgid "Nobody gets at your programs then without your password."
+msgid "Forget it"
 msgstr ""
 
 #: src/pages.cpp:213
+msgid ""
+"It is only in the memory: at the latest it is gone when you log out, and at "
+"once when you switch this off. What password managers copy is never "
+"remembered."
+msgstr ""
+
+#: src/pages.cpp:221
+msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
+msgstr ""
+
+#: src/pages.cpp:222
+msgid "Nobody gets at your programs then without your password."
+msgstr ""
+
+#: src/pages.cpp:223
 msgid "Lock when nobody does anything"
 msgstr ""
 
-#: src/pages.cpp:214
+#: src/pages.cpp:224
 msgid "Lock before the computer sleeps"
 msgstr ""
 
-#: src/pages.cpp:215
+#: src/pages.cpp:225
 msgid "Lock now"
 msgstr ""
 
-#: src/pages.cpp:216
+#: src/pages.cpp:226
 msgid "The screen can't be locked."
 msgstr ""
 
@@ -552,7 +575,7 @@ msgid "This system has no timedatectl, so the clock can't be set here."
 msgstr ""
 
 #: src/computer_pages.cpp:167 src/computer_pages.cpp:240
-#: src/shortcuts_page.cpp:173 src/device_pages.cpp:72
+#: src/shortcuts_page.cpp:175 src/device_pages.cpp:72
 msgid "One moment…"
 msgstr ""
 
@@ -665,143 +688,151 @@ msgid "Lock the screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:40
-msgid "Picture of the screen"
+msgid "Task manager"
 msgstr ""
 
 #: src/shortcuts_page.cpp:41
-msgid "Picture of the window"
+msgid "What was copied before"
 msgstr ""
 
 #: src/shortcuts_page.cpp:42
-msgid "Picture of a part of the screen"
+msgid "Picture of the screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:43
-msgid "Next window"
+msgid "Picture of the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:44
-msgid "Previous window"
+msgid "Picture of a part of the screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:45
-msgid "Close the window"
+msgid "Next window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:46
-msgid "Menu of the window"
+msgid "Previous window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:47
-msgid "Move the window with the arrow keys"
+msgid "Close the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:48
-msgid "Resize the window with the arrow keys"
+msgid "Menu of the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:49
-msgid "Minimize the window"
+msgid "Move the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:50
-msgid "Maximize the window"
+msgid "Resize the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:51
-msgid "Window on the whole screen"
+msgid "Minimize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:52
-msgid "Window on the left half"
+msgid "Maximize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:53
-msgid "Window on the right half"
+msgid "Window on the whole screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:54
-msgid "Window on the upper half"
+msgid "Window on the left half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:55
-msgid "Window on the lower half"
+msgid "Window on the right half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:56
-msgid "Window above all others"
+msgid "Window on the upper half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:57
-msgid "Show the desktop"
+msgid "Window on the lower half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:58
-msgid "Previous workspace"
+msgid "Window above all others"
 msgstr ""
 
 #: src/shortcuts_page.cpp:59
-msgid "Next workspace"
+msgid "Show the desktop"
 msgstr ""
 
 #: src/shortcuts_page.cpp:60
-msgid "Move the window to the previous workspace"
+msgid "Previous workspace"
 msgstr ""
 
 #: src/shortcuts_page.cpp:61
-msgid "Move the window to the next workspace"
+msgid "Next workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:62
+msgid "Move the window to the previous workspace"
 msgstr ""
 
 #: src/shortcuts_page.cpp:63
-#, c-format
-msgid "Workspace %d"
+msgid "Move the window to the next workspace"
 msgstr ""
 
 #: src/shortcuts_page.cpp:65
 #, c-format
+msgid "Workspace %d"
+msgstr ""
+
+#: src/shortcuts_page.cpp:67
+#, c-format
 msgid "Move the window to workspace %d"
 msgstr ""
 
-#: src/shortcuts_page.cpp:99 src/shortcuts_page.cpp:212
+#: src/shortcuts_page.cpp:101 src/shortcuts_page.cpp:214
 msgid "The settings of the window manager can't be saved."
 msgstr ""
 
-#: src/shortcuts_page.cpp:110
+#: src/shortcuts_page.cpp:112
 msgid "Another program has the keyboard now."
 msgstr ""
 
-#: src/shortcuts_page.cpp:137
+#: src/shortcuts_page.cpp:139
 msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
 msgstr ""
 
 #. TRANSLATORS: shown while the program waits for the new keys of a shortcut
-#: src/shortcuts_page.cpp:159
+#: src/shortcuts_page.cpp:161
 msgid "Press the keys…"
 msgstr ""
 
-#: src/shortcuts_page.cpp:172 src/system_pages.cpp:96
+#: src/shortcuts_page.cpp:174 src/system_pages.cpp:96
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr ""
 
-#: src/shortcuts_page.cpp:173
+#: src/shortcuts_page.cpp:175
 msgid "The program nexowm doesn't answer."
 msgstr ""
 
-#: src/shortcuts_page.cpp:174
+#: src/shortcuts_page.cpp:176
 msgid ""
 "Press a key on the right, and then the new keys. Escape leaves all as it is, "
 "Backspace takes them away."
 msgstr ""
 
-#: src/shortcuts_page.cpp:180
+#: src/shortcuts_page.cpp:182
 msgid "Commands of your own"
 msgstr ""
 
-#: src/shortcuts_page.cpp:198
+#: src/shortcuts_page.cpp:200
 msgid "Choose its keys"
 msgstr ""
 
-#: src/shortcuts_page.cpp:200
+#: src/shortcuts_page.cpp:202
 msgid "All as at first"
 msgstr ""
 

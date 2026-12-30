@@ -1,35 +1,110 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// Keeps what was copied when its program ends.
-#include <poll.h>
-#include <signal.h>
+// Keeps what was copied when its program ends, and what was copied before.
+#include <NTK/N_Image.H>
+#include <NTK/N_RGB_Image.H>
+#include <NTK/N_Shared_Image.H>
+#include <NTK/Ntk.H>
+#include <NTK/platform.H>
 
-#include <cerrno>
+#include <algorithm>
 #include <clocale>
 #include <cstdio>
+#include <memory>
+#include <stdexcept>
 #include <string_view>
 
+#include "chooser.hpp"
+#include "history.hpp"
+#include "history_bus.hpp"
 #include "i18n.hpp"
 #include "keeper.hpp"
+#include "quit_signals.hpp"
+#include "settings_client.hpp"
 
 namespace {
 
-volatile sig_atomic_t quit = 0;
-void on_signal(int) { quit = 1; }
+bool running = true;
 
-// They come only while we wait, so none is missed. `waiting` gets the mask for that.
-bool catch_signals(sigset_t &waiting) {
-  sigset_t blocked;
-  sigemptyset(&blocked);
-  struct sigaction action {};
-  action.sa_handler = on_signal;
-  sigemptyset(&action.sa_mask);
-  for (const int number : {SIGINT, SIGTERM, SIGHUP}) {
-    sigaddset(&blocked, number);
-    if (sigaction(number, &action, nullptr) != 0) return false;
+void quit() {
+  running = false;
+  while (N_Window *window = Ntk::first_window()) window->hide();
+}
+
+int show_history() {
+  Ntk::lock();  // pictures are read in other threads
+  n_register_images();
+  N_Image::RGB_scaling(NTK_RGB_SCALING_BILINEAR);
+  constexpr std::size_t kBiggestPicture = 256UL * 1024 * 1024;  // unpacked; a small file can claim any size
+  N_RGB_Image::max_size(kBiggestPicture);
+  nde::Chooser chooser;
+  chooser.open();
+  return Ntk::run();
+}
+
+// Milliseconds until something ends by itself, or -1.
+int time_to_wait(const nde::Keeper &keeper, const nde::History &history) {
+  int wait = keeper.time_to_wait();
+  if (const auto end = history.next_end()) {
+    constexpr std::chrono::milliseconds::rep kLongest = 3'600'000;
+    const auto left = std::chrono::ceil<std::chrono::milliseconds>(*end - nde::History::Clock::now()).count();
+    const int until = static_cast<int>(std::clamp<std::chrono::milliseconds::rep>(left, 0, kLongest));
+    wait = wait < 0 ? until : std::min(wait, until);
   }
-  return sigprocmask(SIG_BLOCK, &blocked, &waiting) == 0;
+  return wait;
+}
+
+int keep() {
+  nde::Keeper keeper;
+  if (!keeper.ok()) {
+    std::fputs(_("nexo-clipboard: there is no X server\n"), stderr);
+    return 1;
+  }
+  if (!keeper.is_manager()) {
+    std::fputs("nexo-clipboard: another program keeps the clipboard, or XFixes is missing\n", stderr);
+    return 0;
+  }
+  nde::History history(keeper.targets());
+  std::unique_ptr<nde::HistoryBus> bus;
+  const auto tell = [&bus](bool changed) {
+    if (changed && bus) bus->send_changed();
+  };
+  try {
+    bus = std::make_unique<nde::HistoryBus>(
+        history, nde::HistoryBus::Handlers{.choose = [&](std::uint32_t id, std::uint32_t time) {
+                                             const nde::Copy *copy = history.find(id);
+                                             if (!copy) return false;
+                                             const nde::Items items = copy->items;  // adding it again moves it
+                                             if (!keeper.offer(items, time)) return false;
+                                             tell(history.add(items, nde::History::Clock::now()));
+                                             return true;
+                                           },
+                                           .forget = [&](std::uint32_t id) { tell(history.forget(id)); },
+                                           .clear = [&] { tell(history.clear()); }});
+  } catch (const std::runtime_error &error) {
+    std::fprintf(stderr, "nexo-clipboard: %s, so there is no history\n", error.what());
+  }
+  keeper.on_copied([&](const nde::Items &items) { tell(history.add(items, nde::History::Clock::now())); });
+  keeper.on_emptied([&](const nde::Items &items) { tell(history.take_back(items)); });
+  // Without the settings nobody has said that it may.
+  std::unique_ptr<nde::SettingsClient> settings;
+  settings = std::make_unique<nde::SettingsClient>([&] {
+    if (!settings) return;
+    const bool any = !history.all().empty();
+    history.set(settings->on(nde::kClipboardHistory), std::chrono::minutes(settings->number(nde::kClipboardForget)));
+    tell(any);
+  });
+  Ntk::add_fd(keeper.fd(), NTK_READ, [](int, void *) {}, nullptr);  // it only has to wake us
+  while (running && keeper.ok() && keeper.is_manager()) {
+    keeper.work();
+    tell(history.expire(nde::History::Clock::now()));
+    const int left = time_to_wait(keeper, history);
+    constexpr double kSecond = 1000, kForever = 1e20;
+    Ntk::wait(left < 0 ? kForever : left / kSecond);
+  }
+  Ntk::remove_fd(keeper.fd());
+  return 0;
 }
 
 }  // namespace
@@ -41,6 +116,7 @@ int main(int argc, char **argv) {
   textdomain("nde");
 
   constexpr int kUsageError = 2;
+  bool window = false;
   if (argc > 1) {
     const std::string_view arg = argv[1];
     if (arg == "--version") {
@@ -50,37 +126,22 @@ int main(int argc, char **argv) {
     if (arg == "--help") {
       std::fputs(_("Usage: nexo-clipboard [OPTION]\n"
                    "Keeps what was copied when the program it is from ends.\n\n"
+                   "  --history    show what was copied before, to choose from\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),
                  stdout);
       return 0;
     }
-    std::fprintf(stderr, _("nexo-clipboard: unknown option \"%s\"\n"), argv[1]);
-    return kUsageError;
-  }
-
-  sigset_t waiting;
-  if (!catch_signals(waiting)) {
-    std::perror("nexo-clipboard: signals");
-    return 1;
-  }
-  nde::Keeper keeper;
-  if (!keeper.ok()) {
-    std::fputs(_("nexo-clipboard: there is no X server\n"), stderr);
-    return 1;
-  }
-  if (!keeper.is_manager()) std::fputs("nexo-clipboard: another program keeps the clipboard, or XFixes is missing\n", stderr);
-  while (!quit && keeper.ok() && keeper.is_manager()) {
-    keeper.work();
-    pollfd fd{keeper.fd(), POLLIN, 0};
-    const int left = keeper.time_to_wait();
-    constexpr int kSecond = 1000;
-    constexpr long kMillisecond = 1'000'000;
-    const timespec limit{left / kSecond, left % kSecond * kMillisecond};
-    if (ppoll(&fd, 1, left < 0 ? nullptr : &limit, &waiting) < 0 && errno != EINTR) {
-      std::perror("nexo-clipboard: poll");
-      return 1;
+    if (arg != "--history") {
+      std::fprintf(stderr, _("nexo-clipboard: unknown option \"%s\"\n"), argv[1]);
+      return kUsageError;
     }
+    window = true;
   }
-  return 0;
+  n_open_display();
+  if (!nde::on_quit_signals(quit)) {
+    std::fputs("nexo-clipboard: cannot set up signals\n", stderr);
+    return 1;
+  }
+  return window ? show_history() : keep();
 }

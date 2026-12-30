@@ -154,7 +154,13 @@ with `exec nexo-session` in `~/.xinitrc`.
 - Keeps what was copied when its program ends: texts, formatted texts, lists of files, and pictures
 - A program that asks for it (`SAVE_TARGETS`) has everything kept, also its own formats
 - What password managers mark as secret is never read
-- Only in memory, only the last thing, at most 64 MiB; no history
+- Only in memory, at most 64 MiB of the last thing
+- Super+V (`nexo-clipboard --history`) shows what was copied before: up to 40 texts, lists of files and pictures of at most
+  8 MiB each, 32 MiB together. Enter or a click puts one on the clipboard again, Delete forgets it
+- It forgets by itself after an hour, or the time chosen in the settings, and at the end of the session. Switched off there,
+  it forgets all at once and remembers nothing. What a program takes from the clipboard on purpose, as password managers do,
+  is forgotten too
+- The window asks for it on the session bus as `org.nexodesktop.Clipboard`, a name that sandboxed programs don't get at
 
 ## nexo-polkit-agent
 
@@ -196,6 +202,8 @@ ordinary D-Bus properties, with a signal for each change:
 | `SleepAfter`            | `u`  | The same until the computer sleeps             |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
+| `ClipboardHistory`      | `b`  | Remembers what was copied                      |
+| `ClipboardForget`       | `u`  | Minutes until it is forgotten; 0: at the end of the session |
 | `WallpaperFit`          | `s`  | `fill`, `fit`, `center`, `stretch`, `tile`     |
 | `WallpaperPattern`      | `s`  | `plain`, `waves`, `ribbons`, `rings`, …        |
 | `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |

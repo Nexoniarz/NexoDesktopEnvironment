@@ -47,7 +47,7 @@ using nde::Facts;
 struct FixedAddress;
 
 enum class Page {
-  Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock,
+  Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
@@ -76,6 +76,7 @@ class SettingsWindow : public N_Double_Window {
   void fill_night_light();
   void fill_notifications();
   void fill_lock();
+  void fill_clipboard();
   // These are in computer_pages.cpp.
   void fill_power();
   void fill_date_time();

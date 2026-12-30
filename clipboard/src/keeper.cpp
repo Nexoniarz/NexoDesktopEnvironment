@@ -104,12 +104,35 @@ void Keeper::on_owner(const xcb_xfixes_selection_notify_event_t &event) {
   if (event.owner != XCB_WINDOW_NONE) return copy(event.selection_timestamp, false);
   copying_.reset();
   // Emptied on purpose, as password managers do: then it is to be gone.
-  if (event.subtype == XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER) kept_.clear();
+  if (event.subtype == XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER) {
+    if (on_emptied_) on_emptied_(kept_);
+    kept_.clear();
+  }
   if (!kept_.empty()) {
     since_ = event.timestamp;
     xcb_set_selection_owner(x_.conn(), window_, clipboard_, since_);
     ours_ = true;
   }
+}
+
+bool Keeper::offer(const Items &items, xcb_timestamp_t time) {
+  if (items.empty()) return false;
+  xcb_set_selection_owner(x_.conn(), window_, clipboard_, time);
+  const Reply<xcb_get_selection_owner_reply_t> owner(
+      xcb_get_selection_owner_reply(x_.conn(), xcb_get_selection_owner(x_.conn(), clipboard_), nullptr));
+  if (!owner || owner->owner != window_) return false;  // something newer is there
+  copying_.reset();
+  secret_now_ = false;
+  kept_ = items;
+  since_ = time;
+  ours_ = true;
+  return true;
+}
+
+Targets Keeper::targets() const {
+  return {.texts = {x_.atom("UTF8_STRING"), x_.atom("text/plain;charset=utf-8"), x_.atom("text/plain")},
+          .files = x_.atom("text/uri-list"),
+          .picture = x_.atom(kPicture)};
 }
 
 // --- taking a copy ------------------------------------------------------------------
@@ -217,6 +240,7 @@ void Keeper::choose_targets() {
 
 void Keeper::copied() {
   copying_.reset();
+  if (on_copied_ && !kept_.empty()) on_copied_(kept_);
   for (const auto &request : std::exchange(waiting_, {})) {
     if (kept_.empty()) {
       answer(request, XCB_ATOM_NONE);

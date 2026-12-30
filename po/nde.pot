@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:07+0100\n"
+"POT-Creation-Date: 2026-12-30 05:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: notifications/src/main.cpp:43
 msgid ""
@@ -57,22 +58,76 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:51
+#: clipboard/src/main.cpp:61
+msgid "nexo-clipboard: there is no X server\n"
+msgstr ""
+
+#: clipboard/src/main.cpp:127
 msgid ""
 "Usage: nexo-clipboard [OPTION]\n"
 "Keeps what was copied when the program it is from ends.\n"
 "\n"
+"  --history    show what was copied before, to choose from\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:58
+#: clipboard/src/main.cpp:136
 #, c-format
 msgid "nexo-clipboard: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:69
-msgid "nexo-clipboard: there is no X server\n"
+#: clipboard/src/chooser.cpp:47
+msgid "Just now"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:50
+#, c-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clipboard/src/chooser.cpp:53
+#, c-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clipboard/src/chooser.cpp:75
+#, c-format
+msgid "and %d more"
+msgid_plural "and %d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clipboard/src/chooser.cpp:92
+msgid "Picture"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:157 clipboard/src/chooser.cpp:161
+msgid "Clipboard"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:167
+msgid "Forget all"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:182
+msgid "Switch it on"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:273
+msgid "The history of the clipboard is switched off."
+msgstr ""
+
+#: clipboard/src/chooser.cpp:274
+msgid "The program that keeps the clipboard doesn't answer."
+msgstr ""
+
+#: clipboard/src/chooser.cpp:275
+msgid "What you copy will be here. Passwords from password managers never are."
 msgstr ""
 
 #: polkit/src/main.cpp:58
@@ -599,7 +654,7 @@ msgid "Search programs"
 msgstr ""
 
 #: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
-#: monitor/src/performance.cpp:362
+#: monitor/src/performance.cpp:364
 msgid "Power"
 msgstr ""
 
@@ -635,7 +690,7 @@ msgstr ""
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:330
+#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:332
 msgid "Size"
 msgstr ""
 
@@ -949,7 +1004,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:334
+#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:336
 msgid "Network"
 msgstr ""
 
@@ -1241,7 +1296,7 @@ msgstr ""
 msgid "Task Manager"
 msgstr ""
 
-#: monitor/src/window.cpp:92 monitor/src/performance.cpp:289
+#: monitor/src/window.cpp:92 monitor/src/performance.cpp:291
 msgid "Processes"
 msgstr ""
 
@@ -1286,12 +1341,12 @@ msgid "State"
 msgstr ""
 
 #: monitor/src/window.cpp:313 monitor/src/window.cpp:373
-#: monitor/src/performance.cpp:273
+#: monitor/src/performance.cpp:275
 msgid "Processor"
 msgstr ""
 
 #: monitor/src/window.cpp:314 monitor/src/window.cpp:373
-#: monitor/src/performance.cpp:300
+#: monitor/src/performance.cpp:302
 msgid "Memory"
 msgstr ""
 
@@ -1430,104 +1485,104 @@ msgstr ""
 msgid "Each processor"
 msgstr ""
 
-#: monitor/src/performance.cpp:276 monitor/src/performance.cpp:286
-#: monitor/src/performance.cpp:353 monitor/src/performance.cpp:355
+#: monitor/src/performance.cpp:278 monitor/src/performance.cpp:288
+#: monitor/src/performance.cpp:355 monitor/src/performance.cpp:357
 msgid "Use"
 msgstr ""
 
-#: monitor/src/performance.cpp:287
+#: monitor/src/performance.cpp:289
 msgid "Speed"
 msgstr ""
 
-#: monitor/src/performance.cpp:288 monitor/src/performance.cpp:361
+#: monitor/src/performance.cpp:290 monitor/src/performance.cpp:363
 msgid "Temperature"
 msgstr ""
 
-#: monitor/src/performance.cpp:288 monitor/src/performance.cpp:351
-#: monitor/src/performance.cpp:361
+#: monitor/src/performance.cpp:290 monitor/src/performance.cpp:353
+#: monitor/src/performance.cpp:363
 #, c-format
 msgid "%d °C"
 msgstr ""
 
-#: monitor/src/performance.cpp:290
+#: monitor/src/performance.cpp:292
 msgid "Threads"
 msgstr ""
 
-#: monitor/src/performance.cpp:291
+#: monitor/src/performance.cpp:293
 msgid "Logical processors"
 msgstr ""
 
-#: monitor/src/performance.cpp:292
+#: monitor/src/performance.cpp:294
 msgid "Time since the start"
 msgstr ""
 
-#: monitor/src/performance.cpp:304
+#: monitor/src/performance.cpp:306
 msgid "Memory in use"
 msgstr ""
 
-#: monitor/src/performance.cpp:307
+#: monitor/src/performance.cpp:309
 msgid "In use"
 msgstr ""
 
-#: monitor/src/performance.cpp:307
+#: monitor/src/performance.cpp:309
 msgid "Available"
 msgstr ""
 
-#: monitor/src/performance.cpp:307
+#: monitor/src/performance.cpp:309
 msgid "Files kept in it"
 msgstr ""
 
-#: monitor/src/performance.cpp:308
+#: monitor/src/performance.cpp:310
 msgid "Swapped out"
 msgstr ""
 
-#: monitor/src/performance.cpp:318
+#: monitor/src/performance.cpp:320
 #, c-format
 msgid "Drive %d"
 msgstr ""
 
-#: monitor/src/performance.cpp:323 monitor/src/performance.cpp:329
+#: monitor/src/performance.cpp:325 monitor/src/performance.cpp:331
 msgid "Time it is busy"
 msgstr ""
 
-#: monitor/src/performance.cpp:325
+#: monitor/src/performance.cpp:327
 msgid "Reading, and writing as a thin line"
 msgstr ""
 
-#: monitor/src/performance.cpp:329
+#: monitor/src/performance.cpp:331
 msgid "Reading"
 msgstr ""
 
-#: monitor/src/performance.cpp:329
+#: monitor/src/performance.cpp:331
 msgid "Writing"
 msgstr ""
 
-#: monitor/src/performance.cpp:339
+#: monitor/src/performance.cpp:341
 msgid "Receiving, and sending as a thin line"
 msgstr ""
 
-#: monitor/src/performance.cpp:343
+#: monitor/src/performance.cpp:345
 msgid "Receiving"
 msgstr ""
 
-#: monitor/src/performance.cpp:343
+#: monitor/src/performance.cpp:345
 msgid "Sending"
 msgstr ""
 
-#: monitor/src/performance.cpp:348
+#: monitor/src/performance.cpp:350
 #, c-format
 msgid "Graphics %d"
 msgstr ""
 
-#: monitor/src/performance.cpp:357
+#: monitor/src/performance.cpp:359
 msgid "Its memory in use"
 msgstr ""
 
-#: monitor/src/performance.cpp:359
+#: monitor/src/performance.cpp:361
 msgid "Its memory"
 msgstr ""
 
-#: monitor/src/performance.cpp:362
+#: monitor/src/performance.cpp:364
 #, c-format
 msgid "%d W"
 msgstr ""

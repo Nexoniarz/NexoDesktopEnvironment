@@ -1,0 +1,364 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+#include "chooser.hpp"
+
+#include <NTK/N_Box.H>
+#include <NTK/N_Button.H>
+#include <NTK/N_PNG_Image.H>
+#include <NTK/N_Relief.H>
+#include <NTK/N_Scroll.H>
+#include <NTK/N_Theme.H>
+#include <NTK/Ntk.H>
+#include <NTK/n_draw.H>
+#include <NTK/platform.H>
+
+#include <algorithm>
+#include <cstdio>
+#include <stdexcept>
+
+#include "file_work.hpp"
+#include "history_names.hpp"
+#include "i18n.hpp"
+#include "look.hpp"
+#include "text.hpp"
+#include "x11.hpp"
+
+namespace nde {
+
+namespace {
+
+constexpr int kWidth = 400, kHeight = 520, kEdge = 12, kGap = 8, kKey = 34, kBar = 16;
+constexpr int kPad = 12, kLine = 20, kFoot = 20, kPictureHeight = 110, kCross = 24;
+constexpr std::size_t kMostLines = 3, kMostEntries = 100;
+
+Message question(const char *method) {
+  Message m = method_call(kHistoryService, kHistoryPath, kHistoryService, method);
+  if (m) dbus_message_set_auto_start(m.get(), 0);
+  return m;
+}
+Message question(const char *method, dbus_uint32_t id) {
+  Message m = question(method);
+  if (m) dbus_message_append_args(m.get(), DBUS_TYPE_UINT32, &id, DBUS_TYPE_INVALID);
+  return m;
+}
+
+std::string ago_text(std::int64_t seconds) {
+  constexpr std::int64_t kMinute = 60, kHour = 3600, kMost = 1'000'000;
+  if (seconds < kMinute) return _("Just now");
+  if (seconds < kHour) {
+    const auto minutes = static_cast<int>(seconds / kMinute);
+    return format(ngettext("%d minute ago", "%d minutes ago", static_cast<unsigned long>(minutes)), minutes);
+  }
+  const auto hours = static_cast<int>(std::min(seconds / kHour, kMost));
+  return format(ngettext("%d hour ago", "%d hours ago", static_cast<unsigned long>(hours)), hours);
+}
+
+// The first lines with something in them, without the room before them.
+std::vector<std::string> lines_of(const std::string &text) {
+  std::vector<std::string> out;
+  for (std::size_t at = 0; at < text.size() && out.size() < kMostLines;) {
+    const std::size_t end = std::min(text.find('\n', at), text.size());
+    std::string line = text.substr(at, end - at);
+    line.erase(0, std::min(line.find_first_not_of(" \t\r"), line.size()));
+    if (!line.empty()) out.push_back(std::move(line));
+    at = end + 1;
+  }
+  return out;
+}
+
+std::vector<std::string> names_of_files(const std::string &addresses) {
+  std::vector<std::string> out;
+  const auto files = files_from_addresses(addresses);
+  for (const auto &file : files) {
+    if (out.size() + 1 == kMostLines && files.size() > kMostLines) {
+      const auto more = static_cast<int>(files.size() - out.size());
+      out.push_back(format(ngettext("and %d more", "and %d more", static_cast<unsigned long>(more)), more));
+      break;
+    }
+    out.push_back(printable(file.filename().string()));
+  }
+  return out;
+}
+
+}  // namespace
+
+class Chooser::Card : public N_Widget {
+ public:
+  Card(int x, int y, int w, Chooser &owner, std::size_t index) : N_Widget(x, y, w, 10), owner_(owner), index_(index) {
+    const Entry &e = entry();
+    if (e.kind != kKindPicture) lines_ = e.kind == kKindFiles ? names_of_files(e.text) : lines_of(e.text);
+    if (lines_.empty() && e.kind != kKindPicture) lines_.push_back(printable(e.text));
+    size(w, 2 * kPad + kFoot + (e.kind == kKindPicture ? kPictureHeight : static_cast<int>(lines_.size()) * kLine));
+    copy_label((lines_.empty() ? std::string(_("Picture")) : lines_[0]).c_str());  // what screen readers say
+  }
+
+  int handle(int event) override {
+    switch (event) {
+      case NTK_ENTER: case NTK_LEAVE: case NTK_MOVE: redraw(); return 1;
+      case NTK_PUSH: return 1;
+      case NTK_RELEASE:
+        if (!Ntk::event_inside(this)) return 1;
+        if (on_cross()) owner_.forget(index_);
+        else owner_.choose(index_);
+        return 1;
+      default: return N_Widget::handle(event);
+    }
+  }
+
+ protected:
+  void draw() override {
+    const Entry &e = entry();
+    const bool over = Ntk::belowmouse() == this;
+    n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
+    const int radius = N_Relief::radius(RELIEF_RADIUS_KEY);
+    N_Theme::fill_rounded(x(), y(), w(), h(), radius, N_Relief::color(owner_.current_ == index_ ? RELIEF_CHOSEN : over ? RELIEF_KEY_HOVER : RELIEF_KEY));
+    const int room = w() - 2 * kPad;
+    int at = y() + kPad;
+    if (e.kind == kKindPicture) {
+      if (e.picture) {
+        e.picture->scale(room, kPictureHeight, 1, 1);
+        e.picture->draw(x() + kPad, at);
+      }
+      at += kPictureHeight;
+    }
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_BODY).size);
+    n_color(N_Relief::color(RELIEF_TEXT));
+    for (const std::string &line : lines_) {
+      n_draw(shortened(line, room).c_str(), x() + kPad, at, room, kLine, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+      at += kLine;
+    }
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
+    n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
+    n_draw(ago_text(e.ago).c_str(), x() + kPad, at + 2, room, kFoot, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+    if (!over) return;
+    if (on_cross()) N_Theme::fill_rounded(cross_x(), cross_y(), kCross, kCross, kCross / 4.0, N_Relief::color(RELIEF_WELL));
+    n_color(N_Relief::color(on_cross() ? RELIEF_TEXT_DANGER : RELIEF_TEXT_SECONDARY));
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LG).size);
+    n_draw("×", cross_x(), cross_y(), kCross, kCross, NTK_ALIGN_CENTER, nullptr, 0);
+  }
+
+ private:
+  const Entry &entry() const { return owner_.all_[index_]; }
+  int cross_x() const { return x() + w() - kCross - 4; }
+  int cross_y() const { return y() + h() - kCross - 4; }
+  bool on_cross() const { return Ntk::event_inside(cross_x(), cross_y(), kCross, kCross) != 0; }
+
+  Chooser &owner_;
+  std::size_t index_;
+  std::vector<std::string> lines_;
+};
+
+Chooser::Chooser()
+    : N_Double_Window(kWidth, kHeight), settings_([this] {
+        refill();
+        redraw();
+      }) {
+  xclass("nexo-clipboard");
+  copy_label(_("Clipboard"));
+  border(0);
+  color(N_Relief::color(RELIEF_PLANE));
+  title_ = new N_Box(kEdge, kEdge, kWidth - 2 * kEdge, kKey);
+  title_->copy_label(_("Clipboard"));
+  title_->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  title_->labelfont(NTK_HELVETICA_BOLD);
+  title_->labelsize(N_Relief::type(RELIEF_TYPE_LG).size);
+  constexpr int kClearWidth = 130, kOnWidth = 200;
+  clear_ = new N_Button(kWidth - kEdge - kClearWidth, kEdge, kClearWidth, kKey);
+  clear_->copy_label(_("Forget all"));
+  clear_->visible_focus(0);
+  clear_->on([this] {
+    if (bus_) bus_->call(question("Clear"), [](DBusMessage *) {});
+  });
+  const int top = 2 * kEdge + kKey;
+  list_ = new N_Scroll(kEdge, top, kWidth - kEdge - 4, kHeight - top - kEdge);
+  list_->type(N_Scroll::VERTICAL);
+  list_->box(NTK_FLAT_BOX);
+  list_->color(N_Relief::color(RELIEF_PLANE));
+  list_->end();
+  nothing_ = new N_Box(2 * kEdge, top, kWidth - 4 * kEdge, 120);
+  nothing_->align(NTK_ALIGN_CENTER | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
+  nothing_->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
+  turn_on_ = new N_Button((kWidth - kOnWidth) / 2, top + 130, kOnWidth, kKey);
+  turn_on_->copy_label(_("Switch it on"));
+  turn_on_->visible_focus(0);
+  turn_on_->on([this] { settings_.set(kClipboardHistory, true); });
+  end();
+  resizable(nullptr);
+  try {
+    bus_ = std::make_unique<DBus>(DBUS_BUS_SESSION, [this](DBusMessage *m) {
+      if (!dbus_message_is_signal(m, kHistoryService, "Changed")) return false;
+      load();
+      return true;
+    });
+    const std::string service = kHistoryService;
+    bus_->listen("type='signal',sender='" + service + "',interface='" + service + "'");
+  } catch (const std::runtime_error &) {
+    std::fputs("nexo-clipboard: there is no session bus\n", stderr);
+  }
+  refill();
+  load();
+}
+
+Chooser::~Chooser() {
+  for (N_Task &task : tasks_) task.cancel();
+}
+
+void Chooser::open() {
+  int x = 0, y = 0, area_x = 0, area_y = 0, area_w = 0, area_h = 0;
+  Ntk::get_mouse(x, y);
+  Ntk::screen_work_area(area_x, area_y, area_w, area_h, Ntk::screen_num(x, y));
+  position(std::clamp(x - w() / 2, area_x, std::max(area_x, area_x + area_w - w())),
+           std::clamp(y - kKey, area_y, std::max(area_y, area_y + area_h - h())));
+  show();
+  wait_for_expose();
+  round_window(*this, N_Relief::radius(RELIEF_RADIUS_PLANE), Height::Window);
+  // It is gone in a moment, and has no place among the programs.
+  const X11 x11;
+  constexpr std::uint32_t kAdd = 1, kFromProgram = 1;
+  x11.ask(static_cast<xcb_window_t>(n_xid(this)), x11.atom("_NET_WM_STATE"),
+          {kAdd, x11.atom("_NET_WM_STATE_SKIP_TASKBAR"), x11.atom("_NET_WM_STATE_SKIP_PAGER"), kFromProgram, 0});
+  xcb_flush(x11.conn());
+  take_focus();
+}
+
+void Chooser::load() {
+  if (bus_) bus_->call(question("List"), [this](DBusMessage *answer) { read(answer); });
+}
+
+void Chooser::read(DBusMessage *answer) {
+  std::vector<Entry> before = std::move(all_);
+  all_.clear();
+  there_ = answer != nullptr;
+  DBusMessageIter it, array;
+  const std::string expected = std::string("a") + kHistoryEntry;
+  if (answer && dbus_message_has_signature(answer, expected.c_str()) && dbus_message_iter_init(answer, &it)) {
+    dbus_message_iter_recurse(&it, &array);
+    for (; dbus_message_iter_get_arg_type(&array) == DBUS_TYPE_STRUCT && all_.size() < kMostEntries; dbus_message_iter_next(&array)) {
+      DBusMessageIter field;
+      dbus_message_iter_recurse(&array, &field);
+      Entry e;
+      e.id = read_basic<dbus_uint32_t>(&field, DBUS_TYPE_UINT32).value_or(0);
+      dbus_message_iter_next(&field);
+      e.kind = read_string(&field);
+      dbus_message_iter_next(&field);
+      e.ago = read_basic<dbus_int64_t>(&field, DBUS_TYPE_INT64).value_or(0);
+      dbus_message_iter_next(&field);
+      e.text = read_string(&field);
+      if (const auto was = std::ranges::find(before, e.id, &Entry::id); was != before.end()) {
+        e.picture = was->picture;
+        e.asked = was->asked;
+      }
+      all_.push_back(std::move(e));
+    }
+  }
+  refill();
+  look_for_pictures();
+}
+
+void Chooser::refill() {
+  current_ = std::min(current_, all_.empty() ? 0 : all_.size() - 1);
+  const int scrolled = list_->yposition();
+  list_->scroll_to(0, 0);
+  list_->clear();
+  cards_.clear();
+  list_->begin();
+  int y = list_->y();
+  for (std::size_t i = 0; i < all_.size(); ++i) {
+    cards_.push_back(new Card(list_->x(), y, list_->w() - kBar, *this, i));
+    y += cards_.back()->h() + kGap;
+  }
+  list_->end();
+  list_->scroll_to(0, std::clamp(scrolled, 0, std::max(y - kGap - list_->y() - list_->h(), 0)));
+  const bool off = settings_.available() && !settings_.on(kClipboardHistory);
+  nothing_->copy_label(off                      ? _("The history of the clipboard is switched off.")
+                       : !there_ || !settings_.available() ? _("The program that keeps the clipboard doesn't answer.")
+                                                : _("What you copy will be here. Passwords from password managers never are."));
+  const auto show_if = [](N_Widget *widget, bool shown) {
+    if (shown) widget->show();
+    else widget->hide();
+  };
+  show_if(nothing_, all_.empty());
+  show_if(turn_on_, all_.empty() && off);
+  show_if(clear_, !all_.empty());
+  show_if(list_, !all_.empty());
+  redraw();
+}
+
+void Chooser::look_for_pictures() {
+  for (Entry &e : all_) {
+    if (e.kind != kKindPicture || e.asked) continue;
+    e.asked = true;
+    bus_->call(question("Picture", e.id), [this, id = e.id](DBusMessage *answer) {
+      const std::uint8_t *bytes = nullptr;
+      int length = 0;
+      if (!answer || !dbus_message_has_signature(answer, "ay") ||
+          !dbus_message_get_args(answer, nullptr, DBUS_TYPE_ARRAY, DBUS_TYPE_BYTE, &bytes, &length, DBUS_TYPE_INVALID) || length <= 0)
+        return;
+      tasks_.push_back(N_Task::run(
+          [file = std::vector<std::uint8_t>(bytes, bytes + length)]() -> std::shared_ptr<N_RGB_Image> {
+            const N_PNG_Image whole(nullptr, file.data(), static_cast<int>(file.size()));
+            if (whole.fail() || whole.w() <= 0 || whole.h() <= 0) return nullptr;
+            // Twice as large as here, for screens with a scale.
+            const double factor = std::min({2.0 * kWidth / whole.w(), 2.0 * kPictureHeight / whole.h(), 1.0});
+            std::unique_ptr<N_Image> small(whole.copy(std::max(static_cast<int>(whole.w() * factor), 1), std::max(static_cast<int>(whole.h() * factor), 1)));
+            return std::shared_ptr<N_RGB_Image>(dynamic_cast<N_RGB_Image *>(small.release()));
+          },
+          [this, id](const std::shared_ptr<N_RGB_Image> &picture) {
+            const auto it = std::ranges::find(all_, id, &Entry::id);
+            if (it != all_.end()) it->picture = picture;
+            redraw();
+          },
+          this));
+    });
+  }
+}
+
+void Chooser::choose(std::size_t index) {
+  if (index >= all_.size() || !bus_) return;
+  Message m = question("Choose");
+  const dbus_uint32_t id = all_[index].id, time = static_cast<dbus_uint32_t>(n_event_time);
+  if (m) dbus_message_append_args(m.get(), DBUS_TYPE_UINT32, &id, DBUS_TYPE_UINT32, &time, DBUS_TYPE_INVALID);
+  bus_->call(std::move(m), [this](DBusMessage *) { hide(); });
+}
+
+void Chooser::forget(std::size_t index) {
+  if (index < all_.size() && bus_) bus_->call(question("Forget", all_[index].id), [](DBusMessage *) {});
+}
+
+void Chooser::step(int by) {
+  if (cards_.empty()) return;
+  current_ = static_cast<std::size_t>(std::clamp<std::ptrdiff_t>(static_cast<std::ptrdiff_t>(current_) + by, 0, std::ssize(cards_) - 1));
+  const Card &card = *cards_[current_];
+  const int above = list_->y() - card.y(), below = card.y() + card.h() - list_->y() - list_->h();
+  if (above > 0) list_->scroll_to(0, list_->yposition() - above);
+  else if (below > 0) list_->scroll_to(0, list_->yposition() + below);
+  list_->redraw();
+}
+
+bool Chooser::press_key() {
+  constexpr int kPage = 4, kAll = static_cast<int>(kMostEntries);
+  switch (Ntk::event_key()) {
+    case NTK_Escape: hide(); return true;
+    case NTK_Up: step(-1); return true;
+    case NTK_Down: step(1); return true;
+    case NTK_Page_Up: step(-kPage); return true;
+    case NTK_Page_Down: step(kPage); return true;
+    case NTK_Home: step(-kAll); return true;
+    case NTK_End: step(kAll); return true;
+    case NTK_Enter: case NTK_KP_Enter: choose(current_); return true;
+    case NTK_Delete: forget(current_); return true;
+    default: return false;
+  }
+}
+
+int Chooser::handle(int event) {
+  if (event == NTK_FOCUS) return 1;
+  if (event == NTK_UNFOCUS) {  // another window has the keyboard now
+    hide();
+    return 1;
+  }
+  if (event == NTK_KEYBOARD && press_key()) return 1;
+  return N_Double_Window::handle(event);
+}
+
+}  // namespace nde
