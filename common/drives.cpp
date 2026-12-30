@@ -46,7 +46,7 @@ bool is_for_users(const std::string &place) {
 
 Drives::Drives(std::function<void()> changed)
     : changed_(std::move(changed)),
-      tree_(kService, "/org/freedesktop/UDisks2", {.changed = [this] { changed_(); }, .now = {}}) {}
+      tree_(kService, "/org/freedesktop/UDisks2", {.changed = [this] { changed_(); }, .now = {}}, true) {}
 
 std::string drive_name(const Drive &drive) {
   // TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"

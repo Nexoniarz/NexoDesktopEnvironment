@@ -149,7 +149,7 @@ Message set_property(const std::string &service, const std::string &path, const 
   return m;
 }
 
-ObjectTree::ObjectTree(std::string service, const char *manager_path, Handlers handlers)
+ObjectTree::ObjectTree(std::string service, const char *manager_path, Handlers handlers, bool start)
     : service_(std::move(service)), manager_path_(manager_path), handlers_(std::move(handlers)) {
   try {
     bus_ = std::make_unique<DBus>(DBUS_BUS_SYSTEM, [this](DBusMessage *m) { return handle(m); });
@@ -161,7 +161,7 @@ ObjectTree::ObjectTree(std::string service, const char *manager_path, Handlers h
   bus_->listen(from + kProperties + "'");
   bus_->listen("type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='" +
                service_ + "'");
-  load();
+  load(start);
 }
 
 ObjectTree::~ObjectTree() { Ntk::remove_timeout(on_report, this); }
@@ -173,9 +173,9 @@ const Properties *ObjectTree::find(const std::string &path, const std::string &i
   return it == object->second.end() ? nullptr : &it->second;
 }
 
-void ObjectTree::load() {
+void ObjectTree::load(bool start) {
   Message m = method_call(service_, manager_path_, kManager, "GetManagedObjects");
-  if (m) dbus_message_set_auto_start(m.get(), FALSE);  // looking doesn't start anything
+  if (m) dbus_message_set_auto_start(m.get(), start);
   bus_->call(std::move(m), [this](DBusMessage *answer) {
     objects_.clear();
     owner_.clear();

@@ -47,7 +47,9 @@ class ObjectTree {
                        const std::string &name, const Value &value)> now;
     std::function<void(DBusMessage *signal)> signal{};  // others of the service that bus() listens for
   };
-  ObjectTree(std::string service, const char *manager_path, Handlers handlers);
+  // `start`: looking for the service the first time may start it. Later it isn't
+  // started again, as somebody may have stopped it.
+  ObjectTree(std::string service, const char *manager_path, Handlers handlers, bool start = false);
   ~ObjectTree();
   ObjectTree(const ObjectTree &) = delete;
   ObjectTree &operator=(const ObjectTree &) = delete;
@@ -60,7 +62,7 @@ class ObjectTree {
 
  private:
   bool handle(DBusMessage *message);
-  void load();
+  void load(bool start = false);
   void read_object(const std::string &path, DBusMessageIter *interfaces);
   void report();
   static void on_report(void *self);
