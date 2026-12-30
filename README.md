@@ -272,7 +272,8 @@ Programs of others get the look of the desktop as well:
   with it. Programs with libadwaita get the colours when they start, through
   `~/.config/gtk-4.0/gtk.css`. If the user has such a file, for GTK 3 or 4, ours are added at its end
   and taken out when the session ends.
-- Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs. `nexo-session` sets
+- Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs, also for those that have chosen a colour
+  scheme of their own. `nexo-session` sets
   `QT_QPA_PLATFORMTHEME=qt5ct` if it isn't set; without one of these plugins Qt doesn't follow.
 
 `GtkTheme`, `QtColours`, `IconTheme` and `CursorTheme` choose something else. The lines in the files of qt5ct, qt6ct

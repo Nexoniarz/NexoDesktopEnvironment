@@ -5,6 +5,8 @@
 #pragma once
 
 #include <filesystem>
+#include <vector>
+#include <string>
 #include <functional>
 
 #include "borrowed.hpp"
@@ -29,10 +31,12 @@ class OtherToolkits {
   void show_gtk();
   void show_colours(bool on);
   void show_qt();
+  bool write_kde_scheme(const std::string &name);  // "" takes ours away
+  std::vector<std::string> with_own_scheme() const;
   void tell_kde();
 
   const Store &store_;
-  std::filesystem::path home_, config_;
+  std::filesystem::path home_, config_, schemes_;  // the last for KDE's colours; empty without a home
   Borrowed borrowed_;
   XSettings xsettings_;
   Cursors cursors_;

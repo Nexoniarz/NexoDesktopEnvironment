@@ -92,6 +92,38 @@ def test_choices(desk):
     assert not (desk.tmp_path / "qt6ct/qt6ct.conf").exists()
 
 
+def test_kde_programs_with_their_own_colours(tmp_path):
+    """Theirs would win; they come back, and a file without any isn't touched."""
+    own, other = "[UiSettings]\nColorScheme=Theirs\n\n[View]\nWide=1\n", "[View]\nWide=1\n"
+    (tmp_path / "dolphinrc").write_text(own, encoding="utf-8")
+    (tmp_path / "okularrc").write_text(other, encoding="utf-8")
+    (tmp_path / "store").write_text(own, encoding="utf-8")
+    (tmp_path / "katerc").symlink_to(tmp_path / "store")
+    schemes = tmp_path / ".local/share/color-schemes"
+    schemes.mkdir(parents=True)
+    (schemes / "Theirs.colors").write_text("theirs", encoding="utf-8")
+    d = Desktop(tmp_path)
+    try:
+        d.daemon = d.start_settings()
+        for theme in ("light", "dark"):
+            d.setting("Theme", ("s", theme))
+            named = f"[UiSettings]\nColorScheme=NDE-{theme}-blue\n"
+            wait_for(lambda n=named: n in read(tmp_path / "dolphinrc"), "ours in the program's file")
+            wait_for(lambda n=named: n in read(tmp_path / "kdeglobals"), "ours for the others")
+            files = {f.name for f in schemes.iterdir()}
+            assert files == {"Theirs.colors", f"NDE-{theme}-blue.colors"}, "only the one in use"
+            scheme = read(schemes / f"NDE-{theme}-blue.colors")
+            assert f"Name=NDE-{theme}-blue\n" in scheme and "[Colors:Window]\n" in scheme
+        assert read(tmp_path / "okularrc") == other
+        assert (tmp_path / "katerc").is_symlink() and read(tmp_path / "store") == own
+        d.daemon.terminate()
+        d.daemon.wait(5)
+        assert read(tmp_path / "dolphinrc") == own
+        assert [f.name for f in schemes.iterdir()] == ["Theirs.colors"]
+    finally:
+        d.close()
+
+
 def resources(d):
     d.dpy.sync()
     value = d.root.get_full_property(Xatom.RESOURCE_MANAGER, X.AnyPropertyType)

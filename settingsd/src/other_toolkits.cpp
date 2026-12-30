@@ -14,6 +14,7 @@
 #include <system_error>
 #include <vector>
 
+#include "apps.hpp"
 #include "gtk_theme.hpp"
 #include "lines.hpp"
 #include "resources.hpp"
@@ -26,6 +27,7 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr int kWhole = 100;  // percent
+constexpr const char *kSchemeStart = "NDE-", *kSchemeEnd = ".colors";
 constexpr const char *kAdwaitaMark = "/* Written by nexo-settingsd; it goes when the session ends. */";
 
 OtherToolkits *in_use = nullptr;
@@ -44,6 +46,7 @@ OtherToolkits::OtherToolkits(const Store &store)
       borrowed_(config_, config_file("borrowed-lines")),
       bus_(DBUS_BUS_SESSION, [](DBusMessage *) { return false; }) {
   if (const char *home = std::getenv("HOME")) home_ = home;
+  if (home_.is_absolute()) schemes_ = data_folders().front() / "color-schemes";
   static const bool registered = std::atexit(leave_at_exit) == 0;
   if (!registered) std::fputs("nexo-settingsd: cannot prepare for a sudden end\n", stderr);
   in_use = this;
@@ -57,6 +60,7 @@ OtherToolkits::~OtherToolkits() {
 void OtherToolkits::leave() {
   show_colours(false);
   if (!borrowed_.give_back()) complain("the settings of Qt programs back");
+  if (!write_kde_scheme("")) complain("the colours for KDE");
 }
 
 void OtherToolkits::show() {
@@ -132,6 +136,43 @@ void OtherToolkits::show_colours(bool on) {
   }
 }
 
+// A file with all of the colours. Away from Plasma, KDE's programs take the
+// ones in kdeglobals no longer, only a scheme that they find by its name.
+bool OtherToolkits::write_kde_scheme(const std::string &name) {
+  if (schemes_.empty()) return name.empty();
+  const fs::path file = schemes_ / (name + kSchemeEnd);
+  bool ok = true;
+  if (!name.empty()) {
+    std::string text = N_Relief::export_theme(RELIEF_EXPORT_KDE);
+    for (const char *key : {"ColorScheme", "Name"}) text = with_ini_value(text, "General", key, name);
+    ok = write_file(file, text);
+  }
+  std::error_code error;
+  std::vector<fs::path> old;
+  for (fs::directory_iterator it(schemes_, error); !error && it != fs::directory_iterator(); it.increment(error)) {
+    const std::string found = it->path().filename().string();
+    if ((name.empty() || it->path() != file) && found.starts_with(kSchemeStart) && found.ends_with(kSchemeEnd)) old.push_back(it->path());
+  }
+  for (const fs::path &one : old) fs::remove(one, error);
+  return ok;
+}
+
+// The files of programs whose own choice of colours would win.
+std::vector<std::string> OtherToolkits::with_own_scheme() const {
+  constexpr std::uintmax_t kMost = 1 << 20;  // bytes; settings are far smaller
+  std::vector<std::string> out;
+  std::error_code error;
+  for (fs::directory_iterator it(config_, error); !error && it != fs::directory_iterator(); it.increment(error)) {
+    std::error_code gone;
+    const std::string name = it->path().filename().string();
+    if (!name.ends_with("rc") || !fs::is_regular_file(it->symlink_status(gone)) || it->file_size(gone) > kMost || gone) continue;
+    std::ifstream in(it->path(), std::ios::binary);
+    const std::string text{std::istreambuf_iterator<char>(in), {}};
+    if (ini_value(text, "UiSettings", "ColorScheme")) out.push_back(name);
+  }
+  return out;
+}
+
 void OtherToolkits::show_qt() {
   std::vector<Borrowed::Line> lines;
   const std::string icons = store_.text(kIconTheme);
@@ -160,6 +201,12 @@ void OtherToolkits::show_qt() {
       if (in == "WM") lines.push_back({"kdeglobals", in, key, value});
     });
     lines.push_back({"kdeglobals", "General", "ColorScheme", name});
+    if (write_kde_scheme(name)) {
+      lines.push_back({"kdeglobals", "UiSettings", "ColorScheme", name});
+      for (const std::string &file : with_own_scheme()) lines.push_back({file, "UiSettings", "ColorScheme", name});
+    } else {
+      complain("the colours for KDE");
+    }
   }
   if (!icons.empty()) {
     for (const char *file : {"qt5ct/qt5ct.conf", "qt6ct/qt6ct.conf"}) lines.push_back({file, "Appearance", "icon_theme", icons});
@@ -169,6 +216,7 @@ void OtherToolkits::show_qt() {
   if (const std::string cursors = store_.text(kCursorTheme); !cursors.empty()) lines.push_back({"kcminputrc", "Mouse", "cursorTheme", cursors});
   if (const std::uint32_t size = store_.number(kCursorSize); size != 0) lines.push_back({"kcminputrc", "Mouse", "cursorSize", std::to_string(size)});
   if (!borrowed_.hold(lines)) complain("the settings of Qt programs");
+  if (!store_.on(kQtColours) && !write_kde_scheme("")) complain("the colours for KDE");  // nobody names it now
   tell_kde();
 }
 
