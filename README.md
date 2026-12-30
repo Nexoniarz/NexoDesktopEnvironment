@@ -14,7 +14,7 @@ NDE is a desktop for X11, made for [XPrism](https://github.com/XPrismOrg/xserver
 | `settings`      | [NexoSettings](settings/README.md), the settings program                    |
 | `files`         | [NexoFiles](files/README.md), the file manager                              |
 | `terminal`      | [NexoTerminal](terminal/README.md)                                          |
-| `taskbar`, `desktop`, `notifications`, `screenshot`, `session`, `settingsd` | Below           |
+| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `session`, `settingsd` | Below           |
 | `common`        | What they share                                                             |
 | `tests`         | Tests of the parts below, and what all tests start: an X server and a bus   |
 
@@ -94,6 +94,17 @@ open it, and so does Super+A; the wheel over them changes the volume.
 `nexo-screenshot` takes a picture of the screen (`--window`: of the active window, `--area`: of a part that is drawn
 with the mouse; `--delay=SECONDS`, `--output=FILE`). It goes into the folder "Screenshots" among the user's pictures and
 onto the clipboard, and a notification opens it. NexoWM starts it with Print, Alt+Print and Shift+Print.
+
+## nexo-viewer
+
+Shows pictures: PNG, JPEG, GIF, BMP and SVG. Files and the desktop open them with it.
+
+- The arrow keys, the space bar and the keys below go to the others in the folder, "photo 2" before "photo 10".
+- The wheel makes it larger at the pointer, the mouse moves it; 0 shows all of it, 1 its own size.
+- Photos are the right way up, as the camera says; R turns them further, only for looking: the file stays as it is.
+- Two clicks, F or F11 fill the screen. Delete moves the file to the trash. The menu opens it with another
+  program, shows it in its folder, or makes it the background.
+- Of animated GIFs only the first picture is shown.
 
 ## nexo-desktop
 

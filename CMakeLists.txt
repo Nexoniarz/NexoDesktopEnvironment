@@ -45,7 +45,7 @@ endif()
 
 add_subdirectory(common)
 # The desktop
-foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop screenshot session login)
+foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop screenshot viewer session login)
   add_subdirectory(${part})
 endforeach()
 # Its programs
@@ -63,4 +63,4 @@ nde_translations(nde
   screenshot/src/main.cpp screenshot/src/area.cpp common/device_lists.cpp taskbar/src/power.cpp
   common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
   taskbar/src/battery_alert.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
-  common/form.cpp)
+  common/form.cpp viewer/src/main.cpp viewer/src/window.cpp)

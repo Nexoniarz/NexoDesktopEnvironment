@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:42+0100\n"
+"POT-Creation-Date: 2026-12-30 03:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,8 @@ msgstr ""
 msgid "Rename…"
 msgstr ""
 
-#: desktop/src/screen.cpp:335
+#: desktop/src/screen.cpp:335 viewer/src/window.cpp:131
+#: viewer/src/window.cpp:313
 msgid "Move to the trash"
 msgstr ""
 
@@ -1104,4 +1105,102 @@ msgstr ""
 
 #: common/options_window.cpp:229
 msgid "Reset"
+msgstr ""
+
+#: viewer/src/main.cpp:56
+msgid ""
+"Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
+"Shows pictures: PNG, JPEG, GIF, BMP and SVG.\n"
+"\n"
+"With one, the others in its folder come before and after it; with\n"
+"several, only those.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: viewer/src/main.cpp:67
+#, c-format
+msgid "nexo-viewer: unknown option \"%s\"\n"
+msgstr ""
+
+#: viewer/src/window.cpp:55
+msgid "Drop a picture here, or press Ctrl+O."
+msgstr ""
+
+#: viewer/src/window.cpp:56
+msgid "This picture can't be shown."
+msgstr ""
+
+#: viewer/src/window.cpp:116
+msgid "Previous picture"
+msgstr ""
+
+#: viewer/src/window.cpp:117
+msgid "Next picture"
+msgstr ""
+
+#: viewer/src/window.cpp:121
+msgid "Smaller"
+msgstr ""
+
+#: viewer/src/window.cpp:122
+msgid "Original size, or all of it"
+msgstr ""
+
+#: viewer/src/window.cpp:128
+msgid "Larger"
+msgstr ""
+
+#: viewer/src/window.cpp:129
+msgid "Turn to the left"
+msgstr ""
+
+#: viewer/src/window.cpp:130
+msgid "Turn to the right"
+msgstr ""
+
+#: viewer/src/window.cpp:132 viewer/src/window.cpp:316
+msgid "Full screen"
+msgstr ""
+
+#: viewer/src/window.cpp:133
+msgid "Menu"
+msgstr ""
+
+#: viewer/src/window.cpp:196
+msgid "There are no pictures in this folder."
+msgstr ""
+
+#: viewer/src/window.cpp:254
+#, c-format
+msgid "\"%s\" can't be moved to the trash: %s"
+msgstr ""
+
+#: viewer/src/window.cpp:275 viewer/src/window.cpp:323
+msgid "Pictures"
+msgstr ""
+
+#: viewer/src/window.cpp:277
+msgid "Open pictures"
+msgstr ""
+
+#: viewer/src/window.cpp:289
+msgid "Open…"
+msgstr ""
+
+#: viewer/src/window.cpp:293
+msgid "Open with"
+msgstr ""
+
+#: viewer/src/window.cpp:306
+msgid "No other program"
+msgstr ""
+
+#: viewer/src/window.cpp:310
+msgid "Show in its folder"
+msgstr ""
+
+#: viewer/src/window.cpp:311
+msgid "Use as background"
 msgstr ""
