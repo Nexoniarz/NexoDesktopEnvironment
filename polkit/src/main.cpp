@@ -30,10 +30,10 @@ void quit() {
 
 // Children that end go away by themselves: a helper has more rights than we have, and says how it
 // went before it ends.
-bool forget_children() {
+bool forget_children(bool forget) {
   struct sigaction action {};
   action.sa_handler = SIG_DFL;
-  action.sa_flags = SA_NOCLDWAIT;
+  action.sa_flags = forget ? SA_NOCLDWAIT : 0;
   sigemptyset(&action.sa_mask);
   return sigaction(SIGCHLD, &action, nullptr) == 0;
 }
@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-polkit-agent: no XDG_SESSION_ID, so polkit can't know whom we ask\n", stderr);
     return 0;
   }
-  if (!nde::on_quit_signals(quit) || !forget_children()) {
+  if (!nde::on_quit_signals(quit) || !forget_children(true)) {
     std::perror("nexo-polkit-agent: signals");
     return 1;
   }
@@ -93,5 +93,6 @@ int main(int argc, char **argv) {
   } catch (const std::exception &error) {
     std::fprintf(stderr, "nexo-polkit-agent: %s\n", error.what());
   }
+  forget_children(false);  // what runs at the exit may wait for its own, as LeakSanitizer does
   return 0;  // nothing that starting it again would help
 }

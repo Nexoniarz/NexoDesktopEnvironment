@@ -97,8 +97,9 @@ def asked(desk):
     return desk
 
 
-def window(d):
-    wait_for(lambda: d.active() in (d.prop(d.root, "_NET_CLIENT_LIST") or []), "the window")
+def window(d, before=0):
+    """The open one; not that with the ID `before`, which may be about to go."""
+    wait_for(lambda: d.active() != before and d.active() in (d.prop(d.root, "_NET_CLIENT_LIST") or []), "the window")
     w = d.dpy.create_resource_object("window", d.active())
     assert w.get_wm_class()[1] == "Nexo-polkit-agent"
     return w
@@ -145,13 +146,13 @@ def test_escape_refuses(asked):
 
 def test_polkit_cancels_and_the_next_question_comes(asked):
     first, second, third = (asked.polkit.begin(f"cookie-{i}") for i in (1, 2, 3))
-    window(asked)
+    before = window(asked).id
     asked.polkit.call("CancelAuthentication", "s", ("cookie-2",))
     assert asked.polkit.answer(second) == NAME + ".Error.Cancelled"
     asked.polkit.call("CancelAuthentication", "s", ("cookie-1",))
     assert asked.polkit.answer(first) == NAME + ".Error.Cancelled"
     wait_for(lambda: notes(asked)[-1:] == [f"{ME} cookie-3"], "the third question")
-    window(asked)
+    window(asked, before)
     asked.type("right")
     asked.type_key("Return")
     assert asked.polkit.answer(third) == ""
