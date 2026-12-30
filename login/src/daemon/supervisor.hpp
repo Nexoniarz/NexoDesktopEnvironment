@@ -42,7 +42,7 @@ class Supervisor {
   };
 
   void prepare_folders() const;
-  void slow_down();
+  void slow_down(PlaceEnd how);
   bool open_place(bool automatic);
   std::optional<int> free_terminal() const;
   void reap();
@@ -61,6 +61,7 @@ class Supervisor {
   std::vector<Place> places_;
   std::vector<Client> clients_;
   std::deque<std::chrono::steady_clock::time_point> rounds_;
+  bool automatic_ = false;  // whether the newest place was to come up without a login screen
 };
 
 }  // namespace nexo

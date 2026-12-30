@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import PASSWORD, PROGRAMS, SCREEN, alive, no_cores, wait_for
+from conftest import PASSWORD, PROGRAMS, SCREEN, SERVER, alive, no_cores, wait_for
 
 HOME = Path("/run/home")
 FIRST = (SCREEN[0] // 2 - 130, SCREEN[1] // 2)  # Anna, left of jan
@@ -151,6 +151,19 @@ def test_without_a_password_once(computer):
     assert "uid=1001(jan)" in computer.session("jan", "id")
     os.kill(pid, signal.SIGTERM)
     computer.screen()
+
+
+def test_waits_for_the_graphics_card(computer):
+    """The X server can't start until its driver is there; that is no reason to ask for a password."""
+    tries = computer.folder / "tries"
+    late = computer.folder / "late-server"
+    late.write_text(f"#!{shutil.which('bash')}\necho x >> {tries}\n[ $(wc -l < {tries}) -gt 3 ] || exit 1\n"
+                    f"exec {SERVER} \"$@\"\n", encoding="utf-8")
+    late.chmod(0o755)
+    since = time.monotonic()
+    computer.start(Server=late, AutoLogin="jan")
+    computer.session("jan")
+    assert time.monotonic() - since > 0.5 + 1 + 1.5, "it waits longer each time"
 
 
 def test_root_never_comes_in_without_one(computer):

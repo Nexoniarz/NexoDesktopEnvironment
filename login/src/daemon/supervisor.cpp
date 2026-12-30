@@ -19,6 +19,7 @@
 #include "door.hpp"
 #include "login_door.hpp"
 #include "processes.hpp"
+#include "server.hpp"
 #include "signals.hpp"
 #include "terminals.hpp"
 
@@ -85,7 +86,7 @@ void Supervisor::run() {
 }
 
 // Not faster than somebody can see what is wrong, and not without end.
-void Supervisor::slow_down() {
+void Supervisor::slow_down(PlaceEnd how) {
   using Clock = std::chrono::steady_clock;
   constexpr std::size_t kMost = 6;
   constexpr auto kWithin = std::chrono::seconds(30);
@@ -93,6 +94,9 @@ void Supervisor::slow_down() {
   rounds_.push_back(now);
   while (now - rounds_.front() > kWithin) rounds_.pop_front();
   if (rounds_.size() >= kMost) throw std::runtime_error("the login screen doesn't stay up");
+  // When the computer starts, we may be faster than the driver of its graphics card: longer each time.
+  constexpr auto kPause = std::chrono::milliseconds(500);
+  if (how == PlaceEnd::NoServer) rest(kPause * rounds_.size());
 }
 
 std::optional<int> Supervisor::free_terminal() const {
@@ -128,12 +132,16 @@ bool Supervisor::open_place(bool automatic) {
       end = run_place(config, automatic, std::move(theirs));
     } catch (const Quit &) {
       end = PlaceEnd::Unseen;
+    } catch (const NoServer &error) {
+      log_line(error.what());
+      end = PlaceEnd::NoServer;
     } catch (const std::exception &error) {
       log_line(error.what());
     }
     std::fflush(nullptr);
     _exit(static_cast<int>(end));
   }
+  automatic_ = automatic;
   places_.push_back({.pid = child, .terminal = *terminal, .channel = std::move(ours), .user = {}});
   return true;
 }
@@ -147,7 +155,8 @@ void Supervisor::reap() {
     }
     places_.erase(places_.begin() + static_cast<std::ptrdiff_t>(i));
     const int code = WIFEXITED(status) ? WEXITSTATUS(status) : static_cast<int>(PlaceEnd::Failed);
-    place_ended(code == static_cast<int>(PlaceEnd::Seen) || code == static_cast<int>(PlaceEnd::Unseen) ? static_cast<PlaceEnd>(code) : PlaceEnd::Failed);
+    const bool known = code >= static_cast<int>(PlaceEnd::Seen) && code <= static_cast<int>(PlaceEnd::NoServer);
+    place_ended(known ? static_cast<PlaceEnd>(code) : PlaceEnd::Failed);
     i = 0;  // there may be a new one
   }
 }
@@ -155,8 +164,8 @@ void Supervisor::reap() {
 // There is always a login screen, or somebody who is logged in.
 void Supervisor::place_ended(PlaceEnd how) {
   if (places_.empty()) {
-    slow_down();
-    open_place(false);
+    slow_down(how);
+    open_place(how == PlaceEnd::NoServer && automatic_);  // nobody has come in yet, so that is still to do
     return;
   }
   if (how == PlaceEnd::Seen) {

@@ -18,9 +18,10 @@ constexpr std::string_view kIn = "in", kElsewhere = "elsewhere";
 
 // How the process of a place ends.
 enum class PlaceEnd : int {
-  Seen = 0,    // somebody was looking at it: they want to see a login screen
+  Seen = 0,      // somebody was looking at it: they want to see a login screen
   Failed = 1,
-  Unseen = 2,  // nobody will miss it
+  Unseen = 2,    // nobody will miss it
+  NoServer = 3,  // the X server didn't start; perhaps the graphics card isn't ready yet
 };
 
 // Until the session has ended, or nobody can log in here. With `automatic`,

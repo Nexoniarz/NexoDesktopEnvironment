@@ -6,6 +6,7 @@
 
 #include <poll.h>
 
+#include <chrono>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,9 @@ void install_signals();
 
 // Waits for one of these, or a child that has ended. Throws Quit.
 void wait_for(std::vector<pollfd> &fds);
+
+// Does nothing for that long. Children that end meanwhile are for who comes next. Throws Quit.
+void rest(std::chrono::milliseconds time);
 
 void log_line(const std::string &text);
 

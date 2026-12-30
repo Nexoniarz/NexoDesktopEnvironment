@@ -25,6 +25,12 @@ extern "C" void on_signal(int number) {
   errno = saved;
 }
 
+void read_signals() {
+  std::array<char, 64> what{};
+  for (ssize_t n; (n = read(signal_pipe[0], what.data(), what.size())) > 0;)
+    if (std::string_view(what.data(), static_cast<std::size_t>(n)).find('q') != std::string_view::npos) throw Quit();
+}
+
 }  // namespace
 
 void install_signals() {
@@ -49,12 +55,21 @@ void wait_for(std::vector<pollfd> &fds) {
   fds.push_back({signal_pipe[0], POLLIN, 0});
   const int ready = poll(fds.data(), static_cast<nfds_t>(fds.size()), -1);
   if (ready < 0 && errno != EINTR) throw std::system_error(errno, std::generic_category(), "poll");
-  std::array<char, 64> what{};
-  for (ssize_t n; (n = read(signal_pipe[0], what.data(), what.size())) > 0;)
-    if (std::string_view(what.data(), static_cast<std::size_t>(n)).find('q') != std::string_view::npos) throw Quit();
+  read_signals();
   fds.pop_back();
   if (ready < 0)
     for (pollfd &fd : fds) fd.revents = 0;
+}
+
+void rest(std::chrono::milliseconds time) {
+  using Clock = std::chrono::steady_clock;
+  const auto until = Clock::now() + time;
+  for (auto left = time; left.count() > 0; left = std::chrono::ceil<std::chrono::milliseconds>(until - Clock::now())) {
+    pollfd signals{signal_pipe[0], POLLIN, 0};
+    if (poll(&signals, 1, static_cast<int>(left.count())) < 0 && errno != EINTR)
+      throw std::system_error(errno, std::generic_category(), "poll");
+    read_signals();
+  }
 }
 
 void log_line(const std::string &text) { std::fprintf(stderr, "nexo-login: %s\n", text.c_str()); }

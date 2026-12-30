@@ -8,6 +8,7 @@
 #include <sys/types.h>
 
 #include <filesystem>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -20,9 +21,14 @@ namespace nexo {
 // that ends. XLibre doesn't let -noreset override it.
 std::vector<std::string> lasting(const std::vector<std::string> &arguments);
 
+// It doesn't start, or not in time.
+struct NoServer : std::runtime_error {
+  using std::runtime_error::runtime_error;
+};
+
 class XServer {
  public:
-  // Waits until it takes connections. Throws std::runtime_error if it doesn't.
+  // Waits until it takes connections. Throws NoServer if it doesn't.
   explicit XServer(const Config &config);
   ~XServer();  // ends it
   XServer(const XServer &) = delete;

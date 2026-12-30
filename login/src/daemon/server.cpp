@@ -97,7 +97,7 @@ XServer::XServer(const Config &config) : folder_(config.run_folder), cookie_(new
   if (!number.ends_with('\n') || number.size() < 2) {
     stop_process(pid_);
     unlink(own_.c_str());
-    throw std::runtime_error("the X server doesn't start: " + config.server);
+    throw NoServer("the X server doesn't start: " + config.server);
   }
   display_ = ":" + number.substr(0, number.size() - 1);
 }
