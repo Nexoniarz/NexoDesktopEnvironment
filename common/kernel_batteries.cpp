@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cstdlib>
 #include <optional>
 #include <string_view>
 
@@ -66,7 +67,7 @@ struct KernelBatteries::Link {
 };
 
 KernelBatteries::KernelBatteries(std::function<void()> changed) : changed_(std::move(changed)), link_(std::make_unique<Link>()) {
-  if (!link_->monitor) return;
+  if (!link_->monitor || std::getenv("NDE_NO_KERNEL_BATTERIES")) return;  // for the tests: a mouse may be charging
   read();
   link_->fd = udev_monitor_get_fd(link_->monitor.get());
   if (link_->fd >= 0) Ntk::add_fd(link_->fd, NTK_READ, on_readable, this);
