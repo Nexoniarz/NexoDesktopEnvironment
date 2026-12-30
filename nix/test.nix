@@ -13,6 +13,7 @@ module:
       services.displayManager.nexo-login.enable = true;
       services.displayManager.defaultSession = "nde";
       users.users.alice = { isNormalUser = true; description = "Alice"; password = "secret"; };
+      users.users.bob = { isNormalUser = true; description = "Bob"; password = "hunter"; };
       environment.systemPackages = [ pkgs.xdotool ];
       boot.plymouth.enable = true;
       virtualisation.memorySize = 2048;
@@ -43,6 +44,8 @@ module:
     machine.screenshot("login")
 
     with subtest("Only the right password lets in"):
+        machine.send_key("ret")  # Alice is the first one
+        machine.sleep(2)
         machine.send_chars("wrong\n")
         machine.sleep(5)
         machine.screenshot("refused")
@@ -87,6 +90,53 @@ module:
         machine.succeed("pgrep -u alice -x nexo-lock")
         machine.send_chars("secret\n")
         machine.wait_until_fails("pgrep -u alice -x nexo-lock", timeout=30)
+
+    def terminal():
+        return machine.succeed("cat /sys/class/tty/tty0/active").strip()
+
+    with subtest("Somebody else logs in beside her"):
+        assert terminal() == "tty7", terminal()
+        alice = machine.succeed("pgrep -u alice -x nexo-session").strip()
+        machine.succeed(as_alice("nexo-lock --switch-user >/dev/null 2>&1 &"))
+        machine.wait_until_succeeds("pgrep -u nexo-greeter -f nexo-greeter", timeout=60)
+        machine.sleep(6)
+        machine.screenshot("another")
+        assert terminal() == "tty8", terminal()
+        machine.send_key("right")
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_chars("hunter\n")
+        machine.wait_until_succeeds("pgrep -u bob -x nexo-taskbar", timeout=60)
+        machine.sleep(4)
+        machine.screenshot("bob")
+        assert machine.succeed("pgrep -u alice -x nexo-session").strip() == alice
+        machine.succeed("pgrep -u alice -x nexo-lock")
+        machine.succeed("loginctl list-sessions --no-legend | grep bob | grep -w tty8")
+
+    with subtest("Alice comes back to her session, and past the lock"):
+        machine.succeed("pkill -u bob -x nexo-session")
+        machine.wait_until_succeeds("pgrep -u nexo-greeter -f nexo-greeter", timeout=60)
+        machine.sleep(6)
+        machine.send_key("left")
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_chars("secret\n")
+        machine.wait_until_fails("pgrep -u alice -x nexo-lock", timeout=30)
+        machine.wait_until_fails("pgrep -u nexo-greeter -f nexo-greeter", timeout=30)
+        machine.sleep(3)
+        machine.screenshot("back")
+        assert terminal() == "tty7", terminal()
+        assert machine.succeed("pgrep -u alice -x nexo-session").strip() == alice
+
+    with subtest("Accounts can be changed"):
+        machine.succeed("""su - alice -c 'printf "secret\\nbetter one\\nbetter one\\n" | passwd'""")
+        service = "org.freedesktop.Accounts /org/freedesktop/Accounts org.freedesktop.Accounts"
+        machine.succeed(f"busctl call {service} CreateUser ssi carol 'Carol Lis' 0")
+        machine.succeed("getent passwd carol | grep 'Carol Lis'")
+        machine.succeed(as_alice("nexo-settings --page=accounts >/dev/null 2>&1 &"))
+        machine.wait_until_succeeds(as_alice("xdotool search --onlyvisible --class nexo-settings"), timeout=60)
+        machine.sleep(3)
+        machine.screenshot("accounts")
 
     with subtest("After the session the login screen is back"):
         machine.succeed("pkill -u alice -x nexo-session")

@@ -14,7 +14,8 @@ let
 
   settings = lib.filterAttrs (_: value: value != null) ({
     Server = x.displayManager.xserverBin;
-    ServerArguments = toString (x.displayManager.xserverArgs ++ [ "-background none" "-noreset" ]);
+    # Without a number of a display: each server finds a free one, as several people may be logged in.
+    ServerArguments = toString (lib.filter (arg: !(lib.hasPrefix ":" arg)) x.displayManager.xserverArgs ++ [ "-background none" "-noreset" ]);
     Terminal = 7;
     GreeterUser = greeter;
     SessionFolders = "${dm.sessionData.desktops}/share/xsessions";
