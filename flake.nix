@@ -24,6 +24,8 @@
             libxcb-util libxcb-keysyms libxcb-wm libxcb-cursor libxkbcommon cairo pango
             # the terminal
             libepoxy freetype fontconfig harfbuzz libpng zlib
+            # the picture viewer
+            libwebp libtiff libavif
             # the login manager
             linux-pam
           ];

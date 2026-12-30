@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:55+0100\n"
+"POT-Creation-Date: 2026-12-30 04:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -203,7 +203,7 @@ msgid "Rename…"
 msgstr ""
 
 #: desktop/src/screen.cpp:335 viewer/src/window.cpp:131
-#: viewer/src/window.cpp:313
+#: viewer/src/window.cpp:327
 msgid "Move to the trash"
 msgstr ""
 
@@ -1110,7 +1110,7 @@ msgstr ""
 #: viewer/src/main.cpp:56
 msgid ""
 "Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
-"Shows pictures: PNG, JPEG, GIF, BMP and SVG.\n"
+"Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM and others.\n"
 "\n"
 "With one, the others in its folder come before and after it; with\n"
 "several, only those.\n"
@@ -1160,7 +1160,7 @@ msgstr ""
 msgid "Turn to the right"
 msgstr ""
 
-#: viewer/src/window.cpp:132 viewer/src/window.cpp:316
+#: viewer/src/window.cpp:132 viewer/src/window.cpp:330
 msgid "Full screen"
 msgstr ""
 
@@ -1168,39 +1168,39 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: viewer/src/window.cpp:196
+#: viewer/src/window.cpp:209
 msgid "There are no pictures in this folder."
 msgstr ""
 
-#: viewer/src/window.cpp:254
+#: viewer/src/window.cpp:268
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr ""
 
-#: viewer/src/window.cpp:275 viewer/src/window.cpp:323
+#: viewer/src/window.cpp:289 viewer/src/window.cpp:337
 msgid "Pictures"
 msgstr ""
 
-#: viewer/src/window.cpp:277
+#: viewer/src/window.cpp:291
 msgid "Open pictures"
 msgstr ""
 
-#: viewer/src/window.cpp:289
+#: viewer/src/window.cpp:303
 msgid "Open…"
 msgstr ""
 
-#: viewer/src/window.cpp:293
+#: viewer/src/window.cpp:307
 msgid "Open with"
 msgstr ""
 
-#: viewer/src/window.cpp:306
+#: viewer/src/window.cpp:320
 msgid "No other program"
 msgstr ""
 
-#: viewer/src/window.cpp:310
+#: viewer/src/window.cpp:324
 msgid "Show in its folder"
 msgstr ""
 
-#: viewer/src/window.cpp:311
+#: viewer/src/window.cpp:325
 msgid "Use as background"
 msgstr ""

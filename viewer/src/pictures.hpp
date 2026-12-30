@@ -12,7 +12,7 @@
 
 namespace nexo {
 
-enum class Format { None, Png, Jpeg, Gif, Bmp, Svg };
+enum class Format { None, Png, Jpeg, Gif, Bmp, Svg, Webp, Avif, Tiff, Netpbm, Qoi, Ico, Xpm };
 Format format_by_name(const std::filesystem::path &file);
 // By how the file starts, as a wrong ending is common. SVG is only text: it counts when the name says so.
 Format format_of(std::span<const unsigned char> start, const std::filesystem::path &file);
@@ -33,6 +33,8 @@ struct Turn {
 };
 // As the camera says in the first bytes of a JPEG file (EXIF); nothing for anything else.
 Turn camera_turn(std::span<const unsigned char> start);
+// The same from such a block alone, as other kinds of files have it.
+Turn exif_turn(std::span<const unsigned char> block);
 // Where the point of a w x h picture goes.
 struct Point {
   int x = 0, y = 0;

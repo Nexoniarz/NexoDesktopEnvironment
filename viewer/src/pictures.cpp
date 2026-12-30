@@ -80,8 +80,11 @@ Turn turn_in(std::span<const unsigned char> block) {
 Format format_by_name(const fs::path &file) {
   std::string end = file.extension().string();
   std::ranges::transform(end, end.begin(), lower);
-  constexpr std::array<std::pair<std::string_view, Format>, 7> kEndings{{{".png", Format::Png}, {".jpg", Format::Jpeg},
-      {".jpeg", Format::Jpeg}, {".jpe", Format::Jpeg}, {".gif", Format::Gif}, {".bmp", Format::Bmp}, {".svg", Format::Svg}}};
+  constexpr std::array<std::pair<std::string_view, Format>, 19> kEndings{{{".png", Format::Png}, {".jpg", Format::Jpeg},
+      {".jpeg", Format::Jpeg}, {".jpe", Format::Jpeg}, {".gif", Format::Gif}, {".bmp", Format::Bmp}, {".svg", Format::Svg},
+      {".webp", Format::Webp}, {".avif", Format::Avif}, {".tif", Format::Tiff}, {".tiff", Format::Tiff}, {".ppm", Format::Netpbm},
+      {".pgm", Format::Netpbm}, {".pbm", Format::Netpbm}, {".pnm", Format::Netpbm}, {".pam", Format::Netpbm},
+      {".qoi", Format::Qoi}, {".ico", Format::Ico}, {".xpm", Format::Xpm}}};
   const auto it = std::ranges::find(kEndings, std::string_view(end), [](const auto &e) { return e.first; });
   return it == kEndings.end() ? Format::None : it->second;
 }
@@ -91,6 +94,15 @@ Format format_of(std::span<const unsigned char> start, const fs::path &file) {
   if (starts_with(start, "\xFF\xD8\xFF")) return Format::Jpeg;
   if (starts_with(start, "GIF8")) return Format::Gif;
   if (starts_with(start, "BM")) return Format::Bmp;
+  if (starts_with(start, "qoif")) return Format::Qoi;
+  if (starts_with(start, "/* XPM")) return Format::Xpm;
+  if (starts_with(start, std::string_view("II*\0", 4)) || starts_with(start, std::string_view("MM\0*", 4))) return Format::Tiff;
+  if (starts_with(start, std::string_view("\0\0\1\0", 4))) return Format::Ico;
+  constexpr std::size_t kKind = 8;  // in the containers of WebP and AVIF
+  if (starts_with(start, "RIFF") && start.size() > kKind && starts_with(start.subspan(kKind), "WEBP")) return Format::Webp;
+  if (start.size() > kKind && starts_with(start.subspan(4), "ftyp") && starts_with(start.subspan(kKind), "avi")) return Format::Avif;
+  if (start.size() > 2 && start[0] == 'P' && start[1] >= '1' && start[1] <= '7' && (start[2] <= ' ' || start[2] == '#'))
+    return Format::Netpbm;
   return format_by_name(file) == Format::Svg ? Format::Svg : Format::None;
 }
 
@@ -135,6 +147,11 @@ fs::path neighbour(const std::vector<fs::path> &all, const fs::path &current, in
     at = it - all.begin() - (step > 0 ? 1 : 0);
   }
   return all[static_cast<std::size_t>(((at + step) % count + count) % count)];
+}
+
+Turn exif_turn(std::span<const unsigned char> block) {
+  constexpr std::string_view kExif("Exif\0\0", 6);  // some have it here too
+  return turn_in(starts_with(block, kExif) ? block.subspan(kExif.size()) : block);
 }
 
 Turn camera_turn(std::span<const unsigned char> bytes) {

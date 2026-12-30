@@ -41,6 +41,8 @@ class ViewerWindow : public N_Double_Window {
   std::vector<std::filesystem::path> all() const;
   void show_file(const std::filesystem::path &file);
   void read();
+  void move_on();
+  static void on_next(void *self);
   void step(int by);
   void turn(int quarters);
   void zoom(double factor);

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:55+0100\n"
+"POT-Creation-Date: 2026-12-30 04:54+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -230,7 +230,7 @@ msgid "Rename…"
 msgstr "Zmień nazwę…"
 
 #: desktop/src/screen.cpp:335 viewer/src/window.cpp:131
-#: viewer/src/window.cpp:313
+#: viewer/src/window.cpp:327
 msgid "Move to the trash"
 msgstr "Przenieś do kosza"
 
@@ -1159,7 +1159,7 @@ msgstr "Przywróć"
 #: viewer/src/main.cpp:56
 msgid ""
 "Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
-"Shows pictures: PNG, JPEG, GIF, BMP and SVG.\n"
+"Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM and others.\n"
 "\n"
 "With one, the others in its folder come before and after it; with\n"
 "several, only those.\n"
@@ -1168,7 +1168,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 "Użycie: nexo-viewer [OPCJA] [OBRAZ | FOLDER]...\n"
-"Pokazuje obrazy: PNG, JPEG, GIF, BMP i SVG.\n"
+"Pokazuje obrazy: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM i inne.\n"
 "\n"
 "Przy jednym obrazie przed nim i po nim są pozostałe z jego folderu,\n"
 "a przy kilku tylko one.\n"
@@ -1217,7 +1217,7 @@ msgstr "Obróć w lewo"
 msgid "Turn to the right"
 msgstr "Obróć w prawo"
 
-#: viewer/src/window.cpp:132 viewer/src/window.cpp:316
+#: viewer/src/window.cpp:132 viewer/src/window.cpp:330
 msgid "Full screen"
 msgstr "Pełny ekran"
 
@@ -1225,40 +1225,40 @@ msgstr "Pełny ekran"
 msgid "Menu"
 msgstr "Menu"
 
-#: viewer/src/window.cpp:196
+#: viewer/src/window.cpp:209
 msgid "There are no pictures in this folder."
 msgstr "W tym folderze nie ma obrazów."
 
-#: viewer/src/window.cpp:254
+#: viewer/src/window.cpp:268
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
 
-#: viewer/src/window.cpp:275 viewer/src/window.cpp:323
+#: viewer/src/window.cpp:289 viewer/src/window.cpp:337
 msgid "Pictures"
 msgstr "Obrazy"
 
-#: viewer/src/window.cpp:277
+#: viewer/src/window.cpp:291
 msgid "Open pictures"
 msgstr "Otwórz obrazy"
 
-#: viewer/src/window.cpp:289
+#: viewer/src/window.cpp:303
 msgid "Open…"
 msgstr "Otwórz…"
 
-#: viewer/src/window.cpp:293
+#: viewer/src/window.cpp:307
 msgid "Open with"
 msgstr "Otwórz za pomocą"
 
-#: viewer/src/window.cpp:306
+#: viewer/src/window.cpp:320
 msgid "No other program"
 msgstr "Brak innych programów"
 
-#: viewer/src/window.cpp:310
+#: viewer/src/window.cpp:324
 msgid "Show in its folder"
 msgstr "Pokaż w folderze"
 
-#: viewer/src/window.cpp:311
+#: viewer/src/window.cpp:325
 msgid "Use as background"
 msgstr "Ustaw jako tło"
 

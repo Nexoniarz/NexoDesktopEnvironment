@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """The program for looking at pictures."""
 
+import base64
 import os
 import struct
 import zlib
@@ -127,3 +128,64 @@ def test_broken_and_strange_files(desk):
     desk.type_key("Right")
     wait_for(lambda: desk.window.get_wm_name() == "a.png", "the pipe isn't one of them")
     assert desk.program.poll() is None
+
+
+# Made with ImageMagick: 200 x 100 points, blue, or red and green by turns.
+SAMPLES = {
+    "anim.gif": (
+        "R0lGODlhyABkAPAAAP8AAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAHgAAACwAAAAAyABkAAACroSPqcvtD6OctNqLs968+w+G4kiW5omm6s"
+        "q27gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrvcLDovH5LL5jE6r1+y2+w2Py+f0uv2Oz+v3/L7/DxgoOEhYaHiImKi4"
+        "yNjo+AgZKTlJWWl5iZmpucnZ6fkJGio6SlpqeoqaqrrK2ur6ChsrO0tba3uLm6u7y9vr+wscLDxMXGx8jJysvIxWAAAh+QQAHgAAACwAAAAAyA"
+        "BkAIAA/wAAAAACroSPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrvcLDovH"
+        "5LL5jE6r1+y2+w2Py+f0uv2Oz+v3/L7/DxgoOEhYaHiImKi4yNjo+AgZKTlJWWl5iZmpucnZ6fkJGio6SlpqeoqaqrrK2ur6ChsrO0tba3uLm6"
+        "u7y9vr+wscLDxMXGx8jJysvIxWAAA7"
+    ),
+    "anim.webp": (
+        "UklGRpAAAABXRUJQVlA4WAoAAAACAAAAxwAAYwAAQU5JTQYAAAD/////AABBTk1GLgAAAAAAAAAAAMcAAGMAACwBAAJWUDhMFQAAAC/HwBgABx"
+        "D9j/4HABTp/3+J6H8qHABBTk1GLgAAAAAAAAAAAMcAAGMAACwBAABWUDhMFQAAAC/HwBgAB9D/iP4HABTp/3+J6H8qHAA="
+    ),
+    "still.webp": (
+        "UklGRiIAAABXRUJQVlA4TBUAAAAvx8AYAAcQ0f/+BwAU6f9/ieh/KhwA"
+    ),
+    "still.avif": (
+        "AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAA"
+        "AAAERAAAEAAQAAAAAA+gABAAAAAAAAAD4AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAA"
+        "AAA4aXBjbwAAAAxhdjFDgUBsAAAAABRpc3BlAAAAAAAAAMgAAABkAAAAEHBpeGkAAAAAAwwMDAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAABGbW"
+        "RhdBIACgpYHbHxtaAhoNwgMi4SUeHhiGJpppmgBUDPzAxgvf/qBBnzHFqQj/FutGrrzsS3RPJFvglss6i+9NWA"
+    ),
+    "still.tif": (
+        "SUkqABQDAACAACBAB/v+BweEQmFQuGQ2HQ+IRGJROKRWLReMRmNRuOR2PR+QSGRSOSSWTSeUSmVSuWS2XS+YTGZTOOQWaTecTmdTueT2fT+gUG"
+        "hUOiUWjUekUmPzalU2nU+oVGpVOqVWrVesVmtT6mVuvV+wWGxWOyWWzWe0WmO121W23W+4XG5XO6XW7VC2Xe9Xu+X2/X/AYHBUq84PDYfEYnFY"
+        "vGY20YXHZHJZPKZXLZfMRDIZnOZ3PZ/QaHRVLN6PTafUanVavWQ3S63YbHZbPabW56/bbndbveb3fTvcb/hcPicXjceD8Hkcvmc3nc/LcrodPq"
+        "dXrde09Lsdvud3vd+gdrwePyeXzeeM+L0ev2e33dz1e/5fP6fXdfH7fn9fv+Zj8P7AEAwFAa9P/AkDwRBMFK1A0FwdB8IQiriDQlCsLQvDCcwb"
+        "DMOQ7D0PoTDcQRHEkSwVEUTRTFUVvnFEWRfGEYvhCkZRrG0bvLF0cR3HketjHUfSDIUhs5IEiSPJEksPI0lSbJ0nrlJkoSnKkqq/KUrSzLUtsJ"
+        "GkuS/MEwqxLExTLM0zpPMk0TXNk2otNU3TjOU5oFOE6TvPExTtPM+T7Kk9z9QNBSJQFB0NQ8bULRFF0ZE1FUbSFIwxR9JUrS0Ty9S9NU3GVKU5"
+        "T9QPfT1Q1JUrx1HU1U1U6tUVXV1XuPVtYVnWjd1lWtcVy1tb11XtfNDXlf2FYbK2DYlj2QxNjWTZlmr7ZdnWjaS42hadrWustq2xbduKzbVu3B"
+        "cKn2/cVy3ModyXPdV1w1TN2XfeDH3deN6Xqr103tfN9I3fF939f6I37gGB4I5N54LhGEpngWFYbeuGYdiN2YhiWK3LimLYzbmMY1jtp45j2Q2Z"
+        "kGRZLYeSZNlNdZRlWW1nlmXZjVWYZlmtQ5pm2c01nGdZ7SOeZ9oNEaBoWi0DomjaTPGkaVps46Zp2ozRqGparMOqatrMtaxrWuynrmvbDJWwbF"
+        "ssh7Js20x5tG1bbGu2bduMWbhuW6xLum7bzD28b1vsL75v3AwhwHBcLAaAgAAQAAABAwABAAAAyAAAAAEBAwABAAAAZAAAAAIBAwADAAAA2gMA"
+        "AAMBAwABAAAABQAAAAYBAwABAAAAAgAAAAoBAwABAAAAAQAAABEBBAABAAAACAAAABIBAwABAAAAAQAAABUBAwABAAAAAwAAABYBAwABAAAAZA"
+        "AAABcBBAABAAAACwMAABwBAwABAAAAAQAAACkBAwACAAAAAAABAD0BAwABAAAAAgAAAD4BBQACAAAAEAQAAD8BBQAGAAAA4AMAAAAAAAAQABAA"
+        "EACF61EAAACAAMP1qAAAAAACzcxMAAAAAAHNzEwAAACAAM3MTAAAAAACj8L1AAAAABA3GqAAAAAAAiuHCgAAACAA"
+    ),
+}
+
+
+@pytest.mark.parametrize("name", SAMPLES)
+def test_kinds_from_libraries(desk, name):
+    (desk.folder / name).write_bytes(base64.b64decode(SAMPLES[name]))
+    start(desk, desk.folder / name)
+    if name.startswith("still"):
+        wait_for(lambda: at(desk)[:3] == "000" and int(at(desk)[4:], 16) > 250, "blue")
+        return
+    for colour in ("ff0000", "00ff00", "ff0000"):
+        wait_for(lambda: at(desk) == colour, f"{colour} in its turn")
+
+
+def test_kinds_without_a_library(desk):
+    (desk.folder / "a.ppm").write_bytes(b"P6\n# made by hand\n20 20\n255\n" + bytes(RED) * 400)
+    (desk.folder / "b.pgm").write_text("P2 1 1 15 15", encoding="ascii")
+    start(desk, desk.folder / "a.ppm")
+    wait_for(lambda: at(desk) == "ff0000", "the PPM")
+    desk.type_key("Right")
+    wait_for(lambda: at(desk) == "ffffff", "the PGM")

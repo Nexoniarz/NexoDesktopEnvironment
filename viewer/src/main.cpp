@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
       return 0;
     } else if (arg == "--help") {
       std::fputs(_("Usage: nexo-viewer [OPTION] [PICTURE | FOLDER]...\n"
-                   "Shows pictures: PNG, JPEG, GIF, BMP and SVG.\n\n"
+                   "Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM and others.\n\n"
                    "With one, the others in its folder come before and after it; with\n"
                    "several, only those.\n\n"
                    "  --version    show the version and exit\n"

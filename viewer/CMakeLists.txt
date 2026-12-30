@@ -2,9 +2,21 @@
 # Copyright 2026 Nexoniarz
 
 # Neither display nor toolkit in here, so the unit tests need none.
-add_library(viewer_logic STATIC src/pictures.cpp src/view.cpp)
+pkg_check_modules(WEBP REQUIRED IMPORTED_TARGET libwebp libwebpdemux)
+add_library(viewer_logic STATIC src/pictures.cpp src/view.cpp src/plain_decoders.cpp src/library_decoders.cpp)
 target_include_directories(viewer_logic PUBLIC src)
-target_link_libraries(viewer_logic PUBLIC nde_options)
+target_link_libraries(viewer_logic PUBLIC nde_options PRIVATE PkgConfig::WEBP)
+# Optional: without them these kinds can't be shown.
+pkg_check_modules(TIFF IMPORTED_TARGET libtiff-4)
+if(TIFF_FOUND)
+  target_link_libraries(viewer_logic PRIVATE PkgConfig::TIFF)
+  target_compile_definitions(viewer_logic PRIVATE NEXO_HAS_TIFF)
+endif()
+pkg_check_modules(AVIF IMPORTED_TARGET libavif)
+if(AVIF_FOUND)
+  target_link_libraries(viewer_logic PRIVATE PkgConfig::AVIF)
+  target_compile_definitions(viewer_logic PRIVATE NEXO_HAS_AVIF)
+endif()
 
 add_executable(nexo-viewer src/main.cpp src/window.cpp src/picture.cpp)
 target_link_libraries(nexo-viewer PRIVATE viewer_logic nde_ui)

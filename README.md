@@ -97,14 +97,14 @@ onto the clipboard, and a notification opens it. NexoWM starts it with Print, Al
 
 ## nexo-viewer
 
-Shows pictures: PNG, JPEG, GIF, BMP and SVG. Files and the desktop open them with it.
+Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM, PGM, PBM, PAM, QOI, ICO and XPM. Files and the desktop open them with it.
 
 - The arrow keys, the space bar and the keys below go to the others in the folder, "photo 2" before "photo 10".
 - The wheel makes it larger at the pointer, the mouse moves it; 0 shows all of it, 1 its own size.
 - Photos are the right way up, as the camera says; R turns them further, only for looking: the file stays as it is.
 - Two clicks, F or F11 fill the screen. Delete moves the file to the trash. The menu opens it with another
   program, shows it in its folder, or makes it the background.
-- Of animated GIFs only the first picture is shown.
+- GIF, WebP and AVIF move, if all of it fits into 768 MiB. Of a TIFF the first page is shown.
 
 ## nexo-desktop
 

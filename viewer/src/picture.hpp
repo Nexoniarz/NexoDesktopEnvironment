@@ -2,7 +2,7 @@
 // Copyright 2026 Nexoniarz
 //
 // A picture read from a file, also in smaller sizes: drawing a large one small
-// at once would only look at some of its points.
+// at once would only look at some of its points. Or an animation.
 #pragma once
 
 #include <NTK/N_RGB_Image.H>
@@ -19,14 +19,21 @@ class Picture {
   // `quarters`: turned to the right, more than the camera says.
   static std::shared_ptr<Picture> read(const std::filesystem::path &file, int quarters);
 
-  int w() const { return sizes_.front()->data_w(); }
-  int h() const { return sizes_.front()->data_h(); }
+  int w() const { return frames_.front().sizes.front()->data_w(); }
+  int h() const { return frames_.front().sizes.front()->data_h(); }
+  bool moves() const { return frames_.size() > 1; }
+  double next();  // goes on to the next one, after the last to the first; how long it is shown
   bool is_drawing() const { return drawing_; }  // an SVG: any size is right
   void draw(int x, int y, int w, int h);
 
  private:
   bool drawing_ = false;
-  std::vector<std::unique_ptr<N_RGB_Image>> sizes_;  // each half of the one before
+  struct Frame {
+    std::vector<std::unique_ptr<N_RGB_Image>> sizes;  // each half of the one before
+    double seconds = 0;
+  };
+  std::vector<Frame> frames_;
+  std::size_t now_ = 0;
 };
 
 }  // namespace nexo

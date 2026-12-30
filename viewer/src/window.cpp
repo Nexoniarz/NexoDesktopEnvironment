@@ -143,7 +143,20 @@ ViewerWindow::ViewerWindow() : N_Double_Window(kWidth, kHeight), settings_([this
   tell();
 }
 
-ViewerWindow::~ViewerWindow() { task_.cancel(); }
+ViewerWindow::~ViewerWindow() {
+  Ntk::remove_timeout(on_next, this);
+  task_.cancel();
+}
+
+// An animation goes on for as long as it is shown.
+void ViewerWindow::move_on() {
+  Ntk::remove_timeout(on_next, this);
+  if (!picture_ || !picture_->moves()) return;
+  Ntk::add_timeout(picture_->next(), on_next, this);
+  canvas_->redraw();
+}
+
+void ViewerWindow::on_next(void *self) { static_cast<ViewerWindow *>(self)->move_on(); }
 
 N_Button *ViewerWindow::add_key(const char *icon, const std::string &name, std::function<void()> run) {
   auto *key = new N_Button(0, 0, kKey, kKey);
@@ -219,6 +232,7 @@ void ViewerWindow::read() {
                         if (picture_) view_.picture(picture_->w(), picture_->h());
                         tell();
                         canvas_->redraw();
+                        move_on();
                       }, this);
 }
 
@@ -272,7 +286,7 @@ void ViewerWindow::show_in_folder() {
 }
 
 void ViewerWindow::ask_for_file() {
-  const std::string pictures = std::string(_("Pictures")) + " (*.{png,jpg,jpeg,jpe,gif,bmp,svg})";
+  const std::string pictures = std::string(_("Pictures")) + " (*.{png,jpg,jpeg,jpe,gif,webp,avif,bmp,svg,tif,tiff,ppm,pgm,pbm,pnm,pam,qoi,ico,xpm})";
   const std::string start = file_.empty() ? std::string() : file_.string();
   N_File_Chooser chooser(start.empty() ? nullptr : start.c_str(), pictures.c_str(), N_File_Chooser::MULTI, _("Open pictures"));
   chooser.show();
