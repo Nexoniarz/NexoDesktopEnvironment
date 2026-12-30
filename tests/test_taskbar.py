@@ -214,6 +214,25 @@ def test_right_click_on_start(bar):
     wait_for(lambda: login.asked() == ["Suspend"], "sleep")
 
 
+def test_right_click_inside_the_start_screen(bar):
+    """Beside the programs: a menu of the start screen, which stays."""
+    def covered():
+        return bar.pixels(SCREEN[0] - 4, 300, 2, 2) != {"000000"}
+    bar.click(*START)
+    wait_for(covered, "the start screen")
+    bar.settled_pixels(0, 0, *SCREEN)
+    before = len(menus(bar))
+    bar.click(SCREEN[0] - 300, 560, number=3)
+    wait_for(lambda: len(menus(bar)) == before + 1, "its menu")
+    bar.settled_pixels(0, 0, *SCREEN)
+    assert covered()
+    bar.type_key("Escape")
+    wait_for(lambda: len(menus(bar)) == before, "the menu is gone")
+    assert covered(), "the start screen stays"
+    bar.click(SCREEN[0] - 300, 560)
+    wait_for(lambda: not covered(), "another click beside the programs closes it")
+
+
 def test_ends_with_a_menu_open(bar):
     bar.click(*START, number=3)
     wait_for(lambda: menus(bar), "the menu")

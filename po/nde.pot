@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:48+0100\n"
+"POT-Creation-Date: 2026-12-30 22:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,7 +42,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: settingsd/src/main.cpp:80
+#: settingsd/src/main.cpp:93
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -52,7 +52,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settingsd/src/main.cpp:87
+#: settingsd/src/main.cpp:100
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
@@ -328,7 +328,7 @@ msgstr ""
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:426
+#: desktop/src/screen.cpp:426 taskbar/src/start_screen.cpp:602
 msgid "Tiles"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "All settings"
 msgstr ""
 
-#: session/src/main.cpp:154
+#: session/src/main.cpp:158
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -349,16 +349,16 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: session/src/main.cpp:161
+#: session/src/main.cpp:165
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr ""
 
-#: session/src/main.cpp:167
+#: session/src/main.cpp:171
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr ""
 
-#: session/src/main.cpp:171
+#: session/src/main.cpp:175
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgstr ""
 msgid "Power"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:230
+#: taskbar/src/start_screen.cpp:230 taskbar/src/start_screen.cpp:606
 msgid "Pattern and colour"
 msgstr ""
 
@@ -707,40 +707,44 @@ msgstr ""
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:541
+#: taskbar/src/start_screen.cpp:543
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:541
+#: taskbar/src/start_screen.cpp:543
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:546 monitor/src/performance.cpp:348
+#: taskbar/src/start_screen.cpp:548 monitor/src/performance.cpp:348
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:549
+#: taskbar/src/start_screen.cpp:551
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:549
+#: taskbar/src/start_screen.cpp:551
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:550
+#: taskbar/src/start_screen.cpp:552
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:550
+#: taskbar/src/start_screen.cpp:552
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:556 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:558 common/style_picker.cpp:132
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:557
+#: taskbar/src/start_screen.cpp:559
 msgid "Like its icon"
+msgstr ""
+
+#: taskbar/src/start_screen.cpp:602
+msgid "All programs"
 msgstr ""
 
 #: common/style_picker.cpp:33
@@ -1076,7 +1080,7 @@ msgstr ""
 msgid "Choose a part, or move what was drawn"
 msgstr ""
 
-#: screenshot/src/tools.cpp:73 common/batteries.cpp:190
+#: screenshot/src/tools.cpp:73 common/batteries.cpp:204
 msgid "Pen"
 msgstr ""
 
@@ -1385,7 +1389,7 @@ msgid "%s was disconnected"
 msgstr ""
 
 #. TRANSLATORS: a device that doesn't say what it is
-#: taskbar/src/usb_watch.cpp:81
+#: taskbar/src/usb_watch.cpp:65
 msgid "USB device"
 msgstr ""
 
@@ -1443,52 +1447,52 @@ msgstr ""
 msgid "Remove all"
 msgstr ""
 
-#: common/batteries.cpp:182
+#: common/batteries.cpp:196
 msgid "Battery"
 msgstr ""
 
-#: common/batteries.cpp:183
+#: common/batteries.cpp:197
 msgid "Mouse"
 msgstr ""
 
-#: common/batteries.cpp:184
+#: common/batteries.cpp:198
 msgid "Keyboard"
 msgstr ""
 
-#: common/batteries.cpp:185
+#: common/batteries.cpp:199
 msgid "Touchpad"
 msgstr ""
 
-#: common/batteries.cpp:186
+#: common/batteries.cpp:200
 msgid "Headphones"
 msgstr ""
 
-#: common/batteries.cpp:187
+#: common/batteries.cpp:201
 msgid "Phone"
 msgstr ""
 
-#: common/batteries.cpp:188
+#: common/batteries.cpp:202
 msgid "Tablet"
 msgstr ""
 
-#: common/batteries.cpp:189
+#: common/batteries.cpp:203
 msgid "Gamepad"
 msgstr ""
 
-#: common/batteries.cpp:191
+#: common/batteries.cpp:205
 msgid "Speaker"
 msgstr ""
 
-#: common/batteries.cpp:194
+#: common/batteries.cpp:208
 msgid "Device"
 msgstr ""
 
-#: common/batteries.cpp:198
+#: common/batteries.cpp:212
 #, c-format
 msgid "%d%%, charging"
 msgstr ""
 
-#: common/batteries.cpp:198
+#: common/batteries.cpp:212
 #, c-format
 msgid "%d%%"
 msgstr ""

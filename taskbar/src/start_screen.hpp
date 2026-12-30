@@ -70,6 +70,7 @@ class StartScreen : public N_Shell_Window {
   void press(const std::string &id, AppTile &tile);
   void open_context(const std::string &id, AppTile &tile);
   void open_power();
+  void open_own_menu();
   void open_menu(Menu &menu, const N_Widget &at);
   void open_style();
   void restyle();  // after another pattern or colour

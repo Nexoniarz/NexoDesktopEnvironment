@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:48+0100\n"
+"POT-Creation-Date: 2026-12-30 22:02+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,7 +40,7 @@ msgstr "Zamknij"
 msgid "Open"
 msgstr "Otwórz"
 
-#: settingsd/src/main.cpp:80
+#: settingsd/src/main.cpp:93
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -55,7 +55,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: settingsd/src/main.cpp:87
+#: settingsd/src/main.cpp:100
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
@@ -363,7 +363,7 @@ msgstr "Na środku"
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:426
+#: desktop/src/screen.cpp:426 taskbar/src/start_screen.cpp:602
 msgid "Tiles"
 msgstr "Kafelki"
 
@@ -375,7 +375,7 @@ msgstr "Wzór i kolor…"
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
-#: session/src/main.cpp:154
+#: session/src/main.cpp:158
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -389,16 +389,16 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: session/src/main.cpp:161
+#: session/src/main.cpp:165
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr "nexo-session: nieznana opcja \"%s\"\n"
 
-#: session/src/main.cpp:167
+#: session/src/main.cpp:171
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr "nexo-session: nie ma serwera X, na którym można uruchomić pulpit\n"
 
-#: session/src/main.cpp:171
+#: session/src/main.cpp:175
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr "nexo-session: na tym ekranie działa już inny pulpit\n"
 
@@ -728,7 +728,7 @@ msgstr "Szukaj programów"
 msgid "Power"
 msgstr "Zasilanie"
 
-#: taskbar/src/start_screen.cpp:230
+#: taskbar/src/start_screen.cpp:230 taskbar/src/start_screen.cpp:606
 msgid "Pattern and colour"
 msgstr "Wzór i kolor"
 
@@ -752,41 +752,45 @@ msgstr "Szukaj"
 msgid "Nothing found"
 msgstr "Nic nie znaleziono"
 
-#: taskbar/src/start_screen.cpp:541
+#: taskbar/src/start_screen.cpp:543
 msgid "Remove from Start"
 msgstr "Usuń ze Startu"
 
-#: taskbar/src/start_screen.cpp:541
+#: taskbar/src/start_screen.cpp:543
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:546 monitor/src/performance.cpp:348
+#: taskbar/src/start_screen.cpp:548 monitor/src/performance.cpp:348
 msgid "Size"
 msgstr "Rozmiar"
 
-#: taskbar/src/start_screen.cpp:549
+#: taskbar/src/start_screen.cpp:551
 msgid "Small"
 msgstr "Mały"
 
-#: taskbar/src/start_screen.cpp:549
+#: taskbar/src/start_screen.cpp:551
 msgid "Medium"
 msgstr "Średni"
 
-#: taskbar/src/start_screen.cpp:550
+#: taskbar/src/start_screen.cpp:552
 msgid "Wide"
 msgstr "Szeroki"
 
-#: taskbar/src/start_screen.cpp:550
+#: taskbar/src/start_screen.cpp:552
 msgid "Large"
 msgstr "Duży"
 
-#: taskbar/src/start_screen.cpp:556 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:558 common/style_picker.cpp:132
 msgid "Colour"
 msgstr "Kolor"
 
-#: taskbar/src/start_screen.cpp:557
+#: taskbar/src/start_screen.cpp:559
 msgid "Like its icon"
 msgstr "Jak ikona"
+
+#: taskbar/src/start_screen.cpp:602
+msgid "All programs"
+msgstr "Wszystkie programy"
 
 #: common/style_picker.cpp:33
 msgid "Plain"
@@ -1138,7 +1142,7 @@ msgstr "Oryginalny rozmiar"
 msgid "Choose a part, or move what was drawn"
 msgstr "Zaznacz część albo przesuń to, co narysowane"
 
-#: screenshot/src/tools.cpp:73 common/batteries.cpp:190
+#: screenshot/src/tools.cpp:73 common/batteries.cpp:204
 msgid "Pen"
 msgstr "Pióro"
 
@@ -1447,7 +1451,7 @@ msgid "%s was disconnected"
 msgstr "%s: rozłączono"
 
 #. TRANSLATORS: a device that doesn't say what it is
-#: taskbar/src/usb_watch.cpp:81
+#: taskbar/src/usb_watch.cpp:65
 msgid "USB device"
 msgstr "Urządzenie USB"
 
@@ -1507,52 +1511,52 @@ msgstr "Powiadomienia"
 msgid "Remove all"
 msgstr "Usuń wszystkie"
 
-#: common/batteries.cpp:182
+#: common/batteries.cpp:196
 msgid "Battery"
 msgstr "Bateria"
 
-#: common/batteries.cpp:183
+#: common/batteries.cpp:197
 msgid "Mouse"
 msgstr "Mysz"
 
-#: common/batteries.cpp:184
+#: common/batteries.cpp:198
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: common/batteries.cpp:185
+#: common/batteries.cpp:199
 msgid "Touchpad"
 msgstr "Panel dotykowy"
 
-#: common/batteries.cpp:186
+#: common/batteries.cpp:200
 msgid "Headphones"
 msgstr "Słuchawki"
 
-#: common/batteries.cpp:187
+#: common/batteries.cpp:201
 msgid "Phone"
 msgstr "Telefon"
 
-#: common/batteries.cpp:188
+#: common/batteries.cpp:202
 msgid "Tablet"
 msgstr "Tablet"
 
-#: common/batteries.cpp:189
+#: common/batteries.cpp:203
 msgid "Gamepad"
 msgstr "Pad"
 
-#: common/batteries.cpp:191
+#: common/batteries.cpp:205
 msgid "Speaker"
 msgstr "Głośnik"
 
-#: common/batteries.cpp:194
+#: common/batteries.cpp:208
 msgid "Device"
 msgstr "Urządzenie"
 
-#: common/batteries.cpp:198
+#: common/batteries.cpp:212
 #, c-format
 msgid "%d%%, charging"
 msgstr "%d%%, ładuje się"
 
-#: common/batteries.cpp:198
+#: common/batteries.cpp:212
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"

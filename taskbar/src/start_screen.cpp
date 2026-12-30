@@ -514,7 +514,9 @@ int StartScreen::handle(int event) {
   if (event == NTK_PUSH) return pushed_beside_ = true;
   if (event == NTK_RELEASE) {
     // The press may have been for a menu or the picker, which it closed.
-    if (std::exchange(pushed_beside_, false)) close();
+    if (!std::exchange(pushed_beside_, false)) return 1;
+    if (Ntk::event_button() == NTK_RIGHT_MOUSE) open_own_menu();
+    else close();
     return 1;
   }
   return 0;
@@ -592,6 +594,21 @@ void StartScreen::open_power() {
   Menu menu;
   host_.add_power(menu);
   open_menu(menu, *power_);
+}
+
+// Of the start screen itself, for a right click beside the programs.
+void StartScreen::open_own_menu() {
+  Menu menu;
+  menu.add(view_ == View::Tiles ? _("All programs") : _("Tiles"), [this] {
+    search_->value("");
+    show_view(view_ == View::Tiles ? View::All : View::Tiles);
+  });
+  menu.add(_("Pattern and colour"), [this] { open_style(); });
+  menu.divider();
+  host_.add_power(menu);
+  menu_open_ = true;
+  menu.show_at(Ntk::event_x(), Ntk::event_y(), 1, 1);
+  menu_open_ = false;
 }
 
 void StartScreen::open_menu(Menu &menu, const N_Widget &at) {
