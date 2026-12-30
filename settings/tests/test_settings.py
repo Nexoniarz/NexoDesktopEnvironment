@@ -13,7 +13,7 @@ import tarfile
 import time
 
 import pytest
-from Xlib import X
+from Xlib import X, Xatom
 
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
@@ -815,7 +815,7 @@ def test_displays(desk):
     desk.start_settings()
     open_page(desk, "displays")
     resolution = TOP + 220 + 12 + 18
-    apply = TOP + 220 + 12 + 3 * 48 + 18
+    apply = TOP + 220 + 12 + 4 * 48 + 18
     question = TOP + 2 * TEXT + 18
 
     def change():
@@ -846,7 +846,7 @@ def test_displays_go_back_with_the_window(desk):
     xrandr(desk, "--addmode", name, "small")
     open_page(desk, "displays")
     pick(desk, TOP + 220 + 12 + 18, 1)
-    click(desk, LEFT + 40, TOP + 220 + 12 + 3 * 48 + 18)
+    click(desk, LEFT + 40, TOP + 220 + 12 + 4 * 48 + 18)
     wait_for(lambda: size(desk) == (1024, 768), "the other resolution")
     desk.program.terminate()
     assert desk.program.wait(TIMEOUT) == 0
@@ -939,3 +939,19 @@ def test_notifications_of_single_programs(desk):
     rest(desk)
     click(desk, LEFT + 20, first + 48)
     wait_for(lambda: desk.setting("MutedPrograms") == "My%20program", "one is on again")
+
+
+def test_scale(desk):
+    """Everything gets larger, this window too, and goes back when nobody confirms it."""
+    desk.start_settings()
+    open_page(desk, "displays")
+
+    def dots():
+        text = desk.root.get_full_text_property(Xatom.RESOURCE_MANAGER) or ""
+        return next((line.split()[1] for line in text.splitlines() if line.startswith("Xft.dpi:")), "96")
+    pick(desk, TOP + 220 + 12 + 3 * 48 + 18, 2)
+    click(desk, LEFT + 40, TOP + 220 + 12 + 4 * 48 + TEXT + 18)
+    wait_for(lambda: dots() == "144", "one and a half times as large")
+    wait_for(lambda: desk.window.get_geometry().width > 1000, "the window, too")
+    wait_for(lambda: dots() == "96", "back without an answer", timeout=20)
+    assert desk.setting("Displays") == ""

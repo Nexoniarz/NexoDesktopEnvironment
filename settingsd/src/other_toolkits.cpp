@@ -4,6 +4,7 @@
 
 #include <NTK/N_Relief.H>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -15,6 +16,7 @@
 
 #include "gtk_theme.hpp"
 #include "lines.hpp"
+#include "resources.hpp"
 #include "settings_client.hpp"
 
 namespace nde {
@@ -23,6 +25,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
+constexpr int kWhole = 100;  // percent
 constexpr const char *kAdwaitaMark = "/* Written by nexo-settingsd; it goes when the session ends. */";
 
 OtherToolkits *in_use = nullptr;
@@ -57,7 +60,8 @@ void OtherToolkits::leave() {
 }
 
 void OtherToolkits::show() {
-  cursors_.set(store_.text(kCursorTheme), store_.number(kCursorSize));
+  scale_ = scale_of_resources(read_resources());
+  cursors_.set(store_.text(kCursorTheme), store_.number(kCursorSize) * static_cast<std::uint32_t>(scale_) / kWhole);
   show_gtk();
   show_qt();
 }
@@ -85,7 +89,17 @@ void OtherToolkits::show_gtk() {
   }
   if (!icons.empty()) values["Net/IconThemeName"] = icons;
   if (!cursors.empty()) values["Gtk/CursorThemeName"] = cursors;
-  if (const std::uint32_t size = store_.number(kCursorSize); size != 0) values["Gtk/CursorThemeSize"] = static_cast<std::int32_t>(size);
+  // GTK makes windows larger by whole numbers only; the rest goes to its text.
+  const int whole = std::max(scale_ / kWhole, 1);
+  if (scale_ != kWhole || told_scale_) {
+    told_scale_ = true;
+    constexpr int kDots = 96 * 1024;  // an inch, in 1024ths
+    values["Gdk/WindowScalingFactor"] = whole;
+    values["Gdk/UnscaledDPI"] = kDots * scale_ / kWhole / whole;
+    values["Xft/DPI"] = kDots * scale_ / kWhole;
+  }
+  if (const std::uint32_t size = store_.number(kCursorSize); size != 0)
+    values["Gtk/CursorThemeSize"] = static_cast<std::int32_t>(size) * scale_ / kWhole / whole;
   xsettings_.set(values);
   show_colours(ours);
 }

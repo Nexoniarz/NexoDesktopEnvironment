@@ -227,7 +227,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |
 | `WeatherPlace`          | `s`  | `49.75;19.97;Name;Region`; empty: no weather   |
 | `WeatherFahrenheit`     | `b`  | Degrees Fahrenheit and miles                   |
-| `Displays`              | `s`  | Where the monitors stand and their resolutions |
+| `Displays`              | `s`  | Where the monitors stand, their resolutions and scales |
 | `MouseSpeed`            | `u`  | 0 to 200; 100 is the speed of the mouse itself |
 | `KeyboardLayout`        | `s`  | Such as `pl`; empty: what the X server has     |
 | `KeyRepeatDelay`, `KeyRepeatRate` | `u` | Milliseconds, and letters a second    |
@@ -274,7 +274,8 @@ One program is `cmake --build --preset dev --target nexo-files`. ccache and mold
 installed. `-DNDE_PRECOMPILE=OFF` builds without precompiled headers, which shows an `#include` that is missing.
 
 The tests run on an X server and a bus of their own, never in the session in use. `NDE_TEST_XSERVER` and
-`NEXOWM_TEST_XSERVER` name another Xvfb. Those of the login manager need user namespaces, and are skipped without.
+`NEXOWM_TEST_XSERVER` name another Xvfb. Those of the login manager need user namespaces, and are skipped without. So are the ones with
+several monitors, which start X.Org's own server in a sandbox (`tests/monitors_server.sh`).
 
 To try one in the session you use, until you press Ctrl+C:
 

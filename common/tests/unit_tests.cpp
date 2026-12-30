@@ -11,6 +11,7 @@
 #include "apps.hpp"
 #include "cursor_file.hpp"
 #include "displays.hpp"
+#include "resources.hpp"
 #include "entries.hpp"
 #include "file_work.hpp"
 #include "keyboard_layouts.hpp"
@@ -267,13 +268,14 @@ void test_displays() {
   all[1].name = "HDMI-1";
   all[0].modes = {large, small};
   all[1].modes = {small};
-  const std::string text = "DP-1=2560x1440@143912+1080+0t0p;HDMI-1=1920x1080@60000+0+0t90";
+  const std::string text = "DP-1=2560x1440@143912+1080+0t0ps100;HDMI-1=1920x1080@60000+0+0t90s100";
   CHECK(read_displays(text, all) && displays_text(all) == text);
   CHECK(all[0].primary && all[0].mode == large && all[1].width() == 1080 && all[1].height() == 1920);
   const std::vector<Display> before = all;
   for (const char *wrong : {"", "DP-1=off", "DP-1=off;HDMI-1=off", "DP-1=1x1@1+0+0t0;HDMI-1=off", "DP-1", "a=off;b=off",
                             "DP-1=2560x1440@143912+99999+0t0;HDMI-1=off", "DP-1=2560x1440@143912+0+0t45;HDMI-1=off",
-                            "DP-1=2560x1440@143912+0+0t0q;HDMI-1=off", "DP-1=2560x1440@143912+-5+0t0;HDMI-1=off"})
+                            "DP-1=2560x1440@143912+0+0t0q;HDMI-1=off", "DP-1=2560x1440@143912+0+0t0s;HDMI-1=off",
+                            "DP-1=2560x1440@143912+0+0t0s0;HDMI-1=off", "DP-1=2560x1440@143912+0+0t0s401;HDMI-1=off", "DP-1=2560x1440@143912+-5+0t0;HDMI-1=off"})
     CHECK(!read_displays(wrong, all) && all == before);
   CHECK(read_displays("DP-1=2560x1440@143912+0+0t0p;HDMI-1=off", all) && !all[1].on);
   std::vector<Display> three(3);
@@ -302,6 +304,34 @@ void test_displays() {
   all[0].y = 40;
   settle(all);
   CHECK(all[0].x == 0 && all[0].y == 0);
+}
+
+void test_scales() {
+  std::vector<Display> two(2);
+  two[0].name = "a";
+  two[1].name = "b";
+  two[0].modes = {{1, 3840, 2160, 60000}};
+  two[1].modes = {{2, 1920, 1080, 60000}};
+  CHECK(read_displays("a=3840x2160@60000+0+0t0ps200;b=1920x1080@60000+3840+0t0", two));
+  CHECK(largest_scale(two) == 200 && two[0].width() == 3840 && two[0].height() == 2160);
+  CHECK(two[1].scale == 100 && two[1].width() == 3840 && two[1].height() == 2160);  // everything half as large
+  two[0].scale = 150;
+  two[1].turn = 90;
+  settle(two);
+  CHECK(two[1].width() == 1620 && two[1].height() == 2880);
+  two[1].scale = 175;
+  settle(two);
+  CHECK(two[0].width() > 4470 && two[0].width() <= 4480 && two[1].width() == 1080);
+  two[1].on = false;
+  settle(two);
+  CHECK(largest_scale(two) == 150 && two[0].width() == 3840);  // nobody to be larger than
+
+  CHECK(scale_of_resources("") == 100 && scale_of_resources("Xft.dpi:\t144\n") == 150);
+  CHECK(scale_of_resources("Xft.dpi: 120.0\nx: y\n") == 125);
+  for (const char *wrong : {"Xft.dpi: many\n", "Xft.dpi: 0\n", "Xft.dpi: -96\n", "Xft.dpi: 99999999999999\n", "Xft.dpi:\n"})
+    CHECK(scale_of_resources(wrong) == 100);
+  for (int percent = 25; percent <= 400; percent += 25) CHECK(scale_of_resources(with_scale("a: b\n", percent)) == percent);
+  CHECK(with_scale("Xft.dpi: 96\na: b\n", 200) == "a: b\nXft.dpi:\t192\n");
 }
 
 void test_weather_places() {
@@ -495,6 +525,7 @@ int main() {
   test_layouts();
   test_terminal(name);
   test_displays();
+  test_scales();
   test_weather_places();
   test_forecast();
   test_system();

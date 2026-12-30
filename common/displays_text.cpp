@@ -35,7 +35,15 @@ bool read_display(std::string_view text, Display &display) {
       !take(text, x, "+") || !take(text, y, "t") || !take(text, turn, ""))
     return false;
   constexpr int kFarthest = 32767;  // of X11's coordinates
-  if ((text != "p" && !text.empty()) || x < 0 || y < 0 || x > kFarthest || y > kFarthest || turn < 0 ||
+  const bool primary = text.starts_with('p');
+  if (primary) text.remove_prefix(1);
+  int scale = display.scale;
+  if (text.starts_with('s')) {
+    text.remove_prefix(1);
+    if (!take(text, scale, "")) return false;
+  }
+  constexpr int kLeastScale = 25, kMostScale = 400;
+  if (!text.empty() || scale < kLeastScale || scale > kMostScale || x < 0 || y < 0 || x > kFarthest || y > kFarthest || turn < 0 ||
       turn > 270 || turn % 90 != 0)
     return false;
   const auto known = std::ranges::find_if(display.modes, [&](const DisplayMode &m) {
@@ -43,7 +51,8 @@ bool read_display(std::string_view text, Display &display) {
   });
   if (known == display.modes.end()) return false;
   display.on = true;
-  display.primary = text == "p";
+  display.primary = primary;
+  display.scale = scale;
   display.x = x;
   display.y = y;
   display.turn = turn;
@@ -64,7 +73,7 @@ std::string displays_text(const std::vector<Display> &displays) {
     }
     out += std::to_string(d.mode.width) + "x" + std::to_string(d.mode.height) + "@" +
            std::to_string(d.mode.millihertz) + "+" + std::to_string(d.x) + "+" + std::to_string(d.y) + "t" +
-           std::to_string(d.turn) + (d.primary ? "p" : "");
+           std::to_string(d.turn) + (d.primary ? "p" : "") + "s" + std::to_string(d.scale);
   }
   return out;
 }
@@ -83,11 +92,28 @@ bool read_displays(std::string_view text, std::vector<Display> &displays) {
     ++read;
   }
   if (read != now.size() || std::ranges::none_of(now, &Display::on)) return false;
+  stretch_all(now);
   displays = std::move(now);
   return true;
 }
 
+int largest_scale(const std::vector<Display> &displays) {
+  int out = 0;
+  for (const Display &d : displays)
+    if (d.on) out = std::max(out, d.scale);
+  constexpr int kUsual = 100;
+  return out > 0 ? out : kUsual;
+}
+
+void stretch_all(std::vector<Display> &displays) {
+  const std::int64_t largest = largest_scale(displays);
+  for (Display &d : displays)
+    // Rounded down: a little more would be one more row of pixels.
+    d.stretch = d.on ? static_cast<std::int32_t>(largest * Display::kNoStretch / d.scale) : Display::kNoStretch;
+}
+
 void attach(std::vector<Display> &displays, std::size_t moved) {
+  stretch_all(displays);
   if (moved >= displays.size() || !displays[moved].on) return;
   Display &d = displays[moved];
   const int w = d.width(), h = d.height();
@@ -127,6 +153,7 @@ void attach(std::vector<Display> &displays, std::size_t moved) {
 }
 
 void settle(std::vector<Display> &displays) {
+  stretch_all(displays);
   int left = std::numeric_limits<int>::max(), top = left;
   for (const Display &d : displays)
     if (d.on) {

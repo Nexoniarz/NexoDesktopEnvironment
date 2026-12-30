@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
-#include <string_view>
+#include "resources.hpp"
 
-#include "cursors.hpp"
+#include <charconv>
+#include <string_view>
 
 namespace nde {
 
@@ -37,6 +38,26 @@ std::string with_resource(const std::string &text, const std::string &name, cons
   if (!value) return out;
   if (!out.empty() && out.back() != '\n') out += '\n';
   return out + name + ":\t" + *value + "\n";
+}
+
+namespace {
+
+constexpr const char *kDots = "Xft.dpi";
+constexpr int kUsualDots = 96, kWhole = 100;  // dots an inch, and percent
+constexpr int kLeastScale = 25, kMostScale = 1000;
+
+}  // namespace
+
+int scale_of_resources(const std::string &text) {
+  const std::string dots = resource(text, kDots).value_or("");
+  int whole = 0;  // people write 96, or 96.0
+  if (std::from_chars(dots.data(), dots.data() + dots.size(), whole).ec != std::errc()) return kWhole;
+  if (whole < kUsualDots * kLeastScale / kWhole || whole > kUsualDots * kMostScale / kWhole) return kWhole;
+  return (whole * kWhole + kUsualDots / 2) / kUsualDots;
+}
+
+std::string with_scale(const std::string &text, int percent) {
+  return with_resource(text, kDots, std::to_string((percent * kUsualDots + kWhole / 2) / kWhole));
 }
 
 }  // namespace nde

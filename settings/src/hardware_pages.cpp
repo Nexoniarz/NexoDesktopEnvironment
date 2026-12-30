@@ -186,6 +186,19 @@ void SettingsWindow::add_display_choices(nde::Display &d) {
              d.turn = std::clamp(i, 0, 3) * kQuarter;
              changed();
            });
+  static constexpr std::array<int, 9> kScales{100, 125, 150, 175, 200, 225, 250, 300, 350};
+  names.clear();
+  for (const int scale : kScales) names.push_back(std::to_string(scale) + "%");
+  const auto scale = std::ranges::find(kScales, d.scale);
+  add_menu(_("Scale"), names, scale == kScales.end() ? -1 : static_cast<int>(scale - kScales.begin()), [&d, changed](int i) {
+    if (i < 0 || static_cast<std::size_t>(i) >= kScales.size()) return;
+    d.scale = kScales[static_cast<std::size_t>(i)];
+    changed();
+  });
+  if (std::ranges::any_of(wanted_, [&](const nde::Display &o) { return o.on && o.scale != d.scale; }))
+    add_text(_("Programs draw for the largest scale, and it is made smaller on the other displays."));
+  else if (d.scale != kScales.front())
+    add_text(_("Programs that don't notice the change need to be started again."));
 }
 
 void SettingsWindow::try_displays() {

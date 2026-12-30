@@ -7,7 +7,7 @@ target_include_directories(nde_lines PUBLIC .)
 target_link_libraries(nde_lines PUBLIC nde_options)
 
 # The windows of other programs; without the toolkit too.
-add_library(nde_x11 STATIC x11.cpp)
+add_library(nde_x11 STATIC x11.cpp resources.cpp)
 target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 

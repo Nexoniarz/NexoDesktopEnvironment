@@ -6,8 +6,9 @@
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 
-#include <array>
 #include <memory>
+
+#include "resources.hpp"
 
 namespace nde {
 
@@ -16,6 +17,8 @@ namespace {
 struct FreeX {
   void operator()(unsigned char *data) const noexcept { XFree(data); }
 };
+
+}  // namespace
 
 std::string read_resources() {
   Atom type = None;
@@ -29,8 +32,6 @@ std::string read_resources() {
   const std::unique_ptr<unsigned char, FreeX> owner(data);
   return data && format == 8 ? std::string(reinterpret_cast<const char *>(data), count) : std::string();
 }
-
-}  // namespace
 
 void Cursors::set(const std::string &theme, std::uint32_t size) {
   // Read each time: xrdb may have changed the others.

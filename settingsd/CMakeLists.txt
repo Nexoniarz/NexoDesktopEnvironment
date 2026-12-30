@@ -2,9 +2,9 @@
 # Copyright 2026 Nexoniarz
 
 # Neither display nor bus in here, so the unit tests need none.
-add_library(settings_logic STATIC src/store.cpp src/warmth.cpp src/borrowed.cpp src/xsettings_text.cpp src/resources.cpp)
+add_library(settings_logic STATIC src/store.cpp src/warmth.cpp src/borrowed.cpp src/xsettings_text.cpp)
 target_include_directories(settings_logic PUBLIC src)
-target_link_libraries(settings_logic PUBLIC nde_programs)
+target_link_libraries(settings_logic PUBLIC nde_programs nde_x11)
 
 pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11)
 pkg_check_modules(DPMS REQUIRED IMPORTED_TARGET xcb-dpms)

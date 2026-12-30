@@ -8,6 +8,8 @@
 #include <cmath>
 #include <set>
 
+#include "resources.hpp"
+
 namespace nde {
 
 namespace {
@@ -44,6 +46,28 @@ std::uint16_t rotation_of(int turn) {
   }
 }
 
+// How many pixels of the screen go into one of the monitor. What others have set up to
+// lean or turn the picture in some way isn't ours to understand.
+std::int32_t stretch_of(xcb_connection_t *conn, xcb_randr_crtc_t crtc) {
+  const Reply<xcb_randr_get_crtc_transform_reply_t> now(
+      xcb_randr_get_crtc_transform_reply(conn, xcb_randr_get_crtc_transform(conn, crtc), nullptr));
+  const xcb_render_transform_t *t = now ? &now->current_transform : nullptr;
+  constexpr std::int32_t kMost = 16 * Display::kNoStretch;
+  const bool usable = t && t->matrix11 > 0 && t->matrix11 <= kMost && t->matrix11 == t->matrix22 && t->matrix12 == 0 && t->matrix21 == 0;
+  return usable ? t->matrix11 : Display::kNoStretch;
+}
+
+bool stretch_crtc(xcb_connection_t *conn, xcb_randr_crtc_t crtc, std::int32_t stretch) {
+  if (stretch_of(conn, crtc) == stretch) return true;  // servers that can't do it refuse even this
+  xcb_render_transform_t t{};
+  t.matrix11 = t.matrix22 = stretch;
+  t.matrix33 = Display::kNoStretch;
+  const std::string filter = stretch == Display::kNoStretch ? "" : "bilinear";
+  const Reply<xcb_generic_error_t> error(xcb_request_check(
+      conn, xcb_randr_set_crtc_transform_checked(conn, crtc, t, static_cast<std::uint16_t>(filter.size()), filter.data(), 0, nullptr)));
+  return !error;
+}
+
 }  // namespace
 
 Displays::Displays() {
@@ -62,6 +86,7 @@ std::vector<Display> Displays::read() const {
   if (!all) return out;
   const Reply<xcb_randr_get_output_primary_reply_t> primary(xcb_randr_get_output_primary_reply(
       x_.conn(), xcb_randr_get_output_primary(x_.conn(), x_.root()), nullptr));
+  const int everywhere = scale_of_resources(x_.text(x_.root(), XCB_ATOM_RESOURCE_MANAGER));
   std::vector<DisplayMode> modes;
   for (auto it = xcb_randr_get_screen_resources_current_modes_iterator(all.get()); it.rem;
        xcb_randr_mode_info_next(&it))
@@ -95,6 +120,8 @@ std::vector<Display> Displays::read() const {
         d.y = crtc->y;
         d.turn = turn_of(crtc->rotation);
         d.mode = *mode;
+        d.stretch = stretch_of(x_.conn(), info->crtc);
+        d.scale = static_cast<int>(std::lround(static_cast<double>(everywhere) * Display::kNoStretch / d.stretch));
       }
     }
     d.primary = d.on && primary && primary->output == outputs[i];
@@ -181,18 +208,28 @@ bool Displays::configure(const std::vector<Display> &wanted) const {
     if (!now || now->mode == XCB_NONE) continue;
     const auto plan = std::ranges::find(plans, crtcs[i], &Plan::crtc);
     const bool same = plan != plans.end() && now->mode == plan->display->mode.id && now->x == plan->display->x &&
-                      now->y == plan->display->y && turn_of(now->rotation) == plan->display->turn;
+                      now->y == plan->display->y && turn_of(now->rotation) == plan->display->turn &&
+                      stretch_of(c, crtcs[i]) == plan->display->stretch;
     if (!same) good = set(crtcs[i], 0, 0, XCB_NONE, XCB_RANDR_ROTATION_ROTATE_0, 0, nullptr) && good;
   }
-  // Programs take the size of text from this: as large as at 96 dots an inch.
-  constexpr double kMillimetres = 25.4 / 96;
+  // Some programs take the size of text from this: as large as at 96 dots an inch,
+  // on a monitor with the scale of 100 percent.
+  const int scale = largest_scale(wanted);
+  const double millimetres = 25.4 / 96 * 100 / scale;
   xcb_randr_set_screen_size(c, x_.root(), static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height),
-                            static_cast<std::uint32_t>(std::lround(width * kMillimetres)),
-                            static_cast<std::uint32_t>(std::lround(height * kMillimetres)));
+                            static_cast<std::uint32_t>(std::lround(width * millimetres)),
+                            static_cast<std::uint32_t>(std::lround(height * millimetres)));
+  for (const Plan &plan : plans) good = stretch_crtc(c, plan.crtc, plan.display->stretch) && good;
   for (const Plan &plan : plans)
-    good = set(plan.crtc, plan.display->x, plan.display->y, plan.display->mode.id, rotation_of(plan.display->turn), 1,
-               &plan.output) && good;
+    good = good && set(plan.crtc, plan.display->x, plan.display->y, plan.display->mode.id, rotation_of(plan.display->turn), 1,
+               &plan.output);
   xcb_randr_set_output_primary(c, x_.root(), primary);
+  const std::string resources = x_.text(x_.root(), XCB_ATOM_RESOURCE_MANAGER);
+  if (good && scale_of_resources(resources) != scale) {
+    const std::string text = with_scale(resources, scale);
+    xcb_change_property(c, XCB_PROP_MODE_REPLACE, x_.root(), XCB_ATOM_RESOURCE_MANAGER, XCB_ATOM_STRING, 8,
+                        static_cast<std::uint32_t>(text.size()), text.data());
+  }
   xcb_ungrab_server(c);
   xcb_flush(c);
   return good;

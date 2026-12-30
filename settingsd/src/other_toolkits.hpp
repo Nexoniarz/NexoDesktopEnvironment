@@ -36,6 +36,8 @@ class OtherToolkits {
   Borrowed borrowed_;
   XSettings xsettings_;
   Cursors cursors_;
+  int scale_ = 100;          // percent
+  bool told_scale_ = false;  // then also that it is the usual one again
   DBus bus_;
 };
 

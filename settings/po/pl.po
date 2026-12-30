@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:33+0100\n"
+"POT-Creation-Date: 2026-12-30 05:39+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -95,15 +95,15 @@ msgstr "Tryb nocny"
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:88 src/hardware_pages.cpp:230
+#: src/window.cpp:88 src/hardware_pages.cpp:243
 msgid "Mouse and touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/window.cpp:89 src/hardware_pages.cpp:245
+#: src/window.cpp:89 src/hardware_pages.cpp:258
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/window.cpp:90 src/hardware_pages.cpp:272
+#: src/window.cpp:90 src/hardware_pages.cpp:285
 msgid "Devices"
 msgstr "Urządzenia"
 
@@ -925,11 +925,27 @@ msgstr "Do góry nogami"
 msgid "To the right"
 msgstr "W prawo"
 
-#: src/hardware_pages.cpp:203
+#: src/hardware_pages.cpp:193
+msgid "Scale"
+msgstr "Skala"
+
+#: src/hardware_pages.cpp:199
+msgid ""
+"Programs draw for the largest scale, and it is made smaller on the other "
+"displays."
+msgstr ""
+"Programy rysują w największej skali, a na pozostałych ekranach obraz jest "
+"pomniejszany."
+
+#: src/hardware_pages.cpp:201
+msgid "Programs that don't notice the change need to be started again."
+msgstr "Programy, które nie zauważą zmiany, trzeba uruchomić ponownie."
+
+#: src/hardware_pages.cpp:216
 msgid "Is everything fine like this?"
 msgstr "Czy tak jest dobrze?"
 
-#: src/hardware_pages.cpp:204
+#: src/hardware_pages.cpp:217
 #, c-format
 msgid "The displays go back to what they were in %d second."
 msgid_plural "The displays go back to what they were in %d seconds."
@@ -937,111 +953,111 @@ msgstr[0] "Ekrany wrócą do poprzednich ustawień za %d sekundę."
 msgstr[1] "Ekrany wrócą do poprzednich ustawień za %d sekundy."
 msgstr[2] "Ekrany wrócą do poprzednich ustawień za %d sekund."
 
-#: src/hardware_pages.cpp:208
+#: src/hardware_pages.cpp:221
 msgid "Keep it"
 msgstr "Zostaw tak"
 
-#: src/hardware_pages.cpp:209
+#: src/hardware_pages.cpp:222
 msgid "Go back"
 msgstr "Wróć"
 
-#: src/hardware_pages.cpp:233
+#: src/hardware_pages.cpp:246
 msgid "Speed of the pointer"
 msgstr "Szybkość wskaźnika"
 
-#: src/hardware_pages.cpp:236
+#: src/hardware_pages.cpp:249
 msgid "Faster movements go further"
 msgstr "Szybsze ruchy sięgają dalej (akceleracja)"
 
-#: src/hardware_pages.cpp:237
+#: src/hardware_pages.cpp:250
 msgid "Left-handed: swap the buttons"
 msgstr "Dla leworęcznych: zamień przyciski"
 
-#: src/hardware_pages.cpp:238
+#: src/hardware_pages.cpp:251
 msgid "The wheel moves the page, not the view"
 msgstr "Kółko przesuwa stronę, a nie widok (naturalne przewijanie)"
 
-#: src/hardware_pages.cpp:239
+#: src/hardware_pages.cpp:252
 msgid "Touchpad"
 msgstr "Panel dotykowy"
 
-#: src/hardware_pages.cpp:240
+#: src/hardware_pages.cpp:253
 msgid "A tap is a click"
 msgstr "Stuknięcie to kliknięcie"
 
-#: src/hardware_pages.cpp:241
+#: src/hardware_pages.cpp:254
 msgid "The page follows the fingers"
 msgstr "Strona podąża za palcami"
 
-#: src/hardware_pages.cpp:249
+#: src/hardware_pages.cpp:262
 msgid "As the system has it"
 msgstr "Taki jak w systemie"
 
-#: src/hardware_pages.cpp:255
+#: src/hardware_pages.cpp:268
 msgid "Layout"
 msgstr "Układ"
 
-#: src/hardware_pages.cpp:259
+#: src/hardware_pages.cpp:272
 msgid "Going back to the system's layout takes a new login."
 msgstr "Powrót do układu systemu wymaga ponownego zalogowania."
 
-#: src/hardware_pages.cpp:260
+#: src/hardware_pages.cpp:273
 msgid "A key that is held down"
 msgstr "Przytrzymany klawisz"
 
-#: src/hardware_pages.cpp:261
+#: src/hardware_pages.cpp:274
 msgid "Repeats after"
 msgstr "Powtarza się po"
 
 #. TRANSLATORS: milliseconds
-#: src/hardware_pages.cpp:263
+#: src/hardware_pages.cpp:276
 #, c-format
 msgid "%d ms"
 msgstr "%d ms"
 
-#: src/hardware_pages.cpp:264
+#: src/hardware_pages.cpp:277
 msgid "Letters a second"
 msgstr "Znaków na sekundę"
 
-#: src/hardware_pages.cpp:266
+#: src/hardware_pages.cpp:279
 msgid "Try it here"
 msgstr "Wypróbuj tutaj"
 
-#: src/hardware_pages.cpp:273
+#: src/hardware_pages.cpp:286
 msgid "Batteries"
 msgstr "Baterie"
 
-#: src/hardware_pages.cpp:275
+#: src/hardware_pages.cpp:288
 msgid "No device tells about its battery."
 msgstr "Żadne urządzenie nie podaje stanu baterii."
 
-#: src/hardware_pages.cpp:291
+#: src/hardware_pages.cpp:304
 msgid "In use now"
 msgstr "Teraz w użyciu"
 
-#: src/hardware_pages.cpp:293
+#: src/hardware_pages.cpp:306
 msgid "Nobody uses the microphone."
 msgstr "Nikt nie używa mikrofonu."
 
-#: src/hardware_pages.cpp:294
+#: src/hardware_pages.cpp:307
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr "Mikrofonu używa: %s"
 
-#: src/hardware_pages.cpp:296
+#: src/hardware_pages.cpp:309
 msgid "Nobody uses the camera."
 msgstr "Nikt nie używa kamery."
 
-#: src/hardware_pages.cpp:297
+#: src/hardware_pages.cpp:310
 #, c-format
 msgid "Uses the camera: %s"
 msgstr "Kamery używa: %s"
 
-#: src/hardware_pages.cpp:298
+#: src/hardware_pages.cpp:311
 msgid "There is no camera."
 msgstr "Nie ma kamery."
 
-#: src/hardware_pages.cpp:299
+#: src/hardware_pages.cpp:312
 msgid ""
 "Whether a program looks at the screen can't be told: X11 has no record of it."
 msgstr ""

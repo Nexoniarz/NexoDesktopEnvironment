@@ -12,7 +12,7 @@
 #include "store.hpp"
 #include "warmth.hpp"
 #include "xsettings.hpp"
-#include "cursors.hpp"
+#include "resources.hpp"
 
 using namespace nde;
 namespace fs = std::filesystem;

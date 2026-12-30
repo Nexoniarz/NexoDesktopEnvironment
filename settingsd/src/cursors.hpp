@@ -11,9 +11,7 @@
 
 namespace nde {
 
-// X resources, one in each line: "name:\tvalue". nullopt takes it out.
-std::optional<std::string> resource(const std::string &text, const std::string &name);
-std::string with_resource(const std::string &text, const std::string &name, const std::optional<std::string> &value);
+std::string read_resources();  // all of the X resources
 
 class Cursors {
  public:

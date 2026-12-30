@@ -129,7 +129,10 @@ int main(int argc, char **argv) {
         store,
         [&](const std::string &name) {
           if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
-          else if (name == nde::kDisplays) place_displays();
+          else if (name == nde::kDisplays) {
+            place_displays();
+            if (others) others->show();  // the scale
+          }
           else if (name == nde::kScreenOffAfter) { if (power) power->set(store.number(nde::kScreenOffAfter)); }
           else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners || name == nde::kStyle ||
                    name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
