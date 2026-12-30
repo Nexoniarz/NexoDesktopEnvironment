@@ -149,7 +149,7 @@ bool set_corners(Config &config, std::string_view word) {
   return false;
 }
 
-// "window-radius=8", and how buttons are drawn: "key-drawing=flat"
+// "window-radius=8", "font=Segoe+UI,Selawik", and how buttons are drawn: "key-drawing=flat"
 bool set_shape(Config &config, std::string_view word) {
   constexpr int kLargest = 24;  // a title bar isn't much higher
   constexpr std::array<std::pair<std::string_view, KeyDrawing>, 3> kDrawings{
@@ -157,6 +157,11 @@ bool set_shape(Config &config, std::string_view word) {
   const std::size_t equals = word.find('=');
   if (equals == std::string_view::npos) return false;
   const std::string_view name = word.substr(0, equals), value = word.substr(equals + 1);
+  if (name == "font" && !value.empty()) {
+    config.font = value;
+    std::ranges::replace(config.font, '+', ' ');  // a space ends a word
+    return true;
+  }
   if (name == "window-radius") return assign_int(config.window_radius, value, 0, kLargest);
   if (name == "key-radius") return assign_int(config.key_radius, value, 0, kLargest);
   return name == "key-drawing" && assign_choice(config.key_drawing, value, kDrawings);

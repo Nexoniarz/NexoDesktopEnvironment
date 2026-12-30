@@ -51,6 +51,19 @@ std::string title_bar_colours() {
   return out;
 }
 
+// " font=Segoe+UI,Selawik": words end with a space. Empty for the usual one.
+std::string title_font() {
+  const char *family = N_Theme::current().font();
+  if (!family) return {};
+  std::string out = " font=";
+  for (const char *c = family; *c; ++c) {
+    if (*c == ',' || *c == '+') out += *c == ',' ? "," : "";
+    else if (*c != ' ') out += *c;
+    else if (out.back() != ',' && out.back() != '=') out += '+';
+  }
+  return out;
+}
+
 // And the shape of the style: " window-radius=8 key-radius=4 key-drawing=flat"
 std::string title_bar_shape() {
   constexpr int kMostWindow = 16, kMostKey = 12;  // more would cut into a title bar; a pill is 10000
@@ -58,7 +71,7 @@ std::string title_bar_shape() {
   const int radius = key.radius >= 0 ? key.radius : N_Relief::radius(RELIEF_RADIUS_KEY);
   const char *drawing = key.drawing == N_Part_Style::FLAT ? "flat" : key.drawing == N_Part_Style::BEVEL ? "bevel" : "relief";
   return " window-radius=" + std::to_string(std::clamp(N_Relief::radius(RELIEF_RADIUS_PLANE), 0, kMostWindow)) +
-         " key-radius=" + std::to_string(std::clamp(radius, 0, kMostKey)) + " key-drawing=" + drawing;
+         " key-radius=" + std::to_string(std::clamp(radius, 0, kMostKey)) + " key-drawing=" + drawing + title_font();
 }
 
 }  // namespace

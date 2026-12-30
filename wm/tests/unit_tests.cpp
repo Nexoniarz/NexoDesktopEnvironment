@@ -162,6 +162,11 @@ void test_theme() {
   CHECK(c.window_radius == 0 && c.key_radius == 9 && c.key_drawing == KeyDrawing::Bevel);
   apply_theme(c, "window-radius=-1 key-radius=99999 key-drawing=other window-radius=");
   CHECK(c.window_radius == 0 && c.key_radius == 9 && c.key_drawing == KeyDrawing::Bevel);
+  const std::string font = c.font;
+  apply_theme(c, "font=");
+  CHECK(c.font == font);
+  apply_theme(c, "font=Segoe+UI,Selawik");
+  CHECK(c.font == "Segoe UI,Selawik");
   apply_theme(c, "soft key-drawing=flat");
   CHECK(c.window_radius == 8 && c.key_drawing == KeyDrawing::Flat);
 }
