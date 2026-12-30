@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <sstream>
 #include <string>
 
 #include "apps.hpp"
@@ -556,6 +557,10 @@ std::string cursor_text() {
 
 void test_cursors(const fs::path &dir) {
   const std::string good = cursor_text();
+  const auto read_cursor = [](const std::string &bytes, int size) {
+    std::istringstream in(bytes);
+    return nde::read_cursor(in, size);
+  };
   const auto small = read_cursor(good, 24), large = read_cursor(good, 64);
   CHECK(small && small->width == 1 && small->argb == std::vector<std::uint32_t>{0xFF000018U});
   CHECK(large && large->argb == std::vector<std::uint32_t>{0xFF000030U});
@@ -577,6 +582,11 @@ void test_cursors(const fs::path &dir) {
   const auto themes = cursor_themes({folder / "a", folder / "b", folder / "none"});
   CHECK(themes.size() == 1 && themes[0].id == "One" && themes[0].name == "Pretty" && themes[0].folder == folder / "a/One");
   CHECK(!themes.empty() && theme_cursor(themes[0], {"none", "left_ptr"}, 24) && !theme_cursor(themes[0], {"none"}, 24));
+  // Large ones, with long animations, aren't read as a whole: that took seconds.
+  constexpr std::uintmax_t kLarge = std::uintmax_t{1} << 30;  // it takes no space on the disk
+  if (themes.empty()) return;
+  fs::resize_file(themes[0].folder / "cursors/left_ptr", kLarge);
+  CHECK(theme_cursor(themes[0], {"left_ptr"}, 24).has_value());
 }
 
 void test_themes_to_import(const fs::path &dir) {

@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <cstdlib>
 #include <fstream>
-#include <iterator>
+#include <istream>
+#include <string_view>
 #include <system_error>
 
 #include "lines.hpp"
@@ -18,9 +19,9 @@ namespace {
 
 // From Xcursor(3): all numbers have 32 bits, the lowest byte first.
 constexpr std::uint32_t kPictureType = 0xFFFD0002U;
-constexpr std::size_t kHeader = 16, kEntry = 12, kPictureHeader = 36;
+constexpr std::size_t kHeader = 16, kEntry = 12, kPictureHeader = 36, kPoint = 4;
+constexpr std::uint32_t kMostEntries = 4096;
 constexpr std::uint32_t kMostSide = 512;
-constexpr std::uintmax_t kMostBytes = 32U << 20;
 
 std::optional<std::uint32_t> number(std::string_view bytes, std::size_t at) {
   if (at > bytes.size() || bytes.size() - at < 4) return std::nullopt;
@@ -29,17 +30,28 @@ std::optional<std::uint32_t> number(std::string_view bytes, std::size_t at) {
   return out;
 }
 
+// Only what is needed: a file has every size and all pictures of an animation, often megabytes.
+std::string piece(std::istream &in, std::size_t from, std::size_t length) {
+  std::string out(length, '\0');
+  in.clear();  // the piece before may have been cut off
+  if (!in.seekg(static_cast<std::streamoff>(from))) return {};
+  in.read(out.data(), static_cast<std::streamsize>(length));
+  out.resize(static_cast<std::size_t>(in.gcount()));
+  return out;
+}
+
 }  // namespace
 
-std::optional<CursorPicture> read_cursor(std::string_view bytes, int size) {
-  if (!bytes.starts_with("Xcur")) return std::nullopt;
-  const std::uint32_t header = number(bytes, 4).value_or(0), entries = number(bytes, 12).value_or(0);
+std::optional<CursorPicture> read_cursor(std::istream &in, int size) {
+  const std::string start = piece(in, 0, kHeader);
+  if (!start.starts_with("Xcur")) return std::nullopt;
+  const std::uint32_t header = number(start, 4).value_or(0), entries = std::min(number(start, 12).value_or(0), kMostEntries);
   if (header < kHeader) return std::nullopt;
+  const std::string table = piece(in, header, entries * kEntry);
   long best = -1;
   std::size_t place = 0;
-  for (std::uint32_t i = 0; i < entries; ++i) {
-    const std::size_t at = header + std::size_t{i} * kEntry;
-    const auto type = number(bytes, at), nominal = number(bytes, at + 4), position = number(bytes, at + 8);
+  for (std::size_t at = 0; at < entries * kEntry; at += kEntry) {
+    const auto type = number(table, at), nominal = number(table, at + 4), position = number(table, at + 8);
     if (!type || !nominal || !position) break;  // it says that it has more than it has
     if (*type != kPictureType) continue;
     const long off = std::labs(static_cast<long>(std::min(*nominal, kMostSide * 4)) - size);
@@ -48,13 +60,15 @@ std::optional<CursorPicture> read_cursor(std::string_view bytes, int size) {
     place = *position;
   }
   if (best < 0) return std::nullopt;
-  const auto type = number(bytes, place + 4), width = number(bytes, place + 16), height = number(bytes, place + 20);
+  const std::string picture = piece(in, place, kPictureHeader);
+  const auto type = number(picture, 4), width = number(picture, 16), height = number(picture, 20);
   if (!type || *type != kPictureType || !width || !height || *width == 0 || *height == 0 || *width > kMostSide || *height > kMostSide)
     return std::nullopt;
-  const std::size_t count = std::size_t{*width} * *height, from = place + kPictureHeader;
-  if (from > bytes.size() || (bytes.size() - from) / 4 < count) return std::nullopt;
+  const std::size_t count = std::size_t{*width} * *height;
+  const std::string points = piece(in, place + kPictureHeader, count * kPoint);
+  if (points.size() != count * kPoint) return std::nullopt;
   CursorPicture out{static_cast<int>(*width), static_cast<int>(*height), std::vector<std::uint32_t>(count)};
-  for (std::size_t i = 0; i < count; ++i) out.argb[i] = *number(bytes, from + 4 * i);
+  for (std::size_t i = 0; i < count; ++i) out.argb[i] = *number(points, kPoint * i);
   return out;
 }
 
@@ -84,10 +98,9 @@ std::optional<CursorPicture> theme_cursor(const CursorTheme &theme, const std::v
   for (const std::string &name : names) {
     const fs::path file = theme.folder / "cursors" / name;
     std::error_code error;
-    if (!fs::is_regular_file(file, error) || fs::file_size(file, error) > kMostBytes || error) continue;
+    if (!fs::is_regular_file(file, error)) continue;
     std::ifstream in(file, std::ios::binary);
-    const std::string bytes{std::istreambuf_iterator<char>(in), {}};
-    if (auto picture = read_cursor(bytes, size)) return picture;
+    if (auto picture = read_cursor(in, size)) return picture;
   }
   return std::nullopt;
 }

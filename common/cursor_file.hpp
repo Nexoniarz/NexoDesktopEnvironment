@@ -6,9 +6,9 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <iosfwd>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace nde {
@@ -20,7 +20,7 @@ struct CursorPicture {
 
 // The picture made for a size near this one; the first of an animation.
 // nullopt if this isn't such a file, or a broken one.
-std::optional<CursorPicture> read_cursor(std::string_view bytes, int size);
+std::optional<CursorPicture> read_cursor(std::istream &in, int size);
 
 struct CursorTheme {
   std::string id, name;  // its folder's name, and the one for people
