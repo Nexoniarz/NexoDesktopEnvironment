@@ -134,6 +134,16 @@ with `exec nexo-session` in `~/.xinitrc`.
   Where that is somewhere else, `--helper FILE` or CMake's `NDE_POLKIT_HELPER` says so
 - Fingerprints and other ways that PAM knows work too
 
+## nexo-portal
+
+The part of [xdg-desktop-portal](https://flatpak.github.io/xdg-desktop-portal/) for this desktop, which programs from
+Flatpak and others ask. It is started when it is needed.
+
+- Tells them whether the theme is dark, and the accent colour; changes too
+- The window for opening and saving files, looking like the rest of the desktop
+- What it doesn't have, such as pictures of the screen and printing, is left to xdg-desktop-portal-gtk if it is installed
+- The additional choices that a program may want in a file window aren't shown; the program gets its own defaults
+
 ## nexo-settingsd
 
 Keeps the settings that several programs share, on the session bus as `org.nexodesktop.Settings`,

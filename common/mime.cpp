@@ -64,6 +64,15 @@ std::string MimeTypes::name_of(const std::string &type, std::string_view locale)
   return type;
 }
 
+std::vector<std::string> MimeTypes::patterns_of(const std::string &type) const {
+  const bool all = type.ends_with("/*");
+  const std::string wanted = all ? type.substr(0, type.size() - 1) : type;
+  std::vector<std::string> out;
+  for (const auto &[ending, glob] : endings_)
+    if (all ? glob.type.starts_with(wanted) : glob.type == wanted) out.push_back("*" + ending);
+  return out;
+}
+
 void MimeTypes::load(const std::vector<fs::path> &folders) {
   folders_ = folders;
   endings_.clear();

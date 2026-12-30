@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.nde
+Interfaces=org.freedesktop.impl.portal.FileChooser;org.freedesktop.impl.portal.Settings;
+UseIn=nde

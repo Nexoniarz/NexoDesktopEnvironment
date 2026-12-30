@@ -100,6 +100,8 @@ void test_types(const fs::path &dir) {
   CHECK(types.icons_of("application/gzip")[0] == "application-gzip");
   CHECK(types.icons_of("application/gzip")[1] == "package-x-generic");
   CHECK(types.icons_of("inode/directory") == std::vector<std::string>{"folder"});
+  CHECK(types.patterns_of("text/x-python") == std::vector<std::string>{"*.py"});
+  CHECK(types.patterns_of("text/*").size() >= 1 && types.patterns_of("text/x-nothing").empty());
   write(dir / "one/mime/text/x-c.xml", "<?xml?><mime-type type=\"text/x-c\"><comment>C &amp;lt; code</comment>\n"
                                        "<comment xml:lang=\"pl\">kod C &lt;&amp;&gt;</comment></mime-type>");
   write(dir / "one/mime/text/x-broken.xml", "<comment>no end");

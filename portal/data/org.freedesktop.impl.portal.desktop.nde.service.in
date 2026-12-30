@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.nde
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/nexo-portal

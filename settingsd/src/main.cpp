@@ -7,6 +7,7 @@
 #include <array>
 #include <clocale>
 #include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <memory>
 #include <string>
@@ -74,6 +75,8 @@ int main(int argc, char **argv) {
     return kUsageError;
   }
 
+  // Its look comes from here. Asking the portal would be asking ourselves, before we can answer.
+  setenv("NTK_RELIEF_FOLLOW_SYSTEM", "0", 1);
   n_open_display();
   if (!nde::on_quit_signals([] { running = false; })) {
     std::fputs("nexo-settingsd: cannot set up signals\n", stderr);

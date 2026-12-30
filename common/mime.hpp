@@ -21,6 +21,8 @@ class MimeTypes {
   std::string type_of(const std::filesystem::path &file) const;
   // The same by the name alone, for files that are slow to open.
   std::string type_by_name(const std::filesystem::path &file) const;
+  // How files of this type end, such as "*.png"; also for "image/*".
+  std::vector<std::string> patterns_of(const std::string &type) const;
   // Names for its icon, best first.
   std::vector<std::string> icons_of(const std::string &type) const;
   // For people: "plain text document", in the language of a locale such as
