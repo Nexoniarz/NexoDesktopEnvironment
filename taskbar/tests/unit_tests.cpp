@@ -89,6 +89,9 @@ void test_apps(const fs::path &dir) {
   write(dir / "b/applications/gone.desktop", entry("Name=Gone\nExec=gone\n"));
   write(dir / "b/applications/kde-kate.desktop", entry("Name=Theirs\nExec=kate\n"));
   write(dir / "b/applications/org.example.Chat.desktop", entry("Name=Chat\nExec=flatpak run c\n"));
+  write(dir / "b/applications/game.desktop", entry("Name=Game\nExec=steam steam://rungameid/1\nIcon=steam_icon_1\n"));
+  write(dir / "b/applications/game-link.desktop", entry("Name=Game\nExec=/s/steamapps/common/Game/bin/link %U\n"));
+  write(dir / "b/applications/game-tool.desktop", entry("Name=Tool\nExec=/s/steamapps/common/Game/tool.sh %U\n"));
   write(dir / "b/applications/web.desktop", entry("Name=Web\nExec=/x/browse\nStartupWMClass=Bz\n"));
   Apps apps;
   apps.load({dir / "a", dir / "missing", dir / "b"}, {"C", {"NDE"}, {}});
@@ -109,6 +112,15 @@ void test_apps(const fs::path &dir) {
   write(dir / "config/mimeapps.list",
         "[Default Applications]\ninode/directory=missing.desktop;web.desktop;\n");
   setenv("XDG_CONFIG_HOME", (dir / "config").c_str(), 1);
+  CHECK(apps.get("game-link.desktop")->icon == "steam_icon_1" && apps.get("game-tool.desktop")->icon == "steam_icon_1");
+  CHECK(apps.get("web.desktop")->icon.empty());
+  const std::vector<fs::path> folders{dir / "a", dir / "missing", dir / "b"};
+  const AppContext context{"C", {"NDE"}, {}};
+  CHECK(!apps.load(folders, context) && apps.get("web.desktop"));  // the same as before
+  write(dir / "b/applications/sub/late.desktop", entry("Name=Late\nExec=/x/late\n"));
+  CHECK(apps.load(folders, context) && apps.get("sub-late.desktop"));
+  fs::remove(dir / "b/applications/sub/late.desktop");
+  CHECK(apps.load(folders, context) && !apps.get("sub-late.desktop"));
   CHECK(default_app("inode/directory", apps) == "web.desktop");
 }
 

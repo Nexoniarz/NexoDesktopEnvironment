@@ -10,7 +10,9 @@
 #include <array>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iterator>
+#include <sstream>
 #include <system_error>
 
 namespace nde {
@@ -279,27 +281,93 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
   return app;
 }
 
-void Apps::load(const std::vector<fs::path> &folders, const AppContext &context) {
+namespace {
+
+// "SteamVR" for a program in ".../steamapps/common/SteamVR/bin"; "" for others.
+std::string steam_folder(const App &app) {
+  constexpr std::string_view kGames = "/steamapps/common/";
+  if (app.command.empty()) return {};
+  const std::string &program = app.command.front();
+  const auto at = program.find(kGames);
+  if (at == std::string::npos) return {};
+  const auto start = at + kGames.size();
+  return program.substr(start, program.find('/', start) - start);
+}
+
+// Those that Steam's programs make for addresses have no icon. The entry of the
+// same name has, and so do the others of that game.
+void borrow_icons(std::map<std::string, App> &apps) {
+  std::map<std::string, std::string> by_name, by_folder;
+  for (const auto &[id, app] : apps)
+    if (!app.icon.empty()) by_name.try_emplace(app.name, app.icon);
+  for (auto &[id, app] : apps) {
+    const std::string folder = steam_folder(app);
+    if (folder.empty()) continue;
+    if (const auto it = by_name.find(app.name); app.icon.empty() && it != by_name.end()) app.icon = it->second;
+    if (!app.icon.empty()) by_folder.try_emplace(folder, app.icon);
+  }
+  for (auto &[id, app] : apps)
+    if (const auto it = by_folder.find(steam_folder(app)); app.icon.empty() && it != by_folder.end()) app.icon = it->second;
+}
+
+constexpr std::string_view kEnding = ".desktop";
+
+// Calls `each` with the entries below folder/applications.
+void walk(const fs::path &folder, const std::function<void(const fs::directory_entry &)> &each) {
+  std::error_code error;
+  fs::recursive_directory_iterator it(folder / "applications",
+                                      fs::directory_options::follow_directory_symlink | fs::directory_options::skip_permission_denied, error);
+  for (; !error && it != fs::recursive_directory_iterator(); it.increment(error)) {
+    if (it.depth() >= static_cast<int>(kMaxNesting)) it.disable_recursion_pending();
+    each(*it);
+  }
+}
+
+// Other files give another text. Where they come from counts as well: in the
+// store of Nix all are from 1970, but a new one is in another place.
+std::string stamp_of(const std::vector<fs::path> &folders, const AppContext &context) {
+  std::ostringstream out;
+  out << context.locale;
+  for (const std::string &desktop : context.desktops) out << ':' << desktop;
+  const auto add = [&out](const fs::path &path) {
+    std::error_code error;
+    const auto time = fs::last_write_time(path, error);
+    out << '\n' << path.native() << ' ' << (error ? 0 : time.time_since_epoch().count());
+  };
+  const auto add_folder = [&](const fs::path &folder) {
+    std::error_code error;
+    add(folder);
+    out << ' ' << fs::canonical(folder, error).native();
+  };
+  for (const fs::path &folder : folders) {
+    add_folder(folder / "applications");
+    walk(folder, [&add](const fs::directory_entry &entry) { add(entry.path()); });
+  }
+  for (const fs::path &folder : context.path) add_folder(folder);  // for TryExec
+  return out.str();
+}
+
+}  // namespace
+
+bool Apps::load(const std::vector<fs::path> &folders, const AppContext &context) {
+  std::string stamp = stamp_of(folders, context);
+  if (stamp == stamp_) return false;
+  stamp_ = std::move(stamp);
   apps_.clear();
   for (auto *index : {&by_class_, &by_id_, &by_short_id_, &by_command_}) index->clear();
-  constexpr std::string_view kEnding = ".desktop";
   for (const fs::path &folder : folders) {
     const fs::path base = folder / "applications";
-    std::error_code error;
-    fs::recursive_directory_iterator it(base, fs::directory_options::follow_directory_symlink |
-                                                  fs::directory_options::skip_permission_denied,
-                                        error);
-    for (; !error && it != fs::recursive_directory_iterator(); it.increment(error)) {
-      if (it.depth() >= static_cast<int>(kMaxNesting)) it.disable_recursion_pending();
-      const fs::path &file = it->path();
-      if (file.extension() != kEnding) continue;
+    walk(folder, [&](const fs::directory_entry &entry) {
+      const fs::path &file = entry.path();
+      if (file.extension() != kEnding) return;
       std::string id = file.lexically_relative(base).generic_string();
       std::ranges::replace(id, '/', '-');
-      if (apps_.contains(id)) continue;
+      if (apps_.contains(id)) return;
       if (auto app = parse_app(read_file(file), id, file.string(), context))
         apps_.emplace(id, std::move(*app));
-    }
+    });
   }
+  borrow_icons(apps_);
   // Listed programs first: helpers often share a command with them.
   for (const bool listed : {true, false})
     for (const auto &[id, app] : apps_) {
@@ -316,6 +384,7 @@ void Apps::load(const std::vector<fs::path> &folders, const AppContext &context)
       if (std::ranges::find(kStarters, command) == kStarters.end())
         by_command_.emplace(command, id);
     }
+  return true;
 }
 
 const App *Apps::get(const std::string &id) const {

@@ -56,8 +56,9 @@ std::vector<std::string> split_command(std::string_view exec, const App &app,
 
 class Apps {
  public:
-  // The data folders in order: what comes first wins.
-  void load(const std::vector<std::filesystem::path> &folders, const AppContext &context);
+  // The data folders in order: what comes first wins. Reads nothing again, and
+  // returns false, while none of the files and folders has changed.
+  bool load(const std::vector<std::filesystem::path> &folders, const AppContext &context);
 
   const std::map<std::string, App> &all() const { return apps_; }
   const App *get(const std::string &id) const;
@@ -68,6 +69,7 @@ class Apps {
 
  private:
   std::map<std::string, App> apps_;
+  std::string stamp_;  // of all that this was made of
   // Lower case names to IDs, the more certain ones first.
   std::map<std::string, std::string> by_class_, by_id_, by_short_id_, by_command_;
 };

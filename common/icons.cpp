@@ -10,6 +10,7 @@
 #include <NTK/n_draw.H>
 
 #include <algorithm>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string_view>
@@ -57,6 +58,8 @@ N_Image *find_icon(const std::string &name, int size) {
       }
       file->release();
     }
+  // An entry may name a file of a version that is gone; the theme may have the program's icon.
+  if (!it->second) return N_Icon::get(std::filesystem::path(name).stem().c_str(), size);
   return it->second.get();
 }
 
