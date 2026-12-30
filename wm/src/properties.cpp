@@ -57,6 +57,9 @@ void Wm::read_protocols(Client &c) {
   const auto list = x_.cardinals(c.window, x_.atoms().WM_PROTOCOLS, XCB_ATOM_ATOM, kMaxProtocols);
   c.can_delete = std::ranges::find(list, x_.atoms().WM_DELETE_WINDOW) != list.end();
   c.takes_focus = std::ranges::find(list, x_.atoms().WM_TAKE_FOCUS) != list.end();
+  c.answers_ping = std::ranges::find(list, x_.atoms()._NET_WM_PING) != list.end();
+  c.announces_drawing = std::ranges::find(list, x_.atoms()._NET_WM_SYNC_REQUEST) != list.end();
+  read_sync_counter(c);
 }
 
 void Wm::read_size_hints(Client &c) {
@@ -289,7 +292,8 @@ void Wm::write_workspaces() {
   x_.set_utf8(root, a._NET_DESKTOP_NAMES, names);
 }
 
-void Wm::send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t time) {
+void Wm::send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t time, std::uint32_t third,
+                       std::uint32_t fourth) {
   xcb_client_message_event_t message{};
   message.response_type = XCB_CLIENT_MESSAGE;
   message.format = 32;
@@ -297,6 +301,8 @@ void Wm::send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t tim
   message.type = x_.atoms().WM_PROTOCOLS;
   message.data.data32[0] = protocol;
   message.data.data32[1] = time;
+  message.data.data32[2] = third;
+  message.data.data32[3] = fourth;
   xcb_send_event(x_, 0, c.window, XCB_EVENT_MASK_NO_EVENT,
                  reinterpret_cast<const char *>(&message));
 }

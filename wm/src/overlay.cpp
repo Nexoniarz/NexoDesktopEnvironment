@@ -47,6 +47,10 @@ FrameLook Wm::look_of(const Client &c) const {
   look.width = c.frame_rect.w;
   look.height = c.frame_rect.h;
   look.title = c.title;
+  if (c.hangs) {
+    // TRANSLATORS: after the title of a window whose program doesn't answer
+    look.title += " " + std::string(_("(not responding: close it again to end it)"));
+  }
   look.sandbox = c.sandbox;
   look.icon = c.icon;
   look.active = active_ == &c;

@@ -10,6 +10,7 @@
 #include <xcb/xcb_cursor.h>
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -96,7 +97,8 @@ class Wm {
   void write_extents(const Client &c);
   void write_client_lists();
   void write_workspaces();
-  void send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t time);
+  void send_protocol(const Client &c, xcb_atom_t protocol, xcb_timestamp_t time, std::uint32_t third = 0,
+                     std::uint32_t fourth = 0);
   Extents extents_for(const Client &c) const;
 
   // --- layout.cpp: where windows are ----------------------------------------
@@ -142,6 +144,18 @@ class Wm {
   void tell_taskbar(std::uint32_t what);
   void watch_super();
   void on_raw_input(const xcb_ge_generic_event_t &event);
+
+  // --- patience.cpp: programs that hang or draw slowly ----------------------------
+  using Clock = std::chrono::steady_clock;
+  void ask_for_life(Client &c);
+  void on_answer(Client &c);
+  void watch_sync();
+  void read_sync_counter(Client &c);
+  void drop_sync_counter(Client &c);
+  void ask_for_drawing(Client &c);
+  bool on_sync_event(const xcb_generic_event_t &event);
+  int time_to_wait() const;  // for poll(): milliseconds until lose_patience() has something to do, or -1
+  void lose_patience();
 
   // --- drag.cpp: moving and resizing with the pointer --------------------------
   // `pointer_held`: a button press on our own window or grab started this, so
@@ -217,6 +231,7 @@ class Wm {
   std::uint8_t shape_event_ = 0;
   std::uint8_t randr_event_ = 0;
   bool has_randr_ = false;
+  std::uint8_t sync_event_ = 0;       // of SYNC; 0: not there
 
   std::vector<std::unique_ptr<Client>> clients_;  // in the order they came
   std::unordered_map<xcb_window_t, Client *> by_window_;

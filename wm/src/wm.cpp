@@ -90,6 +90,7 @@ Wm::Wm(X11 &x, std::string config_path, bool replace)
   reload();
   announce();
   watch_super();
+  watch_sync();
   load_cursors();
   manage_existing();
   focus_best();
@@ -141,7 +142,6 @@ void Wm::acquire_selection(bool replace) {
 
   // The old manager destroys its window when it is done (ICCCM 2.8).
   if (previous != XCB_WINDOW_NONE) {
-    using Clock = std::chrono::steady_clock;
     const auto deadline = Clock::now() + std::chrono::seconds(kReplaceTimeoutSeconds);
     while (true) {
       const Reply<xcb_get_window_attributes_reply_t> alive(xcb_get_window_attributes_reply(
@@ -199,6 +199,7 @@ void Wm::announce() {
        a._NET_ACTIVE_WINDOW, a._NET_WORKAREA, a._NET_SHOWING_DESKTOP, a._NET_CLOSE_WINDOW,
        a._NET_MOVERESIZE_WINDOW, a._NET_WM_MOVERESIZE, a._NET_REQUEST_FRAME_EXTENTS,
        a._NET_FRAME_EXTENTS, a._GTK_FRAME_EXTENTS, a._NET_WM_NAME, a._NET_WM_DESKTOP,
+       a._NET_WM_PING, a._NET_WM_SYNC_REQUEST,
        a._NET_WM_USER_TIME, a._NET_WM_USER_TIME_WINDOW, a._NET_WM_STRUT,
        a._NET_WM_STRUT_PARTIAL, a._NET_WM_ALLOWED_ACTIONS, a._NET_WM_ACTION_MOVE,
        a._NET_WM_ACTION_RESIZE, a._NET_WM_ACTION_MINIMIZE, a._NET_WM_ACTION_MAXIMIZE_HORZ,
@@ -509,6 +510,7 @@ void Wm::unmanage(Client &c, bool gone, bool withdrawn) {
 
   const bool was_active = active_ == &c;
   if (was_active) active_ = nullptr;
+  drop_sync_counter(c);
   by_window_.erase(c.window);
   by_window_.erase(c.frame);
   by_window_.erase(c.handle);
@@ -560,10 +562,11 @@ bool Wm::run(int signal_fd) {
     if (!running_ || !pending_.empty()) continue;
 
     pollfd fds[] = {{xcb_get_file_descriptor(x_), POLLIN, 0}, {signal_fd, POLLIN, 0}};
-    if (poll(fds, 2, -1) < 0 && errno != EINTR) {
+    if (poll(fds, 2, time_to_wait()) < 0 && errno != EINTR) {
       log_line(std::string("poll: ") + std::strerror(errno));
       return false;
     }
+    lose_patience();
     char signals[16];
     if (fds[1].revents & POLLIN) {
       const ssize_t count = read(signal_fd, signals, sizeof(signals));

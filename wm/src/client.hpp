@@ -2,9 +2,11 @@
 // Copyright 2026 Nexoniarz
 #pragma once
 
+#include <xcb/sync.h>
 #include <xcb/xcb.h>
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -60,6 +62,19 @@ struct Client {
   bool accepts_input = true;
   bool takes_focus = false;  // WM_TAKE_FOCUS
   bool can_delete = false;   // WM_DELETE_WINDOW
+  bool answers_ping = false;       // _NET_WM_PING
+  bool announces_drawing = false;  // _NET_WM_SYNC_REQUEST
+
+  // See patience.cpp.
+  using Deadline = std::optional<std::chrono::steady_clock::time_point>;
+  Deadline answer_by;  // asked whether it lives
+  bool hangs = false;  // no answer: closing it again ends it
+  Deadline draw_by;    // has a new size to draw
+  bool draws_late = false;
+  xcb_sync_counter_t sync_counter = XCB_NONE;
+  xcb_sync_alarm_t sync_alarm = XCB_NONE;
+  std::int64_t sync_value = 0;
+
   bool shaped = false;
   bool frame_shaped = false;
   std::vector<std::uint32_t> own_look;  // _NEXO_LOOK of a panel: it knows best

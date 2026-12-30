@@ -2,7 +2,7 @@
 # Copyright 2026 Nexoniarz
 
 pkg_check_modules(X REQUIRED IMPORTED_TARGET
-  xcb-xinput xcb xcb-randr xcb-shape xcb-xfixes xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
+  xcb-xinput xcb xcb-sync xcb-randr xcb-shape xcb-xfixes xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
 
 # No X11 in here, so the unit tests run without a display.
 add_library(nexowm_logic STATIC src/geometry.cpp src/config.cpp)
@@ -11,7 +11,7 @@ target_link_libraries(nexowm_logic PUBLIC nde_options)
 
 add_executable(nexowm
   src/main.cpp src/wm.cpp src/properties.cpp src/layout.cpp src/actions.cpp src/drag.cpp
-  src/events.cpp src/overlay.cpp src/decoration.cpp src/keys.cpp src/x11.cpp)
+  src/events.cpp src/patience.cpp src/overlay.cpp src/decoration.cpp src/keys.cpp src/x11.cpp)
 target_include_directories(nexowm SYSTEM PRIVATE third_party/reliefui)
 target_link_libraries(nexowm PRIVATE nexowm_logic PkgConfig::X Intl::Intl)
 target_compile_definitions(nexowm PRIVATE

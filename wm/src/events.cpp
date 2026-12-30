@@ -147,11 +147,14 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
       c->shaped = e.shaped != 0;
       update_shape(*c);
     }
+  } else {
+    on_sync_event(event);
   }
 }
 
 void Wm::settle() {
-  if (drag_ && drag_->client && drag_->dirty) update_drag();
+  // One that still draws its last size gets the next one afterwards.
+  if (drag_ && drag_->client && drag_->dirty && !(drag_->resize && drag_->client->draw_by)) update_drag();
   if (std::exchange(monitors_dirty_, false)) {
     refresh_monitors();
     layout_all();
@@ -393,7 +396,7 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
     read_title(*c);
   } else if (e.atom == a._NET_WM_ICON) {
     read_icon(*c);
-  } else if (e.atom == a.WM_PROTOCOLS) {
+  } else if (e.atom == a.WM_PROTOCOLS || e.atom == a._NET_WM_SYNC_REQUEST_COUNTER) {
     read_protocols(*c);
   } else if (e.atom == XCB_ATOM_WM_NORMAL_HINTS) {
     const bool resizable = c->resizable();
@@ -446,6 +449,11 @@ void Wm::on_client_message(const xcb_client_message_event_t &e) {
     read_motif_hints(guess);
     guess.extents = extents_for(guess);
     write_extents(guess);
+    return;
+  }
+
+  if (e.type == a.WM_PROTOCOLS && data[0] == a._NET_WM_PING) {  // sent back to the root window
+    if (Client *alive = find(data[2])) on_answer(*alive);
     return;
   }
 

@@ -4,12 +4,15 @@
 
 import shutil
 import signal
+import struct
 import subprocess
+import time
 
 import pytest
-from conftest import SCREEN, wait_for
-from Xlib import X, Xatom, Xutil
+from conftest import SCREEN, TIMEOUT, wait_for
+from Xlib import X, Xatom, Xutil, display
 from Xlib.ext import shape
+from Xlib.protocol import event, rq
 
 ADD, TOGGLE, REMOVE = 1, 2, 0
 
@@ -275,3 +278,116 @@ def test_the_icon_is_in_the_title_bar(wm):
     assert count(green) == 0
     w.delete_property(icon)
     wm.eventually(lambda: count(red) == 0, "the light again")
+
+
+def of_another_program(wm, *protocols):
+    """A window with a connection of its own, which can be ended without ours."""
+    other = display.Display(wm.server.display)
+    other.set_error_handler(lambda *_: None)
+    w = other.screen().root.create_window(0, 0, 300, 200, 0, X.CopyFromParent)
+    w.set_wm_name("other")
+    w.set_wm_protocols([other.intern_atom(p) for p in ("WM_DELETE_WINDOW", *protocols)])
+    w.map()
+    other.sync()
+    wm.eventually(lambda: w.id in (wm.prop(wm.root, "_NET_CLIENT_LIST") or []), "the window")
+    return other, w
+
+
+def protocol_message(connection, name, seconds=TIMEOUT):
+    """The data of the first message of this kind."""
+    atom = connection.intern_atom(name)
+
+    def look():
+        while connection.pending_events():
+            e = connection.next_event()
+            if e.type == X.ClientMessage and e.data[1][0] == atom:
+                return list(e.data[1])
+        return None
+    return wait_for(look, name, seconds)
+
+
+def test_program_that_hangs_can_be_ended(wm):
+    other, w = of_another_program(wm, "_NET_WM_PING")
+    mine = wm.dpy.create_resource_object("window", w.id)
+    x, y, width, _ = wm.frame_rect(mine)
+
+    def title_bar():
+        return wm.root.get_image(x, y, width, 24, X.ZPixmap, 0xFFFFFFFF).data
+    wm.message(mine, "_NET_CLOSE_WINDOW")
+    protocol_message(other, "_NET_WM_PING")
+    before = title_bar()
+    wait_for(lambda: title_bar() != before, "the title bar to say so", 2 * TIMEOUT)
+    assert w.id in wm.prop(wm.root, "_NET_CLIENT_LIST"), "it isn't ended by itself"
+    wm.message(mine, "_NET_CLOSE_WINDOW")
+    wm.eventually(lambda: w.id not in (wm.prop(wm.root, "_NET_CLIENT_LIST") or []), "its end")
+
+
+def test_program_that_answers_is_left_alone(wm):
+    other, w = of_another_program(wm, "_NET_WM_PING")
+    mine = wm.dpy.create_resource_object("window", w.id)
+    for patience in (5.5, 0):  # longer than the manager waits
+        wm.message(mine, "_NET_CLOSE_WINDOW")
+        data = protocol_message(other, "_NET_WM_PING")
+        assert data[2] == w.id
+        root = other.screen().root
+        root.send_event(event.ClientMessage(window=root, client_type=other.intern_atom("WM_PROTOCOLS"),
+                                            data=(32, data)),
+                        event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+        other.sync()
+        time.sleep(patience)
+        wm.settled()
+    assert w.id in wm.prop(wm.root, "_NET_CLIENT_LIST")
+    other.close()
+
+
+class Sync:
+    """The few requests of the SYNC extension that a program needs; python-xlib has none of them."""
+
+    def __init__(self, connection):
+        self.dpy = connection
+        self.opcode = connection.query_extension("SYNC").major_opcode
+        self.counter = connection.display.allocate_resource_id()
+        self.send(0, struct.pack("=BBH", 3, 1, 0), reply=True)
+        self.send(2, struct.pack("=IiI", self.counter, 0, 0))
+
+    def send(self, minor, data, reply=False):
+        class Request(rq.ReplyRequest if reply else rq.Request):
+            _request = rq.Struct(rq.Card8("opcode"), rq.Opcode(minor), rq.RequestLength(), rq.Binary("data"))
+            _reply = rq.Struct(rq.ReplyCode(), rq.Pad(1), rq.Card16("sequence_number"), rq.ReplyLength(), rq.Pad(24))
+        Request(display=self.dpy.display, opcode=self.opcode, data=data)
+        self.dpy.flush()
+
+    def drawn(self, low, high):
+        self.send(3, struct.pack("=IiI", self.counter, high, low))
+
+
+def test_resizing_waits_until_the_program_has_drawn(wm):
+    other = display.Display(wm.server.display)
+    sync = Sync(other)
+    w = other.screen().root.create_window(100, 100, 300, 200, 0, X.CopyFromParent)
+    w.set_wm_normal_hints(flags=Xutil.USPosition)
+    w.set_wm_protocols([other.intern_atom("_NET_WM_SYNC_REQUEST")])
+    w.change_property(other.intern_atom("_NET_WM_SYNC_REQUEST_COUNTER"), Xatom.CARDINAL, 32, [sync.counter])
+    w.map()
+    other.sync()
+    mine = wm.dpy.create_resource_object("window", w.id)
+    wm.eventually(lambda: wm.visible(mine) and wm.active() == w.id, "the window")
+    x, y, width, height = wm.frame_rect(mine)
+    corner = (x + width + 1, y + height + 1)
+    wm.drag(corner, (corner[0] + 40, corner[1] + 40), release=False)
+    first = protocol_message(other, "_NET_WM_SYNC_REQUEST")
+    wm.eventually(lambda: wm.rect(mine)[2:] == (340, 240), "the first size")
+    start = time.monotonic()
+    wm.move_pointer(corner[0] + 90, corner[1] + 90)
+    wm.settled()
+    if time.monotonic() - start < 0.3:  # it gives up after 0.4 seconds
+        assert wm.rect(mine)[2:] == (340, 240), "not before it has drawn"
+    sync.drawn(first[2], first[3])
+    wm.eventually(lambda: wm.rect(mine)[2:] == (390, 290), "the next size")
+    second = protocol_message(other, "_NET_WM_SYNC_REQUEST")
+    assert second[2] > first[2]
+    # It never says that it has drawn this one, and still gets the next.
+    wm.move_pointer(corner[0] + 120, corner[1] + 120)
+    wm.eventually(lambda: wm.rect(mine)[2:] == (420, 320), "a size without an answer")
+    wm.button(False)
+    other.close()

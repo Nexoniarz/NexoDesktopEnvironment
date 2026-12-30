@@ -66,8 +66,12 @@ void Wm::activate(Client &c) {
 }
 
 void Wm::close(Client &c) {
-  if (c.can_delete) send_protocol(c, x_.atoms().WM_DELETE_WINDOW, server_time());
-  else xcb_kill_client(x_, c.window);
+  if (!c.can_delete || c.hangs) {
+    xcb_kill_client(x_, c.window);
+    return;
+  }
+  send_protocol(c, x_.atoms().WM_DELETE_WINDOW, server_time());
+  ask_for_life(c);
 }
 
 void Wm::set_minimized(Client &c, bool on) {

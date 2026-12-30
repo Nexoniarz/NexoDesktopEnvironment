@@ -25,6 +25,8 @@ name of their namespace in the title bar, so you always see what runs in a sandb
 - Programs can't take the focus while you work; they ask for attention instead
 - ICCCM and EWMH, so panels, pagers and Qt, GTK and other programs work with it
 - Scales with `Xft.dpi`; themes, accents and keys from one file, reloaded with SIGHUP
+- A program that hangs is told by its title bar, and closing it once more ends it (`_NET_WM_PING`)
+- Windows are resized as fast as their programs can draw (`_NET_WM_SYNC_REQUEST`)
 - `--replace` takes over from a running window manager, and leaving gives all windows back
 
 ## nexo-compositor
@@ -77,7 +79,6 @@ translate it. After changing texts in the code, run
 ## Not there yet
 
 - Title bar menu, moving windows with the keyboard
-- `_NET_WM_SYNC_REQUEST` (smoother resizing) and `_NET_WM_PING` (programs that hang)
 
 ## License
 

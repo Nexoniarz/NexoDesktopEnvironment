@@ -114,6 +114,7 @@ void Wm::begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::u
   drag.start_x = drag.x = x;
   drag.start_y = drag.y = y;
   drag.start_frame = c.frame_rect;
+  c.draws_late = false;
   drag_ = drag;
 }
 
@@ -187,6 +188,7 @@ void Wm::drag_resize() {
   if (d.edges & kLeft) r.x = start.right() - size.w;
   if (d.edges & kTop) r.y = start.bottom() - size.h;
   if (r == c.floating) return;
+  if (r.w != c.client_rect.w || r.h != c.client_rect.h) ask_for_drawing(c);
   c.floating = r;
   layout(c);
 }
