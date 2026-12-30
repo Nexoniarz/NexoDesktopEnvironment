@@ -55,6 +55,7 @@ const std::vector<PageInfo> &pages() {
       {Page::Bluetooth, Hardware, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
       {Page::Shortcuts, Hardware, "shortcuts", {"preferences-desktop-keyboard-shortcuts-symbolic", "input-keyboard-symbolic"}},
       {Page::Printers, Hardware, "printers", {"printer-symbolic", "document-print-symbolic"}},
+      {Page::Accounts, System, "accounts", {"system-users-symbolic", "avatar-default-symbolic"}},
       {Page::Power, System, "power", {"preferences-system-power-symbolic", "battery-good-symbolic", "system-shutdown-symbolic"}},
       {Page::DateTime, System, "date-time", {"preferences-system-time-symbolic", "x-office-calendar-symbolic", "alarm-symbolic"}},
       {Page::DefaultApps, System, "default-apps",
@@ -75,6 +76,7 @@ std::string section_label(Section section) {
 
 std::string page_label(Page page) {
   switch (page) {
+    case Page::Accounts: return _("Accounts");
     case Page::Appearance: return _("Appearance");
     case Page::Background: return _("Background");
     case Page::Taskbar: return _("Taskbar");
@@ -119,6 +121,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
+      accounts_([this] { if (page_ == Page::Accounts) refresh(); }),
       thumbnails_([this] { if (page_ == Page::Background) page_group_->redraw(); }),
       networks_(network_, [this] { fill(); },
                 [this](const nde::WifiNetwork &known) {
@@ -265,6 +268,7 @@ void SettingsWindow::fill() {
   y_ = page_group_->y() + 2 * kGap;
   list_scrolled_ = list;
   switch (page_) {
+    case Page::Accounts: fill_accounts(); break;
     case Page::Appearance: fill_appearance(); break;
     case Page::Background: fill_background(); break;
     case Page::Network: fill_network(); break;

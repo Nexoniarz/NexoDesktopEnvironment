@@ -54,5 +54,8 @@ in
     services.upower.enable = lib.mkDefault true;     # batteries
     # Where browsers and others keep passwords; NDE has nothing of its own for it.
     services.gnome.gnome-keyring.enable = lib.mkDefault true;
+    # Or the passwords in it would stay locked with the old one.
+    security.pam.services.passwd.enableGnomeKeyring = config.services.gnome.gnome-keyring.enable;
+    services.accounts-daemon.enable = lib.mkDefault true;  # the names and pictures of people, and new ones
   };
 }

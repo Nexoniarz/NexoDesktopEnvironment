@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "accounts.hpp"
 #include "answers.hpp"
 #include "apps.hpp"
 #include "batteries.hpp"
@@ -29,6 +30,7 @@
 #include "facts.hpp"
 #include "download.hpp"
 #include "pairing.hpp"
+#include "portrait.hpp"
 #include "settings_client.hpp"
 #include "side_list.hpp"
 #include "system_info.hpp"
@@ -49,7 +51,7 @@ using nde::Facts;
 struct FixedAddress;
 
 enum class Page {
-  Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock, Clipboard,
+  Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
@@ -98,6 +100,17 @@ class SettingsWindow : public N_Double_Window {
   void catch_event();
   void fill_taskbar();  // these are in taskbar_pages.cpp
   void fill_weather();
+  void fill_accounts();  // these are in accounts_page.cpp
+  void add_own_account();
+  void add_other_people();
+  N_Button *add_person(const std::string &shown, const std::string &picture, const std::string &kind, int side, int height);
+  void add_person_keys(const Account &account);
+  std::function<void(bool)> account_changed();
+  void choose_picture();
+  void remove_picture();
+  void change_own_password();
+  void add_account();
+  void remove_account(const Account &account);
   void fill_about();    // this one is in about_page.cpp
   void fill_windows();  // these are in system_pages.cpp
   void fill_default_apps();
@@ -205,6 +218,9 @@ class SettingsWindow : public N_Double_Window {
   nde::Batteries batteries_;
   nde::Camera camera_;
   nde::SettingsClient settings_;
+  Accounts accounts_;
+  std::vector<std::unique_ptr<nde::Portrait>> portraits_;  // of the rows on the page
+  std::string person_;                                     // whose keys are shown
   std::vector<std::string> gtk_themes_, icon_themes_;
   struct CursorSample {
     std::string id, name;

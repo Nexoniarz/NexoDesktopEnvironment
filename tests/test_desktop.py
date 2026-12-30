@@ -3,30 +3,16 @@
 """The wallpaper, the files on the desktop, and its menus."""
 
 import os
-import struct
 import subprocess
 import time
-import zlib
 
 import pytest
-from conftest import SCREEN, TIMEOUT, Desktop, wait_for
+from conftest import SCREEN, TIMEOUT, Desktop, png, wait_for
 from test_taskbar import still_menus
 
 RED, GREEN, BLUE = "ff0000", "00ff00", "0000ff"
 NEXT_FROM_BELOW = 14 + 2 * 28  # its line in the menu: below are the fit, and patterns
 FAR = SCREEN[0] - 1, SCREEN[1] - 1
-
-
-def png(path, rows):
-    """Rows of colours like "ff0000"."""
-    def chunk(kind, data):
-        return (struct.pack(">I", len(data)) + kind + data
-                + struct.pack(">I", zlib.crc32(kind + data)))
-    raw = b"".join(b"\0" + bytes.fromhex("".join(row)) for row in rows)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n"
-                     + chunk(b"IHDR", struct.pack(">IIBBBBB", len(rows[0]), len(rows), 8, 2, 0, 0, 0))
-                     + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
-    return str(path)
 
 
 def cell(i):

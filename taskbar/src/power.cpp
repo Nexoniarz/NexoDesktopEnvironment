@@ -52,6 +52,17 @@ Power::Power() {
 }
 
 void Power::add_to(Menu &menu) {
+  add_lock(menu);
+  if (bus_) add_computer(menu);
+  add_log_out(menu);
+}
+
+void Power::add_session(Menu &menu) {
+  add_lock(menu);
+  add_log_out(menu);
+}
+
+void Power::add_lock(Menu &menu) {
   if (has_program(kLock))
     menu.add(_("Lock"), [] {
       if (launch({kLock}, "") != 0) n_alert("%s", _("The screen can't be locked."));
@@ -61,7 +72,9 @@ void Power::add_to(Menu &menu) {
     menu.add(_("Switch user"), [] {
       if (launch({kLock, "--switch-user"}, "") != 0) n_alert("%s", _("The screen can't be locked."));
     }, find_icon("system-switch-user", kMenuIcon));
-  if (bus_) add_computer(menu);
+}
+
+void Power::add_log_out(Menu &menu) {
   if (own_session() || (bus_ && std::getenv("XDG_SESSION_ID")))
     menu.add(_("Log out"), [this] {
       if (confirmed(_("Log out? Programs lose what isn't saved."), _("Log out"))) log_out();

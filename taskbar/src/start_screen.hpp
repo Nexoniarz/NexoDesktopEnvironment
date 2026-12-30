@@ -25,6 +25,7 @@ namespace nde {
 class AppTile;
 class Menu;
 class StylePicker;
+class UserKey;
 
 class StartScreen : public N_Shell_Window {
  public:
@@ -32,6 +33,7 @@ class StartScreen : public N_Shell_Window {
     std::function<void(const App &)> start;
     std::function<void(const App &, Menu &)> add_actions;  // the program's own, and pinning
     std::function<void(Menu &)> add_power;
+    std::function<void(Menu &)> add_user;                  // the settings of the account, and the session
     std::function<void()> shown;                           // it is on the screen now
   };
 
@@ -68,6 +70,7 @@ class StartScreen : public N_Shell_Window {
   void press(const std::string &id, AppTile &tile);
   void open_context(const std::string &id, AppTile &tile);
   void open_power();
+  void open_menu(Menu &menu, const N_Widget &at);
   void open_style();
   void restyle();  // after another pattern or colour
 
@@ -76,7 +79,8 @@ class StartScreen : public N_Shell_Window {
   Host host_;
   View view_ = View::Tiles;
   N_Box *title_ = nullptr;
-  N_Button *user_ = nullptr, *power_ = nullptr, *style_ = nullptr, *more_ = nullptr;
+  UserKey *user_ = nullptr;
+  N_Button *power_ = nullptr, *style_ = nullptr, *more_ = nullptr;
   N_Search_Input *search_ = nullptr;
   N_Group *board_ = nullptr;
   N_Scrollbar *bar_ = nullptr;

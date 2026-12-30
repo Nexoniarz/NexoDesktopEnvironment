@@ -39,6 +39,8 @@ The bar at an edge of the screen.
 
 - Start, or the Super key alone, opens the start screen. A right click on it has the desktop,
   sleep, restart, shut down and the programs in menus.
+- The start screen has your picture and name; a click there leads to the settings of the account, locks the screen, lets
+  somebody else log in beside you (with NexoLogin), and logs out.
 - Pinned programs come first, then the others that run. What runs is a key that stands up,
   the one in use is pressed and has a long light. Windows of one program share a button.
 - A click starts, shows or minimizes; the middle key starts another one; the right one opens
@@ -315,7 +317,8 @@ services.displayManager.nexo-login.settings = { };     # lines for its login.con
 ```
 
 `nix build` makes the package alone. `nix flake check` starts whole computers in virtual machines: one logs in with a
-password and by itself, starts programs, locks the screen and logs out.
+password and by itself, starts programs, locks the screen, lets somebody else in
+meanwhile, and logs out.
 
 ## Translations
 

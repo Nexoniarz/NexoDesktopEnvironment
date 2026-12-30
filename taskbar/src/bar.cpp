@@ -113,6 +113,10 @@ Bar::Bar(std::function<void()> quit)
           .start = [this](const App &app) { start(app, app.command); },
           .add_actions = [this](const App &app, Menu &menu) { add_actions(app, menu); },
           .add_power = [this](Menu &menu) { power_.add_to(menu); },
+          .add_user = [this](Menu &menu) {
+            if (apps_.get(kSettingsProgram)) menu.add(_("Account settings…"), [this] { open_settings_program("accounts"); }, find_icon("preferences-system", kMenuIcon));
+            power_.add_session(menu);
+          },
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           }});

@@ -4,7 +4,7 @@
 , dbus, libxcb, libxi, libpulseaudio, xkeyboard-config, curl, nlohmann_json, vulkan-loader, vulkan-headers
 , libxcb-util, libxcb-keysyms, libxcb-wm, libxcb-cursor, libxkbcommon, cairo, pango
 , libepoxy, freetype, fontconfig, harfbuzz, libpng, zlib
-, libwebp, libtiff, libavif, mpdecimal, linux-pam }:
+, libwebp, libtiff, libavif, mpdecimal, linux-pam, libxcrypt }:
 
 stdenv.mkDerivation {
   pname = "nexo-desktop-environment";
@@ -21,7 +21,7 @@ stdenv.mkDerivation {
     ntk dbus libxcb libxi libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
     libxcb-util libxcb-keysyms libxcb-wm libxcb-cursor libxkbcommon cairo pango
     libepoxy freetype fontconfig harfbuzz libpng zlib
-    libwebp libtiff libavif mpdecimal linux-pam
+    libwebp libtiff libavif mpdecimal linux-pam libxcrypt
   ];
 
   cmakeFlags = [

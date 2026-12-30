@@ -8,6 +8,7 @@ One window with a page for each of these:
 |-----------------|----------------------------------------------------------------------|
 | `appearance`    | Theme, accent colour, corners; the look of GTK and Qt programs; icons; pointers; themes from an archive or a folder |
 | `background`    | A gallery of pictures, one for each monitor, changing by itself; patterns and colours; files on the desktop |
+| `accounts`      | Your picture, name and password; other people: adding, removing, administrators (AccountsService) |
 | `lock`          | When the screen is locked (with `nexo-lock` of NexoLogin)            |
 | `power`         | Dark screen and sleep when nobody is there, power profiles           |
 | `date-time`     | Clock and time zone, through `timedatectl`                           |
@@ -41,6 +42,10 @@ what was typed.
 
 `about` finds the graphics cards through Vulkan if it was there when this was built. The program
 starts itself once more for that, as a broken driver should not take the window with it.
+
+`accounts` keeps your picture as `~/.face`, where login managers look for it. The password goes through `passwd`, so that
+the system's rules hold and the keyring gets the new one too. For other people AccountsService does the work, and asks
+for an administrator's password; it only ever gets a hash of theirs.
 
 New settings for the displays go back by themselves after 15 seconds, unless somebody says that they
 are fine.

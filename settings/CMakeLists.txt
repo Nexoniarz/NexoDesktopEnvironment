@@ -2,15 +2,35 @@
 # Copyright 2026 Nexoniarz
 
 # Without the toolkit, for the unit tests.
-add_library(settings_answers STATIC src/answers.cpp)
+include(CheckIncludeFileCXX)
+include(CheckSymbolExists)
+include(CMakePushCheckState)
+add_library(settings_answers STATIC src/answers.cpp src/passwords.cpp)
+# Hashes of passwords: a library on Linux and FreeBSD, part of libc elsewhere.
+find_library(CRYPT_LIBRARY crypt)
+check_include_file_cxx(crypt.h NEXO_HAS_CRYPT_H)
+if(CRYPT_LIBRARY)
+  target_link_libraries(settings_answers PRIVATE ${CRYPT_LIBRARY})
+endif()
+if(NEXO_HAS_CRYPT_H)
+  cmake_push_check_state()
+  if(CRYPT_LIBRARY)
+    list(APPEND CMAKE_REQUIRED_LIBRARIES ${CRYPT_LIBRARY})
+  endif()
+  check_symbol_exists(crypt_gensalt crypt.h NEXO_HAS_CRYPT_GENSALT)
+  cmake_pop_check_state()
+  if(NEXO_HAS_CRYPT_GENSALT)
+    target_compile_definitions(settings_answers PRIVATE NEXO_HAS_CRYPT_GENSALT)
+  endif()
+endif()
 target_include_directories(settings_answers PUBLIC src)
 target_link_libraries(settings_answers PUBLIC nde_options)
 
 add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/appearance_page.cpp src/background_page.cpp
   src/computer_pages.cpp src/shortcuts_page.cpp
   src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp
-  src/about_page.cpp src/display_map.cpp)
-target_link_libraries(nexo-settings PRIVATE settings_answers nde_devices nde_displays nde_programs nde_weather nde_system)
+  src/about_page.cpp src/display_map.cpp src/accounts.cpp src/accounts_page.cpp src/account_dialogs.cpp)
+target_link_libraries(nexo-settings PRIVATE settings_answers nexo_pictures nde_devices nde_displays nde_programs nde_weather nde_system)
 target_compile_definitions(nexo-settings PRIVATE
   NDE_TEXT_DOMAIN="nexo-settings" NEXO_SETTINGS_VERSION="${NDE_VERSION}"
   NDE_VERSION="${NDE_VERSION}"
@@ -30,4 +50,4 @@ nde_translations(nexo-settings
   src/main.cpp src/window.cpp src/pages.cpp src/appearance_page.cpp src/background_page.cpp
   src/computer_pages.cpp src/shortcuts_page.cpp src/hardware_pages.cpp src/system_pages.cpp
   src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp src/about_page.cpp
-  src/display_map.cpp)
+  src/display_map.cpp src/accounts_page.cpp src/account_dialogs.cpp)

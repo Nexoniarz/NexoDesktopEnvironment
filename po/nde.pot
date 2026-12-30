@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:41+0100\n"
+"POT-Creation-Date: 2026-12-30 17:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -340,109 +340,113 @@ msgstr ""
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:81 taskbar/src/start_screen.cpp:172
-#: taskbar/src/start_screen.cpp:337
+#: taskbar/src/bar.cpp:81 taskbar/src/start_screen.cpp:200
+#: taskbar/src/start_screen.cpp:366
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:429 taskbar/src/bar.cpp:588
+#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:433 taskbar/src/bar.cpp:592
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:382
+#: taskbar/src/bar.cpp:117
+msgid "Account settings…"
+msgstr ""
+
+#: taskbar/src/bar.cpp:386
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:382
+#: taskbar/src/bar.cpp:386
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:397
+#: taskbar/src/bar.cpp:401
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:397
+#: taskbar/src/bar.cpp:401
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:583
+#: taskbar/src/bar.cpp:587
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:585
+#: taskbar/src/bar.cpp:589
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:586
+#: taskbar/src/bar.cpp:590
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:598
+#: taskbar/src/bar.cpp:602
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:614
+#: taskbar/src/bar.cpp:618
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:619
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:619
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:619
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:619
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:616
+#: taskbar/src/bar.cpp:620
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:617
+#: taskbar/src/bar.cpp:621
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:617
+#: taskbar/src/bar.cpp:621
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:618
+#: taskbar/src/bar.cpp:622
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:619
+#: taskbar/src/bar.cpp:623
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:621
+#: taskbar/src/bar.cpp:625
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:643 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:647 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:650 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:654 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:670 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:674 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:681
+#: taskbar/src/bar.cpp:685
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -630,72 +634,72 @@ msgstr ""
 msgid "%d km/h"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:187
+#: taskbar/src/start_screen.cpp:215
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
+#: taskbar/src/start_screen.cpp:226 taskbar/src/quick_panel.cpp:370
 #: monitor/src/performance.cpp:380
 msgid "Power"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:203
+#: taskbar/src/start_screen.cpp:230
 msgid "Pattern and colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:301
+#: taskbar/src/start_screen.cpp:330
 msgid "All programs  ↓"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:301
+#: taskbar/src/start_screen.cpp:330
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:341
+#: taskbar/src/start_screen.cpp:370
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:345 monitor/src/window.cpp:109
+#: taskbar/src/start_screen.cpp:374 monitor/src/window.cpp:109
 msgid "Search"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:359
+#: taskbar/src/start_screen.cpp:388
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:512
+#: taskbar/src/start_screen.cpp:541
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:512
+#: taskbar/src/start_screen.cpp:541
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:348
+#: taskbar/src/start_screen.cpp:546 monitor/src/performance.cpp:348
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:520
+#: taskbar/src/start_screen.cpp:549
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:520
+#: taskbar/src/start_screen.cpp:549
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:521
+#: taskbar/src/start_screen.cpp:550
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:521
+#: taskbar/src/start_screen.cpp:550
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:527 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:556 common/style_picker.cpp:132
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:528
+#: taskbar/src/start_screen.cpp:557
 msgid "Like its icon"
 msgstr ""
 
@@ -1130,47 +1134,47 @@ msgstr ""
 msgid "Forget"
 msgstr ""
 
-#: taskbar/src/power.cpp:56
+#: taskbar/src/power.cpp:67
 msgid "Lock"
 msgstr ""
 
-#: taskbar/src/power.cpp:57 taskbar/src/power.cpp:62
+#: taskbar/src/power.cpp:68 taskbar/src/power.cpp:73
 msgid "The screen can't be locked."
 msgstr ""
 
-#: taskbar/src/power.cpp:61
+#: taskbar/src/power.cpp:72
 msgid "Switch user"
 msgstr ""
 
-#: taskbar/src/power.cpp:66 taskbar/src/power.cpp:67
+#: taskbar/src/power.cpp:79 taskbar/src/power.cpp:80
 msgid "Log out"
 msgstr ""
 
-#: taskbar/src/power.cpp:67
+#: taskbar/src/power.cpp:80
 msgid "Log out? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:72
+#: taskbar/src/power.cpp:85
 msgid "Sleep"
 msgstr ""
 
-#: taskbar/src/power.cpp:73 taskbar/src/power.cpp:74
+#: taskbar/src/power.cpp:86 taskbar/src/power.cpp:87
 msgid "Restart"
 msgstr ""
 
-#: taskbar/src/power.cpp:74
+#: taskbar/src/power.cpp:87
 msgid "Restart the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:77 taskbar/src/power.cpp:78
+#: taskbar/src/power.cpp:90 taskbar/src/power.cpp:91
 msgid "Shut down"
 msgstr ""
 
-#: taskbar/src/power.cpp:78
+#: taskbar/src/power.cpp:91
 msgid "Shut down the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:90
+#: taskbar/src/power.cpp:103
 msgid "The system refused to do that."
 msgstr ""
 

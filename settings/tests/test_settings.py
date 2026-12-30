@@ -17,10 +17,9 @@ from Xlib import X, Xatom
 
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
-from conftest import SCREEN, TIMEOUT, Desktop, colour_profile, wait_for  # noqa: E402
+from conftest import SCREEN, TIMEOUT, Desktop, colour_profile, png, wait_for  # noqa: E402
 from system_services import (ADAPTER, CABLE, DEVICE, EAP, NM, NM_PATH, PSK, WIFI, BlueZ, NetworkManager,  # noqa: E402
                              UPower, mouse)
-from test_desktop import png  # noqa: E402
 from web_server import Server  # noqa: E402
 
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window

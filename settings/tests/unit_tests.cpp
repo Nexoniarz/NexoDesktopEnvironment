@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <unistd.h>
+#if __has_include(<crypt.h>)
+#include <crypt.h>
+#endif
+
 #include <cstdio>
+#include <string>
 
 #include "answers.hpp"
+#include "passwords.hpp"
 
 using namespace nexo;
 
@@ -55,9 +62,32 @@ void test_keys() {
   CHECK(own.size() == 1 && own[0].first == "Super+B");
 }
 
+void test_login_names() {
+  for (const char *good : {"anna", "_x", "a1-b_c", "abcdefghijklmnopqrstuvwxyz01234"}) CHECK(good_login_name(good));
+  for (const char *bad : {"", "Anna", "1a", "-a", "a b", "a:b", "\xc5\x82ukasz", "a/b", "a\n", "abcdefghijklmnopqrstuvwxyz012345"}) CHECK(!good_login_name(bad));
+  CHECK(suggested_login_name("zofia nowak") == "zofia" && suggested_login_name(" 7 a.b!c d") == "abc");
+  CHECK(suggested_login_name("").empty() && suggested_login_name("7 \xe6\x98\x8e").empty());
+  CHECK(good_login_name(suggested_login_name(std::string(100, 'a'))));
+}
+
+void test_hashes() {
+  const std::string one = hash_of("secret"), two = hash_of("secret");
+  CHECK(one.starts_with("$") && one != two);  // each has salt of its own
+  CHECK(std::string(crypt("secret", one.c_str())) == one && std::string(crypt("Secret", one.c_str())) != one);
+}
+
+void test_complaints() {
+  CHECK(complaint_of("Current password: New password: Retype new password: You must choose a longer password.\npasswd: Authentication token manipulation error\n") ==
+        "You must choose a longer password.\nAuthentication token manipulation error");
+  CHECK(complaint_of("").empty() && complaint_of("New password: \n\n").empty() && complaint_of("New password:").empty());
+}
+
 }  // namespace
 
 int main() {
+  test_login_names();
+  test_hashes();
+  test_complaints();
   test_clock();
   test_printers();
   test_profiles();

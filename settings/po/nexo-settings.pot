@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:09+0100\n"
+"POT-Creation-Date: 2026-12-30 17:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,115 +37,119 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:69
+#: src/window.cpp:70
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:70 src/about_page.cpp:193
+#: src/window.cpp:71 src/about_page.cpp:193
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:71 src/about_page.cpp:153
+#: src/window.cpp:72 src/about_page.cpp:153
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:78 src/appearance_page.cpp:98
+#: src/window.cpp:79 src/accounts_page.cpp:114
+msgid "Accounts"
+msgstr ""
+
+#: src/window.cpp:80 src/appearance_page.cpp:98
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:79 src/background_page.cpp:97
+#: src/window.cpp:81 src/background_page.cpp:97
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:80 src/taskbar_pages.cpp:49
+#: src/window.cpp:82 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:81 src/taskbar_pages.cpp:108 src/about_page.cpp:208
+#: src/window.cpp:83 src/taskbar_pages.cpp:108 src/about_page.cpp:208
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:82 src/system_pages.cpp:94
+#: src/window.cpp:84 src/system_pages.cpp:94
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:83 src/pages.cpp:189
+#: src/window.cpp:85 src/pages.cpp:189
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:84 src/pages.cpp:245
+#: src/window.cpp:86 src/pages.cpp:245
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:85 src/pages.cpp:234
+#: src/window.cpp:87 src/pages.cpp:234
 msgid "Clipboard"
 msgstr ""
 
-#: src/window.cpp:86 src/hardware_pages.cpp:83
+#: src/window.cpp:88 src/hardware_pages.cpp:83
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:87 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:89 src/pages.cpp:174 src/pages.cpp:177
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:88 src/device_pages.cpp:99 src/about_page.cpp:207
+#: src/window.cpp:90 src/device_pages.cpp:99 src/about_page.cpp:207
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:89 src/hardware_pages.cpp:297
+#: src/window.cpp:91 src/hardware_pages.cpp:297
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:90 src/hardware_pages.cpp:312
+#: src/window.cpp:92 src/hardware_pages.cpp:312
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:91 src/hardware_pages.cpp:339
+#: src/window.cpp:93 src/hardware_pages.cpp:339
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:92 src/network_page.cpp:65 src/network_dialogs.cpp:85
+#: src/window.cpp:94 src/network_page.cpp:65 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:93 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:95 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:94 src/shortcuts_page.cpp:174
+#: src/window.cpp:96 src/shortcuts_page.cpp:174
 msgid "Shortcuts"
 msgstr ""
 
-#: src/window.cpp:95 src/computer_pages.cpp:218
+#: src/window.cpp:97 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr ""
 
-#: src/window.cpp:96 src/computer_pages.cpp:136
+#: src/window.cpp:98 src/computer_pages.cpp:136
 msgid "Power"
 msgstr ""
 
-#: src/window.cpp:97 src/computer_pages.cpp:162
+#: src/window.cpp:99 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr ""
 
-#: src/window.cpp:98 src/system_pages.cpp:115
+#: src/window.cpp:100 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:99 src/system_pages.cpp:161
+#: src/window.cpp:101 src/system_pages.cpp:161
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:100
+#: src/window.cpp:102
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:130
+#: src/window.cpp:133
 msgid "Settings"
 msgstr ""
 
-#: src/window.cpp:158
+#: src/window.cpp:161
 msgid "The file manager can't be started."
 msgstr ""
 
@@ -418,11 +422,11 @@ msgstr ""
 msgid "Of the system: %s"
 msgstr ""
 
-#: src/background_page.cpp:119
+#: src/background_page.cpp:119 src/accounts_page.cpp:149
 msgid "Choose a picture…"
 msgstr ""
 
-#: src/background_page.cpp:123
+#: src/background_page.cpp:123 src/accounts_page.cpp:150
 msgid "Without a picture"
 msgstr ""
 
@@ -551,7 +555,7 @@ msgstr ""
 msgid "Fast"
 msgstr ""
 
-#: src/computer_pages.cpp:98
+#: src/computer_pages.cpp:98 src/accounts_page.cpp:124
 msgid "The system refused to do that."
 msgstr ""
 
@@ -1203,7 +1207,7 @@ msgstr ""
 msgid "Pair"
 msgstr ""
 
-#: src/device_pages.cpp:91
+#: src/device_pages.cpp:91 src/accounts_page.cpp:177 src/accounts_page.cpp:268
 msgid "Cancel"
 msgstr ""
 
@@ -1376,7 +1380,7 @@ msgstr ""
 msgid "The password has at least 8 letters."
 msgstr ""
 
-#: src/network_dialogs.cpp:54
+#: src/network_dialogs.cpp:54 src/account_dialogs.cpp:27
 msgid "The password is missing."
 msgstr ""
 
@@ -1413,7 +1417,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: src/network_dialogs.cpp:90
+#: src/network_dialogs.cpp:90 src/account_dialogs.cpp:47
 msgid "Password"
 msgstr ""
 
@@ -1756,4 +1760,196 @@ msgstr ""
 
 #: src/about_page.cpp:221
 msgid "Read the license"
+msgstr ""
+
+#. TRANSLATORS: %s is the name to log in with
+#: src/accounts_page.cpp:70
+#, c-format
+msgid "%s, administrator"
+msgstr ""
+
+#: src/accounts_page.cpp:70
+#, c-format
+msgid "%s, standard account"
+msgstr ""
+
+#: src/accounts_page.cpp:152
+msgid "Change the name…"
+msgstr ""
+
+#: src/accounts_page.cpp:156
+msgid "Change the password…"
+msgstr ""
+
+#: src/accounts_page.cpp:162
+msgid "Your picture"
+msgstr ""
+
+#: src/accounts_page.cpp:166
+msgid "This picture can't be used."
+msgstr ""
+
+#: src/accounts_page.cpp:177
+msgid "Remove"
+msgstr ""
+
+#: src/accounts_page.cpp:177
+msgid "Remove your picture?"
+msgstr ""
+
+#: src/accounts_page.cpp:198
+msgid "The password has been changed."
+msgstr ""
+
+#: src/accounts_page.cpp:201
+msgid "The password is still the old one."
+msgstr ""
+
+#: src/accounts_page.cpp:212
+msgid "Other people"
+msgstr ""
+
+#: src/accounts_page.cpp:213
+msgid ""
+"To add and change people, this needs AccountsService (accounts-daemon), "
+"which isn't there."
+msgstr ""
+
+#: src/accounts_page.cpp:223
+msgid "Add somebody…"
+msgstr ""
+
+#: src/accounts_page.cpp:228
+msgid ""
+"This is NixOS: accounts that are in its configuration become again what they "
+"are there when the system is rebuilt. Those that you add here stay, unless "
+"users.mutableUsers is off."
+msgstr ""
+
+#: src/accounts_page.cpp:232 src/account_dialogs.cpp:51
+msgid "Administrator"
+msgstr ""
+
+#: src/accounts_page.cpp:233
+msgid "New password…"
+msgstr ""
+
+#: src/accounts_page.cpp:241
+msgid "Remove…"
+msgstr ""
+
+#: src/accounts_page.cpp:259
+msgid ""
+"The account has no password yet, so nobody can log in with it. Give it a new "
+"one."
+msgstr ""
+
+#: src/accounts_page.cpp:266
+#, c-format
+msgid "Remove %s? Files that are deleted can't be brought back."
+msgstr ""
+
+#: src/accounts_page.cpp:268
+msgid "Keep the files"
+msgstr ""
+
+#: src/accounts_page.cpp:268
+msgid "Delete the files"
+msgstr ""
+
+#: src/account_dialogs.cpp:29
+msgid ""
+"The password is too long, or has signs that can't be typed at the login "
+"screen."
+msgstr ""
+
+#: src/account_dialogs.cpp:30
+msgid "The passwords aren't the same."
+msgstr ""
+
+#: src/account_dialogs.cpp:36
+msgid "The name can't have colons or commas."
+msgstr ""
+
+#: src/account_dialogs.cpp:43
+msgid "Add somebody"
+msgstr ""
+
+#: src/account_dialogs.cpp:44 src/account_dialogs.cpp:100
+msgid "Name"
+msgstr ""
+
+#: src/account_dialogs.cpp:45
+msgid "To log in with"
+msgstr ""
+
+#: src/account_dialogs.cpp:46
+msgid "Small letters and digits. It can't be changed here later."
+msgstr ""
+
+#: src/account_dialogs.cpp:48 src/account_dialogs.cpp:82
+msgid "Once more"
+msgstr ""
+
+#: src/account_dialogs.cpp:49
+msgid "Kind"
+msgstr ""
+
+#. TRANSLATORS: kinds of accounts
+#: src/account_dialogs.cpp:51
+msgid "Standard"
+msgstr ""
+
+#: src/account_dialogs.cpp:53
+msgid "Administrators can change everything on this computer."
+msgstr ""
+
+#: src/account_dialogs.cpp:63
+msgid "Add"
+msgstr ""
+
+#: src/account_dialogs.cpp:66
+msgid ""
+"The name to log in with has small letters from a to z, digits, \"-\" and "
+"\"_\", and begins with a letter."
+msgstr ""
+
+#: src/account_dialogs.cpp:67
+msgid "There is already somebody with this name to log in with."
+msgstr ""
+
+#: src/account_dialogs.cpp:78
+msgid "Change the password"
+msgstr ""
+
+#: src/account_dialogs.cpp:80
+msgid "Current password"
+msgstr ""
+
+#: src/account_dialogs.cpp:81
+msgid "New password"
+msgstr ""
+
+#: src/account_dialogs.cpp:83
+msgid "It is for logging in and for the locked screen."
+msgstr ""
+
+#: src/account_dialogs.cpp:84
+msgid "Passwords that programs keep for them stay locked with the old one."
+msgstr ""
+
+#: src/account_dialogs.cpp:87 src/account_dialogs.cpp:105
+msgid "Change"
+msgstr ""
+
+#: src/account_dialogs.cpp:99
+msgid "Change the name"
+msgstr ""
+
+#: src/account_dialogs.cpp:102
+msgid "What others see. The name to log in with stays."
+msgstr ""
+
+#: src/account_dialogs.cpp:107
+msgid "The name is missing."
 msgstr ""

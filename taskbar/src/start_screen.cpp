@@ -10,8 +10,6 @@
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
 #include <NTK/platform.H>
-#include <pwd.h>
-#include <unistd.h>
 
 #include <algorithm>
 #include <cstring>
@@ -20,6 +18,7 @@
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "menus.hpp"
+#include "portrait.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 
@@ -36,14 +35,6 @@ constexpr int kRow = 48, kListWidth = 264, kHeading = 40;
 constexpr int kListIcon = 28;
 constexpr int kSearchWidth = 280;
 constexpr int kKey = 44;
-
-std::string user_name() {
-  const passwd *user = getpwuid(getuid());
-  if (!user) return {};
-  std::string name = user->pw_gecos ? user->pw_gecos : "";
-  name = name.substr(0, name.find(','));
-  return name.empty() ? user->pw_name : name;
-}
 
 // Quiet things don't paint what is behind them; with a pattern there, they have to.
 class QuietButton : public N_Button {
@@ -102,6 +93,43 @@ class ScrollLine : public N_Scrollbar {
 };
 
 }  // namespace
+
+// The user, with their picture and name.
+class UserKey : public QuietButton {
+ public:
+  explicit UserKey(const Backdrop &behind) : QuietButton(behind, 10, kKey) {
+    align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    look();
+  }
+
+  // Both may be other ones than the last time.
+  void look() {
+    const Self self = myself();
+    name_ = printable(self.shown);
+    portrait_ = std::make_unique<Portrait>(self.shown, picture_of(self.home, self.name));
+  }
+
+  int wanted_width() const {
+    n_font(labelfont(), labelsize());
+    return std::min(kEdge + kSide + kBeside + static_cast<int>(n_width(name_.c_str())) + 2 * kEdge, kWidest);
+  }
+
+ protected:
+  void draw() override {
+    QuietButton::draw();
+    const int top = y() + (h() - kSide) / 2 + (value() ? 2 : 0), left = x() + kEdge + kSide + kBeside;
+    portrait_->draw(x() + kEdge, top, kSide);
+    n_font(labelfont(), labelsize());
+    n_color(labelcolor());
+    const int room = x() + w() - kEdge - left;
+    n_draw(shortened(name_, room).c_str(), left, top, room, kSide, NTK_ALIGN_LEFT, nullptr, 0);
+  }
+
+ private:
+  static constexpr int kSide = 32, kEdge = 6, kBeside = 10, kWidest = 320;
+  std::string name_;
+  std::unique_ptr<Portrait> portrait_;
+};
 
 // A program, as a tile or as a line in a list.
 class AppTile : public N_Button {
@@ -193,8 +221,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
     }
     show_view(search_->size() > 0 ? View::Found : View::Tiles);
   });
-  user_ = new QuietButton(backdrop_, 10, kKey);
-  user_->copy_label(user_name().c_str());
+  user_ = new UserKey(backdrop_);
   power_ = new QuietButton(backdrop_, kKey, kKey);
   power_->copy_tooltip(_("Power"));
   if (N_Image *icon = find_icon("system-shutdown-symbolic", 20)) power_->image(icon);
@@ -205,7 +232,11 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   else style_->copy_label("◑");
   style_->on([this] { open_style(); });
   more_ = new QuietButton(backdrop_, 10, kKey);
-  user_->on([this] { open_power(); });
+  user_->on([this] {
+    Menu menu;
+    host_.add_user(menu);
+    open_menu(menu, *user_);
+  });
   power_->on([this] { open_power(); });
   more_->on([this] {
     search_->value("");
@@ -245,6 +276,7 @@ void StartScreen::choose_first_tiles() {
 void StartScreen::open() {
   if (shown()) return;
   search_->value("");
+  user_->look();
   view_ = View::Tiles;
   offset_ = 0;
   was_active_ = false;
@@ -292,17 +324,14 @@ void StartScreen::arrange() {
   power_->resize(right - kKey, 40, kKey, kKey);
   style_->resize(power_->x() - kKey, 40, kKey, kKey);
   search_->resize(style_->x() - kGap - kSearchWidth, 40, kSearchWidth, kKey);
-  n_font(user_->labelfont(), user_->labelsize());
-  int width = 0, height = 0;
-  n_measure(user_->label() ? user_->label() : "", width, height, 0);
-  width = std::min(width + 32, 320);
+  const int width = user_->wanted_width();
   user_->resize(search_->x() - kGap - width, 40, width, kKey);
   title_->resize(kMargin, 32, std::max(user_->x() - kMargin - kGap, 10), 60);
   more_->copy_label(view_ == View::Tiles ? _("All programs  ↓") : _("Tiles  ↑"));
   n_font(more_->labelfont(), more_->labelsize());
-  width = height = 0;
-  n_measure(more_->label(), width, height, 0);
-  more_->resize(kMargin - 12, h() - kFoot + 20, width + 32, kKey);
+  int more = 0, height = 0;
+  n_measure(more_->label(), more, height, 0);
+  more_->resize(kMargin - 12, h() - kFoot + 20, more + 32, kKey);
   board_->resize(0, kHead, w(), h() - kHead - kFoot);
   bar_->resize(more_->x() + more_->w() + kMargin, h() - kFoot + 36,
                std::max(right - more_->x() - more_->w() - kMargin, 10), 12);
@@ -562,8 +591,12 @@ void StartScreen::restyle() {
 void StartScreen::open_power() {
   Menu menu;
   host_.add_power(menu);
+  open_menu(menu, *power_);
+}
+
+void StartScreen::open_menu(Menu &menu, const N_Widget &at) {
   menu_open_ = true;
-  menu.show_at(*power_);
+  menu.show_at(at);
   menu_open_ = false;
 }
 

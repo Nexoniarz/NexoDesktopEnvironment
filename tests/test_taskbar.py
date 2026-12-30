@@ -5,9 +5,10 @@
 import random
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
-from conftest import SCREEN, Desktop, wait_for
+from conftest import SCREEN, Desktop, png, wait_for
 from tray_programs import BusItem, FakeLogin, embed, pixmap
 from Xlib import X, Xatom, error
 from Xlib.protocol import event
@@ -511,6 +512,28 @@ def test_tiles_have_colours(start):
     start.click(x2 + w2 // 2, y2 + h2 * 5 // 18)  # like its icon, none, blue...
     wait_for(lambda: "one.desktop wide blue" in conf.read_text(encoding="utf-8"), "blue saved")
     wait_for(lambda: "1d8cf0" in start.pixels(64, 128, 304, 148), "a blue tile")
+
+
+def test_the_user_with_picture_and_menu(start):
+    start.keys("Escape")
+    wait_for(lambda: not start_open(start), "closed")
+    png(start.tmp_path / ".face", [["12ab34"] * 40] * 40)
+    told = start.tmp_path / "page"
+    program = start.tmp_path / "settings"
+    program.write_text(f'#!/bin/sh\necho "$1" > "{told}"\n', encoding="utf-8")
+    program.chmod(0o755)
+    (Path(start.env["XDG_DATA_HOME"]) / "applications/org.nexodesktop.Settings.desktop").write_text(
+        f"[Desktop Entry]\nType=Application\nName=Settings\nExec={program}\n", encoding="utf-8")
+    start.click(*START)
+    wait_for(lambda: start_open(start), "the start screen")
+    top = (500, 40, 500, 44)
+    wait_for(lambda: "12ab34" in start.pixels(*top), "the picture that is there now")
+    data = start.root.get_image(500, 62, 500, 1, X.ZPixmap, 0xFFFFFFFF).data
+    x = next(i // 4 for i in range(0, len(data), 4) if data[i:i + 3][::-1].hex() == "12ab34")
+    start.click(500 + x + 8, 62)
+    x, y, w, _ = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + 18)
+    wait_for(lambda: told.exists() and told.read_text(encoding="utf-8") == "--page=accounts\n", "the page about accounts")
 
 
 def test_pattern_and_colour(start):

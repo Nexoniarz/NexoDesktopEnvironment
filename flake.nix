@@ -46,6 +46,8 @@
             mpdecimal
             # the login manager
             linux-pam
+            # the settings, for passwords
+            libxcrypt
           ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [

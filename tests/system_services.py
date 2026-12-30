@@ -228,3 +228,54 @@ class UPower(Service):
 def mouse(percent, **more):
     return {"Type": ("u", 5), "Model": ("s", "Test Mouse"), "Percentage": ("d", percent),
             "State": ("u", 2), "IsPresent": ("b", True), "PowerSupply": ("b", False), **more}
+
+
+ACCOUNTS = "org.freedesktop.Accounts"
+ACCOUNTS_PATH = "/org/freedesktop/Accounts"
+
+
+def account(number, name, shown, administrator=False, **more):
+    return {"Uid": ("t", number), "UserName": ("s", name), "RealName": ("s", shown),
+            "AccountType": ("i", int(administrator)), "IconFile": ("s", ""), "SystemAccount": ("b", False), **more}
+
+
+class AccountsService(Service):
+    """Its users are only in here; those of the computer aren't touched."""
+    PATH = ACCOUNTS_PATH
+
+    def __init__(self, address, users, refuses=()):
+        self.users = {self.path(u["Uid"][1]): u for u in users}
+        self.refuses = refuses
+        super().__init__(address, ACCOUNTS, {})
+
+    @staticmethod
+    def path(number):
+        return f"{ACCOUNTS_PATH}/User{number}"
+
+    def tell(self, name, path):
+        self.bus.send(new_signal(DBusAddress(ACCOUNTS_PATH, interface=ACCOUNTS), name, "o", (path,)))
+
+    def answer(self, message, name, path):
+        if name in self.refuses:
+            return new_error(message, ACCOUNTS + ".Error.PermissionDenied")
+        if name == "ListCachedUsers":
+            return new_method_return(message, "ao", (list(self.users),))
+        if name == "GetAll":
+            return new_method_return(message, "a{sv}", (self.users[path],))
+        if name == "CreateUser":
+            login, shown, kind = message.body
+            made = self.path(4000 + len(self.users))
+            self.users[made] = account(4000 + len(self.users), login, shown, kind == 1)
+            self.tell("UserAdded", made)
+            return new_method_return(message, "o", (made,))
+        if name == "DeleteUser":
+            gone = self.path(message.body[0])
+            del self.users[gone]
+            self.tell("UserDeleted", gone)
+            return new_method_return(message)
+        key, kind = {"SetRealName": ("RealName", "s"), "SetAccountType": ("AccountType", "i"),
+                     "SetIconFile": ("IconFile", "s")}.get(name, (None, None))
+        if key:
+            self.users[path][key] = (kind, message.body[0])
+            self.bus.send(new_signal(DBusAddress(path, interface=ACCOUNTS + ".User"), "Changed"))
+        return new_method_return(message)
