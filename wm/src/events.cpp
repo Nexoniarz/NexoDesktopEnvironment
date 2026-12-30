@@ -28,6 +28,7 @@ enum : std::uint32_t { kStateRemove = 0, kStateAdd = 1, kStateToggle = 2 };
 constexpr unsigned kResizeEdges[] = {kTop | kLeft, kTop, kTop | kRight, kRight,
                                      kBottom | kRight, kBottom, kBottom | kLeft, kLeft};
 constexpr std::uint32_t kMoveDirection = 8;
+constexpr std::uint32_t kKeySizeDirection = 9, kKeyMoveDirection = 10;
 constexpr std::uint32_t kCancelDirection = 11;
 
 template <typename T>
@@ -113,6 +114,7 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
       const auto &e = as<xcb_expose_event_t>(event);
       if (e.count != 0) return;
       if (switch_ && e.window == switch_->window) draw_switcher_window();
+      else if (menu_ && e.window == menu_->window) draw_menu_window();
       else if (notice_ && e.window == notice_->window) draw_notice_window();
       else if (Client *c = find(e.window)) c->needs_redraw = true;
       return;
@@ -171,6 +173,8 @@ void Wm::settle() {
 }
 
 void Wm::on_button_press(const xcb_button_press_event_t &e) {
+  if (menu_) return press_in_menu(e);
+  if (drag_ && drag_->keys) return end_drag();
   if (notice_ && e.event == notice_->window) return close_notice();
   if (drag_) return;
   Client *c = find(e.event);
@@ -200,6 +204,10 @@ void Wm::on_button_press(const xcb_button_press_event_t &e) {
 
   // The frame, or the grab area around it.
   if (button == XCB_BUTTON_INDEX_2) return lower(*c);
+  if (button == XCB_BUTTON_INDEX_3 && e.event == c->frame && e.event_y < c->extents.top) {
+    activate(*c);
+    return open_menu(*c, e.root_x, e.root_y);
+  }
   if (button != XCB_BUTTON_INDEX_1) return;
   const Button on = e.event == c->frame ? button_at(style_, look_of(*c), e.event_x, e.event_y)
                                         : Button::None;
@@ -221,6 +229,8 @@ void Wm::on_button_press(const xcb_button_press_event_t &e) {
 }
 
 void Wm::on_button_release(const xcb_button_release_event_t &e) {
+  if (menu_) return release_in_menu(e);
+  if (drag_ && drag_->keys) return;
   if (drag_) {
     if (drag_->button != 0 && drag_->button != e.detail) return;
     if (drag_->x != e.root_x || drag_->y != e.root_y) {
@@ -246,6 +256,8 @@ void Wm::on_button_release(const xcb_button_release_event_t &e) {
 }
 
 void Wm::on_motion(const xcb_motion_notify_event_t &e) {
+  if (menu_) return point_in_menu(e.root_x, e.root_y);
+  if (drag_ && drag_->keys) return;
   if (drag_) {
     // Applied in settle(): only the last position of a batch matters.
     drag_->x = e.root_x;
@@ -271,6 +283,8 @@ void Wm::on_motion(const xcb_motion_notify_event_t &e) {
 }
 
 void Wm::on_key_press(const xcb_key_press_event_t &e) {
+  if (menu_) return key_in_menu(e);
+  if (drag_ && drag_->keys) return key_in_drag(e);
   const Binding *binding = keys_.find(e.detail, e.state);
   const int step = !binding                                    ? 0
                    : binding->action == "switch-windows"       ? 1
@@ -313,7 +327,7 @@ void Wm::on_raw_input(const xcb_ge_generic_event_t &event) {
   // Key and button events have the same layout.
   const std::uint32_t code = reinterpret_cast<const xcb_input_raw_key_press_event_t &>(event).detail;
   if (event.event_type == XCB_INPUT_RAW_KEY_RELEASE) {
-    if (std::exchange(super_down_, 0) != code || code == 0 || drag_ || switch_) return;
+    if (std::exchange(super_down_, 0) != code || code == 0 || drag_ || switch_ || menu_) return;
     const auto it = config_.keys.find(kSuperAlone);
     if (it != config_.keys.end()) run_action(std::string(it->second));
     return;
@@ -470,6 +484,8 @@ void Wm::on_client_message(const xcb_client_message_event_t &e) {
     c->urgent = true;
     c->needs_redraw = true;
     write_state(*c);
+  } else if (e.type == a._GTK_SHOW_WINDOW_MENU) {  // from a title bar that the program draws itself
+    open_menu(*c, static_cast<std::int32_t>(data[1]), static_cast<std::int32_t>(data[2]));
   } else if (e.type == a._NET_CLOSE_WINDOW) {
     close(*c);
   } else if (e.type == a.WM_CHANGE_STATE) {
@@ -535,6 +551,8 @@ void Wm::on_moveresize_message(Client &c, const std::uint32_t *data) {
     if (drag_ && drag_->client == &c) end_drag();
   } else if (direction == kMoveDirection) {
     begin_drag(c, false, kNoEdge, x, y, button, false);
+  } else if (direction == kKeyMoveDirection || direction == kKeySizeDirection) {
+    begin_key_drag(c, direction == kKeySizeDirection);
   } else if (direction < std::size(kResizeEdges)) {
     begin_drag(c, true, kResizeEdges[direction], x, y, button, false);
   }
@@ -566,7 +584,7 @@ void Wm::on_focus_in(const xcb_focus_in_event_t &e) {
 }
 
 void Wm::on_enter(const xcb_enter_notify_event_t &e) {
-  if (config_.focus != FocusMode::Sloppy || drag_ || switch_) return;
+  if (config_.focus != FocusMode::Sloppy || drag_ || switch_ || menu_) return;
   if (e.mode != XCB_NOTIFY_MODE_NORMAL || e.detail == XCB_NOTIFY_DETAIL_INFERIOR) return;
   Client *c = find(e.event);
   if (c && c != active_ && !c->is_furniture()) focus(c);

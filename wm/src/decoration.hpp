@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -90,6 +91,20 @@ struct SwitcherRow {
 Size switcher_size(const Style &style, std::size_t rows);
 void draw_switcher(cairo_t *cr, const Style &style, const std::vector<SwitcherRow> &rows,
                    std::size_t selected);
+
+struct MenuEntry {
+  std::string label;
+  std::string action;  // as in the settings of the keys
+  std::string keys{};  // that do the same
+  bool checked = false;
+  bool enabled = true;
+  bool gap = false;    // a line above it
+};
+Size menu_size(cairo_t *cr, const Style &style, const std::vector<MenuEntry> &entries);
+// The one at this height that can be used.
+std::optional<std::size_t> menu_entry_at(const Style &style, const std::vector<MenuEntry> &entries, int y);
+void draw_menu(cairo_t *cr, const Style &style, Size size, const std::vector<MenuEntry> &entries,
+               std::optional<std::size_t> selected);
 
 Size notice_size(cairo_t *cr, const Style &style, const std::string &title,
                  const std::string &body);

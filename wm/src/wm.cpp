@@ -100,6 +100,8 @@ Wm::Wm(X11 &x, std::string config_path, bool replace)
 Wm::~Wm() {
   if (!xcb_connection_has_error(x_)) {
     if (switch_) end_switch(false);
+    close_menu();
+    end_drag();
     close_notice();
     // Bottom to top, so the windows keep their order for the next manager.
     const std::vector<Client *> order = stack_;
@@ -198,7 +200,7 @@ void Wm::announce() {
        a._NET_DESKTOP_VIEWPORT, a._NET_CURRENT_DESKTOP, a._NET_DESKTOP_NAMES,
        a._NET_ACTIVE_WINDOW, a._NET_WORKAREA, a._NET_SHOWING_DESKTOP, a._NET_CLOSE_WINDOW,
        a._NET_MOVERESIZE_WINDOW, a._NET_WM_MOVERESIZE, a._NET_REQUEST_FRAME_EXTENTS,
-       a._NET_FRAME_EXTENTS, a._GTK_FRAME_EXTENTS, a._NET_WM_NAME, a._NET_WM_DESKTOP,
+       a._NET_FRAME_EXTENTS, a._GTK_FRAME_EXTENTS, a._GTK_SHOW_WINDOW_MENU, a._NET_WM_NAME, a._NET_WM_DESKTOP,
        a._NET_WM_PING, a._NET_WM_SYNC_REQUEST,
        a._NET_WM_USER_TIME, a._NET_WM_USER_TIME_WINDOW, a._NET_WM_STRUT,
        a._NET_WM_STRUT_PARTIAL, a._NET_WM_ALLOWED_ACTIONS, a._NET_WM_ACTION_MOVE,
@@ -236,6 +238,7 @@ void Wm::reload() {
 }
 
 void Wm::apply_config() {
+  close_menu();  // it has the old look and keys
   // The choice made in the desktop's settings, for all of its programs.
   Config config = config_;
   apply_theme(config, x_.text(x_.root(), x_.atoms()._NEXO_THEME));
@@ -466,6 +469,7 @@ void Wm::create_frame(Client &c, const xcb_get_window_attributes_reply_t &attrib
 
 void Wm::unmanage(Client &c, bool gone, bool withdrawn) {
   const Atoms &a = x_.atoms();
+  if (menu_ && menu_->client == &c) close_menu();
   if (drag_ && drag_->client == &c) {
     drag_->client = nullptr;
     end_drag();

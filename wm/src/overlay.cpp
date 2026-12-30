@@ -103,12 +103,7 @@ void Wm::begin_switch(const Binding &binding, int step) {
       s.clients.push_back(c);
   if (s.clients.empty()) return;
 
-  const Reply<xcb_grab_keyboard_reply_t> grab(xcb_grab_keyboard_reply(
-      x_,
-      xcb_grab_keyboard(x_, 0, x_.root(), XCB_CURRENT_TIME, XCB_GRAB_MODE_ASYNC,
-                        XCB_GRAB_MODE_ASYNC),
-      nullptr));
-  if (!grab || grab->status != XCB_GRAB_STATUS_SUCCESS) return;
+  if (!grab_keyboard()) return;
   // With no window active the first one in the list is already the next one.
   const bool from_active = s.clients.front() == active_;
   switch_ = std::move(s);

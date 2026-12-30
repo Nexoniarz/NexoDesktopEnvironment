@@ -403,6 +403,69 @@ void draw_switcher(cairo_t *cr, const Style &s, const std::vector<SwitcherRow> &
 
 namespace {
 
+constexpr double kMenuPad = 6, kMenuGap = 9, kMenuMark = 26, kMenuKeysGap = 28;
+
+int menu_row(const Style &s) { return s.px(RF_COMPACT_CONTROL); }
+
+}  // namespace
+
+Size menu_size(cairo_t *cr, const Style &s, const std::vector<MenuEntry> &entries) {
+  Size size{0, 2 * s.px(kMenuPad)};
+  for (const MenuEntry &entry : entries) {
+    const int label = layout_size(make_layout(cr, s, entry.label, RF_COMFORTABLE_FONT_SIZE, PANGO_WEIGHT_MEDIUM)).w;
+    const int keys = entry.keys.empty() ? 0 : s.px(kMenuKeysGap) + layout_size(make_layout(cr, s, entry.keys, RF_FONT_SIZE_SM, PANGO_WEIGHT_NORMAL)).w;
+    size.w = std::max(size.w, label + keys);
+    size.h += menu_row(s) + (entry.gap ? s.px(kMenuGap) : 0);
+  }
+  size.w += s.px(kMenuMark) + s.px(RF_COMPACT_PAD) + 2 * s.px(kMenuPad);
+  return size;
+}
+
+std::optional<std::size_t> menu_entry_at(const Style &s, const std::vector<MenuEntry> &entries, int y) {
+  int top = s.px(kMenuPad);
+  for (std::size_t i = 0; i < entries.size(); ++i) {
+    if (entries[i].gap) top += s.px(kMenuGap);
+    if (y >= top && y < top + menu_row(s)) return entries[i].enabled ? std::optional(i) : std::nullopt;
+    top += menu_row(s);
+  }
+  return std::nullopt;
+}
+
+void draw_menu(cairo_t *cr, const Style &s, Size size, const std::vector<MenuEntry> &entries,
+               std::optional<std::size_t> selected) {
+  draw_panel(cr, s, size);
+  const int pad = s.px(kMenuPad), row = menu_row(s), left = pad + s.px(kMenuMark), right = size.w - pad - s.px(RF_COMPACT_PAD);
+  int top = pad;
+  for (std::size_t i = 0; i < entries.size(); ++i) {
+    const MenuEntry &entry = entries[i];
+    if (entry.gap) {
+      set_color(cr, s.colors.line);
+      cairo_rectangle(cr, pad, top + s.px(kMenuGap) / 2, size.w - 2 * pad, s.px(1));
+      cairo_fill(cr);
+      top += s.px(kMenuGap);
+    }
+    const bool current = selected == i;
+    if (current) {
+      set_color(cr, s.colors.accent);
+      round_rect(cr, pad, top, size.w - 2 * pad, row, s.px(RF_COMPACT_RADIUS));
+      cairo_fill(cr);
+    }
+    const std::uint32_t text = current ? s.colors.accent_on : entry.enabled ? s.colors.text : s.colors.text_muted;
+    if (entry.checked) draw_led(cr, pad + s.px(kMenuMark) / 2.0, top + row / 2.0, s.px(RF_LED_SIZE), current ? text : s.colors.accent);
+    set_color(cr, text);
+    draw_line(cr, make_layout(cr, s, entry.label, RF_COMFORTABLE_FONT_SIZE, PANGO_WEIGHT_MEDIUM), left, top, right - left, row);
+    if (!entry.keys.empty()) {
+      const Layout keys = make_layout(cr, s, entry.keys, RF_FONT_SIZE_SM, PANGO_WEIGHT_NORMAL);
+      const int width = layout_size(keys).w;
+      set_color(cr, current ? s.colors.accent_on : s.colors.text_muted);
+      draw_line(cr, keys, right - width, top, width, row);
+    }
+    top += row;
+  }
+}
+
+namespace {
+
 struct NoticeText {
   Layout title, body;
   Size title_size, body_size;

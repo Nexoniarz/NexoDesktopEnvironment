@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// Moving and resizing windows with the pointer.
+// Moving and resizing windows with the pointer or the arrow keys.
 #include <xcb/shape.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -16,6 +17,7 @@ namespace {
 constexpr double kDragThreshold = 4;  // movement below this is still a click
 constexpr double kDropEdge = 3;       // how close to a screen edge tiles a window
 constexpr double kOutlineWidth = 3;
+constexpr double kKeyStep = 10;       // of an arrow key
 constexpr double kFrameTopGrab = 4;   // the strip of the title bar that resizes
 
 const char *cursor_name(unsigned edges) {
@@ -76,13 +78,14 @@ unsigned Wm::edges_at(const Client &c, int x, int y) const {
   return edges;
 }
 
-bool Wm::grab_pointer() {
+bool Wm::grab_pointer(bool with_button) {
   const Reply<xcb_grab_pointer_reply_t> grab(xcb_grab_pointer_reply(
       x_,
       xcb_grab_pointer(x_, 0, x_.root(), kDragEvents, XCB_GRAB_MODE_ASYNC, XCB_GRAB_MODE_ASYNC,
                        XCB_WINDOW_NONE, XCB_CURSOR_NONE, XCB_CURRENT_TIME),
       nullptr));
   if (!grab || grab->status != XCB_GRAB_STATUS_SUCCESS) return false;
+  if (!with_button) return true;
   // The button may have been released before the grab; nobody would tell us.
   constexpr std::uint16_t kAnyButton = XCB_BUTTON_MASK_1 | XCB_BUTTON_MASK_2 | XCB_BUTTON_MASK_3;
   const Reply<xcb_query_pointer_reply_t> pointer(
@@ -94,10 +97,10 @@ bool Wm::grab_pointer() {
 
 void Wm::begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::uint8_t button,
                     bool pointer_held) {
-  if (drag_ || switch_ || c.is_furniture() || c.fullscreen) return;
+  if (drag_ || switch_ || menu_ || c.is_furniture() || c.fullscreen) return;
   if (resize && !c.resizable()) return;
 
-  if (!pointer_held && !grab_pointer()) return;
+  if (!pointer_held && !grab_pointer(true)) return;
 
   if (resize && !c.is_floating()) {
     c.floating = c.client_rect;
@@ -118,9 +121,110 @@ void Wm::begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::u
   drag_ = drag;
 }
 
+void Wm::begin_key_drag(Client &c, bool resize) {
+  if (drag_ || switch_ || menu_ || c.is_furniture() || c.fullscreen || !c.mapped) return;
+  if (resize && !c.resizable()) return;
+  if (!grab_pointer(false)) return;
+  if (!grab_keyboard()) {
+    xcb_ungrab_pointer(x_, XCB_CURRENT_TIME);
+    return;
+  }
+  Drag drag;
+  drag.client = &c;
+  drag.keys = drag.moved = true;
+  drag.resize = resize;
+  drag.edges = kRight | kBottom;
+  drag.max_horz = c.max_horz;
+  drag.max_vert = c.max_vert;
+  drag.tile = c.tile;
+  drag.floating = c.floating;
+  if (!c.is_floating()) {
+    // From where it is now, frame included.
+    c.max_horz = c.max_vert = false;
+    c.tile = Tile::None;
+    c.floating = shrink(c.frame_rect, extents_for(c));
+    layout(c);
+    write_state(c);
+  }
+  drag.start_frame = c.frame_rect;
+  c.draws_late = false;
+  drag_ = drag;
+  show_outline(c.frame_rect);
+}
+
+void Wm::key_in_drag(const xcb_key_press_event_t &e) {
+  Drag &d = *drag_;
+  Client &c = *d.client;
+  const bool fine = (e.state & XCB_MOD_MASK_CONTROL) != 0;
+  const auto step = [&](int increment) {
+    // A terminal grows by whole letters: less than one would do nothing.
+    return std::max(fine ? 1 : style_.px(kKeyStep), d.resize ? increment : 1);
+  };
+  const int dx = step(c.limits.increment.w), dy = step(c.limits.increment.h);
+  switch (keys_.keysym(e.detail)) {
+    case XKB_KEY_Left: d.x -= dx; break;
+    case XKB_KEY_Right: d.x += dx; break;
+    case XKB_KEY_Up: d.y -= dy; break;
+    case XKB_KEY_Down: d.y += dy; break;
+    case XKB_KEY_Return:
+    case XKB_KEY_KP_Enter:
+    case XKB_KEY_space: return end_drag();
+    case XKB_KEY_Escape: {
+      const Drag before = d;
+      d.dirty = false;
+      end_drag();
+      c.max_horz = before.max_horz;
+      c.max_vert = before.max_vert;
+      c.tile = before.tile;
+      c.floating = before.floating;
+      layout(c);
+      write_state(c);
+      return;
+    }
+    default: return;
+  }
+  d.dirty = true;
+}
+
+void Wm::key_move() {
+  Drag &d = *drag_;
+  Client &c = *d.client;
+  Rect frame = d.start_frame;
+  frame.x += d.x - d.start_x;
+  frame.y += d.y - d.start_y;
+  // The title bar stays where the pointer can reach it, unless it was elsewhere before.
+  const auto reachable = [&](const Rect &r) {
+    return std::ranges::any_of(workareas_, [&](const Rect &area) {
+      const int seen = std::min(r.right(), area.right()) - std::max(r.x, area.x);
+      return seen >= std::min(r.w, style_.corner) && r.y >= area.y && r.y + std::max(1, c.extents.top) <= area.bottom();
+    });
+  };
+  if (reachable(c.frame_rect) && !reachable(frame)) {
+    d.x = d.start_x + c.frame_rect.x - d.start_frame.x;
+    d.y = d.start_y + c.frame_rect.y - d.start_frame.y;
+    return;
+  }
+  c.floating = shrink(frame, c.extents);
+  layout(c);
+}
+
+void Wm::key_resize() {
+  Drag &d = *drag_;
+  drag_resize();
+  // At its smallest or largest: what is too much doesn't have to be taken back.
+  const Rect start = shrink(d.start_frame, d.client->extents);
+  d.x = d.start_x + d.client->floating.w - start.w;
+  d.y = d.start_y + d.client->floating.h - start.h;
+}
+
 void Wm::update_drag() {
   Drag &d = *drag_;
   d.dirty = false;
+  if (d.keys) {
+    if (d.resize) key_resize();
+    else key_move();
+    return show_outline(d.client->frame_rect);
+  }
   if (!d.moved) {
     const int threshold = style_.px(kDragThreshold);
     if (std::abs(d.x - d.start_x) < threshold && std::abs(d.y - d.start_y) < threshold) return;
@@ -200,6 +304,7 @@ void Wm::end_drag() {
   drag_.reset();
   show_outline(std::nullopt);
   xcb_ungrab_pointer(x_, XCB_CURRENT_TIME);
+  if (d.keys) xcb_ungrab_keyboard(x_, XCB_CURRENT_TIME);
   if (!d.client || !d.moved) return;
   last_click_window_ = XCB_WINDOW_NONE;  // it wasn't a click
   if (d.zone.maximize) set_maximized(*d.client, true, true);

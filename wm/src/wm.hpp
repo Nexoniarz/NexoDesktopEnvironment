@@ -138,6 +138,7 @@ class Wm {
   void set_workspace_count(std::uint32_t count);
   void set_showing_desktop(bool on);
   void run_action(const std::string &action);
+  void run_window_action(Client &c, const std::string &action);
   // What the owner of _NEXO_START, the taskbar, is asked to open: the first
   // number of the message. The second is the time.
   static constexpr std::uint32_t kOpenStart = 0, kOpenQuickSettings = 1;
@@ -163,7 +164,12 @@ class Wm {
   // program asked, and the pointer has to be taken from it.
   void begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::uint8_t button,
                   bool pointer_held);
-  bool grab_pointer();
+  bool grab_pointer(bool with_button);  // with_button: only if one is held still
+  // Without the pointer: the arrow keys, until Enter, Escape or a click.
+  void begin_key_drag(Client &c, bool resize);
+  void key_in_drag(const xcb_key_press_event_t &e);
+  void key_move();
+  void key_resize();
   void update_drag();
   void end_drag();
   void drag_move();
@@ -172,6 +178,21 @@ class Wm {
   unsigned edges_at(const Client &c, int root_x, int root_y) const;
   void set_cursor(xcb_window_t w, unsigned edges);
   void load_cursors();  // of the theme in the X resources; also when that has changed
+
+  // --- menu.cpp: what can be done with a window ---------------------------------------
+  std::vector<MenuEntry> menu_entries(const Client &c) const;
+  bool grab_keyboard();
+  void open_menu(Client &c, int x, int y);
+  void open_menu_by_key(Client &c);
+  void close_menu();
+  void draw_menu_window();
+  void select_in_menu(std::optional<std::size_t> entry);
+  void step_menu(int step);
+  void run_menu();
+  void point_in_menu(int x, int y);
+  void press_in_menu(const xcb_button_press_event_t &e);
+  void release_in_menu(const xcb_button_release_event_t &e);
+  void key_in_menu(const xcb_key_press_event_t &e);
 
   // --- events.cpp ----------------------------------------------------------------
   Event next_event();
@@ -259,6 +280,11 @@ class Wm {
     Rect start_frame;
     DropZone zone;
     bool dirty = false;
+    // By keyboard, with what Escape brings back.
+    bool keys = false;
+    bool max_horz = false, max_vert = false;
+    Tile tile = Tile::None;
+    Rect floating;
   };
   std::optional<Drag> drag_;
   xcb_window_t outline_ = XCB_WINDOW_NONE;
@@ -270,6 +296,16 @@ class Wm {
     xcb_window_t window = XCB_WINDOW_NONE;
   };
   std::optional<Switch> switch_;
+
+  struct Menu {
+    xcb_window_t window = XCB_WINDOW_NONE;
+    Client *client = nullptr;
+    Rect rect;
+    std::vector<MenuEntry> entries;
+    std::optional<std::size_t> selected;
+    bool pointed = false;  // the pointer has been over an entry
+  };
+  std::optional<Menu> menu_;
 
   struct Notice {
     xcb_window_t window = XCB_WINDOW_NONE;

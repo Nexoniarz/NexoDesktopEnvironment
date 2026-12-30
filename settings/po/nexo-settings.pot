@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 23:58+0100\n"
+"POT-Creation-Date: 2026-12-30 02:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -109,7 +109,7 @@ msgstr ""
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:91 src/shortcuts_page.cpp:166
+#: src/window.cpp:91 src/shortcuts_page.cpp:171
 msgid "Shortcuts"
 msgstr ""
 
@@ -552,7 +552,7 @@ msgid "This system has no timedatectl, so the clock can't be set here."
 msgstr ""
 
 #: src/computer_pages.cpp:167 src/computer_pages.cpp:240
-#: src/shortcuts_page.cpp:168 src/device_pages.cpp:72
+#: src/shortcuts_page.cpp:173 src/device_pages.cpp:72
 msgid "One moment…"
 msgstr ""
 
@@ -689,99 +689,119 @@ msgid "Close the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:46
-msgid "Minimize the window"
+msgid "Menu of the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:47
-msgid "Maximize the window"
+msgid "Move the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:48
-msgid "Window on the whole screen"
+msgid "Resize the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:49
-msgid "Window on the left half"
+msgid "Minimize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:50
-msgid "Window on the right half"
+msgid "Maximize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:51
-msgid "Window on the upper half"
+msgid "Window on the whole screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:52
-msgid "Window on the lower half"
+msgid "Window on the left half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:53
-msgid "Window above all others"
+msgid "Window on the right half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:54
-msgid "Show the desktop"
+msgid "Window on the upper half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:55
-msgid "Previous workspace"
+msgid "Window on the lower half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:56
-msgid "Next workspace"
+msgid "Window above all others"
+msgstr ""
+
+#: src/shortcuts_page.cpp:57
+msgid "Show the desktop"
 msgstr ""
 
 #: src/shortcuts_page.cpp:58
+msgid "Previous workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:59
+msgid "Next workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:60
+msgid "Move the window to the previous workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:61
+msgid "Move the window to the next workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:63
 #, c-format
 msgid "Workspace %d"
 msgstr ""
 
-#: src/shortcuts_page.cpp:60
+#: src/shortcuts_page.cpp:65
 #, c-format
 msgid "Move the window to workspace %d"
 msgstr ""
 
-#: src/shortcuts_page.cpp:94 src/shortcuts_page.cpp:207
+#: src/shortcuts_page.cpp:99 src/shortcuts_page.cpp:212
 msgid "The settings of the window manager can't be saved."
 msgstr ""
 
-#: src/shortcuts_page.cpp:105
+#: src/shortcuts_page.cpp:110
 msgid "Another program has the keyboard now."
 msgstr ""
 
-#: src/shortcuts_page.cpp:132
+#: src/shortcuts_page.cpp:137
 msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
 msgstr ""
 
 #. TRANSLATORS: shown while the program waits for the new keys of a shortcut
-#: src/shortcuts_page.cpp:154
+#: src/shortcuts_page.cpp:159
 msgid "Press the keys…"
 msgstr ""
 
-#: src/shortcuts_page.cpp:167 src/system_pages.cpp:96
+#: src/shortcuts_page.cpp:172 src/system_pages.cpp:96
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr ""
 
-#: src/shortcuts_page.cpp:168
+#: src/shortcuts_page.cpp:173
 msgid "The program nexowm doesn't answer."
 msgstr ""
 
-#: src/shortcuts_page.cpp:169
+#: src/shortcuts_page.cpp:174
 msgid ""
 "Press a key on the right, and then the new keys. Escape leaves all as it is, "
 "Backspace takes them away."
 msgstr ""
 
-#: src/shortcuts_page.cpp:175
+#: src/shortcuts_page.cpp:180
 msgid "Commands of your own"
 msgstr ""
 
-#: src/shortcuts_page.cpp:193
+#: src/shortcuts_page.cpp:198
 msgid "Choose its keys"
 msgstr ""
 
-#: src/shortcuts_page.cpp:195
+#: src/shortcuts_page.cpp:200
 msgid "All as at first"
 msgstr ""
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexowm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 01:34+0100\n"
+"POT-Creation-Date: 2026-12-30 02:41+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,11 +40,11 @@ msgstr "nexowm: nieznana lub niepełna opcja \"%s\"\n"
 msgid "(not responding: close it again to end it)"
 msgstr "(nie odpowiada: zamknij ponownie, aby zakończyć)"
 
-#: src/overlay.cpp:177
+#: src/overlay.cpp:172
 msgid "This session runs on the X.Org Server"
 msgstr "Ta sesja działa na serwerze X.Org"
 
-#: src/overlay.cpp:178
+#: src/overlay.cpp:173
 msgid ""
 "NDE works on it, but does not recommend it: it gets fewer security fixes "
 "than XPrism and XLibre. Please consider switching to one of them.\n"
@@ -55,6 +55,46 @@ msgstr ""
 "niż XPrism i XLibre. Rozważ przejście na jeden z nich.\n"
 "\n"
 "Kliknij, aby zamknąć."
+
+#: src/menu.cpp:20
+msgid "Minimize"
+msgstr "Zminimalizuj"
+
+#: src/menu.cpp:21
+msgid "Maximize"
+msgstr "Zmaksymalizuj"
+
+#: src/menu.cpp:22
+msgid "Full screen"
+msgstr "Pełny ekran"
+
+#: src/menu.cpp:23
+msgid "Move with the arrow keys"
+msgstr "Przesuń strzałkami"
+
+#: src/menu.cpp:24
+msgid "Resize with the arrow keys"
+msgstr "Zmień rozmiar strzałkami"
+
+#: src/menu.cpp:25
+msgid "Above all others"
+msgstr "Nad wszystkimi innymi"
+
+#: src/menu.cpp:26
+msgid "On all workspaces"
+msgstr "Na wszystkich obszarach roboczych"
+
+#: src/menu.cpp:27
+msgid "To the previous workspace"
+msgstr "Na poprzedni obszar roboczy"
+
+#: src/menu.cpp:28
+msgid "To the next workspace"
+msgstr "Na następny obszar roboczy"
+
+#: src/menu.cpp:29
+msgid "Close"
+msgstr "Zamknij"
 
 #. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
 #: src/properties.cpp:288

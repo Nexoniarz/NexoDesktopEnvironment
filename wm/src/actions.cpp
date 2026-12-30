@@ -190,7 +190,7 @@ void Wm::run_action(const std::string &action) {
     if (error != std::errc{} || stop != end || n == 0) return std::nullopt;
     return n - 1;
   };
-  if (action.starts_with(kMove)) {
+  if (action.starts_with(kMove) && !action.ends_with("-next") && !action.ends_with("-previous")) {
     const auto n = number_after(kMove);
     if (n && active_ && *n < workspace_count_) move_to_workspace(*active_, *n);
     return;
@@ -212,7 +212,10 @@ void Wm::run_action(const std::string &action) {
   }
 
   if (!active_ || active_->is_furniture()) return;
-  Client &c = *active_;
+  run_window_action(*active_, action);
+}
+
+void Wm::run_window_action(Client &c, const std::string &action) {
   // The same key again undoes it.
   const auto toggle_tile = [&](Tile t) { set_tile(c, c.tile == t ? Tile::None : t); };
   if (action == "close") close(c);
@@ -241,7 +244,14 @@ void Wm::run_action(const std::string &action) {
     stack_dirty_ = true;
   } else if (action == "sticky") {
     move_to_workspace(c, c.workspace == kAllWorkspaces ? workspace_ : kAllWorkspaces);
-  } else if (action == "raise") raise(c);
+  } else if (action == "move-to-workspace-next" || action == "move-to-workspace-previous") {
+    if (c.workspace == kAllWorkspaces) return;
+    const std::uint32_t step = action.ends_with("-next") ? 1 : workspace_count_ - 1;
+    move_to_workspace(c, (c.workspace + step) % workspace_count_);
+  } else if (action == "menu") open_menu_by_key(c);
+  else if (action == "move") begin_key_drag(c, false);
+  else if (action == "resize") begin_key_drag(c, true);
+  else if (action == "raise") raise(c);
   else if (action == "lower") lower(c);
 }
 

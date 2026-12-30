@@ -55,6 +55,8 @@ DISPLAY=:5 build/default/wm/nexowm
 |---|---|
 | Alt+Tab, Alt+Shift+Tab | switch windows |
 | Alt+F4 | close |
+| Alt+Space, right click on the title bar | the menu of the window |
+| Alt+F7, Alt+F8 | move, resize with the arrow keys (Ctrl: by a pixel), Enter to end, Escape to undo |
 | Super+Up / Super+Down | maximize / minimize |
 | Super+Left / Super+Right | tile to a half |
 | Super+Shift+Up / Down | from a half to a quarter |
@@ -75,10 +77,6 @@ All of them can be changed in `~/.config/nexo/nexowm.conf`; see
 Add the language to `po/LINGUAS`, copy `po/nexowm.pot` to `po/<language>.po` and
 translate it. After changing texts in the code, run
 `cmake --build --preset default --target update-translations`.
-
-## Not there yet
-
-- Title bar menu, moving windows with the keyboard
 
 ## License
 

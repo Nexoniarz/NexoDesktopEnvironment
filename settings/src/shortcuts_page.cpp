@@ -43,6 +43,9 @@ std::vector<Action> actions() {
                           {"switch-windows", _("Next window")},
                           {"switch-windows-back", _("Previous window")},
                           {"close", _("Close the window")},
+                          {"menu", _("Menu of the window")},
+                          {"move", _("Move the window with the arrow keys")},
+                          {"resize", _("Resize the window with the arrow keys")},
                           {"minimize", _("Minimize the window")},
                           {"maximize", _("Maximize the window")},
                           {"fullscreen", _("Window on the whole screen")},
@@ -53,7 +56,9 @@ std::vector<Action> actions() {
                           {"above", _("Window above all others")},
                           {"show-desktop", _("Show the desktop")},
                           {"workspace-previous", _("Previous workspace")},
-                          {"workspace-next", _("Next workspace")}};
+                          {"workspace-next", _("Next workspace")},
+                          {"move-to-workspace-previous", _("Move the window to the previous workspace")},
+                          {"move-to-workspace-next", _("Move the window to the next workspace")}};
   constexpr int kWorkspaces = 4;
   for (int i = 1; i <= kWorkspaces; ++i) out.push_back({"workspace-" + std::to_string(i), nde::format(_("Workspace %d"), i)});
   for (int i = 1; i <= kWorkspaces; ++i)

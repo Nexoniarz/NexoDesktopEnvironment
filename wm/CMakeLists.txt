@@ -11,7 +11,7 @@ target_link_libraries(nexowm_logic PUBLIC nde_options)
 
 add_executable(nexowm
   src/main.cpp src/wm.cpp src/properties.cpp src/layout.cpp src/actions.cpp src/drag.cpp
-  src/events.cpp src/patience.cpp src/overlay.cpp src/decoration.cpp src/keys.cpp src/x11.cpp)
+  src/events.cpp src/patience.cpp src/menu.cpp src/overlay.cpp src/decoration.cpp src/keys.cpp src/x11.cpp)
 target_include_directories(nexowm SYSTEM PRIVATE third_party/reliefui)
 target_link_libraries(nexowm PRIVATE nexowm_logic PkgConfig::X Intl::Intl)
 target_compile_definitions(nexowm PRIVATE
@@ -40,4 +40,4 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 nde_translations(nexowm
-  src/main.cpp src/overlay.cpp src/properties.cpp compositor/main.cpp)
+  src/main.cpp src/overlay.cpp src/menu.cpp src/properties.cpp compositor/main.cpp)

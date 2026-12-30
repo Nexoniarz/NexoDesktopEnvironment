@@ -23,10 +23,12 @@ default-keys = yes
 [keys]
 # KEYS = ACTION. "none" takes a default away. Actions:
 #   close kill minimize maximize fullscreen above sticky raise lower
+#   menu move resize (with the arrow keys)
 #   tile-left tile-right tile-up tile-down
 #   switch-windows switch-windows-back show-desktop
 #   start (the start screen; "Super" is that key alone)
 #   quick-settings (the taskbar's panel for sound, networks and the like)
 #   workspace-N workspace-next workspace-previous move-to-workspace-N
+#   move-to-workspace-next move-to-workspace-previous
 #   terminal (nexo-terminal, or else xterm) exec:COMMAND reload quit none
 Super+Return = terminal

@@ -357,6 +357,7 @@ void Wm::restack() {
   std::ranges::stable_sort(order, {}, [this](const Client *c) { return layer(*c); });
 
   std::vector<xcb_window_t> windows;  // top to bottom
+  if (menu_) windows.push_back(menu_->window);
   if (notice_) windows.push_back(notice_->window);  // over everything until it is read
   for (auto it = order.rbegin(); it != order.rend(); ++it) {
     windows.push_back((*it)->frame);

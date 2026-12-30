@@ -7,7 +7,8 @@ import subprocess
 
 import pytest
 from conftest import SCREEN
-from Xlib import X, Xatom
+from Xlib import X, Xatom, Xutil
+from Xlib.error import BadDrawable, BadWindow
 
 TITLE_Y = 17  # the middle of the title bar at scale 1
 
@@ -273,3 +274,200 @@ def test_key_for_the_quick_settings(wm):
     wm.key("a", False)
     wm.key("Super_L", False)
     assert grabbed == X.GrabSuccess, "the panel gets the keyboard while the keys are held"
+
+
+def overlays(wm):
+    """Windows of the manager's own that are over the others."""
+    shown = []
+    for w in wm.root.query_tree().children:
+        try:
+            a = w.get_attributes()
+            if a.override_redirect and a.map_state == X.IsViewable and a.win_class == X.InputOutput and not \
+                    w.query_tree().children and w.get_geometry().x >= 0:
+                shown.append(w)
+        except (BadDrawable, BadWindow):
+            continue  # it went away in between
+    return shown
+
+
+def open_menu(wm, w):
+    before = {o.id for o in overlays(wm)}
+    wm.click(*title(wm, w), number=3)
+    wm.eventually(lambda: {o.id for o in overlays(wm)} - before, "the menu")
+    return next(o for o in overlays(wm) if o.id not in before)
+
+
+def start_keys(wm, keys):
+    """Moves or resizes with the arrow keys, which the manager has once its outline is there."""
+    before = {o.id for o in overlays(wm)}
+    wm.keys(keys)
+    wm.eventually(lambda: {o.id for o in overlays(wm)} - before, "the outline")
+
+
+def no_menu(wm, menu):
+    wm.eventually(lambda: menu.id not in {o.id for o in overlays(wm)}, "the menu closed")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_of_the_title_bar(wm):
+    w = wm.window(at=(300, 300))
+    menu = open_menu(wm, w)
+    wm.settled()
+    assert menu.id in {o.id for o in overlays(wm)}, "the click that opens it doesn't close it"
+    g = menu.get_geometry()
+    wm.move_pointer(g.x + 40, g.y + 6 + 16)  # the first entry
+    wm.click(g.x + 40, g.y + 6 + 16)
+    wm.eventually(lambda: "_NET_WM_STATE_HIDDEN" in wm.states(w), "the window minimized")
+    no_menu(wm, menu)
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_by_drawing_and_letting_go(wm):
+    w = wm.window(at=(300, 300))
+    x, y = title(wm, w)
+    wm.move_pointer(x, y)
+    wm.button(True, 3)
+    wm.eventually(lambda: overlays(wm), "the menu")
+    wm.move_pointer(x + 40, y + 6 + 16)
+    wm.button(False, 3)
+    wm.eventually(lambda: "_NET_WM_STATE_HIDDEN" in wm.states(w), "the window minimized")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_by_keys(wm):
+    w = wm.window(at=(300, 300))
+    wm.eventually(lambda: wm.active() == w.id, "the window active")
+    wm.keys("Alt_L+space")
+    wm.eventually(lambda: overlays(wm), "the menu")
+    wm.keys("Down")
+    wm.keys("Down")
+    wm.keys("Return")
+    wm.eventually(lambda: "_NET_WM_STATE_MAXIMIZED_VERT" in wm.states(w), "the window maximized")
+    for end in ("Escape", "Alt_L+space"):
+        wm.keys("Alt_L+space")
+        wm.eventually(lambda: overlays(wm), "the menu")
+        wm.keys(end)
+        wm.eventually(lambda: not overlays(wm), f"no menu after {end}")
+    assert wm.active() == w.id
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_goes_with_its_window_and_with_a_click_beside_it(wm):
+    w = wm.window(at=(300, 300))
+    menu = open_menu(wm, w)
+    wm.click(20, 20)
+    no_menu(wm, menu)
+    menu = open_menu(wm, w)
+    w.destroy()
+    no_menu(wm, menu)
+    other = wm.window("next", at=(100, 100))  # the pointer and the keys are free again
+    wm.keys("Super_L+Up")
+    wm.eventually(lambda: "_NET_WM_STATE_MAXIMIZED_VERT" in wm.states(other), "keys that work")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_stays_on_the_screen(wm):
+    w = wm.window(at=(SCREEN[0] - 320, SCREEN[1] - 220))
+    menu = open_menu(wm, w)
+    g = menu.get_geometry()
+    assert g.x + g.width <= SCREEN[0] and g.y + g.height <= SCREEN[1]
+    wm.keys("Escape")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_menu_for_a_title_bar_of_the_program(wm):
+    w = wm.window(at=(300, 300))
+    wm.message(w, "_GTK_SHOW_WINDOW_MENU", 0, 350, 340)
+    wm.eventually(lambda: overlays(wm), "the menu")
+    g = overlays(wm)[0].get_geometry()
+    assert (g.x, g.y) == (350, 340)
+    wm.keys("Escape")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_moving_with_keys(wm):
+    w = wm.window(at=(300, 300))
+    x, y, width, height = wm.frame_rect(w)
+    start_keys(wm, "Alt_L+F7")
+    for key in ("Right", "Right", "Down", "Control_L+Left"):
+        wm.keys(key)
+    wm.eventually(lambda: wm.frame_rect(w) == (x + 19, y + 10, width, height), "the window moved")
+    wm.keys("Return")
+    wm.eventually(lambda: not overlays(wm), "the end")
+    wm.keys("Left")
+    wm.settled()
+    assert wm.frame_rect(w)[0] == x + 19, "the arrow keys belong to the program again"
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_escape_brings_the_place_back(wm):
+    w = wm.window(at=(300, 300))
+    before = wm.frame_rect(w)
+    wm.keys("Super_L+Up")
+    wm.eventually(lambda: wm.frame_rect(w) != before, "the window maximized")
+    large = wm.frame_rect(w)
+    start_keys(wm, "Alt_L+F7")
+    wm.keys("Right")
+    wm.eventually(lambda: wm.frame_rect(w) != large, "the window moved")
+    wm.keys("Escape")
+    wm.eventually(lambda: wm.frame_rect(w) == large and "_NET_WM_STATE_MAXIMIZED_VERT" in wm.states(w), "it back")
+    wm.keys("Super_L+Up")
+    wm.eventually(lambda: wm.frame_rect(w) == before, "its own size")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_resizing_with_keys_has_limits(wm):
+    w = wm.window(size=(120, 100), at=(300, 300), setup=lambda w: w.set_wm_normal_hints(
+        flags=Xutil.USPosition | Xutil.PMinSize, min_width=100, min_height=90))
+    start_keys(wm, "Alt_L+F8")
+    for _ in range(5):
+        wm.keys("Left")
+    wm.eventually(lambda: wm.rect(w)[2:] == (100, 100), "the smallest width")
+    wm.keys("Right")
+    wm.keys("Down")
+    wm.eventually(lambda: wm.rect(w)[2:] == (110, 110), "larger at once, however often it was too small")
+    wm.click(20, 20)  # ends it too
+    wm.keys("Right")
+    wm.settled()
+    assert wm.rect(w)[2:] == (110, 110)
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_keys_do_not_lose_the_window(wm):
+    w = wm.window(at=(10, 10))
+    start_keys(wm, "Alt_L+F7")
+    for _ in range(12):
+        wm.keys("Up")
+    for _ in range(50):
+        wm.keys("Left")
+    wm.settled()
+    wm.keys("Return")
+    x, y, width, _ = wm.frame_rect(w)
+    assert y >= 0 and x + width > 0, "its title bar can still be reached"
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_window_goes_away_while_keys_move_it(wm):
+    w = wm.window(at=(300, 300))
+    start_keys(wm, "Alt_L+F7")
+    wm.keys("Right")
+    w.destroy()
+    wm.settled()
+    other = wm.window("next", at=(100, 100))
+    wm.keys("Super_L+Up")
+    wm.eventually(lambda: "_NET_WM_STATE_MAXIMIZED_VERT" in wm.states(other), "keys that work")
+
+
+@pytest.mark.config("[general]\nxorg-warning = no\n")
+def test_program_asks_for_moving_with_keys(wm):
+    w = wm.window(at=(300, 300))
+    x, y, width, height = wm.frame_rect(w)
+    by_keys, cancel = 10, 11  # directions of the EWMH
+    for end in (lambda: wm.keys("Return"), lambda: wm.message(w, "_NET_WM_MOVERESIZE", 0, 0, cancel)):
+        wm.message(w, "_NET_WM_MOVERESIZE", 0, 0, by_keys)
+        wm.eventually(lambda: overlays(wm), "the outline")
+        wm.keys("Down")
+        y += 10
+        wm.eventually(lambda: wm.frame_rect(w) == (x, y, width, height), "the window moved")
+        end()
+        wm.eventually(lambda: not overlays(wm), "the end")
