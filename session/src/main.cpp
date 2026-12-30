@@ -67,6 +67,10 @@ void set_environment() {
   setenv("XDG_SESSION_DESKTOP", "nde", kKeep);
   setenv("XDG_SESSION_TYPE", "x11", kReplace);
   unsetenv("WAYLAND_DISPLAY");  // toolkits would rather go there
+  // These look for the socket "wayland-0" even so, and it may be there: a bridge
+  // for programs that only know Wayland has it. Our panels need X11.
+  setenv("NTK_BACKEND", "x11", kReplace);
+  setenv("GDK_BACKEND", "x11,wayland", kKeep);
   setenv("QT_QPA_PLATFORMTHEME", "qt5ct", kKeep);  // of Qt 5 and 6; nexo-settingsd sets the colours
   // These would win over the choice in the settings, which can change while we run.
   bool pointer = false;
@@ -82,7 +86,7 @@ void set_environment() {
 void tell_bus() {
   const int error = nde::launch({"dbus-update-activation-environment", "--systemd", "DISPLAY",
                                  "XAUTHORITY", "XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE",
-                                 "QT_QPA_PLATFORMTHEME"}, {});
+                                 "QT_QPA_PLATFORMTHEME", "NTK_BACKEND", "GDK_BACKEND"}, {});
   if (error)
     std::fprintf(stderr, "nexo-session: cannot tell the bus about the display: %s\n",
                  std::strerror(error));

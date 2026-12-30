@@ -4,6 +4,7 @@
 
 import os
 import signal
+import socket
 import stat
 import subprocess
 from pathlib import Path
@@ -77,6 +78,23 @@ def test_starts_and_ends(desk):
     desk.program.send_signal(signal.SIGTERM)
     assert desk.program.wait(TIMEOUT) == 0
     assert not any(running(p) for [p] in everyone), "nothing stays behind"
+
+
+def test_stays_with_x11(desk):
+    """A bridge for Wayland's programs has the socket that toolkits try by themselves."""
+    for name in ("NTK_BACKEND", "GDK_BACKEND"):
+        desk.env.pop(name, None)
+    with socket.socket(socket.AF_UNIX) as bridge:
+        bridge.bind(str(desk.sockets / "wayland-0"))
+        bridge.listen()
+        desk.env["XDG_RUNTIME_DIR"] = str(desk.sockets)
+        start(desk)
+        ready(desk)
+        bridge.setblocking(False)
+        with pytest.raises(BlockingIOError):
+            bridge.accept()
+    environment = Path(f"/proc/{pids(desk, 'nexo-taskbar')[0]}/environ").read_text(encoding="utf-8").split("\0")
+    assert "NTK_BACKEND=x11" in environment and "GDK_BACKEND=x11,wayland" in environment
 
 
 def test_crashed_parts_come_back(desk):
