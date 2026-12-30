@@ -43,6 +43,17 @@ void Wm::set_cursor(xcb_window_t w, unsigned edges) {
   xcb_change_window_attributes(x_, w, XCB_CW_CURSOR, &it->second);
 }
 
+// Only on the window under the pointer: a program's window without a cursor of
+// its own shows the frame's, which nothing would take back when the pointer
+// comes there from the handle.
+void Wm::show_edges(Client &c, xcb_window_t on, unsigned edges) {
+  if (edges == c.cursor_edges && (edges == kNoEdge || on == c.cursor_on)) return;
+  if (c.cursor_edges != kNoEdge && c.cursor_on != on) set_cursor(c.cursor_on, kNoEdge);
+  c.cursor_edges = edges;
+  c.cursor_on = on;
+  set_cursor(on, edges);
+}
+
 void Wm::load_cursors() {
   for (const auto &[edges, cursor] : cursors_) xcb_free_cursor(x_, cursor);  // windows keep theirs
   cursors_.clear();
@@ -51,8 +62,7 @@ void Wm::load_cursors() {
   set_cursor(x_.root(), kNoEdge);
   for (const auto &c : clients_) {
     if (c->cursor_edges == kNoEdge) continue;  // it has the root window's
-    set_cursor(c->frame, c->cursor_edges);
-    set_cursor(c->handle, c->cursor_edges);
+    set_cursor(c->cursor_on, c->cursor_edges);
   }
 }
 

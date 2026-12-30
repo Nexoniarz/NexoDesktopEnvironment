@@ -103,10 +103,7 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
           c->hover = Button::None;
           c->needs_redraw = true;
         }
-        if (c->cursor_edges != kNoEdge) {
-          c->cursor_edges = kNoEdge;
-          set_cursor(c->frame, kNoEdge);
-        }
+        show_edges(*c, c->frame, kNoEdge);
       }
       return;
     }
@@ -275,11 +272,7 @@ void Wm::on_motion(const xcb_motion_notify_event_t &e) {
   }
   const unsigned edges = hover == Button::None ? edges_at(*c, e.root_x, e.root_y)
                                                : static_cast<unsigned>(kNoEdge);
-  if (edges != c->cursor_edges) {
-    c->cursor_edges = edges;
-    set_cursor(c->frame, edges);
-    set_cursor(c->handle, edges);
-  }
+  show_edges(*c, e.event, edges);
 }
 
 void Wm::on_key_press(const xcb_key_press_event_t &e) {

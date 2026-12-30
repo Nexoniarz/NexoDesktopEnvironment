@@ -81,6 +81,26 @@ def test_resize_by_the_area_outside_the_corner(wm):
     assert wm.frame_rect(w)[:2] == (300, 300), "the opposite corner has to stay"
 
 
+def test_resize_cursor_stays_outside_the_program(wm):
+    def cursor():
+        wm.settled()
+        image = wm.dpy.xfixes_get_cursor_image(wm.root)
+        return (image.width, image.height, image.xhot, image.yhot, bytes(str(image.cursor_image), "ascii"))
+    def listen(window):  # as programs do; the frame doesn't get the motion then
+        window.change_attributes(event_mask=X.StructureNotifyMask | X.PointerMotionMask)
+    wm.dpy.xfixes_query_version()
+    w = wm.window(at=(300, 300), setup=listen)
+    x, y, width, height = wm.frame_rect(w)
+    middle = (x + width // 2, y + height // 2)
+    wm.move_pointer(*middle)
+    usual = cursor()
+    for edge in ((x + width + 2, middle[1]), (x + width - 1, middle[1])):  # beside the frame, and on its line
+        wm.move_pointer(*edge)
+        assert cursor() != usual, "the edge has to show that it resizes"
+        wm.move_pointer(*middle)
+        assert cursor() == usual, "the program has the cursor of the edge"
+
+
 def test_super_drag_moves_from_anywhere(wm):
     w = wm.window(at=(300, 300))
     wm.key("Super_L", True)

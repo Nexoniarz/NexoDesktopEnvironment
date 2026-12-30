@@ -177,6 +177,7 @@ class Wm {
   void show_outline(const std::optional<Rect> &area);
   unsigned edges_at(const Client &c, int root_x, int root_y) const;
   void set_cursor(xcb_window_t w, unsigned edges);
+  void show_edges(Client &c, xcb_window_t on, unsigned edges);
   void load_cursors();  // of the theme in the X resources; also when that has changed
 
   // --- menu.cpp: what can be done with a window ---------------------------------------

@@ -96,6 +96,7 @@ struct Client {
   Button hover = Button::None;
   Button pressed = Button::None;
   unsigned cursor_edges = 0;  // the resize cursor shown now
+  xcb_window_t cursor_on = XCB_WINDOW_NONE;  // the frame or the handle, which has it
   bool needs_redraw = true;
 
   bool is_floating() const {
