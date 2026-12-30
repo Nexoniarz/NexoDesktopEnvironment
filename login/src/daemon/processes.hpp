@@ -4,6 +4,7 @@
 
 #include <sys/types.h>
 
+#include <chrono>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -16,8 +17,11 @@ std::vector<char *> pointers(std::vector<std::string> &words);
 // In a new process, before another program runs in it: we block signals.
 void default_signals() noexcept;
 
-// Asks it to end, and insists after some seconds. Sets the ID to -1.
-void stop_process(pid_t &pid) noexcept;
+// How long programs may take to end. A place waits for a session and then for a
+// server, so whoever waits for that needs more than twice the time.
+constexpr std::chrono::seconds kPatience{10}, kPlacePatience{30};
+// Asks it to end, and insists after that time. Sets the ID to -1.
+void stop_process(pid_t &pid, std::chrono::seconds patience = kPatience) noexcept;
 
 // Becomes this user for good. False if anything of that didn't work.
 bool become(const std::string &name, uid_t user, gid_t group) noexcept;

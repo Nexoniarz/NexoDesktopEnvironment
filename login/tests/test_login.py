@@ -3,14 +3,16 @@
 """People come in with their password, as themselves, and nobody else does."""
 
 import os
+import pwd
 import shutil
 import signal
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 import pytest
-from conftest import PASSWORD, SCREEN, alive, wait_for
+from conftest import PASSWORD, PROGRAMS, SCREEN, alive, no_cores, wait_for
 
 HOME = Path("/run/home")
 FIRST = (SCREEN[0] // 2 - 130, SCREEN[1] // 2)  # Anna, left of jan
@@ -231,3 +233,123 @@ def test_the_session_is_one_of_the_list(computer):
                                   'heard(); send("begin", "/bin/evil")')
     computer.session("anna")  # the usual one instead
     assert b"accepted" in heard()
+
+
+class Locked:
+    """The locked screen of somebody who is logged in, asking for the login screen."""
+
+    def __init__(self, computer, name):
+        person = pwd.getpwnam(name)
+        lines = computer.session(name, "env").splitlines()
+        env = dict(line.split("=", 1) for line in lines if "=" in line)
+        self.log = open(computer.folder / f"lock-{name}", "wb")
+        self.process = subprocess.Popen(
+            [PROGRAMS / "nexo-lock", "--switch-user"], stdout=self.log, stderr=self.log, cwd="/",
+            user=person.pw_uid, group=person.pw_gid, extra_groups=[], preexec_fn=no_cores,
+            env={**env, "ASAN_OPTIONS": "detect_leaks=0"})
+
+    def close(self):
+        self.process.kill()
+        self.process.wait(10)
+        self.log.close()
+
+
+@pytest.fixture
+def lock(computer):
+    made = []
+
+    def start(name):
+        made.append(Locked(computer, name))
+        return made[-1].process
+
+    yield start
+    for one in made:
+        one.close()
+
+
+def test_two_people(computer, lock):
+    log_in(computer.start().screen())
+    anna = computer.session("anna")
+    wait_for(lambda: computer.greeters() == 0, "the end of the login screen")
+    locked = lock("anna")
+    log_in(computer.screen(), person=SECOND)
+    jan = computer.session("jan")
+    assert alive(anna) and alive(jan) and locked.poll() is None, computer.output()
+    shown = [computer.session(name, "env").split("DISPLAY=")[1].split()[0] for name in ("anna", "jan")]
+    assert shown[0] != shown[1], "each has a server"
+
+    # One of them leaves: the login screen is for the next one, and the other stays.
+    os.kill(int(jan), signal.SIGTERM)
+    screen = computer.screen()
+    assert alive(anna) and locked.poll() is None
+    log_in(screen)
+    assert locked.wait(20) == 0, "the password at the login screen opens the locked one"
+    assert computer.session("anna") == anna, "it is the same session"
+    wait_for(lambda: computer.greeters() == 0, "the end of the login screen")
+
+
+def test_only_one_login_screen_waits(computer, lock):
+    log_in(computer.start().screen())
+    computer.session("anna")
+    locked = lock("anna")
+    computer.screen()
+    for _ in range(3):  # the lock is there already, and only asks
+        assert lock("anna").wait(10) == 0, computer.output()
+    time.sleep(1)
+    assert computer.greeters() == 1 and locked.poll() is None
+
+
+def test_a_wrong_password_leaves_it_locked(computer, lock):
+    log_in(computer.start().screen())
+    computer.session("anna")
+    locked = lock("anna")
+    screen = computer.screen()
+    log_in(screen, password="wrong")
+    time.sleep(1)
+    assert locked.poll() is None and computer.greeters() == 1, computer.output()
+
+
+def test_who_is_not_logged_in_gets_no_login_screen(computer):
+    log_in(computer.start().screen())
+    computer.session("anna")
+    wait_for(lambda: computer.greeters() == 0, "the end of the login screen")
+    script = """
+import socket
+door = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+door.settimeout(10)
+door.connect("/run/nexo-login/door")
+try:
+    door.send(b"locked\\n")
+    door.send(b"switch\\n")
+    print(door.recv(100))
+except (BrokenPipeError, ConnectionResetError):
+    print(b"")
+"""
+    jan = pwd.getpwnam("jan")
+    said = subprocess.run([sys.executable, "-I", "-c", script], user=jan.pw_uid, group=jan.pw_gid,
+                          extra_groups=[], cwd="/", capture_output=True, text=True, timeout=20, check=True)
+    assert said.stdout.strip() == "b''", said
+    time.sleep(1)
+    assert computer.greeters() == 0
+
+
+def test_nonsense_at_the_door(computer):
+    log_in(computer.start().screen())
+    anna = pwd.getpwnam("anna")
+    session = computer.session("anna")
+    script = """
+import socket
+for _ in range(50):
+    for text in (b"x" * 60000, b"", b"\\n", b"unlock\\n", b"locked", b"in\\n1001"):
+        door = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        door.connect("/run/nexo-login/door")
+        try:
+            door.send(text)
+        except OSError:
+            pass
+        door.close()
+"""
+    subprocess.run([sys.executable, "-I", "-c", script], user=anna.pw_uid, group=anna.pw_gid,
+                   extra_groups=[], cwd="/", timeout=60, check=True)
+    assert computer.process.poll() is None and alive(session), computer.output()
+    assert computer.greeters() == 0

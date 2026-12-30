@@ -9,15 +9,22 @@ find_library(PAM_LIBRARY pam REQUIRED)
 pkg_check_modules(XCB_SAVER REQUIRED IMPORTED_TARGET xcb-screensaver)
 
 set(NEXO_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/nexo-login)
-add_library(nexo_login_core STATIC src/channel.cpp src/look_words.cpp src/authenticate.cpp)
+add_library(nexo_login_core STATIC src/channel.cpp src/door.cpp src/look_words.cpp src/authenticate.cpp)
 target_include_directories(nexo_login_core PUBLIC src ${PAM_INCLUDE_DIR})
 target_link_libraries(nexo_login_core PUBLIC nde_lines ${PAM_LIBRARY})
+# The BSDs have it; Linux tells the same through an option of the socket.
+include(CheckSymbolExists)
+check_symbol_exists(getpeereid "sys/types.h;unistd.h" NEXO_HAS_GETPEEREID)
+if(NEXO_HAS_GETPEEREID)
+  target_compile_definitions(nexo_login_core PRIVATE NEXO_HAS_GETPEEREID)
+endif()
 target_compile_definitions(nexo_login_core PUBLIC
   NDE_TEXT_DOMAIN="nexo-login" NEXO_LOGIN_VERSION="${NDE_VERSION}" NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 
 # The part with rights has no toolkit and no graphics.
 add_library(nexo_login_daemon STATIC src/daemon/config.cpp src/daemon/people.cpp src/daemon/processes.cpp
-  src/daemon/server.cpp src/daemon/worker.cpp)
+  src/daemon/server.cpp src/daemon/worker.cpp src/daemon/signals.cpp src/daemon/terminals.cpp
+  src/daemon/place.cpp src/daemon/supervisor.cpp)
 target_include_directories(nexo_login_daemon PUBLIC src/daemon)
 target_link_libraries(nexo_login_daemon PUBLIC nexo_login_core nde_programs)
 target_compile_definitions(nexo_login_daemon PUBLIC

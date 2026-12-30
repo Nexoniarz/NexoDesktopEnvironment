@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """A computer with its own users and passwords (see run-isolated.sh) that starts nexo-login."""
 
+import contextlib
 import importlib.util
 import os
 import pwd
@@ -130,7 +131,7 @@ class Computer:
     def __init__(self, folder):
         self.folder = folder
         folder.chmod(0o755)
-        self.run = folder / "run"
+        self.run = Path("/run/nexo-login")  # where locked screens look for it
         self.sessions = folder / "xsessions"
         self.sessions.mkdir()
         self.log = folder / "log"
@@ -166,27 +167,37 @@ class Computer:
     def output(self):
         return self.log.read_text(encoding="utf-8", errors="replace")
 
-    def server(self):
-        """The display and the cookie file of root for the server that runs now."""
-        for auth in self.run.glob("auth-*"):
+    def servers(self):
+        """The cookie files of root for the servers that run now, with their process."""
+        out = {}
+        for proc in Path("/proc").glob("[0-9]*/cmdline"):
             try:
-                if auth.stat().st_uid != 0:
-                    continue
-            except FileNotFoundError:
-                continue  # its server has just ended
-            for proc in Path("/proc").glob("[0-9]*/cmdline"):
-                try:
-                    words = proc.read_bytes().split(b"\0")
-                except OSError:
-                    continue
-                if str(auth).encode() not in words or b"-displayfd" not in words:
-                    continue
-                # One that has picked its number itself has no lock file, but a socket.
-                sockets = sorted(Path("/tmp/.X11-unix").glob("X*"), key=lambda s: s.stat().st_mtime_ns)
-                if sockets:
-                    self.server_pid = int(proc.parent.name)
-                    return ":" + sockets[-1].name[1:], auth
+                words = proc.read_bytes().split(b"\0")
+            except OSError:
+                continue
+            if b"-displayfd" in words and b"-auth" in words:
+                auth = Path(os.fsdecode(words[words.index(b"-auth") + 1]))
+                if auth.exists():
+                    out[auth] = int(proc.parent.name)
+        return out
+
+    def server(self):
+        """The display and the cookie file of root for the newest server."""
+        for auth, pid in sorted(self.servers().items(), key=lambda one: -one[1]):
+            # One that has picked its number itself has no lock file, but a socket.
+            sockets = sorted(Path("/tmp/.X11-unix").glob("X*"), key=lambda s: s.stat().st_mtime_ns)
+            if sockets:
+                self.server_pid = pid
+                return ":" + sockets[-1].name[1:], auth
         return None
+
+    def greeters(self):
+        """How many login screens there are."""
+        count = 0
+        for stat in Path("/proc").glob("[0-9]*/stat"):
+            with contextlib.suppress(OSError):
+                count += "(nexo-greeter)" in stat.read_text()
+        return count
 
     def screen(self):
         """The login screen, when it is there."""

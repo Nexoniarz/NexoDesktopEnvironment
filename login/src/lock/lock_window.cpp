@@ -18,6 +18,7 @@
 #include <system_error>
 
 #include "computer_power.hpp"
+#include "door.hpp"
 #include "i18n.hpp"
 #include "lines.hpp"
 #include "login_view.hpp"
@@ -34,8 +35,8 @@ LockWindow *the_window = nullptr;
 
 class LockWindow : public N_Double_Window {
  public:
-  LockWindow(Channel channel, const std::string &user, int ready)
-      : N_Double_Window(0, 0, 100, 100), channel_(std::move(channel)), ready_(ready),
+  LockWindow(Channel channel, const std::string &user, int ready, bool switch_user)
+      : N_Double_Window(0, 0, 100, 100), channel_(std::move(channel)), door_(knock()), ready_(ready), switch_user_(switch_user),
         power_(true, [this] { view_->set_power(power_.keys()); }, [this] { view_->say(_("The system refused to do that.")); }) {
     copy_label(_("Locked"));
     xclass("nexo-lock");
@@ -45,7 +46,8 @@ class LockWindow : public N_Double_Window {
                           {.login = [this](const std::string &name) { tell(kLogin, name); },
                            .answer = [this](const std::string &text) { tell(kAnswer, text); },
                            .cancel = [this] { tell(kCancel, {}); },
-                           .let_in = [](const std::string &) {}},  // hear() does it
+                           .let_in = [](const std::string &) {},  // hear() does it
+                           .switch_user = door_.open() ? std::function<void()>([this] { let_another_in(); }) : nullptr},
                           true);
     end();
     callback([](N_Widget *, void *) {});
@@ -53,6 +55,7 @@ class LockWindow : public N_Double_Window {
     screens_changed();
     set_user(user);
     Ntk::add_fd(channel_.fd(), NTK_READ, [](int, void *self) { static_cast<LockWindow *>(self)->hear(); }, this);
+    if (door_.send(kLocked)) Ntk::add_fd(door_.fd(), NTK_READ, [](int, void *self) { static_cast<LockWindow *>(self)->hear_door(); }, this);
     show();
     wait_for_expose();
     // Windows that come later would be seen: we go above them at once.
@@ -64,6 +67,7 @@ class LockWindow : public N_Double_Window {
     the_window = nullptr;
     Ntk::remove_timeout(on_take, this);
     Ntk::remove_fd(channel_.fd());
+    leave_door();
   }
 
   void screens_changed() {
@@ -118,6 +122,20 @@ class LockWindow : public N_Double_Window {
     if (message->kind == kAccepted) return end_with(kUnlocked);
     view_->hear(*message);
   }
+  // From nexo-login, which runs as root: knock() has made sure of that.
+  void hear_door() {
+    const auto message = door_.receive();
+    if (!message) return leave_door();
+    if (message->kind == kUnlock) return end_with(kUnlocked);  // the user has given the password at the login screen
+    if (message->kind == kRefused) view_->say(_("Nobody else can log in now."));
+  }
+  void leave_door() {
+    if (door_.open()) Ntk::remove_fd(door_.fd());
+    door_.close();
+  }
+  void let_another_in() {
+    if (!door_.send(kSwitch)) view_->say(_("Nobody else can log in now."));
+  }
   void end_with(int result) {
     result_ = result;
     hide();
@@ -138,6 +156,8 @@ class LockWindow : public N_Double_Window {
       Ntk::add_timeout(kAgain, on_take, this);
       return;
     }
+    // Not before: others would see what is on the screen when they come here.
+    if (std::exchange(switch_user_, false)) let_another_in();
     if (ready_ < 0) return;
     const char done = '1';
     while (write(ready_, &done, 1) < 0 && errno == EINTR) {}
@@ -154,8 +174,9 @@ class LockWindow : public N_Double_Window {
     return 0;
   }
 
-  Channel channel_;
+  Channel channel_, door_;
   int ready_;
+  bool switch_user_;
   LoginView *view_ = nullptr;
   ComputerPower power_;
   bool keyboard_ = false, mouse_ = false;
@@ -164,9 +185,9 @@ class LockWindow : public N_Double_Window {
 
 }  // namespace
 
-int show_lock_window(Channel channel, const std::string &user, int ready) {
+int show_lock_window(Channel channel, const std::string &user, int ready, bool switch_user) {
   n_register_images();
-  LockWindow window(std::move(channel), user, ready);
+  LockWindow window(std::move(channel), user, ready, switch_user);
   Ntk::add_handler([](int event) {
     if (event == NTK_SCREEN_CONFIGURATION_CHANGED && the_window)
       Ntk::add_timeout(0, [](void *) { if (the_window) the_window->screens_changed(); });

@@ -91,4 +91,6 @@ export HOME=/run/home TMPDIR=/tmp PATH=/run/programs:$PATH
 unset XAUTHORITY DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR XDG_SESSION_ID XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME
 # Not the computer's own: a test that shuts down must not find anybody.
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/no-bus
+# What we were called from may have been in /tmp, and pytest goes back to where it was.
+cd "$here"
 exec "$@"

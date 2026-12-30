@@ -3,6 +3,7 @@
 # The X server, and what it is told besides its terminal and its cookie.
 #Server=@NEXO_X_SERVER@
 #ServerArguments=-nolisten tcp -background none -noreset
+# More people who are logged in at the same time get the terminals after this one.
 #Terminal=7
 #Seat=seat0
 

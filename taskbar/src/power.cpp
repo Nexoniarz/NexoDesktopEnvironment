@@ -16,6 +16,7 @@
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
+#include "login_door.hpp"
 #include "menus.hpp"
 
 namespace nde {
@@ -55,6 +56,11 @@ void Power::add_to(Menu &menu) {
     menu.add(_("Lock"), [] {
       if (launch({kLock}, "") != 0) n_alert("%s", _("The screen can't be locked."));
     }, find_icon("system-lock-screen", kMenuIcon));
+  // Only nexo-login shows a login screen beside this session.
+  if (has_program(kLock) && access(kLoginDoor, W_OK) == 0)
+    menu.add(_("Switch user"), [] {
+      if (launch({kLock, "--switch-user"}, "") != 0) n_alert("%s", _("The screen can't be locked."));
+    }, find_icon("system-switch-user", kMenuIcon));
   if (bus_) add_computer(menu);
   if (own_session() || (bus_ && std::getenv("XDG_SESSION_ID")))
     menu.add(_("Log out"), [this] {

@@ -24,6 +24,7 @@
 
 #include "authenticate.hpp"
 #include "channel.hpp"
+#include "door.hpp"
 #include "i18n.hpp"
 #include "lock_window.hpp"
 
@@ -107,9 +108,13 @@ void end_child(pid_t child) {
   while (waitpid(child, nullptr, 0) < 0 && errno == EINTR) {}
 }
 
-int run(Display *display, const std::string &service, const std::string &user, int ready) {
+int run(Display *display, const std::string &service, const std::string &user, int ready, bool switch_user) {
   Cover cover(display);
-  if (cover.is_locked()) return 0;
+  if (cover.is_locked()) {
+    if (!switch_user || knock().send(kSwitch)) return 0;
+    std::fputs("nexo-lock: there is no nexo-login that could let somebody else in\n", stderr);
+    return 1;
+  }
   if (!cover.show()) {
     std::fputs("nexo-lock: cannot cover the screen\n", stderr);
     return 1;
@@ -122,8 +127,9 @@ int run(Display *display, const std::string &service, const std::string &user, i
     const pid_t window = fork();
     if (window == 0) {
       close(ConnectionNumber(display));  // the other process goes on with it
-      _exit(show_lock_window(std::move(channel), user, ready));
+      _exit(show_lock_window(std::move(channel), user, ready, switch_user));
     }
+    switch_user = false;  // once is enough
     channel.close();
     int status = 0;
     while (window > 0 && waitpid(window, &status, 0) < 0 && errno == EINTR) {}
@@ -147,6 +153,7 @@ int main(int argc, char **argv) {
   }
   constexpr int kUsageError = 2;
   int ready = -1;
+  bool switch_user = false;
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg = argv[i];
     if (arg == "--version") {
@@ -156,11 +163,16 @@ int main(int argc, char **argv) {
     if (arg == "--help") {
       std::fputs(_("Usage: nexo-lock [OPTION]\n"
                    "Locks the screen until the user's password is typed.\n\n"
+                   "  --switch-user  then let somebody else log in; needs nexo-login\n"
                    "  --ready-fd N   write a byte to this file descriptor when it is locked\n"
                    "  --version      show the version and exit\n"
                    "  --help         show this help and exit\n"),
                  stdout);
       return 0;
+    }
+    if (arg == "--switch-user") {
+      switch_user = true;
+      continue;
     }
     const std::string_view next = i + 1 < argc ? argv[i + 1] : "";
     const auto [end, error] = std::from_chars(next.data(), next.data() + next.size(), ready);
@@ -192,5 +204,5 @@ int main(int argc, char **argv) {
   signal(SIGPIPE, SIG_IGN);
   // A session that closes its terminal, or a slip with Ctrl+C, must not open it.
   for (const int number : {SIGHUP, SIGINT, SIGTERM}) signal(number, SIG_IGN);
-  return nexo::run(display, service, user, ready);
+  return nexo::run(display, service, user, ready, switch_user);
 }

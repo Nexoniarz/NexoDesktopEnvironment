@@ -6,6 +6,8 @@ The login manager and the locked screen of the Nexo Desktop Environment. Made by
   Each user's own colours, as they have set them in the settings.
 - Whatever PAM asks: passwords, codes of a second factor, a new password when the old one has expired.
 - The session to start ("Sign-in options"), remembered for each user.
+- Several people at the same time: "Switch user" on the locked screen and in the desktop's menu shows another login screen,
+  while the programs of the first one go on. Who logs in again there comes back to them, and past the lock.
 - Sleep, restart and shut down, as far as the system allows it.
 - High contrast and larger texts, before anybody is in.
 - `nexo-lock` locks the screen: the time over the wallpaper, then the password. `nexo-lock-watch` runs with
@@ -23,6 +25,8 @@ It needs X11, and works with XPrism, XLibre and X.Org. There is no Wayland versi
   that has nothing of the login manager's.
 - Pictures and settings are read from the home folders as the user they belong to, with limits for
   size and time.
+- Sessions ask for another login screen through a socket. Only people who are logged in are heard there, only
+  from the terminal that is on the screen, and there is never more than one login screen that waits.
 - The locked screen covers everything with one process and asks with others: if those crash, it stays
   covered, and there is a new window. Without rules in PAM it doesn't lock, as nobody could get in again.
 

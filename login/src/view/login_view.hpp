@@ -44,6 +44,7 @@ class LoginView : public N_Group {
     std::function<void(const std::string &text)> answer;
     std::function<void()> cancel;
     std::function<void(const std::string &session)> let_in;
+    std::function<void()> switch_user{};  // on a locked screen; none: nobody else can log in
   };
   struct Place {
     int x, y, w, h;  // the monitor for the keys; the ground is on all of them
@@ -83,6 +84,7 @@ class LoginView : public N_Group {
   void send();       // what is in the field
   void ask(const std::string &prompt, bool secret);
   void wait();       // the field is for later
+  void add_switch_key(int x, int y);
   void take_look();  // of the chosen account
   N_Box *add_text(int x, int y, int w, int h, const std::string &text, int size, bool bold = false);
   void show_caps();

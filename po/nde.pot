@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:11+0100\n"
+"POT-Creation-Date: 2026-12-30 17:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -935,7 +935,7 @@ msgstr ""
 msgid "The file manager can't be started."
 msgstr ""
 
-#: screenshot/src/editor.cpp:266 taskbar/src/power.cpp:32 common/form.cpp:81
+#: screenshot/src/editor.cpp:266 taskbar/src/power.cpp:33 common/form.cpp:81
 #: monitor/src/window.cpp:467 monitor/src/window.cpp:490
 msgid "Cancel"
 msgstr ""
@@ -1130,43 +1130,47 @@ msgstr ""
 msgid "Forget"
 msgstr ""
 
-#: taskbar/src/power.cpp:55
+#: taskbar/src/power.cpp:56
 msgid "Lock"
 msgstr ""
 
-#: taskbar/src/power.cpp:56
+#: taskbar/src/power.cpp:57 taskbar/src/power.cpp:62
 msgid "The screen can't be locked."
 msgstr ""
 
-#: taskbar/src/power.cpp:60 taskbar/src/power.cpp:61
+#: taskbar/src/power.cpp:61
+msgid "Switch user"
+msgstr ""
+
+#: taskbar/src/power.cpp:66 taskbar/src/power.cpp:67
 msgid "Log out"
 msgstr ""
 
-#: taskbar/src/power.cpp:61
+#: taskbar/src/power.cpp:67
 msgid "Log out? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:66
+#: taskbar/src/power.cpp:72
 msgid "Sleep"
 msgstr ""
 
-#: taskbar/src/power.cpp:67 taskbar/src/power.cpp:68
+#: taskbar/src/power.cpp:73 taskbar/src/power.cpp:74
 msgid "Restart"
 msgstr ""
 
-#: taskbar/src/power.cpp:68
+#: taskbar/src/power.cpp:74
 msgid "Restart the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:71 taskbar/src/power.cpp:72
+#: taskbar/src/power.cpp:77 taskbar/src/power.cpp:78
 msgid "Shut down"
 msgstr ""
 
-#: taskbar/src/power.cpp:72
+#: taskbar/src/power.cpp:78
 msgid "Shut down the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:84
+#: taskbar/src/power.cpp:90
 msgid "The system refused to do that."
 msgstr ""
 

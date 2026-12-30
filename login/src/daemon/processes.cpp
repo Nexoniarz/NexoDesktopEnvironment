@@ -39,12 +39,11 @@ pid_t fork_plain() noexcept {
   return child;
 }
 
-void stop_process(pid_t &pid) noexcept {
+void stop_process(pid_t &pid, std::chrono::seconds patience) noexcept {
   if (pid <= 0) return;
   const pid_t child = std::exchange(pid, -1);
   kill(child, SIGTERM);
-  constexpr auto kPatience = std::chrono::seconds(10);
-  const auto until = std::chrono::steady_clock::now() + kPatience;
+  const auto until = std::chrono::steady_clock::now() + patience;
   while (true) {
     const pid_t ended = waitpid(child, nullptr, WNOHANG);
     if (ended == child || (ended < 0 && errno != EINTR)) return;

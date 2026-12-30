@@ -440,6 +440,7 @@ void LoginView::fill_password() {
   told_->align(NTK_ALIGN_LEFT | NTK_ALIGN_TOP | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
   caps_ = add_text(x, y + s(44), width, s(22), _("Caps Lock is on"), s(15), true);
   show_caps();
+  if (locked_ && handlers_.switch_user) add_switch_key(x, y + s(70));
   if (locked_ || sessions_.size() < 2) return;
   auto *options = new N_Button(x, y + s(70), s(180), s(32));
   options->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
@@ -466,6 +467,16 @@ void LoginView::fill_password() {
     });
     below += s(42);
   }
+}
+
+void LoginView::add_switch_key(int x, int y) {
+  auto *key = new N_Button(x, y, s(180), s(32));
+  key->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  N_Relief::style(key, RELIEF_STYLE_QUIET);
+  key->copy_label(_("Switch user"));
+  key->labelcolor(text_);
+  key->labelsize(s(15));
+  key->on([this] { handlers_.switch_user(); });
 }
 
 void LoginView::fill_corners() {
