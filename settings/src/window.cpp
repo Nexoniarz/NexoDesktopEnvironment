@@ -145,7 +145,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
   size_range(kLeastWidth, kLeastHeight);
   nde::fit_to_screen(*this);
   ready_ = true;
-  if (page_ == Page::DefaultApps || page_ == Page::Startup) load_apps();
+  if (page_ == Page::DefaultApps || page_ == Page::Startup || page_ == Page::Notifications) load_apps();
   ask_for_page();
   fill();
 }
@@ -229,7 +229,7 @@ void SettingsWindow::show_page(Page page) {
   page_trouble_.clear();
   ask_for_page();
   scanned_ = false;
-  if (page == Page::DefaultApps || page == Page::Startup) load_apps();
+  if (page == Page::DefaultApps || page == Page::Startup || page == Page::Notifications) load_apps();
   page_group_->scroll_to(0, 0);
   fill();
 }

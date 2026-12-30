@@ -71,6 +71,7 @@ bool is_clean_utf8(std::string_view text) {
 Store::Store(std::filesystem::path file)
     : file_(std::move(file)),
       settings_{{"DoNotDisturb", "do-not-disturb", false},
+                {"MutedPrograms", "muted-programs", std::string(), 0, 0, {}, kNameLetters + ";/%~"},
                 {"DesktopIcons", "desktop-icons", true},
                 {"Theme", "theme", std::string("light"), 0, 0, {"light", "dark", "oled"}},
                 {"Accent", "accent", std::string("blue"), 0, 0,

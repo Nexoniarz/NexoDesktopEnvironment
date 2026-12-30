@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <ctime>
 #include <utility>
 
@@ -41,6 +42,7 @@ Center::Center() {
 }
 
 Center::~Center() {
+  Ntk::remove_timeout(on_later, this);
   for (Popup *p : shown_) {
     Ntk::remove_timeout(on_timer, p);
     delete p;
@@ -49,6 +51,12 @@ Center::~Center() {
 
 std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
   n.when = std::time(nullptr);
+  remember_sender(n);
+  if (is_muted(n)) {
+    const std::uint32_t id = replaces != 0 ? replaces : next_id();
+    close_later(id);
+    return id;
+  }
   if (replaces != 0) {
     if (std::erase_if(missed_, [&](const Notification &m) { return m.id == replaces; }) > 0) missed_changed();
     for (Popup *p : shown_)
@@ -65,8 +73,7 @@ std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
         return replaces;
       }
   }
-  if (++last_id_ == 0) ++last_id_;  // 0 means "none"
-  n.id = last_id_;
+  const std::uint32_t id = n.id = next_id();
   if (waiting_.size() >= kMaxWaiting) {
     const std::uint32_t dropped = waiting_.front().id;
     keep(std::move(waiting_.front()));
@@ -74,10 +81,54 @@ std::uint32_t Center::notify(Notification n, std::uint32_t replaces) {
     if (bus_) bus_->send_closed(dropped, CloseReason::Undefined);
   }
   waiting_.push_back(std::move(n));
-  const std::uint32_t id = last_id_;
   show_next();
   missed_changed();
   return id;
+}
+
+std::uint32_t Center::next_id() {
+  if (++last_id_ == 0) ++last_id_;  // 0 means "none"
+  return last_id_;
+}
+
+// Programs may wait for the end of what they have sent. They learn its number
+// from our answer, so it can't end before that.
+void Center::close_later(std::uint32_t id) {
+  later_.push_back(id);
+  Ntk::remove_timeout(on_later, this);
+  Ntk::add_timeout(0, on_later, this);
+}
+
+void Center::on_later(void *data) {
+  auto *self = static_cast<Center *>(data);
+  for (const std::uint32_t id : std::exchange(self->later_, {}))
+    if (!self->close(id, CloseReason::Undefined) && self->bus_) self->bus_->send_closed(id, CloseReason::Undefined);
+}
+
+bool Center::is_muted(const Notification &n) const { return muted_.contains(sender_key(n.desktop_entry, n.app_name)); }
+
+void Center::mute(std::set<std::string> keys) {
+  if (keys == muted_) return;
+  muted_ = std::move(keys);
+  std::erase_if(missed_, [this](const Notification &n) { return is_muted(n); });
+  std::vector<std::uint32_t> gone;
+  for (const Notification &n : waiting_)
+    if (is_muted(n)) gone.push_back(n.id);
+  for (const Popup *p : shown_)
+    if (is_muted(p->notification())) gone.push_back(p->notification().id);
+  for (const std::uint32_t id : gone) close(id, CloseReason::Dismissed);
+  missed_changed();
+}
+
+// The settings offer to switch off those that have sent something.
+void Center::remember_sender(const Notification &n) {
+  Sender sender{sender_key(n.desktop_entry, n.app_name), n.app_name};
+  if (sender.key.empty() || std::ranges::find(senders_, sender) != senders_.end()) return;
+  std::erase_if(senders_, [&](const Sender &s) { return s.key == sender.key; });
+  senders_.push_back(std::move(sender));
+  constexpr std::size_t kMost = 100;
+  if (senders_.size() > kMost) senders_.erase(senders_.begin());
+  if (!save_senders(senders_)) std::fputs("nexo-notify: cannot save who has sent notifications\n", stderr);
 }
 
 void Center::show_next() {

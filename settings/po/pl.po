@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:15+0100\n"
+"POT-Creation-Date: 2026-12-30 05:33+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -71,15 +71,15 @@ msgstr "Pogoda"
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:82 src/pages.cpp:189
+#: src/window.cpp:82 src/pages.cpp:190
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:83 src/pages.cpp:219
+#: src/window.cpp:83 src/pages.cpp:246
 msgid "Lock screen"
 msgstr "Ekran blokady"
 
-#: src/window.cpp:84 src/pages.cpp:208
+#: src/window.cpp:84 src/pages.cpp:235
 msgid "Clipboard"
 msgstr "Schowek"
 
@@ -87,7 +87,7 @@ msgstr "Schowek"
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:86 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:86 src/pages.cpp:175 src/pages.cpp:178
 msgid "Night light"
 msgstr "Tryb nocny"
 
@@ -147,39 +147,55 @@ msgstr "O systemie"
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/pages.cpp:161
+#: src/pages.cpp:162
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:176
+#: src/pages.cpp:177
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:179
+#: src/pages.cpp:180
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:182
+#: src/pages.cpp:183
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:191
+#: src/pages.cpp:192
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:192
+#: src/pages.cpp:193
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
 "baterii."
 
-#: src/pages.cpp:197 src/background_page.cpp:292
+#: src/pages.cpp:199 src/appearance_page.cpp:103 src/device_pages.cpp:174
+msgid "Programs"
+msgstr "Programy"
+
+#: src/pages.cpp:218
+msgid "Programs will be here when they have sent a notification."
+msgstr "Programy pojawią się tu, gdy wyślą jakieś powiadomienie."
+
+#: src/pages.cpp:219
+msgid ""
+"Nothing at all is shown or kept from a program that is switched off, not "
+"even what is critical."
+msgstr ""
+"Od wyłączonego programu nic się nie pokaże ani nie zostanie zachowane, nawet "
+"to, co krytyczne."
+
+#: src/pages.cpp:224 src/background_page.cpp:292
 msgid "Never"
 msgstr "Nigdy"
 
-#: src/pages.cpp:199
+#: src/pages.cpp:226
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
@@ -187,20 +203,20 @@ msgstr[0] "Po %d minucie"
 msgstr[1] "Po %d minutach"
 msgstr[2] "Po %d minutach"
 
-#: src/pages.cpp:210
+#: src/pages.cpp:237
 msgid "Super+V shows what you have copied before, to use it again."
 msgstr ""
 "Super+V pokazuje to, co skopiowano wcześniej, żeby użyć tego jeszcze raz."
 
-#: src/pages.cpp:211
+#: src/pages.cpp:238
 msgid "Remember what was copied"
 msgstr "Pamiętaj, co skopiowano"
 
-#: src/pages.cpp:212
+#: src/pages.cpp:239
 msgid "Forget it"
 msgstr "Zapominaj"
 
-#: src/pages.cpp:213
+#: src/pages.cpp:240
 msgid ""
 "It is only in the memory: at the latest it is gone when you log out, and at "
 "once when you switch this off. What password managers copy is never "
@@ -209,28 +225,28 @@ msgstr ""
 "To jest tylko w pamięci: znika najpóźniej po wylogowaniu, a po wyłączeniu od "
 "razu. To, co kopiują menedżery haseł, nigdy nie jest zapamiętywane."
 
-#: src/pages.cpp:221
+#: src/pages.cpp:248
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 "Program nexo-lock, który jest częścią NexoLogin, nie jest zainstalowany."
 
-#: src/pages.cpp:222
+#: src/pages.cpp:249
 msgid "Nobody gets at your programs then without your password."
 msgstr "Wtedy bez hasła nikt nie dostanie się do Twoich programów."
 
-#: src/pages.cpp:223
+#: src/pages.cpp:250
 msgid "Lock when nobody does anything"
 msgstr "Zablokuj, gdy nikt nic nie robi"
 
-#: src/pages.cpp:224
+#: src/pages.cpp:251
 msgid "Lock before the computer sleeps"
 msgstr "Zablokuj przed uśpieniem komputera"
 
-#: src/pages.cpp:225
+#: src/pages.cpp:252
 msgid "Lock now"
 msgstr "Zablokuj teraz"
 
-#: src/pages.cpp:226
+#: src/pages.cpp:253
 msgid "The screen can't be locked."
 msgstr "Nie udało się zablokować ekranu."
 
@@ -238,10 +254,6 @@ msgstr "Nie udało się zablokować ekranu."
 #: src/appearance_page.cpp:103
 msgid "Colours"
 msgstr "Kolory"
-
-#: src/appearance_page.cpp:103 src/device_pages.cpp:174
-msgid "Programs"
-msgstr "Programy"
 
 #: src/appearance_page.cpp:103 src/appearance_page.cpp:228
 msgid "Icons"

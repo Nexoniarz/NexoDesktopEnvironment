@@ -26,7 +26,8 @@ One window with a page for each of these:
 | `bluetooth`     | On and off, devices: finding, pairing, connecting, forgetting (BlueZ) |
 | `sound`         | Outputs, microphones, sound cards, volume of each program (PulseAudio, PipeWire) |
 | `night-light`   | Warmer colours, and how warm                                         |
-| `notifications` | Do not disturb                                                       |
+| `notifications` | Do not disturb; switching off single programs                        |
+| `clipboard`     | Whether what was copied is remembered, and for how long              |
 | `about`         | The computer and its software, to copy too; credits, license         |
 
 `nexo-settings --page=NAME` opens one of them.

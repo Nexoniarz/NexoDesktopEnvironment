@@ -253,3 +253,21 @@ def test_quiet_ones_can_be_read_before_they_are_shown(desktop):
     assert number == i and token.endswith("_TIME1234")
     assert desktop.signal("ActionInvoked") == (i, "default")
     assert titles(desktop) == []
+
+
+def test_programs_can_be_switched_off(desktop):
+    desktop.start_settings()
+    chat = {"desktop-entry": ("s", "org.example.chat")}
+    shown = desktop.notify("Before", app="Chat", hints=chat)
+    desktop.notify("Other", app="Other one")
+    desktop.settled(2)
+    lines = (desktop.tmp_path / "nexo/senders.conf").read_text(encoding="utf-8").splitlines()
+    assert lines[1:] == ["org.example.chat=Chat", "Other%20one=Other%20one"], "the settings can offer them"
+    desktop.setting("MutedPrograms", ("s", "org.example.chat"))
+    assert desktop.signal("NotificationClosed")[0] == shown, "what is there goes"
+    desktop.settled(1)
+    number = desktop.notify("After", app="Chat", hints={**chat, "urgency": ("y", 2)})
+    assert number > shown and desktop.signal("NotificationClosed") == (number, 4), "who waits for its end doesn't wait forever"
+    assert len(desktop.settled(1)) == 1 and titles(desktop) == []
+    desktop.setting("MutedPrograms", ("s", ""))
+    wait_for(lambda: desktop.notify("Again", app="Chat", hints=chat) and len(desktop.popups()) > 1, "on again")

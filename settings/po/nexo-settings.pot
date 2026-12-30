@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:19+0100\n"
+"POT-Creation-Date: 2026-12-30 05:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -69,15 +69,15 @@ msgstr ""
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:82 src/pages.cpp:189
+#: src/window.cpp:82 src/pages.cpp:190
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:83 src/pages.cpp:219
+#: src/window.cpp:83 src/pages.cpp:246
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:84 src/pages.cpp:208
+#: src/window.cpp:84 src/pages.cpp:235
 msgid "Clipboard"
 msgstr ""
 
@@ -85,7 +85,7 @@ msgstr ""
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:86 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:86 src/pages.cpp:175 src/pages.cpp:178
 msgid "Night light"
 msgstr ""
 
@@ -145,93 +145,103 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/pages.cpp:161
+#: src/pages.cpp:162
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr ""
 
-#: src/pages.cpp:176
+#: src/pages.cpp:177
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr ""
 
-#: src/pages.cpp:179
+#: src/pages.cpp:180
 msgid "Warmth"
 msgstr ""
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:182
+#: src/pages.cpp:183
 #, c-format
 msgid "%d K"
 msgstr ""
 
-#: src/pages.cpp:191
+#: src/pages.cpp:192
 msgid "Do not disturb"
 msgstr ""
 
-#: src/pages.cpp:192
+#: src/pages.cpp:193
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 
-#: src/pages.cpp:197 src/background_page.cpp:292
+#: src/pages.cpp:199 src/appearance_page.cpp:103 src/device_pages.cpp:174
+msgid "Programs"
+msgstr ""
+
+#: src/pages.cpp:218
+msgid "Programs will be here when they have sent a notification."
+msgstr ""
+
+#: src/pages.cpp:219
+msgid ""
+"Nothing at all is shown or kept from a program that is switched off, not "
+"even what is critical."
+msgstr ""
+
+#: src/pages.cpp:224 src/background_page.cpp:292
 msgid "Never"
 msgstr ""
 
-#: src/pages.cpp:199
+#: src/pages.cpp:226
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/pages.cpp:210
+#: src/pages.cpp:237
 msgid "Super+V shows what you have copied before, to use it again."
 msgstr ""
 
-#: src/pages.cpp:211
+#: src/pages.cpp:238
 msgid "Remember what was copied"
 msgstr ""
 
-#: src/pages.cpp:212
+#: src/pages.cpp:239
 msgid "Forget it"
 msgstr ""
 
-#: src/pages.cpp:213
+#: src/pages.cpp:240
 msgid ""
 "It is only in the memory: at the latest it is gone when you log out, and at "
 "once when you switch this off. What password managers copy is never "
 "remembered."
 msgstr ""
 
-#: src/pages.cpp:221
+#: src/pages.cpp:248
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 
-#: src/pages.cpp:222
+#: src/pages.cpp:249
 msgid "Nobody gets at your programs then without your password."
 msgstr ""
 
-#: src/pages.cpp:223
+#: src/pages.cpp:250
 msgid "Lock when nobody does anything"
 msgstr ""
 
-#: src/pages.cpp:224
+#: src/pages.cpp:251
 msgid "Lock before the computer sleeps"
 msgstr ""
 
-#: src/pages.cpp:225
+#: src/pages.cpp:252
 msgid "Lock now"
 msgstr ""
 
-#: src/pages.cpp:226
+#: src/pages.cpp:253
 msgid "The screen can't be locked."
 msgstr ""
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
 #: src/appearance_page.cpp:103
 msgid "Colours"
-msgstr ""
-
-#: src/appearance_page.cpp:103 src/device_pages.cpp:174
-msgid "Programs"
 msgstr ""
 
 #: src/appearance_page.cpp:103 src/appearance_page.cpp:228

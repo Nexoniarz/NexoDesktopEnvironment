@@ -75,6 +75,7 @@ class SettingsWindow : public N_Double_Window {
   void fill_sound();
   void fill_night_light();
   void fill_notifications();
+  void add_senders();
   void fill_lock();
   void fill_clipboard();
   // These are in computer_pages.cpp.

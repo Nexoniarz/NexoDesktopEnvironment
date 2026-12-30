@@ -75,7 +75,10 @@ int main(int argc, char **argv) {
                            .forget = [&](std::uint32_t id) { center.forget(id); },
                            .clear = [&] { center.forget_all(); }});
     center.connect(&bus, &missed);
-    const nde::SettingsClient settings([&] { center.quiet(settings.on(nde::kDoNotDisturb)); });
+    const nde::SettingsClient settings([&] {
+      if (settings.available()) center.mute(nde::read_muted(settings.text(nde::kMutedPrograms)));
+      center.quiet(settings.on(nde::kDoNotDisturb));
+    });
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);
     center.connect(nullptr, nullptr);

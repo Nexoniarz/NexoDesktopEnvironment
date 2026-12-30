@@ -55,6 +55,7 @@ constexpr const char *kScreenOffAfter = "ScreenOffAfter";  // minutes; 0: never
 constexpr const char *kSleepAfter = "SleepAfter";          // likewise; nexo-lock-watch does it
 constexpr const char *kLockAfter = "LockAfter";      // minutes without anybody; 0: never
 constexpr const char *kLockOnSleep = "LockOnSleep";
+constexpr const char *kMutedPrograms = "MutedPrograms";  // see senders.hpp
 constexpr const char *kClipboardHistory = "ClipboardHistory";
 constexpr const char *kClipboardForget = "ClipboardForget";  // minutes; 0: at the end of the session
 constexpr const char *kNightLight = "NightLight";

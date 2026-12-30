@@ -920,3 +920,22 @@ def test_devices(desk):
     before = line()
     service(desk, UPower, devices={"mouse": mouse(82.4)})
     wait_for(lambda: line() != before, "how full the mouse is")
+
+
+def test_notifications_of_single_programs(desk):
+    folder = desk.tmp_path / "data" / "applications"
+    folder.mkdir(parents=True)
+    (folder / "org.example.chat.desktop").write_text(PROGRAM.format("Zeta"), encoding="utf-8")
+    (desk.tmp_path / "nexo").mkdir(exist_ok=True)
+    (desk.tmp_path / "nexo/senders.conf").write_text("org.example.chat=chat\nMy%20program=My%20program\n", encoding="utf-8")
+    desk.start_settings()
+    open_page(desk, "notifications")
+    first = TOP + 48 + TEXT + 26 + 18  # a switch, a line and a heading are above
+    click(desk, LEFT + 20, first + 48)  # by name: the second one is Zeta
+    wait_for(lambda: desk.setting("MutedPrograms") == "org.example.chat", "it is off")
+    rest(desk)
+    click(desk, LEFT + 20, first)
+    wait_for(lambda: desk.setting("MutedPrograms") == "My%20program;org.example.chat", "both are off")
+    rest(desk)
+    click(desk, LEFT + 20, first + 48)
+    wait_for(lambda: desk.setting("MutedPrograms") == "My%20program", "one is on again")

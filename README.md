@@ -204,6 +204,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `NightLight`            | `b`  | Warmer colours on all monitors                 |
 | `NightLightTemperature` | `u`  | How warm, 2000 to 6500 kelvins (default: 4000) |
 | `DoNotDisturb`          | `b`  | Only critical notifications are shown          |
+| `MutedPrograms`         | `s`  | Whose notifications aren't shown at all: `org.kde.kate;My%20program` |
 | `Wallpaper`             | `s`  | Path of a picture; empty: the pattern          |
 | `WallpaperOf`           | `s`  | Pictures of single monitors: `DP-1=/a%20b.png;HDMI-1=/c.png` |
 | `WallpaperEvery`        | `u`  | Minutes until the next picture; 0: never       |

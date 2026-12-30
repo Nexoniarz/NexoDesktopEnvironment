@@ -26,6 +26,7 @@
 #include "launch.hpp"
 #include "look.hpp"
 #include "picture_chooser.hpp"
+#include "senders.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 #include "themes.hpp"
@@ -190,6 +191,32 @@ void SettingsWindow::fill_notifications() {
   if (!has_settings()) return;
   add_setting_switch(_("Do not disturb"), nde::kDoNotDisturb);
   add_text(_("Only critical notifications are shown then, such as an empty battery."));
+  add_senders();
+}
+
+// Those that have sent some, and those that are off, by name.
+void SettingsWindow::add_senders() {
+  add_heading(_("Programs"));
+  const std::set<std::string> muted = nde::read_muted(settings_.text(nde::kMutedPrograms));
+  std::vector<nde::Sender> all = nde::read_senders();
+  for (const std::string &key : muted)
+    if (std::ranges::find(all, key, &nde::Sender::key) == all.end()) all.push_back({key, key});
+  for (nde::Sender &sender : all) {
+    if (const nde::App *app = apps_.get(sender.key + ".desktop")) sender.name = app->name;
+    sender.name = nde::printable(sender.name.empty() ? sender.key : sender.name);
+  }
+  std::ranges::sort(all, [](const nde::Sender &a, const nde::Sender &b) {
+    return std::pair(nde::plain(a.name), a.key) < std::pair(nde::plain(b.name), b.key);
+  });
+  for (const nde::Sender &sender : all)
+    add_switch(sender.name, !muted.contains(sender.key), [this, key = sender.key](bool on) {
+      std::set<std::string> keys = nde::read_muted(settings_.text(nde::kMutedPrograms));
+      if (on) keys.erase(key);
+      else keys.insert(key);
+      settings_.set(nde::kMutedPrograms, nde::muted_text(keys));
+    });
+  add_text(all.empty() ? _("Programs will be here when they have sent a notification.")
+                       : _("Nothing at all is shown or kept from a program that is switched off, not even what is critical."));
 }
 
 void SettingsWindow::add_minutes(const std::string &text, const char *setting) {

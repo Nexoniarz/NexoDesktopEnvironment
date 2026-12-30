@@ -19,6 +19,7 @@
 #include "weather.hpp"
 #include "mime.hpp"
 #include "theme_import.hpp"
+#include "senders.hpp"
 #include "wallpaper_list.hpp"
 
 using namespace nde;
@@ -459,6 +460,19 @@ void test_backgrounds(const fs::path &dir) {
   CHECK(read_monitor_pictures(";=;=/a;x;y=;z=relative;;").empty());
 }
 
+void test_senders() {
+  CHECK(sender_key("org.kde.kate", "Kate") == "org.kde.kate" && sender_key("org.kde.kate.desktop", "") == "org.kde.kate");
+  CHECK(sender_key("/usr/share/applications/a.desktop", "") == "a" && sender_key("", "My program") == "My program");
+  CHECK(sender_key("", "").empty() && sender_key(std::string(300, 'x'), "").empty());
+  const std::set<std::string> keys{"a;b=c", "org.kde.kate", "żółć 100%"};
+  CHECK(read_muted(muted_text(keys)) == keys && muted_text({}).empty() && read_muted(";;").empty());
+  CHECK(muted_text(keys).find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.;/%~") == std::string::npos);
+  std::vector<Sender> all{{"a=b\nc", "A = B"}, {"x", ""}};
+  CHECK(save_senders(all) && read_senders() == all);
+  for (int i = 0; i < 200; ++i) all.push_back({std::to_string(i), "n"});
+  CHECK(save_senders(all) && read_senders().size() == 100 && read_senders().back().key == "199");
+}
+
 }  // namespace
 
 int main() {
@@ -484,6 +498,8 @@ int main() {
   test_weather_places();
   test_forecast();
   test_system();
+  setenv("XDG_CONFIG_HOME", (name + "/config").c_str(), 1);
+  test_senders();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

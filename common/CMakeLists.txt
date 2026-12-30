@@ -13,7 +13,7 @@ target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
 add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp
-  entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp)
+  entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp senders.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # Where the server's keyboard layouts are; found at run time too.
 pkg_check_modules(XKB_CONFIG REQUIRED xkeyboard-config)
