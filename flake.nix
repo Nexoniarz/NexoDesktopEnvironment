@@ -51,7 +51,7 @@
           ];
           # For ctest: a display without a screen, a bus of our own, and Python.
           packages = with pkgs; [
-            xorg-server bubblewrap xrandr xinput setxkbmap xkbcomp pulseaudio gdb
+            xorg-server bubblewrap xdpyinfo xrandr xinput setxkbmap xkbcomp pulseaudio gdb
             (python3.withPackages (p: [ p.xlib p.pytest p.pytest-xdist p.jeepney ]))
           ];
           # For tests with several monitors, see tests/monitors_server.sh.

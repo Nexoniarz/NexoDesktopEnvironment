@@ -196,11 +196,11 @@ class Computer:
         return None
 
     def greeters(self):
-        """How many login screens there are."""
+        """How many login screens there are, without those that have ended and nobody waits for."""
         count = 0
         for stat in Path("/proc").glob("[0-9]*/stat"):
             with contextlib.suppress(OSError):
-                count += "(nexo-greeter)" in stat.read_text()
+                count += "(nexo-greeter)" in (text := stat.read_text()) and text.rpartition(")")[2].split()[0] != "Z"
         return count
 
     def screen(self):

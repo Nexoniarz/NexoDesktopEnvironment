@@ -30,5 +30,6 @@ def path_without_nde(path, place):
 
 def hide_installed_nde():
     place = tempfile.mkdtemp(prefix="nde-path-")
+    os.chmod(place, 0o755)  # the login screen runs as somebody else
     atexit.register(shutil.rmtree, place, ignore_errors=True)
     os.environ["PATH"] = path_without_nde(os.environ["PATH"], place)
