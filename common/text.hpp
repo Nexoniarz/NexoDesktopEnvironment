@@ -20,6 +20,9 @@ std::string format(const char *text, int number);
 // The same with one text, for "%s".
 std::string format(const char *text, const std::string &word);
 
+// For N_Menu_::add(), where "/" would open another menu and "&" underline a letter.
+std::string for_menu(const std::string &text);
+
 // For searching: finds "zol" in "Żółty", as people type names as they come.
 std::string plain(const std::string &text);
 

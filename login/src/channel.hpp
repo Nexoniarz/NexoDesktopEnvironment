@@ -10,10 +10,11 @@
 #include <string_view>
 #include <utility>
 
+#include "secret.hpp"
+
 namespace nexo {
 
-// Overwrites it, so that a password doesn't stay in memory.
-void wipe(std::string &secret) noexcept;
+using nde::wipe;
 
 struct Message {
   std::string kind, text;

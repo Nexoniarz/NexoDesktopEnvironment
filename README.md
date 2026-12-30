@@ -112,7 +112,7 @@ The wallpaper and the files on the desktop.
 The whole desktop: what a display manager runs ("Nexo Desktop Environment" in its list), or `startx`
 with `exec nexo-session` in `~/.xinitrc`.
 
-- Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-clipboard, nexo-desktop, nexo-taskbar and nexo-notify, and what the system and
+- Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-clipboard, nexo-desktop, nexo-taskbar, nexo-notify and nexo-polkit-agent, and what the system and
   the user want started with it (`autostart` folders).
 - What crashes is started again; what keeps crashing stays off. Without a window manager the
   session ends. "Log out" ends everything in order.
@@ -125,6 +125,14 @@ with `exec nexo-session` in `~/.xinitrc`.
 - A program that asks for it (`SAVE_TARGETS`) has everything kept, also its own formats
 - What password managers mark as secret is never read
 - Only in memory, only the last thing, at most 64 MiB; no history
+
+## nexo-polkit-agent
+
+- Asks for the password when a program needs more rights: `pkexec`, installing software, mounting disks of the computer
+- Says what it is for; with several administrators there is a choice whose password to give
+- Answers only to polkit itself, and gives the password only to polkit's own helper, through its socket or as a program.
+  Where that is somewhere else, `--helper FILE` or CMake's `NDE_POLKIT_HELPER` says so
+- Fingerprints and other ways that PAM knows work too
 
 ## nexo-settingsd
 

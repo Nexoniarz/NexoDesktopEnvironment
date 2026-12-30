@@ -79,4 +79,14 @@ std::string plain(const std::string &text) {
   return out;
 }
 
+std::string for_menu(const std::string &text) {
+  std::string out;
+  for (const char c : text) {
+    if (c == '/' || c == '\\' || c == '_') out += '\\';
+    if (c == '&') out += '&';
+    out += c;
+  }
+  return out;
+}
+
 }  // namespace nde

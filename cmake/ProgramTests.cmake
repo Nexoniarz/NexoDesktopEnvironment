@@ -9,7 +9,7 @@ set(nde_test_environment
   "NDE_TESTS=${CMAKE_SOURCE_DIR}/tests"
   "PYTHONDONTWRITEBYTECODE=1")
 foreach(program IN ITEMS nexowm nexo-compositor nexo-notify nexo-desktop nexo-screenshot nexo-session
-    nexo-settingsd nexo-clipboard nexo-taskbar nexo-settings nexo-terminal nexo-files)
+    nexo-settingsd nexo-clipboard nexo-polkit-agent nexo-taskbar nexo-settings nexo-terminal nexo-files)
   string(TOUPPER ${program} variable)
   string(REPLACE "-" "_" variable ${variable})
   list(APPEND nde_test_environment "${variable}=$<TARGET_FILE:${program}>")

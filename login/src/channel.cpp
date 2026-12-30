@@ -12,14 +12,6 @@
 
 namespace nexo {
 
-void wipe(std::string &secret) noexcept {
-  // Through volatile, or the compiler would leave it out as nobody reads it again.
-  secret.resize(secret.capacity());
-  volatile char *at = secret.data();
-  for (std::size_t i = 0; i < secret.size(); ++i) at[i] = 0;
-  secret.clear();
-}
-
 std::pair<Channel, Channel> Channel::make() {
   std::array<int, 2> fds{};
   if (socketpair(AF_UNIX, SOCK_SEQPACKET, 0, fds.data()) != 0) throw std::system_error(errno, std::generic_category(), "socketpair");

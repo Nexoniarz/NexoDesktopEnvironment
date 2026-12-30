@@ -11,7 +11,7 @@ pkg_check_modules(XCB_SAVER REQUIRED IMPORTED_TARGET xcb-screensaver)
 set(NEXO_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/nexo-login)
 add_library(nexo_login_core STATIC src/channel.cpp src/look_words.cpp src/authenticate.cpp)
 target_include_directories(nexo_login_core PUBLIC src ${PAM_INCLUDE_DIR})
-target_link_libraries(nexo_login_core PUBLIC nde_options ${PAM_LIBRARY})
+target_link_libraries(nexo_login_core PUBLIC nde_lines ${PAM_LIBRARY})
 target_compile_definitions(nexo_login_core PUBLIC
   NDE_TEXT_DOMAIN="nexo-login" NEXO_LOGIN_VERSION="${NDE_VERSION}" NEXO_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 

@@ -19,21 +19,11 @@
 
 #include "fit.hpp"
 #include "i18n.hpp"
+#include "text.hpp"
 
 namespace nde {
 
 namespace {
-
-// In a menu "/" would open another one, and "&" underline a letter.
-std::string for_menu(const std::string &text) {
-  std::string out;
-  for (const char c : text) {
-    if (c == '/' || c == '\\' || c == '_') out += '\\';
-    if (c == '&') out += '&';
-    out += c;
-  }
-  return out;
-}
 
 std::string percent(int value) { return std::to_string(value) + " %"; }
 
