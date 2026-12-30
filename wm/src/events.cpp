@@ -210,6 +210,7 @@ void Wm::on_button_press(const xcb_button_press_event_t &e) {
                                         : Button::None;
   if (on != Button::None) {
     c->pressed = c->hover = on;
+    click();
     c->needs_redraw = true;
     return;
   }

@@ -2,21 +2,17 @@
 // Copyright 2026 Nexoniarz
 #include "media_keys.hpp"
 
-#include <NTK/N_Relief.H>
-#include <NTK/N_Shell_Window.H>
-#include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
-#include <NTK/n_draw.H>
 #include <NTK/platform.H>
 #include <X11/XF86keysym.h>
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
-#include "i18n.hpp"
 #include "icons.hpp"
-#include "look.hpp"
+#include "send_cue.hpp"
 
 namespace nde {
 
@@ -30,66 +26,8 @@ constexpr int kFull = 100;
 
 }  // namespace
 
-// A pill above the taskbar: a symbol, a meter and a number.
-class LevelView : public N_Shell_Window {
- public:
-  LevelView() : N_Shell_Window(kWidth, kHeight) {
-    copy_label(_("Level"));
-    end();
-    layer(OVERLAY);
-    edges(EDGE_BOTTOM);
-    constexpr int kAbove = 24;
-    gap(0, 0, 0, kAbove);
-    keyboard(KEYBOARD_NEVER);
-    screen(0);
-    color(N_Relief::color(RELIEF_PLANE));
-  }
-  ~LevelView() override { Ntk::remove_timeout(on_end, this); }
-
-  void show_level(N_Image *icon, int percent, bool off) {
-    icon_ = icon;
-    percent_ = percent;
-    off_ = off;
-    constexpr double kSeconds = 1.6;
-    Ntk::remove_timeout(on_end, this);
-    Ntk::add_timeout(kSeconds, on_end, this);
-    if (!shown()) {
-      show();
-      round_window(*this, kHeight / 2, Height::Window);
-    }
-    redraw();
-  }
-
- protected:
-  void draw() override {
-    constexpr int kIconAt = 20, kMeterAt = 56, kMeterHeight = 6, kNumber = 60;
-    n_rectf(0, 0, w(), h(), color());
-    if (icon_) icon_->draw(kIconAt, (h() - icon_->h()) / 2);
-    const int width = w() - kMeterAt - kNumber, y = (h() - kMeterHeight) / 2;
-    N_Theme::fill_rounded(kMeterAt, y, width, kMeterHeight, kMeterHeight / 2.0,
-                          N_Relief::color(RELIEF_LINE));
-    const int part = width * std::clamp(percent_, 0, kFull) / kFull;
-    if (part > 0)
-      N_Theme::fill_rounded(kMeterAt, y, std::max(part, kMeterHeight), kMeterHeight, kMeterHeight / 2.0,
-                            N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_ACCENT));
-    n_color(N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_TEXT));
-    n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
-    n_draw((std::to_string(percent_) + "%").c_str(), w() - kNumber, 0, kNumber - 16, h(), NTK_ALIGN_RIGHT,
-           nullptr, 0);
-  }
-
- private:
-  static constexpr int kWidth = 300, kHeight = 52;
-  static void on_end(void *self) { static_cast<LevelView *>(self)->hide(); }
-
-  N_Image *icon_ = nullptr;
-  int percent_ = 0;
-  bool off_ = false;
-};
-
-MediaKeys::MediaKeys(Sources &sources) : sources_(sources) {
-  N_Group::current(nullptr);
-  view_ = std::make_unique<LevelView>();
+MediaKeys::MediaKeys(Sources &sources, Osd &osd, std::function<void()> level_shown)
+    : sources_(sources), osd_(osd), level_shown_(std::move(level_shown)) {
   try {
     bus_ = std::make_unique<DBus>(DBUS_BUS_SESSION, [](DBusMessage *) { return false; });
   } catch (const std::runtime_error &) {
@@ -174,7 +112,9 @@ void MediaKeys::change_volume(int step) {
     sources_.sound.set_percent(sound.percent);
   }
   constexpr int kIcon = 22;
-  view_->show_level(find_icon(sound_icon(sound), kIcon), sound.percent, sound.muted);
+  level_shown_();
+  osd_.show_level(find_icon(sound_icon(sound), kIcon), sound.percent, sound.muted);
+  send_cue(Cue::Level);
 }
 
 void MediaKeys::change_brightness(int step) {
@@ -184,7 +124,7 @@ void MediaKeys::change_brightness(int step) {
   const int percent = std::clamp(sources_.brightness.percent() + step, kLeast, kFull);
   sources_.brightness.set_percent(percent);
   constexpr int kIcon = 22;
-  view_->show_level(first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
+  osd_.show_level(first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
                     percent, false);
 }
 

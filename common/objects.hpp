@@ -59,6 +59,7 @@ class ObjectTree {
   // nullptr if there is none
   const Properties *find(const std::string &path, const std::string &interface) const;
   DBus *bus() const { return bus_.get(); }
+  bool available() const { return !owner_.empty(); }  // the service runs, and has told what it has
 
  private:
   bool handle(DBusMessage *message);

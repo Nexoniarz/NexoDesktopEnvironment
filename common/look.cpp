@@ -2,6 +2,8 @@
 // Copyright 2026 Nexoniarz
 #include "look.hpp"
 
+#include "send_cue.hpp"
+
 #include <NTK/N_Icon.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Theme.H>
@@ -94,6 +96,7 @@ void use_shape(const std::string &style, const std::string &corners) {
 }  // namespace
 
 void use_look(const Look &look) {
+  click_on_presses();  // all programs of the desktop come here, and nobody else
   if (!std::getenv("NTK_RELIEF_THEME"))
     for (const auto &[name, value] : kThemes)
       if (name == look.theme && N_Relief::theme() != value) N_Relief::theme(value);

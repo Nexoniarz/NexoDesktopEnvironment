@@ -72,6 +72,8 @@ Store::Store(std::filesystem::path file)
     : file_(std::move(file)),
       settings_{{"DoNotDisturb", "do-not-disturb", false},
                 {"MutedPrograms", "muted-programs", std::string(), 0, 0, {}, kNameLetters + ";/%~"},
+                {"SoundEffects", "sound-effects", true},
+                {"SoundClicks", "sound-clicks", true},
                 {"DesktopIcons", "desktop-icons", true},
                 {"DesktopDrives", "desktop-drives", true},
                 {"DesktopRemovable", "desktop-removable", true},

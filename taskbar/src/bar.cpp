@@ -124,7 +124,11 @@ Bar::Bar(std::function<void()> quit)
     if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
   });
   bluetooth_watch_ = std::make_unique<BluetoothWatch>(sources_->bluetooth);
-  media_keys_ = std::make_unique<MediaKeys>(*sources_);
+  cue_player_ = std::make_unique<CuePlayer>(sources_->sound, sources_->settings);
+  N_Group::current(nullptr);
+  osd_ = std::make_unique<Osd>();
+  changes_ = std::make_unique<Changes>(*sources_, *osd_);
+  media_keys_ = std::make_unique<MediaKeys>(*sources_, *osd_, [this] { changes_->level_was_shown(); });
   missed_ = std::make_unique<MissedNotifications>([this] { missed_changed(); });
   take_place();
   on_tick(this);
@@ -467,6 +471,7 @@ void Bar::sources_changed() {
   if (sources_) battery_alert_.look(sources_->batteries.all());
   if (!sources_) return;  // the first ones are still being made
   if (bluetooth_watch_) bluetooth_watch_->look();
+  if (changes_) changes_->look(quick_ && quick_->shown());
   follow_settings();
   status_->refresh();
   weather_changed();

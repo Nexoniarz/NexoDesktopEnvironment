@@ -7,14 +7,20 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace nde {
+
+// Of the desktop's own sounds, which aren't in the list of programs that play.
+static constexpr const char *kEventRole = "event";
 
 // libpulse runs in a thread of its own, as its event loop isn't ours.
 struct Sound::Link : std::enable_shared_from_this<Link> {
@@ -29,6 +35,7 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   std::vector<std::string> users;
   std::map<std::uint32_t, pa_cvolume> program_volumes;
   bool asking = false, ask_again = false;
+  bool with_cues = false;
   // With the mutex:
   std::mutex mutex;
   State state;
@@ -38,6 +45,7 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
   void stop();
   void publish(const State &now);
   void ask();
+  void teach(Cue cue);
   // The questions follow each other; the answers of two rounds would mix.
   bool go_on(pa_operation *operation);
   void finish();
@@ -47,6 +55,7 @@ struct Sound::Link : std::enable_shared_from_this<Link> {
     if (operation) pa_operation_unref(operation);
   }
   static void on_state(pa_context *context, void *self);
+  static void on_cue(pa_stream *stream, void *samples);
   static void on_event(pa_context *, pa_subscription_event_type_t, std::uint32_t, void *self) {
     of(self)->ask();
   }
@@ -136,6 +145,8 @@ void Sound::Link::on_state(pa_context *context, void *self) {
         PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SOURCE |
         PA_SUBSCRIPTION_MASK_SOURCE_OUTPUT | PA_SUBSCRIPTION_MASK_SINK_INPUT | PA_SUBSCRIPTION_MASK_CARD);
     done(pa_context_subscribe(context, kWhat, nullptr, nullptr));
+    if (of(self)->with_cues)
+      for (const Cue cue : kCues) of(self)->teach(cue);
     of(self)->ask();
   } else if (!PA_CONTEXT_IS_GOOD(now)) {
     of(self)->asking = of(self)->ask_again = false;
@@ -143,6 +154,37 @@ void Sound::Link::on_state(pa_context *context, void *self) {
     // The server ended or was replaced. Not at once: it may need a moment.
     constexpr pa_usec_t kRetry = 2 * PA_USEC_PER_SEC;
     pa_context_rttime_new(context, pa_rtclock_now() + kRetry, on_retry, self);
+  }
+}
+
+// The server keeps the sound and plays it when it is told to: a click comes at once.
+void Sound::Link::teach(Cue cue) {
+  constexpr pa_sample_spec kSpec{PA_SAMPLE_S16NE, kCueRate, 1};
+  const std::unique_ptr<pa_proplist, decltype(&pa_proplist_free)> properties(pa_proplist_new(), pa_proplist_free);
+  if (!properties) return;
+  pa_proplist_sets(properties.get(), PA_PROP_MEDIA_ROLE, kEventRole);
+  pa_stream *const stream = pa_stream_new_with_proplist(context, cue_name(cue), &kSpec, nullptr, properties.get());
+  if (!stream) return;
+  auto *samples = new std::vector<std::int16_t>(cue_samples(cue));  // until on_cue() sees the end
+  pa_stream_set_state_callback(stream, on_cue, samples);
+  if (pa_stream_connect_upload(stream, samples->size() * sizeof(std::int16_t)) < 0) {
+    pa_stream_set_state_callback(stream, nullptr, nullptr);
+    pa_stream_unref(stream);
+    delete samples;
+  }
+}
+
+void Sound::Link::on_cue(pa_stream *stream, void *data) {
+  auto *samples = static_cast<std::vector<std::int16_t> *>(data);
+  const pa_stream_state_t now = pa_stream_get_state(stream);
+  if (now == PA_STREAM_READY) {
+    if (pa_stream_write(stream, samples->data(), samples->size() * sizeof(std::int16_t), nullptr, 0, PA_SEEK_RELATIVE) == 0)
+      pa_stream_finish_upload(stream);
+    else pa_stream_disconnect(stream);
+  } else if (now == PA_STREAM_FAILED || now == PA_STREAM_TERMINATED) {
+    pa_stream_set_state_callback(stream, nullptr, nullptr);
+    pa_stream_unref(stream);
+    delete samples;
   }
 }
 
@@ -268,6 +310,8 @@ void Sound::Link::on_program(pa_context *context, const pa_sink_input_info *info
     return;
   }
   if (!info->has_volume || !info->volume_writable) return;
+  const char *role = pa_proplist_gets(info->proplist, PA_PROP_MEDIA_ROLE);
+  if (role && std::string_view(role) == kEventRole) return;
   constexpr std::size_t kMost = 30;
   if (link->gathered.programs.size() >= kMost) return;
   const char *name = pa_proplist_gets(info->proplist, PA_PROP_APPLICATION_NAME);
@@ -282,7 +326,8 @@ void Sound::Link::on_program(pa_context *context, const pa_sink_input_info *info
        .muted = info->mute != 0});
 }
 
-Sound::Sound(std::function<void()> changed) : link_(std::make_shared<Link>()) {
+Sound::Sound(std::function<void()> changed, bool with_cues) : link_(std::make_shared<Link>()) {
+  link_->with_cues = with_cues;
   link_->changed = std::move(changed);
   if (!link_->start()) link_->stop();
 }
@@ -292,6 +337,13 @@ Sound::~Sound() { link_->stop(); }
 Sound::State Sound::state() const {
   const std::lock_guard lock(link_->mutex);
   return link_->state;
+}
+
+void Sound::play(Cue cue) {
+  if (!link_->loop || !state().available) return;
+  pa_threaded_mainloop_lock(link_->loop);
+  Link::done(pa_context_play_sample(link_->context, cue_name(cue), nullptr, PA_VOLUME_INVALID, nullptr, nullptr));
+  pa_threaded_mainloop_unlock(link_->loop);
 }
 
 void Sound::set_percent(int percent) {

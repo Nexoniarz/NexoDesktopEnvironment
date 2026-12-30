@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
@@ -9,6 +10,7 @@
 #include <string>
 
 #include "apps.hpp"
+#include "cues.hpp"
 #include "cursor_file.hpp"
 #include "colour_profile.hpp"
 #include "displays.hpp"
@@ -616,6 +618,19 @@ void test_backgrounds(const fs::path &dir) {
   CHECK(read_monitor_files(";=;=/a;x;y=;z=relative;;").empty());
 }
 
+// Too loud, cut off or without an end, they would hurt or crackle.
+void test_cues() {
+  constexpr int kLoudest = 16000, kSilent = 100;  // of 32767
+  for (const Cue cue : kCues) {
+    const std::vector<std::int16_t> samples = cue_samples(cue);
+    CHECK(!samples.empty() && samples.size() < 2 * kCueRate && *cue_name(cue));
+    int most = 0;
+    for (const std::int16_t sample : samples) most = std::max(most, std::abs(int{sample}));
+    CHECK(most > kSilent && most < kLoudest);
+    CHECK(!samples.empty() && std::abs(int{samples.front()}) < kSilent && std::abs(int{samples.back()}) < kSilent);
+  }
+}
+
 void test_senders() {
   CHECK(sender_key("org.kde.kate", "Kate") == "org.kde.kate" && sender_key("org.kde.kate.desktop", "") == "org.kde.kate");
   CHECK(sender_key("/usr/share/applications/a.desktop", "") == "a" && sender_key("", "My program") == "My program");
@@ -659,6 +674,7 @@ int main() {
   test_system();
   setenv("XDG_CONFIG_HOME", (name + "/config").c_str(), 1);
   test_senders();
+  test_cues();
   test_kept_profiles(fs::path(name) / "kept profiles");
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");

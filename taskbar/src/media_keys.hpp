@@ -2,25 +2,26 @@
 // Copyright 2026 Nexoniarz
 //
 // The keys for sound, brightness and players, which work whatever window is in
-// use, and the picture that shows what they did.
+// use.
 #pragma once
 
 #include <X11/Xlib.h>
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
 
 #include "dbus.hpp"
+#include "osd.hpp"
 #include "quick_panel.hpp"
 
 namespace nde {
 
-class LevelView;
-
 class MediaKeys {
  public:
-  explicit MediaKeys(Sources &sources);
+  // `level_shown` when a key has changed how loud it is, before the server says so.
+  MediaKeys(Sources &sources, Osd &osd, std::function<void()> level_shown);
   ~MediaKeys();
   MediaKeys(const MediaKeys &) = delete;
   MediaKeys &operator=(const MediaKeys &) = delete;
@@ -37,8 +38,9 @@ class MediaKeys {
   static int on_event(void *event, void *self);
 
   Sources &sources_;
+  Osd &osd_;
+  std::function<void()> level_shown_;
   std::map<KeyCode, Key> keys_;
-  std::unique_ptr<LevelView> view_;
   std::unique_ptr<DBus> bus_;  // last: its answers use the others
 };
 

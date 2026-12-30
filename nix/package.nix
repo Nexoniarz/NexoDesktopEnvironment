@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
 { stdenv, lib, cmake, ninja, pkg-config, gettext, ntk
-, dbus, libxcb, libxi, libpulseaudio, xkeyboard-config, curl, nlohmann_json, vulkan-loader, vulkan-headers
+, dbus, libxcb, libxi, udev, libpulseaudio, xkeyboard-config, curl, nlohmann_json, vulkan-loader, vulkan-headers
 , libxcb-util, libxcb-keysyms, libxcb-wm, libxcb-cursor, libxkbcommon, cairo, pango
 , libepoxy, freetype, fontconfig, harfbuzz, libpng, zlib
 , libwebp, libtiff, libavif, mpdecimal, linux-pam, libxcrypt }:
@@ -18,7 +18,7 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [ cmake ninja pkg-config gettext ];
   buildInputs = [
-    ntk dbus libxcb libxi libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
+    ntk dbus libxcb libxi udev libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
     libxcb-util libxcb-keysyms libxcb-wm libxcb-cursor libxkbcommon cairo pango
     libepoxy freetype fontconfig harfbuzz libpng zlib
     libwebp libtiff libavif mpdecimal linux-pam libxcrypt

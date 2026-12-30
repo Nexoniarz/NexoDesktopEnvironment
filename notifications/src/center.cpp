@@ -11,6 +11,8 @@
 #include <ctime>
 #include <utility>
 
+#include "send_cue.hpp"
+
 namespace nde {
 
 namespace {
@@ -144,6 +146,7 @@ void Center::show_next() {
     popup->callback([](N_Widget *, void *) {});
     shown_.push_back(popup);
     popup->appear();
+    if (!popup->notification().silent) send_cue(Cue::Notice);
     start_timer(*popup);
   }
 }

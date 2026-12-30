@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 19:36+0100\n"
+"POT-Creation-Date: 2026-12-30 21:35+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -183,7 +183,7 @@ msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
 "baterii."
 
-#: src/pages.cpp:198 src/appearance_page.cpp:102 src/device_pages.cpp:174
+#: src/pages.cpp:198 src/appearance_page.cpp:102 src/device_pages.cpp:177
 msgid "Programs"
 msgstr "Programy"
 
@@ -1259,56 +1259,68 @@ msgstr "Sparuj"
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/device_pages.cpp:125
+#: src/device_pages.cpp:103
+msgid "Sounds of the desktop"
+msgstr "Dźwięki pulpitu"
+
+#: src/device_pages.cpp:104
+msgid "Sounds for notifications, devices and the volume"
+msgstr "Dźwięki powiadomień, urządzeń i głośności"
+
+#: src/device_pages.cpp:105
+msgid "A click when something is pressed"
+msgstr "Kliknięcie przy naciskaniu"
+
+#: src/device_pages.cpp:128
 msgid "There is no sound output."
 msgstr "Nie ma wyjścia dźwięku."
 
-#: src/device_pages.cpp:127
+#: src/device_pages.cpp:130
 msgid "Output"
 msgstr "Wyjście"
 
 #. TRANSLATORS: the socket or part that a sound card plays through, such as headphones
-#: src/device_pages.cpp:135
+#: src/device_pages.cpp:138
 msgid "Plays through"
 msgstr "Gra przez"
 
-#: src/device_pages.cpp:139
+#: src/device_pages.cpp:142
 msgid "Volume"
 msgstr "Głośność"
 
-#: src/device_pages.cpp:141 src/device_pages.cpp:189
+#: src/device_pages.cpp:144 src/device_pages.cpp:192
 msgid "Mute"
 msgstr "Wycisz"
 
-#: src/device_pages.cpp:146
+#: src/device_pages.cpp:149
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: src/device_pages.cpp:147
+#: src/device_pages.cpp:150
 msgid "There is no microphone."
 msgstr "Nie ma mikrofonu."
 
-#: src/device_pages.cpp:149
+#: src/device_pages.cpp:152
 msgid "Input"
 msgstr "Wejście"
 
-#: src/device_pages.cpp:154
+#: src/device_pages.cpp:157
 msgid "Loudness"
 msgstr "Czułość"
 
-#: src/device_pages.cpp:156
+#: src/device_pages.cpp:159
 msgid "Mute the microphone"
 msgstr "Wycisz mikrofon"
 
-#: src/device_pages.cpp:162
+#: src/device_pages.cpp:165
 msgid "Sound cards"
 msgstr "Karty dźwiękowe"
 
-#: src/device_pages.cpp:176
+#: src/device_pages.cpp:179
 msgid "No program plays anything."
 msgstr "Żaden program nic nie odtwarza."
 
-#: src/device_pages.cpp:189
+#: src/device_pages.cpp:192
 msgid "Let it be heard"
 msgstr "Wyłącz wyciszenie"
 

@@ -16,6 +16,8 @@ namespace nde {
 constexpr const char *kSettingsService = "org.nexodesktop.Settings";  // and its interface
 constexpr const char *kSettingsPath = "/org/nexodesktop/Settings";
 constexpr const char *kDoNotDisturb = "DoNotDisturb";
+constexpr const char *kSoundEffects = "SoundEffects";  // of the desktop itself
+constexpr const char *kSoundClicks = "SoundClicks";    // likewise, when something is pressed
 constexpr const char *kDesktopIcons = "DesktopIcons";
 constexpr const char *kDesktopDrives = "DesktopDrives";        // the file system, and disks in the computer
 constexpr const char *kDesktopRemovable = "DesktopRemovable";  // sticks and cards

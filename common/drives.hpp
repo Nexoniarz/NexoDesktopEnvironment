@@ -21,6 +21,7 @@ struct Drive {
   std::uint64_t size = 0;
   std::string place;  // where it is mounted, or empty
   bool removable = false;
+  bool external = false;  // it can be plugged in and out, as large ones in a case too
   bool encrypted = false;
   bool locked = false;  // encrypted, and nobody has given its passphrase yet
 };
@@ -31,6 +32,7 @@ class Drives {
  public:
   explicit Drives(std::function<void()> changed);
 
+  bool available() const { return tree_.available(); }
   std::vector<Drive> all() const;  // by name
   // `done` gets where it is now, or nothing if it didn't work.
   void mount(const std::string &id, std::function<void(const std::string &place)> done);

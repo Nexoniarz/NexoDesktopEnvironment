@@ -84,6 +84,7 @@ std::vector<Drive> Drives::all() const {
       drive.removable = get<bool>(*hardware, "Removable") || get<bool>(*hardware, "Ejectable");
       drive.model = get<std::string>(*hardware, "Model");
     }
+    drive.external = drive.removable || !get<bool>(*outer, "HintSystem");
     // The system's own parts, such as its root and the one for starting it. Another disk
     // in the computer has the same hint, but nothing of the system is mounted from there.
     if (get<bool>(*outer, "HintSystem") && !drive.removable && !drive.place.empty() && !is_for_users(drive.place)) continue;

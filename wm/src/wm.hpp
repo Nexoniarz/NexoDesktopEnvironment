@@ -143,6 +143,9 @@ class Wm {
   // number of the message. The second is the time.
   static constexpr std::uint32_t kOpenStart = 0, kOpenQuickSettings = 1;
   void tell_taskbar(std::uint32_t what);
+  void click();  // its sound, if there is somebody to make it
+  xcb_window_t owner_of(xcb_atom_t selection);
+  void tell_owner(xcb_window_t owner, xcb_atom_t selection, std::uint32_t what, std::uint32_t time);
   void watch_super();
   void on_raw_input(const xcb_ge_generic_event_t &event);
 

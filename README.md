@@ -72,8 +72,13 @@ The start screen covers the whole screen:
   it is in `~/.config/nexo/start.conf`.
 
 It floats with round corners, or fills the edge of the screen: its menu and the settings program
-switch that. The keys for volume and brightness work everywhere and show the level; those for
-players go to the one that plays (MPRIS).
+switch that. The keys for volume and brightness work everywhere; those for players go to the one
+that plays (MPRIS).
+
+What changes is told for a moment at the bottom of the screen: how loud it is, whatever changed
+it, another output for the sound, networks, Bluetooth and USB devices (libudev) and disks that
+come and go. These, notifications and presses of buttons also make short sounds, which the page
+"Sound" of the settings switches off.
 
 The quick settings are a panel at the right edge. The network and sound icons beside the clock
 open it, and so does Super+A; the wheel over them changes the volume.

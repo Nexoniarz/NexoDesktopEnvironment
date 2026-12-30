@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 19:41+0100\n"
+"POT-Creation-Date: 2026-12-30 21:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -385,7 +385,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:433 taskbar/src/bar.cpp:592
+#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:437 taskbar/src/bar.cpp:597
 msgid "Show the desktop"
 msgstr ""
 
@@ -393,100 +393,100 @@ msgstr ""
 msgid "Account settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:386
+#: taskbar/src/bar.cpp:390
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:386
+#: taskbar/src/bar.cpp:390
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:401
+#: taskbar/src/bar.cpp:405
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:401
+#: taskbar/src/bar.cpp:405
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:587
+#: taskbar/src/bar.cpp:592
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:589
+#: taskbar/src/bar.cpp:594
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:590
+#: taskbar/src/bar.cpp:595
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:602
+#: taskbar/src/bar.cpp:607
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:618
+#: taskbar/src/bar.cpp:623
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:619
+#: taskbar/src/bar.cpp:624
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:619
+#: taskbar/src/bar.cpp:624
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:619
+#: taskbar/src/bar.cpp:624
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:619
+#: taskbar/src/bar.cpp:624
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:620
+#: taskbar/src/bar.cpp:625
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:621
+#: taskbar/src/bar.cpp:626
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:621
+#: taskbar/src/bar.cpp:626
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:622
+#: taskbar/src/bar.cpp:627
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:623
+#: taskbar/src/bar.cpp:628
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:625
+#: taskbar/src/bar.cpp:630
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:647 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:652 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:654 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:659 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:674 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:679 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:685
+#: taskbar/src/bar.cpp:690
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: common/device_lists.cpp:104
+#: common/device_lists.cpp:104 taskbar/src/changes.cpp:77
 msgid "Connected by cable"
 msgstr ""
 
@@ -1327,8 +1327,44 @@ msgstr ""
 msgid "Show hidden icons"
 msgstr ""
 
-#: taskbar/src/media_keys.cpp:37
+#: taskbar/src/osd.cpp:32 taskbar/src/osd.cpp:63
 msgid "Level"
+msgstr ""
+
+#: taskbar/src/changes.cpp:53
+#, c-format
+msgid "Sound: %s"
+msgstr ""
+
+#: taskbar/src/changes.cpp:77
+msgid "The network cable is disconnected"
+msgstr ""
+
+#. TRANSLATORS: %s is the name of a wireless network
+#: taskbar/src/changes.cpp:79
+#, c-format
+msgid "Connected to %s"
+msgstr ""
+
+#: taskbar/src/changes.cpp:79
+#, c-format
+msgid "Disconnected from %s"
+msgstr ""
+
+#: taskbar/src/changes.cpp:110
+#, c-format
+msgid "%s is connected"
+msgstr ""
+
+#: taskbar/src/changes.cpp:115 taskbar/src/bluetooth_watch.cpp:40
+#: taskbar/src/bluetooth_watch.cpp:44
+#, c-format
+msgid "%s was disconnected"
+msgstr ""
+
+#. TRANSLATORS: a device that doesn't say what it is
+#: taskbar/src/usb_watch.cpp:81
+msgid "USB device"
 msgstr ""
 
 #: taskbar/src/battery_alert.cpp:18
@@ -1339,11 +1375,6 @@ msgstr ""
 #: taskbar/src/battery_alert.cpp:18
 #, c-format
 msgid "%d%% are left."
-msgstr ""
-
-#: taskbar/src/bluetooth_watch.cpp:40 taskbar/src/bluetooth_watch.cpp:44
-#, c-format
-msgid "%s was disconnected"
 msgstr ""
 
 #: taskbar/src/bluetooth_watch.cpp:40

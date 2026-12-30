@@ -38,6 +38,7 @@ struct Notification {
   std::vector<Action> actions;  // without the default one
   bool has_default = false;     // the program handles a click itself
   bool resident = false;        // stays after an action
+  bool silent = false;          // the program makes a sound itself, or wants none
   bool transient = false;       // not worth keeping, the program says
   Urgency urgency = Urgency::Normal;
   int timeout_ms = -1;          // -1: ours to choose, 0: never

@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "cues.hpp"
+
 namespace nde {
 
 class Sound {
@@ -57,12 +59,14 @@ class Sound {
     bool operator==(const State &) const = default;
   };
 
-  explicit Sound(std::function<void()> changed);
+  // `with_cues`: the server learns the sounds that play() needs.
+  explicit Sound(std::function<void()> changed, bool with_cues = false);
   ~Sound();
   Sound(const Sound &) = delete;
   Sound &operator=(const Sound &) = delete;
 
   State state() const;
+  void play(Cue cue);
   void set_percent(int percent);  // also makes it audible again
   void set_muted(bool muted);
   void set_microphone_percent(int percent);  // also switches it on

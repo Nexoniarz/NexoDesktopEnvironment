@@ -18,7 +18,9 @@
 #include "bluetooth_watch.hpp"
 #include "apps.hpp"
 #include "bar_buttons.hpp"
+#include "changes.hpp"
 #include "clock_panel.hpp"
+#include "cue_player.hpp"
 #include "media_keys.hpp"
 #include "missed.hpp"
 #include "place.hpp"
@@ -130,7 +132,10 @@ class Bar : public N_Shell_Window {
   bool menu_open_ = false;    // the buttons stay as they are while it is
   bool update_later_ = false;
   std::unique_ptr<Sources> sources_;  // they call the others
+  std::unique_ptr<Osd> osd_;                 // the next two show in it
+  std::unique_ptr<Changes> changes_;
   std::unique_ptr<MediaKeys> media_keys_;
+  std::unique_ptr<CuePlayer> cue_player_;
   BatteryAlert battery_alert_;
   std::unique_ptr<BluetoothWatch> bluetooth_watch_;  // of sources_
 };

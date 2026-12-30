@@ -100,6 +100,9 @@ void SettingsWindow::fill_sound() {
   add_volume();
   add_microphone();
   add_programs();
+  add_heading(_("Sounds of the desktop"));
+  add_setting_switch(_("Sounds for notifications, devices and the volume"), nde::kSoundEffects);
+  if (settings_.on(nde::kSoundEffects)) add_setting_switch(_("A click when something is pressed"), nde::kSoundClicks);
   add_sound_cards();
 }
 

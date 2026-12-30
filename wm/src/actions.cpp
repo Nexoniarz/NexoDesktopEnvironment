@@ -154,22 +154,39 @@ void Wm::set_showing_desktop(bool on) {
   focus_best();
 }
 
-// The desktop's start screen owns this selection while it runs.
-void Wm::tell_taskbar(std::uint32_t what) {
-  const xcb_atom_t start = x_.atoms()._NEXO_START;
-  const Reply<xcb_get_selection_owner_reply_t> reply(
-      xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, start), nullptr));
-  if (!reply || reply->owner == XCB_WINDOW_NONE) return;
-  // It wants the keyboard, which is ours as long as the shortcut is held.
-  xcb_ungrab_keyboard(x_, XCB_CURRENT_TIME);
+// The program that owns this selection gets a message of the same name.
+void Wm::tell_owner(xcb_window_t owner, xcb_atom_t selection, std::uint32_t what, std::uint32_t time) {
   xcb_client_message_event_t message{};
   message.response_type = XCB_CLIENT_MESSAGE;
   message.format = 32;
-  message.window = reply->owner;
-  message.type = start;
+  message.window = owner;
+  message.type = selection;
   message.data.data32[0] = what;
-  message.data.data32[1] = server_time();  // a grab with an older time is refused
-  xcb_send_event(x_, 0, reply->owner, 0, reinterpret_cast<const char *>(&message));
+  message.data.data32[1] = time;
+  xcb_send_event(x_, 0, owner, 0, reinterpret_cast<const char *>(&message));
+}
+
+xcb_window_t Wm::owner_of(xcb_atom_t selection) {
+  const Reply<xcb_get_selection_owner_reply_t> reply(
+      xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, selection), nullptr));
+  return reply ? reply->owner : xcb_window_t{XCB_WINDOW_NONE};
+}
+
+// The desktop's start screen owns this selection while it runs.
+void Wm::tell_taskbar(std::uint32_t what) {
+  const xcb_atom_t start = x_.atoms()._NEXO_START;
+  const xcb_window_t owner = owner_of(start);
+  if (owner == XCB_WINDOW_NONE) return;
+  // It wants the keyboard, which is ours as long as the shortcut is held.
+  xcb_ungrab_keyboard(x_, XCB_CURRENT_TIME);
+  tell_owner(owner, start, what, server_time());  // a grab with an older time is refused
+}
+
+// As the buttons in our programs, see send_cue.hpp in the common folder.
+void Wm::click() {
+  constexpr std::uint32_t kClick = 0;
+  const xcb_atom_t sound = x_.atoms()._NEXO_SOUND;
+  if (const xcb_window_t owner = owner_of(sound); owner != XCB_WINDOW_NONE) tell_owner(owner, sound, kClick, 0);
 }
 
 void Wm::run_action(const std::string &action) {
