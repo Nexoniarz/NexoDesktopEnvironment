@@ -10,6 +10,8 @@
 #include <string_view>
 #include <vector>
 
+#include "sizes.hpp"
+
 namespace nde {
 
 struct SystemInfo {
@@ -44,9 +46,6 @@ std::string os_release_value(const std::string &text, std::string_view name);
 std::string plain_processor_name(std::string name);
 // "Intel(R) UHD Graphics 620 (KBL GT2)" → "Intel UHD Graphics 620"
 std::string plain_graphics_name(std::string name);
-// "44.9 GiB", in the locale's way
-// "1.4 GiB", or in thousands "1.5 GB".
-std::string size_text(std::uint64_t bytes, bool thousands = false);
 
 // Vulkan's drivers know the names and the memory, but take their time and may
 // even crash. So a process of its own writes a line "bytes<TAB>name" for each

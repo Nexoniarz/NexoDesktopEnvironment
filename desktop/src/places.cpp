@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "places.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <set>
 #include <string_view>
@@ -55,7 +56,11 @@ std::vector<std::optional<Slot>> Places::arrange(const std::vector<std::string> 
 
 bool Places::keep(const std::vector<std::string> &names,
                   const std::vector<std::optional<Slot>> &slots) {
-  slots_.clear();
+  std::erase_if(slots_, [&](const auto &known) {
+    const bool is_file = known.first.find('/') == std::string::npos;
+    return is_file || std::ranges::find(names, known.first) != names.end() ||
+           std::ranges::find(slots, std::optional(known.second)) != slots.end();
+  });
   for (std::size_t i = 0; i < names.size() && i < slots.size(); ++i)
     // A name with a line break can't be in the file, and gets a free slot each time.
     if (slots[i] && names[i].find('\n') == std::string::npos) slots_.emplace(names[i], *slots[i]);

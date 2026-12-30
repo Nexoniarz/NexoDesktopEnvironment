@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:56+0100\n"
+"POT-Creation-Date: 2026-12-30 19:38+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -47,76 +47,70 @@ msgstr "nexo-files: nieznana opcja „%s”\n"
 msgid "nexo-files: there is no \"%s\"\n"
 msgstr "nexo-files: nie ma „%s”\n"
 
-#: src/window.cpp:74 src/actions.cpp:11
+#: src/window.cpp:75 src/actions.cpp:11
 msgid "Files"
 msgstr "Pliki"
 
-#: src/window.cpp:78 src/actions.cpp:39
+#: src/window.cpp:79 src/actions.cpp:39
 msgid "Back"
 msgstr "Wstecz"
 
-#: src/window.cpp:79 src/actions.cpp:40
+#: src/window.cpp:80 src/actions.cpp:40
 msgid "Forward"
 msgstr "Dalej"
 
-#: src/window.cpp:80 src/actions.cpp:41
+#: src/window.cpp:81 src/actions.cpp:41
 msgid "To the folder above"
 msgstr "Do folderu wyżej"
 
-#: src/window.cpp:85
+#: src/window.cpp:86
 msgid "Filter"
 msgstr "Filtruj"
 
-#: src/window.cpp:88
+#: src/window.cpp:89
 msgid "Icons or a list"
 msgstr "Ikony lub lista"
 
-#: src/window.cpp:93
+#: src/window.cpp:94
 msgid "Menu"
 msgstr "Menu"
 
-#: src/window.cpp:114
+#: src/window.cpp:115
 msgid "Stop"
 msgstr "Zatrzymaj"
 
-#: src/window.cpp:234 src/window.cpp:258 src/window.cpp:411
+#: src/window.cpp:235 src/window.cpp:259 src/window.cpp:412
 msgid "Trash"
 msgstr "Kosz"
 
-#: src/window.cpp:235 src/window.cpp:259 src/window.cpp:407 src/actions.cpp:43
+#: src/window.cpp:236 src/window.cpp:260 src/window.cpp:408 src/actions.cpp:43
 msgid "Computer"
 msgstr "Komputer"
 
-#: src/window.cpp:236 src/window.cpp:260 src/window.cpp:424
+#: src/window.cpp:237 src/window.cpp:261 src/window.cpp:424
 #: src/file_view.cpp:119
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:406 src/actions.cpp:11
+#: src/window.cpp:407 src/actions.cpp:11
 msgid "Places"
 msgstr "Miejsca"
 
-#: src/window.cpp:408 src/path_bar.cpp:73 src/actions.cpp:42
+#: src/window.cpp:409 src/path_bar.cpp:73 src/actions.cpp:42
 msgid "Home"
 msgstr "Folder domowy"
 
-#: src/window.cpp:413
+#: src/window.cpp:414
 msgid "Bookmarks"
 msgstr "Zakładki"
 
-#: src/window.cpp:416
+#: src/window.cpp:417
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:417 src/window.cpp:720
+#: src/window.cpp:418 src/window.cpp:722
 msgid "File system"
 msgstr "System plików"
-
-#. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
-#: src/window.cpp:420 src/window.cpp:722
-#, c-format
-msgid "Disk, %s"
-msgstr "Dysk, %s"
 
 #: src/window.cpp:425
 msgid "Whole network"
@@ -126,116 +120,117 @@ msgstr "Cała sieć"
 msgid "Add a network drive…"
 msgstr "Dodaj dysk sieciowy…"
 
-#: src/window.cpp:488
-msgid "This disk can't be mounted."
-msgstr "Nie można zamontować tego dysku."
-
-#: src/window.cpp:501 src/window_files.cpp:138 src/window_files.cpp:236
+#: src/window.cpp:503 src/window_files.cpp:138 src/window_files.cpp:236
 #: src/window_files.cpp:253 src/choose_bar.cpp:27 src/actions.cpp:23
 msgid "Open"
 msgstr "Otwórz"
 
-#: src/window.cpp:503 src/window_files.cpp:239 src/actions.cpp:24
+#: src/window.cpp:505 src/window_files.cpp:239 src/actions.cpp:24
 msgid "Open in a new tab"
 msgstr "Otwórz w nowej karcie"
 
-#: src/window.cpp:504 src/window_files.cpp:265
+#: src/window.cpp:506 src/window_files.cpp:265
 msgid "Open in a new window"
 msgstr "Otwórz w nowym oknie"
 
-#: src/window.cpp:506 src/window_files.cpp:240 src/window_files.cpp:267
+#: src/window.cpp:508 src/window_files.cpp:240 src/window_files.cpp:267
 #: src/actions.cpp:27
 msgid "Open a terminal here"
 msgstr "Otwórz tutaj terminal"
 
-#: src/window.cpp:508 src/window_files.cpp:213
+#: src/window.cpp:510 src/window_files.cpp:213
 msgid "Empty the trash…"
 msgstr "Opróżnij kosz…"
 
-#: src/window.cpp:510 src/window.cpp:516
+#: src/window.cpp:512 src/window.cpp:518
 msgid "Remove from this list"
 msgstr "Usuń z tej listy"
 
-#: src/window.cpp:512 src/window_files.cpp:241 src/window_files.cpp:316
+#: src/window.cpp:514 src/window_files.cpp:241 src/window_files.cpp:316
 msgid "Unmount this disk"
 msgstr "Odmontuj ten dysk"
 
-#: src/window.cpp:514
+#: src/window.cpp:516
 msgid "Disconnect"
 msgstr "Rozłącz"
 
-#: src/window.cpp:518 src/window.cpp:559 src/window_files.cpp:258
+#: src/window.cpp:520 src/window.cpp:561 src/window_files.cpp:258
 msgid "The network drives can't be saved."
 msgstr "Nie można zapisać dysków sieciowych."
 
-#: src/window.cpp:531
+#: src/window.cpp:533
 #, c-format
 msgid "Still connecting to %s."
 msgstr "Trwa jeszcze łączenie z: %s."
 
-#: src/window.cpp:544
+#: src/window.cpp:546
 #, c-format
 msgid "There is no connection to %s: %s"
 msgstr "Nie ma połączenia z %s: %s"
 
-#: src/window.cpp:576
+#: src/window.cpp:578
 msgid "The disk can be taken out now."
 msgstr "Dysk można już wyjąć."
 
-#: src/window.cpp:577
+#: src/window.cpp:579
 msgid "The disk can't be unmounted. Is a program still using it?"
 msgstr "Nie można odmontować dysku. Może jakiś program jeszcze go używa?"
 
-#: src/window.cpp:587
+#: src/window.cpp:589
 #, c-format
 msgid "The drive can't be disconnected: %s"
 msgstr "Nie można rozłączyć dysku: %s"
 
-#: src/window.cpp:611 src/window_choose.cpp:93
+#: src/window.cpp:613 src/window_choose.cpp:93
 #, c-format
 msgid "There is no %s."
 msgstr "Nie ma czegoś takiego jak %s."
 
-#: src/window.cpp:714 src/window.cpp:859
+#: src/window.cpp:716 src/window.cpp:861
 #, c-format
 msgid "%s free"
 msgstr "%s wolne"
 
-#: src/window.cpp:755 src/window.cpp:798
+#: src/window.cpp:724
+#, c-format
+msgid "Disk, %s"
+msgstr "Dysk, %s"
+
+#: src/window.cpp:757 src/window.cpp:800
 msgid "Looking around…"
 msgstr "Rozglądanie się…"
 
-#: src/window.cpp:796
+#: src/window.cpp:798
 #, c-format
 msgid "This folder can't be read: %s"
 msgstr "Nie można odczytać tego folderu: %s"
 
-#: src/window.cpp:797
+#: src/window.cpp:799
 #, c-format
 msgid "The network can't be shown: %s"
 msgstr "Nie można pokazać sieci: %s"
 
-#: src/window.cpp:799
+#: src/window.cpp:801
 msgid "Nothing was found in the network."
 msgstr "Niczego nie znaleziono w sieci."
 
-#: src/window.cpp:800 src/window.cpp:860
+#: src/window.cpp:802 src/window.cpp:862
 msgid "Searching in the folders below…"
 msgstr "Szukam w podfolderach…"
 
-#: src/window.cpp:801
+#: src/window.cpp:803
 msgid "Nothing has this in its name."
 msgstr "Nic nie ma tego w nazwie."
 
-#: src/window.cpp:802
+#: src/window.cpp:804
 msgid "The trash is empty."
 msgstr "Kosz jest pusty."
 
-#: src/window.cpp:802
+#: src/window.cpp:804
 msgid "This folder is empty."
 msgstr "Ten folder jest pusty."
 
-#: src/window.cpp:856
+#: src/window.cpp:858
 #, c-format
 msgid "%d selected"
 msgid_plural "%d selected"
@@ -243,12 +238,12 @@ msgstr[0] "zaznaczono %d"
 msgstr[1] "zaznaczono %d"
 msgstr[2] "zaznaczono %d"
 
-#: src/window.cpp:861
+#: src/window.cpp:863
 #, c-format
 msgid "Connecting to %s…"
 msgstr "Łączenie z: %s…"
 
-#: src/window.cpp:896
+#: src/window.cpp:898
 msgid "The bookmark can't be saved."
 msgstr "Nie można zapisać zakładki."
 
@@ -965,6 +960,9 @@ msgstr "Mniejsze ikony"
 #: src/actions.cpp:55
 msgid "Usual size of the icons"
 msgstr "Zwykły rozmiar ikon"
+
+#~ msgid "This disk can't be mounted."
+#~ msgstr "Nie można zamontować tego dysku."
 
 #~ msgid "Bookmark"
 #~ msgstr "Zakładka"

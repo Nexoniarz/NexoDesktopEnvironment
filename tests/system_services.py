@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
-"""Pretended NetworkManager and BlueZ, on the test's own bus."""
+"""Pretended NetworkManager, BlueZ and UDisks, on the test's own bus."""
 
 import threading
 
@@ -61,6 +61,16 @@ class Service:
         self.objects[path][interface].update(properties)
         self.bus.send(new_signal(DBusAddress(path, interface=PROPERTIES), "PropertiesChanged",
                                  "sa{sv}as", (interface, properties, [])))
+
+    def add(self, path, interfaces):
+        self.objects[path] = interfaces
+        self.bus.send(new_signal(DBusAddress("/", interface="org.freedesktop.DBus.ObjectManager"),
+                                 "InterfacesAdded", "oa{sa{sv}}", (path, interfaces)))
+
+    def remove(self, path):
+        interfaces = list(self.objects.pop(path))
+        self.bus.send(new_signal(DBusAddress("/", interface="org.freedesktop.DBus.ObjectManager"),
+                                 "InterfacesRemoved", "oas", (path, interfaces)))
 
     def called(self, name):
         return [(path, body) for call, path, body in self.calls if call == name]
@@ -278,4 +288,54 @@ class AccountsService(Service):
         if key:
             self.users[path][key] = (kind, message.body[0])
             self.bus.send(new_signal(DBusAddress(path, interface=ACCOUNTS + ".User"), "Changed"))
+        return new_method_return(message)
+
+
+UDISKS = "org.freedesktop.UDisks2"
+BLOCKS = "/org/freedesktop/UDisks2/block_devices/"
+STICK, INSIDE, VAULT, VAULT_OPEN = (BLOCKS + name for name in ("sdz1", "sdy1", "sdx1", "dm_2d9"))
+PASSPHRASE = "right one"
+
+
+class Disks(Service):
+    """A stick and the part of the system for starting it, and, for `more`, a
+    disk in the computer and one that is encrypted. Disks are mounted at `places`."""
+
+    def __init__(self, address, places, more=False):
+        self.places = places
+        drive = "/org/freedesktop/UDisks2/drives/Stick"
+        objects = {drive: {f"{UDISKS}.Drive": {"Removable": ("b", True)}},
+                   STICK: self.block("STICK", drive=drive),
+                   BLOCKS + "sda1": self.block("BOOT", system=True, mounted="/boot")}
+        if more:
+            objects[INSIDE] = self.block("Music", system=True)
+            objects[VAULT] = self.block("Vault", system=True, files=False)
+            objects[VAULT][f"{UDISKS}.Encrypted"] = {"CleartextDevice": ("o", "/")}
+        super().__init__(address, UDISKS, objects)
+
+    @staticmethod
+    def block(label, drive="/", system=False, mounted=None, files=True, container="/"):
+        out = {f"{UDISKS}.Block": {
+            "IdLabel": ("s", label), "IdUUID": ("s", f"uuid-{label}"), "Size": ("t", 16 * 10**9), "Drive": ("o", drive),
+            "HintSystem": ("b", system), "CryptoBackingDevice": ("o", container)}}
+        if files:
+            out[f"{UDISKS}.Filesystem"] = {"MountPoints": ("aay", [mounted.encode() + b"\0"] if mounted else [])}
+        return out
+
+    def answer(self, message, name, path):
+        if name == "Mount":
+            place = str(self.places[path])
+            self.change(path, f"{UDISKS}.Filesystem", MountPoints=("aay", [place.encode() + b"\0"]))
+            return new_method_return(message, "s", (place,))
+        if name == "Unmount":
+            self.change(path, f"{UDISKS}.Filesystem", MountPoints=("aay", []))
+        if name == "Unlock":
+            if message.body[0] != PASSPHRASE:
+                return new_error(message, f"{UDISKS}.Error.Failed")
+            self.add(VAULT_OPEN, self.block("Secrets", container=VAULT))
+            self.change(VAULT, f"{UDISKS}.Encrypted", CleartextDevice=("o", VAULT_OPEN))
+            return new_method_return(message, "o", (VAULT_OPEN,))
+        if name == "Lock":
+            self.remove(VAULT_OPEN)
+            self.change(VAULT, f"{UDISKS}.Encrypted", CleartextDevice=("o", "/"))
         return new_method_return(message)

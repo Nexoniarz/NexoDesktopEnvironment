@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-login\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:51+0100\n"
+"POT-Creation-Date: 2026-12-30 19:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "The system refused to do that."
 msgstr ""
 
-#: src/greeter/main.cpp:84 src/view/login_view.cpp:385
+#: src/greeter/main.cpp:84 src/view/login_view.cpp:428
 msgid "Log in"
 msgstr ""
 
@@ -88,75 +88,75 @@ msgstr ""
 msgid "Nobody else can log in now."
 msgstr ""
 
-#: src/view/login_view.cpp:186
+#: src/view/login_view.cpp:229
 msgid "Password"
 msgstr ""
 
 #. TRANSLATORS: the date on the locked screen, for strftime()
-#: src/view/login_view.cpp:327
+#: src/view/login_view.cpp:370
 #, no-c-format
 msgid "%A, %B %d"
 msgstr ""
 
 #. TRANSLATORS: the time on the locked screen, for strftime()
-#: src/view/login_view.cpp:330
+#: src/view/login_view.cpp:373
 #, no-c-format
 msgid "%H:%M"
 msgstr ""
 
-#: src/view/login_view.cpp:338
+#: src/view/login_view.cpp:381
 msgid "There is nobody who could log in here."
 msgstr ""
 
-#: src/view/login_view.cpp:367
+#: src/view/login_view.cpp:410
 msgid "Back"
 msgstr ""
 
-#: src/view/login_view.cpp:396
+#: src/view/login_view.cpp:439
 msgid "Caps Lock is on"
 msgstr ""
 
-#: src/view/login_view.cpp:403
+#: src/view/login_view.cpp:443
 msgid "Sign-in options"
 msgstr ""
 
-#: src/view/login_view.cpp:431
+#: src/view/login_view.cpp:464
 msgid "Switch user"
 msgstr ""
 
-#: src/view/login_view.cpp:446
+#: src/view/login_view.cpp:477
 msgid "Ease of access"
 msgstr ""
 
-#: src/view/login_view.cpp:447
+#: src/view/login_view.cpp:478
 msgid "Power"
 msgstr ""
 
-#: src/view/login_view.cpp:450
+#: src/view/login_view.cpp:481
 msgid "Usual colours"
 msgstr ""
 
-#: src/view/login_view.cpp:450
+#: src/view/login_view.cpp:481
 msgid "High contrast"
 msgstr ""
 
-#: src/view/login_view.cpp:454
+#: src/view/login_view.cpp:485
 msgid "Usual size"
 msgstr ""
 
-#: src/view/login_view.cpp:454
+#: src/view/login_view.cpp:485
 msgid "Larger"
 msgstr ""
 
-#: src/view/login_view.cpp:538
+#: src/view/login_view.cpp:569
 msgid "Welcome"
 msgstr ""
 
-#: src/view/login_view.cpp:544
+#: src/view/login_view.cpp:575
 msgid "That was wrong. Try again."
 msgstr ""
 
-#: src/view/login_view.cpp:544
+#: src/view/login_view.cpp:575
 msgid "This doesn't work now."
 msgstr ""
 

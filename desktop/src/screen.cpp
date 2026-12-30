@@ -47,6 +47,37 @@ std::string first_line(std::string &rest, int width) {
   return line;
 }
 
+constexpr int kLock = 16, kBadge = 22;
+
+std::unique_ptr<N_RGB_Image> pale_picture(const std::string &name, int size) {
+  constexpr int kSharp = 2;  // for screens with more pixels
+  constexpr unsigned kPart = 45, kWhole = 100;
+  auto picture = icon_picture(name, kSharp * size);
+  if (!picture || picture->d() != 4) return nullptr;
+  const auto width = static_cast<std::size_t>(picture->data_w()), height = static_cast<std::size_t>(picture->data_h());
+  const std::size_t row = picture->ld() ? static_cast<std::size_t>(picture->ld()) : width * 4;
+  auto pixels = std::make_unique<uchar[]>(width * height * 4);
+  for (std::size_t y = 0; y < height; ++y)
+    for (std::size_t i = 0; i < width * 4; ++i) {
+      const uchar value = picture->array[y * row + i];
+      pixels[y * width * 4 + i] = i % 4 == 3 ? static_cast<uchar>(value * kPart / kWhole) : value;
+    }
+  auto pale = std::make_unique<N_RGB_Image>(pixels.release(), picture->data_w(), picture->data_h(), 4);
+  pale->alloc_array = 1;  // it frees them
+  pale->scale(size, size, 1, 1);
+  return pale;
+}
+
+// In the corner of a disk's picture.
+void draw_lock(bool open, int x, int y) {
+  N_Image *lock = open ? first_icon({"changes-allow-symbolic", "system-lock-screen-symbolic"}, kLock)
+                       : first_icon({"changes-prevent-symbolic", "system-lock-screen-symbolic"}, kLock);
+  if (!lock) return;
+  n_color(N_Relief::color(RELIEF_KEY));
+  n_rounded_rectf(x, y, kBadge, kBadge, kBadge / 2);
+  lock->draw(x + (kBadge - kLock) / 2, y + (kBadge - kLock) / 2);
+}
+
 }  // namespace
 
 Screen::Screen(int number, SettingsClient &settings, Places &places, Host host)
@@ -70,14 +101,14 @@ void Screen::set_style(const WallpaperStyle &style) {
   make_current();
   wallpaper_.prepare(style_, w(), h());
   soft_text_.forget();
+  pale_.clear();
   redraw();
 }
 
 void Screen::set_entries(std::vector<Entry> entries) {
-  const std::filesystem::path selected =
-      selected_ >= 0 ? entries_[static_cast<std::size_t>(selected_)].path : std::filesystem::path();
+  const std::string selected = selected_ >= 0 ? entries_[static_cast<std::size_t>(selected_)].key : std::string();
   entries_ = std::move(entries);
-  const auto it = std::ranges::find(entries_, selected, &Entry::path);
+  const auto it = std::ranges::find(entries_, selected, &Entry::key);
   selected_ = it == entries_.end() ? -1 : static_cast<int>(it - entries_.begin());
   if (selected_ < 0) dragging_ = false;
   if (name_ && std::ranges::find(entries_, named_, &Entry::path) == entries_.end()) end_naming(false);
@@ -99,7 +130,7 @@ Screen::Grid Screen::grid() const {
 namespace {
 std::vector<std::string> names_of(const std::vector<Entry> &entries) {
   std::vector<std::string> out;
-  for (const Entry &entry : entries) out.push_back(entry.path.filename().string());
+  for (const Entry &entry : entries) out.push_back(entry.key);
   return out;
 }
 }  // namespace
@@ -143,7 +174,7 @@ void Screen::select_file(const std::filesystem::path &file) {
 void Screen::ask_name(const std::filesystem::path &file) {
   end_naming(false);
   const auto it = std::ranges::find(entries_, file, &Entry::path);
-  if (it == entries_.end()) return;
+  if (it == entries_.end() || !it->is_file()) return;
   const auto index = it - entries_.begin();
   const auto &slot = slots_[static_cast<std::size_t>(index)];
   if (!slot) return;
@@ -182,16 +213,27 @@ void Screen::end_naming(bool take) {
     host_.rename(Entry(*it), name);
 }
 
+// That of a disk that isn't mounted is pale.
+N_Image *Screen::picture_of(const Entry &entry) {
+  const auto it = std::ranges::find_if(entry.icons, [](const std::string &name) { return find_icon(name, kIcon) != nullptr; });
+  if (it == entry.icons.end()) return nullptr;
+  if (!entry.is_away()) return find_icon(*it, kIcon);
+  auto &pale = pale_[*it];
+  if (!pale) pale = pale_picture(*it, kIcon);
+  return pale.get();
+}
+
 void Screen::draw_entry(const Entry &entry, Cell cell, bool selected) {
   if (selected) {
     n_color(N_Relief::color(RELIEF_KEY));
     n_rounded_rectf(cell.x + 2, cell.y + 2, kCellWidth - 4, kCellHeight - 4,
                     N_Relief::radius(RELIEF_RADIUS_KEY));
   }
-  N_Image *icon = nullptr;
-  for (const std::string &name : entry.icons)
-    if ((icon = find_icon(name, kIcon))) break;
-  if (icon) icon->draw(cell.x + (kCellWidth - icon->w()) / 2, cell.y + kIconTop);
+  if (N_Image *icon = picture_of(entry)) icon->draw(cell.x + (kCellWidth - icon->w()) / 2, cell.y + kIconTop);
+  if (entry.lock != Entry::Lock::Absent) {  // it stands out a little at the corner
+    const int right = cell.x + (kCellWidth + kIcon) / 2, bottom = cell.y + kIconTop + kIcon;
+    draw_lock(entry.lock == Entry::Lock::Open, right - kBadge + 4, bottom - kBadge + 2);
+  }
 
   n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
   std::string rest = printable(entry.name);
@@ -253,7 +295,8 @@ bool Screen::press_key(int key) {
     return true;  // the others are the field's
   }
   if (entries_.empty()) return false;
-  // Copies: the list may be read anew while a question is open.
+  // Copies: the list may be read anew while a question is open. Places have no name or trash.
+  const bool is_file = selected_ >= 0 && entries_[static_cast<std::size_t>(selected_)].is_file();
   const auto with_selected = [this](const std::function<void(const Entry &)> &work) {
     if (selected_ >= 0) work(Entry(entries_[static_cast<std::size_t>(selected_)]));
   };
@@ -263,8 +306,12 @@ bool Screen::press_key(int key) {
       return true;
     case NTK_Escape: select(-1); return true;
     case NTK_Enter: case NTK_KP_Enter: with_selected(host_.open); return true;
-    case NTK_Delete: with_selected(host_.trash); return true;
-    case NTK_F + 2: with_selected([this](const Entry &entry) { ask_name(entry.path); }); return true;
+    case NTK_Delete:
+      if (is_file) with_selected(host_.trash);
+      return true;
+    case NTK_F + 2:
+      if (is_file) with_selected([this](const Entry &entry) { ask_name(entry.path); });
+      return true;
     default: return false;
   }
 }
@@ -329,10 +376,15 @@ int Screen::handle(int event) {
 
 void Screen::show_entry_menu(const Entry &entry) {
   Menu menu;
-  menu.add(_("Open"), [&] { host_.open(entry); });
-  menu.divider();
-  menu.add(_("Rename…"), [&] { ask_name(entry.path); });
-  menu.add(_("Move to the trash"), [&] { host_.trash(entry); });
+  menu.add(entry.lock == Entry::Lock::Closed ? _("Unlock and open…") : _("Open"), [&] { host_.open(entry); });
+  if (entry.is_file()) {
+    menu.divider();
+    menu.add(_("Rename…"), [&] { ask_name(entry.path); });
+    menu.add(_("Move to the trash"), [&] { host_.trash(entry); });
+  } else if (!entry.drive.empty() && !entry.is_away()) {
+    menu.divider();
+    menu.add(_("Unmount this disk"), [&] { host_.unmount(entry); });
+  }
   in_menu_ = true;
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
   in_menu_ = false;
@@ -353,8 +405,15 @@ void Screen::show_menu() {
       arrange();
     });
   if (settings_.available()) {
-    menu.add_check(_("Show icons"), settings_.on(kDesktopIcons),
-                   [this] { settings_.set(kDesktopIcons, !settings_.on(kDesktopIcons)); });
+    menu.begin(_("Icons on the desktop"), nullptr);
+    const std::array<std::pair<const char *, const char *>, 5> icons{{{kDesktopIcons, _("Files of the desktop folder")},
+                                                                      {kDesktopDrives, _("Disks of this computer")},
+                                                                      {kDesktopRemovable, _("Sticks and memory cards")},
+                                                                      {kDesktopHome, _("Home folder")},
+                                                                      {kDesktopTrash, _("Trash")}}};
+    for (const auto &[setting, name] : icons)
+      menu.add_check(name, settings_.on(setting), [this, setting = setting] { settings_.set(setting, !settings_.on(setting)); });
+    menu.end();
     menu.divider();
     menu.add(_("Picture as the background…"), host_.choose_picture, symbol("image-x-generic"));
     if (!settings_.text(kWallpaper).empty()) menu.add(_("Next background"), host_.next_picture);

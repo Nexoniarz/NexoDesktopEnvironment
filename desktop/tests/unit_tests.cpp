@@ -93,6 +93,10 @@ void test_places(const fs::path &dir) {
   CHECK((again.arrange({"a", "b", "c", "d"}, 5, 2) ==
          Slots{Slot{1, 1}, Slot{0, 0}, Slot{0, 1}, Slot{1, 0}}));
   CHECK(again.forget() && again.empty());
+  // A stick that is taken out comes back to its place, but not onto another icon.
+  CHECK(again.keep({"a", "/drive/1", "/drive/2"}, {Slot{0, 0}, Slot{3, 1}, Slot{4, 1}}));
+  CHECK(again.keep({"a"}, {Slot{4, 1}}));
+  CHECK((again.arrange({"a", "/drive/1", "/drive/2"}, 5, 2) == Slots{Slot{4, 1}, Slot{3, 1}, Slot{0, 0}}));
 }
 
 }  // namespace

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:53+0100\n"
+"POT-Creation-Date: 2026-12-30 19:36+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -199,7 +199,7 @@ msgstr ""
 "Od wyłączonego programu nic się nie pokaże ani nie zostanie zachowane, nawet "
 "to, co krytyczne."
 
-#: src/pages.cpp:223 src/background_page.cpp:293
+#: src/pages.cpp:223 src/background_page.cpp:298
 msgid "Never"
 msgstr "Nigdy"
 
@@ -459,60 +459,80 @@ msgid "Patterns"
 msgstr "Wzory"
 
 #: src/background_page.cpp:144
-msgid "Show files on the desktop"
-msgstr "Pokazuj pliki na pulpicie"
+msgid "Icons on the desktop"
+msgstr "Ikony na pulpicie"
+
+#: src/background_page.cpp:145
+msgid "Files of the desktop folder"
+msgstr "Pliki z folderu pulpitu"
+
+#: src/background_page.cpp:146
+msgid "Disks of this computer"
+msgstr "Dyski tego komputera"
+
+#: src/background_page.cpp:147
+msgid "Sticks and memory cards"
+msgstr "Pendrive’y i karty pamięci"
+
+#: src/background_page.cpp:148
+msgid "Home folder"
+msgstr "Folder domowy"
+
+#: src/background_page.cpp:149
+msgid "Trash"
+msgstr "Kosz"
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/background_page.cpp:160
+#: src/background_page.cpp:165
 msgid "Fill"
 msgstr "Wypełnij"
 
-#: src/background_page.cpp:160
+#: src/background_page.cpp:165
 msgid "Show all"
 msgstr "Cały"
 
-#: src/background_page.cpp:160
+#: src/background_page.cpp:165
 msgid "Middle"
 msgstr "Środek"
 
-#: src/background_page.cpp:160
+#: src/background_page.cpp:165
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: src/background_page.cpp:160
+#: src/background_page.cpp:165
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: src/background_page.cpp:177
+#: src/background_page.cpp:182
 msgid "All that have none of their own"
 msgstr "Wszystkie bez własnego obrazu"
 
-#: src/background_page.cpp:180
+#: src/background_page.cpp:185
 msgid "Monitor"
 msgstr "Monitor"
 
-#: src/background_page.cpp:186
+#: src/background_page.cpp:191
 msgid "Same as the others"
 msgstr "Taki jak na innych"
 
-#: src/background_page.cpp:212
+#: src/background_page.cpp:217
 #, c-format
 msgid "The picture can't be copied: %s"
 msgstr "Nie udało się skopiować obrazu: %s"
 
-#: src/background_page.cpp:248
+#: src/background_page.cpp:253
 msgid "Another folder…"
 msgstr "Inny folder…"
 
-#: src/background_page.cpp:250
+#: src/background_page.cpp:255
 msgid "Pictures from"
 msgstr "Obrazy z"
 
-#: src/background_page.cpp:256
+#: src/background_page.cpp:261
 msgid "Folder with pictures"
 msgstr "Folder z obrazami"
 
-#: src/background_page.cpp:261
+#: src/background_page.cpp:266
 msgid ""
 "There are no pictures here. “Add to the gallery…” brings some in, or choose "
 "another folder."
@@ -520,43 +540,43 @@ msgstr ""
 "Nie ma tu obrazów. Dodasz je przez „Dodaj do galerii…”, albo wybierz inny "
 "folder."
 
-#: src/background_page.cpp:276
+#: src/background_page.cpp:281
 msgid "Show more"
 msgstr "Pokaż więcej"
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:298
 msgid "Every minute"
 msgstr "Co minutę"
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:298
 msgid "Every 5 minutes"
 msgstr "Co 5 minut"
 
-#: src/background_page.cpp:293
+#: src/background_page.cpp:298
 msgid "Every 15 minutes"
 msgstr "Co 15 minut"
 
-#: src/background_page.cpp:294
+#: src/background_page.cpp:299
 msgid "Every half hour"
 msgstr "Co pół godziny"
 
-#: src/background_page.cpp:294
+#: src/background_page.cpp:299
 msgid "Every hour"
 msgstr "Co godzinę"
 
-#: src/background_page.cpp:294
+#: src/background_page.cpp:299
 msgid "Every 3 hours"
 msgstr "Co 3 godziny"
 
-#: src/background_page.cpp:294
+#: src/background_page.cpp:299
 msgid "Every day"
 msgstr "Codziennie"
 
-#: src/background_page.cpp:296
+#: src/background_page.cpp:301
 msgid "Another picture of this folder"
 msgstr "Kolejny obraz z tego folderu"
 
-#: src/background_page.cpp:300
+#: src/background_page.cpp:305
 msgid "In no order"
 msgstr "W losowej kolejności"
 

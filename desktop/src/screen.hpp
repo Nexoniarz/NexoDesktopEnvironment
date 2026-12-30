@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 //
-// The desktop on one monitor: the wallpaper, and on the first one the files.
+// The desktop on one monitor: the wallpaper, and on the first one the icons.
 #pragma once
 
+#include <NTK/N_RGB_Image.H>
 #include <NTK/N_Shell_Window.H>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -29,7 +31,7 @@ class StylePicker;
 class Screen : public N_Shell_Window {
  public:
   struct Host {
-    std::function<void(const Entry &)> open, trash;
+    std::function<void(const Entry &)> open, trash, unmount;
     std::function<void(const Entry &, const std::string &)> rename;
     std::function<void()> make_folder, open_terminal;
     std::function<void()> open_folder, open_settings;  // empty when there is nothing for it
@@ -62,6 +64,7 @@ class Screen : public N_Shell_Window {
   Grid grid() const;
   void arrange();  // after changes of the entries or of the room for them
   int entry_at(int x, int y) const;  // -1 for none
+  N_Image *picture_of(const Entry &entry);
   void draw_entry(const Entry &entry, Cell cell, bool selected);
   void select(int index);
   bool press_key(int key);
@@ -79,6 +82,7 @@ class Screen : public N_Shell_Window {
   WallpaperStyle style_;
   Wallpaper wallpaper_;
   SoftText soft_text_;
+  std::map<std::string, std::unique_ptr<N_RGB_Image>> pale_;  // of icons, by name
   std::vector<Entry> entries_;
   std::vector<std::optional<Slot>> slots_;  // of the entries; none: no room
   Grid arranged_{};

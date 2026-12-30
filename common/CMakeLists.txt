@@ -2,7 +2,7 @@
 # Copyright 2026 Nexoniarz
 
 # Configuration files and the keys in them; without the toolkit, for the unit tests.
-add_library(nde_lines STATIC lines.cpp shortcuts.cpp)
+add_library(nde_lines STATIC lines.cpp shortcuts.cpp sizes.cpp)
 target_include_directories(nde_lines PUBLIC .)
 target_link_libraries(nde_lines PUBLIC nde_options)
 
@@ -46,7 +46,7 @@ configure_file(logos.hpp.in logos.hpp @ONLY)
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp side_list.cpp facts.cpp run_app.cpp
   tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp portrait.cpp picture_size.cpp
-  theme_import.cpp thumbnails.cpp ask_for_files.cpp)
+  theme_import.cpp thumbnails.cpp ask_for_files.cpp drives.cpp open_drive.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
@@ -69,7 +69,7 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
-  batteries.cpp camera.cpp drives.cpp)
+  batteries.cpp camera.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 
 nde_precompile(std nde_lines nde_x11 nde_programs nde_displays nde_system)

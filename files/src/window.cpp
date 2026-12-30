@@ -31,6 +31,7 @@
 #include "lines.hpp"
 #include "menus.hpp"
 #include "network_dialogs.hpp"
+#include "open_drive.hpp"
 #include "path_bar.hpp"
 #include "places.hpp"
 #include "side_list.hpp"
@@ -416,8 +417,7 @@ void FilesWindow::fill_places() {
   side_->add_heading(_("Devices"));
   add(_("File system"), {"drive-harddisk-symbolic"}, {{"/"}});
   for (const nde::Drive &drive : shared_.drives.all())
-    // TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
-    add(drive.name.empty() ? nde::format(_("Disk, %s"), nde::size_text(drive.size)) : nde::printable(drive.name),
+    add(nde::drive_name(drive),
         {drive.removable ? "drive-removable-media-symbolic" : "drive-harddisk-symbolic"},
         {{drive.place}, drive.id, {}, SidePlace::Kind::Drive});
   if (has_network()) {
@@ -481,11 +481,13 @@ void FilesWindow::go_side(int index) {
 }
 
 void FilesWindow::open_disk(const std::string &id) {
-  shared_.drives.mount(id, [this, alive = std::weak_ptr<int>(alive_)](const std::string &place) {
+  const auto all = shared_.drives.all();
+  const auto it = std::ranges::find(all, id, &nde::Drive::id);
+  if (it == all.end()) return choose_place();  // it has just been taken out
+  nde::open_drive(shared_.drives, *it, "nexo-files", [this, alive = std::weak_ptr<int>(alive_)](const std::string &place) {
     if (alive.expired()) return;
     if (!place.empty()) return go({place});
     choose_place();
-    n_alert(_("This disk can't be mounted."));
   });
 }
 

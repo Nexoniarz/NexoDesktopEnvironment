@@ -155,10 +155,14 @@ The task manager; Ctrl+Shift+Escape opens it, and so does a right click on the t
 
 ## nexo-desktop
 
-The wallpaper and the files on the desktop.
+The wallpaper, and the files and disks on the desktop.
 
 - A right click chooses the background: a picture (PNG, JPEG, GIF, BMP, SVG) and how it fits, or one
   of the patterns of the start screen in a colour.
+- The disks: the file system, those in the computer, sticks and memory cards. One that isn't mounted
+  is pale; two clicks mount and open it, and its menu unmounts it. An encrypted one has a lock on it
+  and asks for its passphrase. They come from UDisks. The home folder and the trash can be there too;
+  the settings ("Background") and the desktop's menu say which of all these are shown.
 - The files of the desktop folder (`XDG_DESKTOP_DIR`) with the icons of their types. Two clicks
   or Enter open one with the program set for its type (`mimeapps.list`).
 - A program's `.desktop` file is one only when it is executable or a link to an installed one.

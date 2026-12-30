@@ -69,7 +69,9 @@ std::vector<Entry> list_files(const fs::path &folder, const MimeTypes &types,
   std::error_code error;
   for (fs::directory_iterator it(folder, error);
        !error && it != fs::directory_iterator() && out.size() < kMostEntries; it.increment(error)) {
-    Entry entry{.path = it->path(), .name = it->path().filename().string(), .icons = {}, .app = {}};
+    Entry entry;
+    entry.path = it->path();
+    entry.key = entry.name = entry.path.filename().string();
     if (entry.name.starts_with('.') || entry.name.ends_with('~')) continue;
     if (entry.path.extension() == ".desktop" && trusted(entry.path, data_folders))
       entry.app = read_entry(entry.path, context);

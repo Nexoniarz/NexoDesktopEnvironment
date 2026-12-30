@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:51+0100\n"
+"POT-Creation-Date: 2026-12-30 19:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,7 +37,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:379
 #: screenshot/src/notice.cpp:51 viewer/src/gallery.cpp:301
 msgid "Open"
 msgstr ""
@@ -189,114 +189,154 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:226
+#: desktop/src/main.cpp:224 viewer/src/gallery.cpp:156
+msgid "Home"
+msgstr ""
+
+#: desktop/src/main.cpp:225 viewer/src/gallery.cpp:161
+msgid "File system"
+msgstr ""
+
+#: desktop/src/main.cpp:227 desktop/src/screen.cpp:413
+msgid "Trash"
+msgstr ""
+
+#: desktop/src/main.cpp:299
+msgid "The disk can't be unmounted. Is a program still using it?"
+msgstr ""
+
+#: desktop/src/main.cpp:308
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
-#: desktop/src/main.cpp:227
+#: desktop/src/main.cpp:309
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr ""
 
-#: desktop/src/main.cpp:228
+#: desktop/src/main.cpp:310
 #, c-format
 msgid "There is a file named %s already."
 msgstr ""
 
-#: desktop/src/main.cpp:229
+#: desktop/src/main.cpp:311
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:241 desktop/src/screen.cpp:348
+#: desktop/src/main.cpp:323 desktop/src/screen.cpp:400
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:251
+#: desktop/src/main.cpp:333
 msgid "There is no terminal."
 msgstr ""
 
-#: desktop/src/main.cpp:336
+#: desktop/src/main.cpp:422
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
-"Shows the wallpaper and the files on the desktop.\n"
+"Shows the wallpaper, and the files and disks on the desktop.\n"
 "\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:343
+#: desktop/src/main.cpp:429
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/screen.cpp:54
+#: desktop/src/screen.cpp:85
 msgid "Desktop"
 msgstr ""
 
-#: desktop/src/screen.cpp:334 viewer/src/gallery.cpp:308
+#: desktop/src/screen.cpp:379
+msgid "Unlock and open…"
+msgstr ""
+
+#: desktop/src/screen.cpp:382 viewer/src/gallery.cpp:308
 msgid "Rename…"
 msgstr ""
 
-#: desktop/src/screen.cpp:335 viewer/src/window.cpp:140
+#: desktop/src/screen.cpp:383 viewer/src/window.cpp:140
 #: viewer/src/window.cpp:376 viewer/src/gallery.cpp:311
 msgid "Move to the trash"
 msgstr ""
 
-#: desktop/src/screen.cpp:347
+#: desktop/src/screen.cpp:386
+msgid "Unmount this disk"
+msgstr ""
+
+#: desktop/src/screen.cpp:399
 msgid "Open the desktop folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:349
+#: desktop/src/screen.cpp:401
 msgid "Open a terminal here"
 msgstr ""
 
-#: desktop/src/screen.cpp:351
+#: desktop/src/screen.cpp:403
 msgid "Arrange the icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:356
-msgid "Show icons"
+#: desktop/src/screen.cpp:408
+msgid "Icons on the desktop"
 msgstr ""
 
-#: desktop/src/screen.cpp:359
+#: desktop/src/screen.cpp:409
+msgid "Files of the desktop folder"
+msgstr ""
+
+#: desktop/src/screen.cpp:410
+msgid "Disks of this computer"
+msgstr ""
+
+#: desktop/src/screen.cpp:411
+msgid "Sticks and memory cards"
+msgstr ""
+
+#: desktop/src/screen.cpp:412
+msgid "Home folder"
+msgstr ""
+
+#: desktop/src/screen.cpp:418
 msgid "Picture as the background…"
 msgstr ""
 
-#: desktop/src/screen.cpp:360
+#: desktop/src/screen.cpp:419
 msgid "Next background"
 msgstr ""
 
-#: desktop/src/screen.cpp:362
+#: desktop/src/screen.cpp:421
 msgid "Fit of the picture"
 msgstr ""
 
-#: desktop/src/screen.cpp:363
+#: desktop/src/screen.cpp:422
 msgid "Fill the screen"
 msgstr ""
 
-#: desktop/src/screen.cpp:364
+#: desktop/src/screen.cpp:423
 msgid "Show all of it"
 msgstr ""
 
-#: desktop/src/screen.cpp:365
+#: desktop/src/screen.cpp:424
 msgid "In the middle"
 msgstr ""
 
-#: desktop/src/screen.cpp:366
+#: desktop/src/screen.cpp:425
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:367
+#: desktop/src/screen.cpp:426
 msgid "Tiles"
 msgstr ""
 
-#: desktop/src/screen.cpp:373
+#: desktop/src/screen.cpp:432
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:378 taskbar/src/quick_panel.cpp:363
+#: desktop/src/screen.cpp:437 taskbar/src/quick_panel.cpp:363
 msgid "All settings"
 msgstr ""
 
@@ -1183,6 +1223,36 @@ msgstr ""
 msgid "There is no program that opens %s."
 msgstr ""
 
+#. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
+#: common/drives.cpp:53
+#, c-format
+msgid "Disk, %s"
+msgstr ""
+
+#: common/open_drive.cpp:24
+msgid "Unlock a disk"
+msgstr ""
+
+#: common/open_drive.cpp:26
+msgid "That didn't open it. Is the passphrase right?"
+msgstr ""
+
+#: common/open_drive.cpp:26
+msgid "This disk is encrypted."
+msgstr ""
+
+#: common/open_drive.cpp:27
+msgid "Passphrase"
+msgstr ""
+
+#: common/open_drive.cpp:29
+msgid "Unlock"
+msgstr ""
+
+#: common/open_drive.cpp:42 viewer/src/gallery.cpp:176
+msgid "This disk can't be mounted."
+msgstr ""
+
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
 #: taskbar/src/quick_panel.cpp:228
 msgid "%A, %B %e"
@@ -1497,24 +1567,12 @@ msgstr ""
 msgid "Places"
 msgstr ""
 
-#: viewer/src/gallery.cpp:156
-msgid "Home"
-msgstr ""
-
 #: viewer/src/gallery.cpp:158
 msgid "Bookmarks"
 msgstr ""
 
 #: viewer/src/gallery.cpp:160
 msgid "Devices"
-msgstr ""
-
-#: viewer/src/gallery.cpp:161
-msgid "File system"
-msgstr ""
-
-#: viewer/src/gallery.cpp:176
-msgid "This disk can't be mounted."
 msgstr ""
 
 #: viewer/src/gallery.cpp:216

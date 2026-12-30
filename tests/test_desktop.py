@@ -8,9 +8,11 @@ import time
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, png, wait_for
+from system_services import INSIDE, PASSPHRASE, STICK, VAULT, VAULT_OPEN, Disks
 from test_taskbar import still_menus
 
 RED, GREEN, BLUE = "ff0000", "00ff00", "0000ff"
+DISK, CARD, HOME, EMPTY, FULL = "808080", "0080c0", "c08000", "408040", "804080"
 NEXT_FROM_BELOW = 14 + 2 * 28  # its line in the menu: below are the fit, and patterns
 FAR = SCREEN[0] - 1, SCREEN[1] - 1
 
@@ -28,7 +30,9 @@ def desk(tmp_path):
     (icons / "index.theme").write_text(
         "[Icon Theme]\nName=Test\nDirectories=apps\n[apps]\nSize=48\nType=Scalable\n"
         "MinSize=8\nMaxSize=512\n", encoding="utf-8")
-    for name, colour in (("folder", BLUE), ("text-plain", GREEN), ("mine", RED)):
+    for name, colour in (("folder", BLUE), ("text-plain", GREEN), ("mine", RED), ("drive-harddisk", DISK),
+                         ("drive-removable-media", CARD), ("user-home", HOME), ("user-trash", EMPTY),
+                         ("user-trash-full", FULL)):
         (icons / "apps" / f"{name}.svg").write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
             f'<rect width="48" height="48" fill="#{colour}"/></svg>', encoding="utf-8")
@@ -45,7 +49,11 @@ def desk(tmp_path):
                                "NTK_RELIEF_THEME": "dark"})
     d.folder = folder
     d.start_settings()
+    d.setting("DesktopDrives", ("b", False))  # or the file system would be before the files
+    d.disks = None
     yield d
+    if d.disks:
+        d.disks.close()
     d.close()
 
 
@@ -298,6 +306,104 @@ def test_hostile_files(desk):
     desk.type_key("Escape")  # its menu
     desk.click(*cell(2))
     wait_for(lambda: at(desk, x - 46, y) == before, "another one selected")
+
+
+def show_disks(d, *names):
+    """Starts the desktop with disks; those are mounted at folders of these names."""
+    places = dict(zip((STICK, INSIDE, VAULT_OPEN), (d.tmp_path / name for name in names), strict=True))
+    for place in places.values():
+        place.mkdir()
+    d.disks = Disks(d.env["DBUS_SYSTEM_BUS_ADDRESS"], places, more=True)
+    d.setting("DesktopDrives", ("b", True))
+    d.setting("Wallpaper", ("s", png(d.tmp_path / "plain.png", [["203040"]])))  # one can tell pale icons from it
+    d.start_desktop()
+    wait_for(lambda: at(d, *slot(0, 3)) != at(d, *slot(0, 5)), "the last one")
+    return places
+
+
+def pictures(d, count):
+    return [at(d, *slot(0, row)) for row in range(count)]
+
+
+def open_twice(d, *place):
+    d.click(*FAR)
+    pick(d, *place)
+    d.click(*place)
+
+
+def test_disks(desk):
+    places = show_disks(desk, "stick", "music", "vault")
+    file_system, inside, vault, stick, nothing = pictures(desk, 5)
+    assert file_system == DISK, "the file system is always there"
+    assert inside == vault not in (DISK, nothing), "pale, as it isn't mounted"
+    assert stick not in (CARD, nothing)
+    open_twice(desk, *slot(0, 0))
+    wait_for(lambda: started(desk) == ["files /"], "the file system")
+    open_twice(desk, *slot(0, 1))
+    wait_for(lambda: started(desk)[1:] == [f"files {places[INSIDE]}"], "mounted and opened")
+    assert [path for path, _ in desk.disks.called("Mount")] == [INSIDE]
+    wait_for(lambda: at(desk, *slot(0, 1)) == DISK, "no longer pale")
+    pick(desk, *slot(0, 1))
+    for key in ("F2", "Delete"):  # it has neither a name to change nor a trash
+        desk.type_key(key)
+    desk.click(*slot(0, 1), number=3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + 40, y + h - 22)  # the last line
+    desk.click(*FAR)
+    wait_for(lambda: at(desk, *slot(0, 1)) == inside, "pale again")
+    assert [path for path, _ in desk.disks.called("Unmount")] == [INSIDE]
+    assert not desk.disks.called("Lock"), "that one isn't encrypted"
+
+
+def test_encrypted_disk(desk):
+    places = show_disks(desk, "stick", "music", "vault")
+    window = desk.prop(desk.root, "_NET_CLIENT_LIST")[0]
+
+    def answer(text):
+        wait_for(lambda: desk.active() not in (window, None, 0), "the question")
+        desk.settled_pixels(0, 0, *SCREEN)
+        desk.type(text)
+        desk.type_key("Return")
+
+    open_twice(desk, *slot(0, 2))
+    answer("wrong")
+    wait_for(lambda: len(desk.disks.called("Unlock")) == 1, "a try")
+    time.sleep(0.3)
+    answer(PASSPHRASE)
+    wait_for(lambda: started(desk) == [f"files {places[VAULT_OPEN]}"], "opened")
+    assert [(path, body[0]) for path, body in desk.disks.called("Unlock")] == [(VAULT, "wrong"), (VAULT, PASSPHRASE)]
+    wait_for(lambda: pictures(desk, 3)[2] == DISK, "at its place")
+    desk.click(*slot(0, 2), number=3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + 40, y + h - 22)
+    wait_for(lambda: desk.disks.called("Lock") == [(VAULT, ({},))], "locked again")
+    wait_for(lambda: pictures(desk, 3)[2] != DISK, "pale")
+
+
+def test_which_icons(desk):
+    show_disks(desk, "stick", "music", "vault")
+    (desk.folder / "note.txt").write_text("x", encoding="utf-8")
+    wait_for(lambda: at(desk, *slot(0, 3)) == GREEN, "files are before sticks")
+    ground = at(desk, *slot(0, 5))
+    desk.setting("DesktopDrives", ("b", False))
+    wait_for(lambda: at(desk, *slot(0, 0)) == GREEN, "no disks but the stick")
+    desk.setting("DesktopRemovable", ("b", False))
+    wait_for(lambda: at(desk, *slot(0, 1)) == ground, "no stick")
+    desk.setting("DesktopHome", ("b", True))
+    desk.setting("DesktopTrash", ("b", True))
+    wait_for(lambda: pictures(desk, 3) == [HOME, EMPTY, GREEN], "home and trash")
+    pick(desk, *slot(0, 2))
+    desk.type_key("Delete")
+    wait_for(lambda: pictures(desk, 3) == [HOME, FULL, ground], "something is in the trash")
+    open_twice(desk, *slot(0, 0))
+    wait_for(lambda: started(desk) == [f"files {desk.env['HOME']}"], "the home folder")
+    (desk.tmp_path / "share/applications/org.nexodesktop.Files.desktop").write_text(
+        "[Desktop Entry]\nType=Application\nName=ours\n"
+        f"Exec=sh -c \"echo ours \\\"\\$1\\\" >> {desk.tmp_path}/started\" x\n", encoding="utf-8")
+    open_twice(desk, *slot(0, 1))
+    wait_for(lambda: started(desk)[1:] == ["ours trash:"], "our file manager shows the trash itself")
+    desk.setting("DesktopIcons", ("b", False))
+    assert pictures(desk, 2) == [HOME, FULL], "that is only about files"
 
 
 def test_menu_and_style(desk):

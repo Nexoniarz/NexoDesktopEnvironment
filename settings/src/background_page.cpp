@@ -141,7 +141,12 @@ void SettingsWindow::fill_background() {
     add_gallery();
     add_slideshow();
   }
-  add_setting_switch(_("Show files on the desktop"), nde::kDesktopIcons);
+  add_heading(_("Icons on the desktop"));
+  add_setting_switch(_("Files of the desktop folder"), nde::kDesktopIcons);
+  add_setting_switch(_("Disks of this computer"), nde::kDesktopDrives);
+  add_setting_switch(_("Sticks and memory cards"), nde::kDesktopRemovable);
+  add_setting_switch(_("Home folder"), nde::kDesktopHome);
+  add_setting_switch(_("Trash"), nde::kDesktopTrash);
 }
 
 void SettingsWindow::add_patterns() {

@@ -11,14 +11,13 @@ import zlib
 from pathlib import Path
 
 import pytest
-from jeepney import new_method_return
 from Xlib import X
 from Xlib.ext import xtest
 
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
 from conftest import TIMEOUT, Desktop, wait_for  # noqa: E402
-from system_services import Service  # noqa: E402
+from system_services import STICK, Disks  # noqa: E402
 from test_taskbar import still_menus  # noqa: E402
 
 LEFT, TOP = 234, 60  # of the files, in the window
@@ -574,37 +573,10 @@ def test_pressed_bookmark_is_marked(desk):
         assert ground(pressed) != plain and ground(other) == plain
 
 
-UDISKS = "org.freedesktop.UDisks2"
-STICK = "/org/freedesktop/UDisks2/block_devices/sdz1"
-
-
-class Disks(Service):
-    """A stick that can be mounted, and a part of the system."""
-
-    def __init__(self, address, place):
-        self.place = place
-        drive = "/org/freedesktop/UDisks2/drives/Stick"
-        super().__init__(address, UDISKS, {
-            drive: {f"{UDISKS}.Drive": {"Removable": ("b", True)}},
-            STICK: {f"{UDISKS}.Block": {"IdLabel": ("s", "STICK"), "Size": ("t", 16 * 10**9),
-                                        "Drive": ("o", drive), "HintSystem": ("b", False)},
-                    f"{UDISKS}.Filesystem": {"MountPoints": ("aay", [])}},
-            STICK + "x": {f"{UDISKS}.Block": {"IdLabel": ("s", "BOOT"), "Size": ("t", 10**9),
-                                              "Drive": ("o", "/"), "HintSystem": ("b", True)},
-                          f"{UDISKS}.Filesystem": {"MountPoints": ("aay", [])}}})
-
-    def answer(self, message, name, path):
-        if name == "Mount":
-            self.change(path, f"{UDISKS}.Filesystem",
-                        MountPoints=("aay", [str(self.place).encode() + b"\0"]))
-            return new_method_return(message, "s", (str(self.place),))
-        return new_method_return(message)
-
-
 def test_stick(desk):
     stick = desk.tmp_path / "stick"
     stick.mkdir()
-    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], stick)
+    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], {STICK: stick})
     start(desk, desk.docs)
     # Places (home, trash), then the devices: the file system and the stick.
     click(desk, 60, PLACE + 2 * 35 + 26 + 35)
@@ -850,7 +822,7 @@ def test_undo(desk):
 def test_computer(desk):
     stick = desk.tmp_path / "stick"
     stick.mkdir()
-    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], stick)
+    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], {STICK: stick})
     start(desk, "computer:")
     assert title(desk) == "Computer"
     rest(desk)

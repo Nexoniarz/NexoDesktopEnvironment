@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <string_view>
@@ -27,6 +28,7 @@
 #include "ask_for_files.hpp"
 #include "places.hpp"
 #include "launch.hpp"
+#include "open_drive.hpp"
 #include "quit_signals.hpp"
 #include "run_app.hpp"
 #include "screen.hpp"
@@ -39,6 +41,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
+constexpr const char *kFilesProgram = "org.nexodesktop.Files.desktop";
 constexpr const char *kSettingsProgram = "org.nexodesktop.Settings.desktop";
 // Every system has another way to follow a folder; a look at its time costs nothing.
 constexpr double kLookAgain = 1;
@@ -61,7 +64,10 @@ class Desktop {
  public:
   Desktop() : context_(AppContext::from_environment()), settings_([this] { settings_changed(); }) {
     const char *home = std::getenv("HOME");
-    if (home && *home == '/') folder_ = desktop_folder(config_folders().front() / "user-dirs.dirs", home);
+    if (home && *home == '/') {
+      home_ = home;
+      folder_ = desktop_folder(config_folders().front() / "user-dirs.dirs", *home_);
+    }
     types_.load(data_folders());
     places_.load();
     Ntk::add_timeout(kWaitForSettings, on_start, this);
@@ -80,6 +86,12 @@ class Desktop {
   Desktop &operator=(const Desktop &) = delete;
 
  private:
+  // Which icons the user wants.
+  struct Shown {
+    bool files = true, drives = true, removable = true, home = false, trash = false;
+    bool operator==(const Shown &) const = default;
+  };
+
   // Not before the settings are known, or the default wallpaper would flash.
   void settings_changed() {
     if (screens_.empty()) Ntk::remove_timeout(on_start, this);
@@ -93,6 +105,7 @@ class Desktop {
     for (int i = 0; i < Ntk::screen_count(); ++i) {
       Screen::Host host{.open = [this](const Entry &entry) { open(entry); },
                         .trash = [this](const Entry &entry) { trash(entry); },
+                        .unmount = [this](const Entry &entry) { unmount(entry); },
                         .rename = [this](const Entry &entry, const std::string &name) {
                           rename(entry, name);
                         },
@@ -137,13 +150,15 @@ class Desktop {
   void apply() {
     WallpaperStyle style;
     std::map<std::string, std::string> own;
-    bool icons = true;
+    Shown shown;
     if (settings_.available()) {
       style.picture = settings_.text(kWallpaper);
       style.fit = settings_.text(kWallpaperFit);
       style.pattern = pattern_by_name(settings_.text(kWallpaperPattern)).value_or(style.pattern);
       style.hue = hue_by_name(settings_.text(kWallpaperColour)).value_or(style.hue);
-      icons = settings_.on(kDesktopIcons);
+      shown = {.files = settings_.on(kDesktopIcons), .drives = settings_.on(kDesktopDrives),
+               .removable = settings_.on(kDesktopRemovable), .home = settings_.on(kDesktopHome),
+               .trash = settings_.on(kDesktopTrash)};
       own = read_monitor_files(settings_.text(kWallpaperOf));
       wait_for_next();
     }
@@ -157,9 +172,9 @@ class Desktop {
     styles_known_ = true;
     style_ = style;
     own_ = std::move(own);
-    if (icons != icons_) {
-      icons_ = icons;
-      read_folder();
+    if (shown != shown_) {
+      shown_ = shown;
+      show_entries();
     } else {
       look();
     }
@@ -191,23 +206,65 @@ class Desktop {
     if (std::exchange(area_, area) != area) screens_.front()->room_changed();
     std::error_code error;
     const auto time = folder_ ? fs::last_write_time(*folder_, error) : fs::file_time_type::min();
-    if (screens_.front().get() == shown_on_ && !error && time == time_ && had_folder_) return;
-    if (error && !had_folder_ && screens_.front().get() == shown_on_) return;
+    const bool full = shown_.trash && has_trash();
+    if (screens_.front().get() == shown_on_ && full == trash_full_) {
+      if (!error && time == time_ && had_folder_) return;
+      if (error && !had_folder_) return;
+    }
     time_ = time;
     had_folder_ = !error;
-    read_folder();
+    trash_full_ = full;
+    show_entries();
   }
 
-  void read_folder() {
+  // What stays comes first; sticks are last, so that nothing moves when one comes or goes.
+  void show_entries() {
     shown_on_ = screens_.front().get();
     std::vector<Entry> entries;
-    if (icons_ && folder_) entries = list_files(*folder_, types_, data_folders(), context_);
+    if (shown_.home && home_) entries.push_back(place(Entry::Kind::Home, "/home", *home_, _("Home"), {"user-home", "folder"}));
+    if (shown_.drives) entries.push_back(place(Entry::Kind::Drive, "/", "/", _("File system"), {"drive-harddisk"}));
+    if (shown_.trash)
+      entries.push_back(place(Entry::Kind::Trash, "/trash", trash_files(), _("Trash"),
+                              {trash_full_ ? "user-trash-full" : "user-trash", "user-trash"}));
+    if (shown_.drives) add_drives(entries, false);
+    if (shown_.files && folder_) std::ranges::move(list_files(*folder_, types_, data_folders(), context_), std::back_inserter(entries));
+    if (shown_.removable) add_drives(entries, true);
     screens_.front()->set_entries(std::move(entries));
+  }
+
+  static Entry place(Entry::Kind kind, std::string key, fs::path path, std::string name, std::vector<std::string> icons) {
+    Entry entry;
+    entry.kind = kind;
+    entry.key = std::move(key);
+    entry.path = std::move(path);
+    entry.name = std::move(name);
+    entry.icons = std::move(icons);
+    entry.folder = true;
+    return entry;
+  }
+
+  void add_drives(std::vector<Entry> &entries, bool removable) const {
+    for (const Drive &drive : drives_.all()) {
+      if (drive.removable != removable) continue;
+      Entry entry = place(Entry::Kind::Drive, "/drive/" + (drive.uuid.empty() ? drive.id : drive.uuid), drive.place,
+                          drive_name(drive), {removable ? "drive-removable-media" : "drive-harddisk", "drive-harddisk"});
+      entry.drive = drive.id;
+      if (drive.encrypted) entry.lock = drive.locked ? Entry::Lock::Closed : Entry::Lock::Open;
+      entries.push_back(std::move(entry));
+    }
+  }
+
+  static fs::path trash_files() { return data_folders().front() / "Trash" / "files"; }
+  static bool has_trash() {
+    std::error_code error;
+    return fs::directory_iterator(trash_files(), error) != fs::directory_iterator() && !error;
   }
 
   void load_apps() { apps_.load(data_folders(), context_); }
 
   void open(const Entry &entry) {
+    if (entry.kind == Entry::Kind::Trash) return open_trash();
+    if (entry.is_away()) return mount(entry);
     if (!entry.app) return open_file(entry.path);
     load_apps();
     run_app(apps_, *entry.app, entry.app->command);
@@ -218,9 +275,34 @@ class Desktop {
     nde::open_file(apps_, file, types_.type_of(file));
   }
 
+  // Our file manager knows where things in the trash are from; another one shows the folder.
+  void open_trash() {
+    load_apps();
+    const App *files = apps_.get(kFilesProgram);
+    if (!files) return open_file(trash_files());
+    std::vector<std::string> command = files->command;
+    command.emplace_back("trash:");
+    run_app(apps_, *files, command);
+  }
+
+  void mount(const Entry &entry) {
+    const std::vector<Drive> all = drives_.all();
+    const auto it = std::ranges::find(all, entry.drive, &Drive::id);
+    if (it == all.end()) return;  // it has just been taken out
+    open_drive(drives_, *it, "nexo-desktop", [this](const std::string &place) {
+      if (!place.empty()) open_file(place);
+    });
+  }
+
+  void unmount(const Entry &entry) {
+    drives_.unmount(entry.drive, [](bool worked) {  // the icon shows when it has
+      if (!worked) n_alert("%s", _("The disk can't be unmounted. Is a program still using it?"));
+    });
+  }
+
   // Shows what has come of work with a file.
   void report(int error, const std::string &name) {
-    if (!screens_.empty()) read_folder();
+    if (!screens_.empty()) show_entries();
     if (error == 0) return;
     if (error == EXDEV)
       n_alert(_("%s is on another disk, so it can't be moved to the trash."), name.c_str());
@@ -297,11 +379,12 @@ class Desktop {
   AppContext context_;
   Apps apps_;
   MimeTypes types_;
-  std::optional<fs::path> folder_;
+  std::optional<fs::path> home_, folder_;
   Places places_{config_file("desktop.conf")};
   fs::file_time_type time_{};
   std::array<int, 4> area_{};
-  bool had_folder_ = false, icons_ = true, styles_known_ = false;
+  bool had_folder_ = false, trash_full_ = false, styles_known_ = false;
+  Shown shown_;
   WallpaperStyle style_;
   Displays displays_;
   std::vector<std::string> monitors_;        // of the screens
@@ -310,6 +393,9 @@ class Desktop {
   const Screen *shown_on_ = nullptr;  // which one has the entries
   std::vector<std::unique_ptr<Screen>> screens_;
   std::unique_ptr<Command> file_window_;
+  Drives drives_{[this] {
+    if (!screens_.empty()) show_entries();
+  }};
   SettingsClient settings_;  // last: it calls the others
 };
 
@@ -334,7 +420,7 @@ int main(int argc, char **argv) {
     }
     if (arg == "--help") {
       std::fputs(_("Usage: nexo-desktop [OPTION]\n"
-                   "Shows the wallpaper and the files on the desktop.\n\n"
+                   "Shows the wallpaper, and the files and disks on the desktop.\n\n"
                    "  --version    show the version and exit\n"
                    "  --help       show this help and exit\n"),
                  stdout);

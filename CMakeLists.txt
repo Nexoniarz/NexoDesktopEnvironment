@@ -61,7 +61,7 @@ nde_translations(nde
   taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
   taskbar/src/start_screen.cpp common/style_picker.cpp common/ask_for_files.cpp common/theme_import.cpp
   screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp taskbar/src/power.cpp
-  common/run_app.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
+  common/run_app.cpp common/drives.cpp common/open_drive.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/media_keys.cpp
   taskbar/src/battery_alert.cpp taskbar/src/bluetooth_watch.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
   common/form.cpp viewer/src/main.cpp viewer/src/window.cpp viewer/src/gallery.cpp
   monitor/src/main.cpp monitor/src/window.cpp monitor/src/performance.cpp

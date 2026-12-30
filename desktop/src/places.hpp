@@ -27,7 +27,8 @@ class Places {
   // left, column by column. Nothing when the screen is full.
   std::vector<std::optional<Slot>> arrange(const std::vector<std::string> &names, int columns,
                                            int rows) const;
-  // Remembers all of them, so that the others stay when one is moved.
+  // Remembers all of them, so that the others stay when one is moved. A disk
+  // that isn't there now keeps its slot, unless another one got it.
   bool keep(const std::vector<std::string> &names, const std::vector<std::optional<Slot>> &slots);
   bool rename(const std::string &from, const std::string &to);  // it stays where it is
   bool forget();  // all in order again
