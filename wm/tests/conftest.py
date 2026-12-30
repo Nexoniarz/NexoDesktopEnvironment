@@ -11,6 +11,7 @@ import signal
 import socket
 import struct
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -20,6 +21,11 @@ from Xlib.ext import xtest
 from Xlib.protocol import display as protocol_display
 from Xlib.protocol import event
 
+sys.path.insert(0, os.environ["NDE_TESTS"])
+
+from clean_path import hide_installed_nde  # noqa: E402
+
+hide_installed_nde()
 TIMEOUT = 5
 SCREEN = (1280, 800)
 SUPPRESSIONS = Path(__file__).with_name("lsan-suppressions.txt")
