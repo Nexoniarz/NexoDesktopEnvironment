@@ -3,7 +3,6 @@
 #include "lock_window.hpp"
 
 #include <NTK/N_Double_Window.H>
-#include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
 #include <pwd.h>
@@ -15,7 +14,6 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <system_error>
 
 #include "computer_power.hpp"
 #include "door.hpp"
@@ -23,6 +21,7 @@
 #include "lines.hpp"
 #include "login_view.hpp"
 #include "look_words.hpp"
+#include "portrait.hpp"
 
 namespace nexo {
 
@@ -91,14 +90,8 @@ class LockWindow : public N_Double_Window {
     const passwd *person = getpwnam(user.c_str());
     Account account;
     account.name = user;
-    account.shown = person && person->pw_gecos ? person->pw_gecos : "";
-    account.shown = account.shown.substr(0, account.shown.find(','));
-    if (account.shown.empty()) account.shown = user;
-    const fs::path home = person && person->pw_dir ? person->pw_dir : "/";
-    for (const fs::path &file : {home / ".face", home / ".face.icon", fs::path("/var/lib/AccountsService/icons") / user}) {
-      std::error_code error;
-      if (account.picture.empty() && fs::is_regular_file(file, error)) account.picture = file.string();
-    }
+    account.shown = nde::real_name(person ? person->pw_gecos : nullptr, user);
+    account.picture = nde::picture_of(person && person->pw_dir ? person->pw_dir : "/", user);
     const fs::path settings = nde::config_file("settings.conf");
     std::ifstream in(settings);
     account.look = look_of_settings({std::istreambuf_iterator<char>(in), {}});
@@ -186,7 +179,6 @@ class LockWindow : public N_Double_Window {
 }  // namespace
 
 int show_lock_window(Channel channel, const std::string &user, int ready, bool switch_user) {
-  n_register_images();
   LockWindow window(std::move(channel), user, ready, switch_user);
   Ntk::add_handler([](int event) {
     if (event == NTK_SCREEN_CONFIGURATION_CHANGED && the_window)

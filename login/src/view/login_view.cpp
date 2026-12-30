@@ -6,7 +6,6 @@
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Secret_Input.H>
-#include <NTK/N_Shared_Image.H>
 #include <NTK/N_Theme.H>
 #include <NTK/N_Window.H>
 #include <NTK/Ntk.H>
@@ -22,7 +21,7 @@
 
 #include "i18n.hpp"
 #include "look.hpp"
-#include "picture_size.hpp"
+#include "portrait.hpp"
 #include "text.hpp"
 
 namespace nexo {
@@ -45,49 +44,6 @@ N_Color ground_of(nde::Hue hue, bool contrast) {
   return hue != nde::Hue::Plain && N_Relief::is_dark() ? N_Relief::mix(full(hue), NTK_BLACK, kDarker) : full(hue);
 }
 
-struct ReleaseImage {
-  void operator()(N_Shared_Image *image) const { image->release(); }
-};
-
-// A picture that fills a square with round corners, or the first letter of the name.
-class Portrait {
- public:
-  explicit Portrait(const Account &account) : letter_(nde::printable(account.shown)) {
-    if (!account.picture.empty() && good_picture(account.picture.c_str())) image_.reset(N_Shared_Image::get(account.picture.c_str()));
-    if (image_ && (image_->fail() || image_->w() <= 0 || image_->h() <= 0)) image_.reset();
-    // Up to the end of the first letter, which may have several bytes.
-    std::size_t end = letter_.empty() ? 0 : 1;
-    while (end < letter_.size() && (static_cast<unsigned char>(letter_[end]) & 0xC0) == 0x80) ++end;
-    letter_.resize(end);
-    std::array<char, 16> upper{};
-    if (end > 0 && end < 5) letter_.assign(upper.data(), static_cast<std::size_t>(n_utf_toupper(reinterpret_cast<const unsigned char *>(letter_.data()), static_cast<int>(end), upper.data())));
-  }
-
-  void draw(int x, int y, int side, N_Color around) const {
-    const int radius = N_Relief::radius(RELIEF_RADIUS_PLANE);
-    if (image_) {
-      const double scale = static_cast<double>(side) / std::min(image_->data_w(), image_->data_h());
-      const int w = std::max(side, static_cast<int>(std::lround(image_->data_w() * scale)));
-      const int h = std::max(side, static_cast<int>(std::lround(image_->data_h() * scale)));
-      image_->scale(w, h, 0, 1);
-      n_push_clip(x, y, side, side);
-      n_rectf(x, y, side, side, N_Relief::rgb(RELIEF_KEY));  // behind one that can be seen through
-      image_->draw(x + (side - w) / 2, y + (side - h) / 2);
-      n_pop_clip();
-      nde::round_off(x, y, side, side, radius, around);
-      return;
-    }
-    N_Theme::fill_rounded(x, y, side, side, radius, N_Relief::rgb(RELIEF_KEY));
-    n_color(N_Relief::rgb(RELIEF_ACCENT));
-    n_font(NTK_HELVETICA_BOLD, side / 2);
-    n_draw(letter_.c_str(), x, y, side, side, NTK_ALIGN_CENTER);
-  }
-
- private:
-  std::string letter_;
-  std::unique_ptr<N_Shared_Image, ReleaseImage> image_;
-};
-
 // The marks follow the mouse and the keyboard, and Enter presses as Space does.
 class ScreenKey : public N_Button {
  public:
@@ -106,7 +62,7 @@ class ScreenKey : public N_Button {
 class PersonKey : public ScreenKey {
  public:
   PersonKey(int x, int y, int side, int name, const Account &account, N_Color ground, N_Color text, int size)
-      : ScreenKey(x, y, side, side + name), portrait_(account), side_(side), ground_(ground), text_(text) {
+      : ScreenKey(x, y, side, side + name), portrait_(account.shown, account.picture), side_(side), ground_(ground), text_(text) {
     copy_label(nde::printable(account.shown).c_str());
     labelsize(size);
   }
@@ -119,28 +75,27 @@ class PersonKey : public ScreenKey {
     if (marked)  // a frame, as those pictures had it then
       N_Theme::fill_rounded(x(), y(), side_, side_, N_Relief::radius(RELIEF_RADIUS_PLANE) + kFrame, text_);
     const int sunk = value() ? 2 : 0;
-    portrait_.draw(x() + kFrame + sunk, y() + kFrame + sunk, side_ - 2 * (kFrame + sunk), marked ? text_ : ground_);
+    portrait_.draw(x() + kFrame + sunk, y() + kFrame + sunk, side_ - 2 * (kFrame + sunk));
     n_color(text_);
     n_font(labelfont(), labelsize());
     n_draw(nde::shortened(label(), w()).c_str(), x(), y() + side_, w(), h() - side_, NTK_ALIGN_CENTER, nullptr, 0);
   }
 
  private:
-  const Portrait portrait_;
+  const nde::Portrait portrait_;
   const int side_;
   const N_Color ground_, text_;
 };
 
 class PortraitBox : public N_Widget {
  public:
-  PortraitBox(int x, int y, int side, const Account &account, N_Color ground) : N_Widget(x, y, side, side), portrait_(account), ground_(ground) {}
+  PortraitBox(int x, int y, int side, const Account &account) : N_Widget(x, y, side, side), portrait_(account.shown, account.picture) {}
 
  protected:
-  void draw() override { portrait_.draw(x(), y(), w(), ground_); }
+  void draw() override { portrait_.draw(x(), y(), w()); }
 
  private:
-  const Portrait portrait_;
-  const N_Color ground_;
+  const nde::Portrait portrait_;
 };
 
 enum class Sign { Back, Go, Power, Access };
@@ -412,7 +367,7 @@ void LoginView::fill_password() {
     auto *back = new RoundKey(std::max(place_.x + s(8), left - s(kCorner + 36)), top + (side - s(kCorner)) / 2, s(kCorner), Sign::Back, color(), text_, _("Back"));
     back->on([this] { go_back(); });
   }
-  new PortraitBox(left, top, side, account, color());
+  new PortraitBox(left, top, side, account);
   const int x = left + side + beside;
   int y = top + s(20);
   n_font(NTK_HELVETICA, s(30));  // to measure it

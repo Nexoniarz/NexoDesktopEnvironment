@@ -5,7 +5,6 @@
 // is typed: who may come in is decided on the other end of its channel.
 #include <NTK/N_Double_Window.H>
 #include <NTK/N_Relief.H>
-#include <NTK/N_Shared_Image.H>
 #include <NTK/Ntk.H>
 #include <fcntl.h>
 #include <signal.h>
@@ -186,7 +185,6 @@ int main(int argc, char **argv) {
     return 2;
   }
   nexo::start_window_manager();
-  n_register_images();
   if (!nde::on_quit_signals([] { nexo::running = false; })) std::fputs("nexo-greeter: cannot set up signals\n", stderr);
   nexo::Greeter greeter{nexo::Channel(number)};
   nexo::the_greeter = &greeter;

@@ -6,7 +6,7 @@
 #include <iterator>
 #include <string>
 
-namespace nexo {
+namespace nde {
 
 namespace {
 
@@ -52,4 +52,4 @@ bool good_picture(const char *file) {
   return size && size->first > 0 && size->second > 0 && size->first <= kMostSide && size->second <= kMostSide;
 }
 
-}  // namespace nexo
+}  // namespace nde

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <utility>
 
-namespace nexo {
+namespace nde {
 
 // Width and height of a PNG or JPEG file; nullopt for anything else.
 std::optional<std::pair<unsigned, unsigned>> picture_size(std::string_view bytes);
@@ -17,4 +17,4 @@ std::optional<std::pair<unsigned, unsigned>> picture_size(std::string_view bytes
 // Whether the file can be shown without harm.
 bool good_picture(const char *file);
 
-}  // namespace nexo
+}  // namespace nde

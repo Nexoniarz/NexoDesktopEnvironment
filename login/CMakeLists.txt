@@ -34,7 +34,7 @@ target_compile_definitions(nexo_login_daemon PUBLIC
 add_executable(nexo-login src/daemon/main.cpp)
 target_link_libraries(nexo-login PRIVATE nexo_login_daemon)
 
-add_library(nexo_login_view STATIC src/view/login_view.cpp src/view/picture_size.cpp src/view/computer_power.cpp)
+add_library(nexo_login_view STATIC src/view/login_view.cpp src/view/computer_power.cpp)
 target_include_directories(nexo_login_view PUBLIC src/view)
 target_link_libraries(nexo_login_view PUBLIC nexo_login_core nde_ui)
 

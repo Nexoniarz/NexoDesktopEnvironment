@@ -45,7 +45,7 @@ configure_file(logos.hpp.in logos.hpp @ONLY)
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp side_list.cpp facts.cpp run_app.cpp
-  tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp
+  tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp portrait.cpp picture_size.cpp
   theme_import.cpp thumbnails.cpp ask_for_files.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)

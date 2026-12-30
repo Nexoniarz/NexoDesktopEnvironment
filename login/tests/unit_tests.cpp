@@ -121,13 +121,13 @@ void test_look() {
 
 void test_picture_size() {
   const std::string png = "\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\1\2\0\0\0\3"s;
-  CHECK(nexo::picture_size(png) == std::pair{258U, 3U});
+  CHECK(nde::picture_size(png) == std::pair{258U, 3U});
   const std::string jpeg = "\xff\xd8\xff\xe0\0\4ab\xff\xff\xc2\0\x11\x08\1\0\2\0"s;
-  CHECK(nexo::picture_size(jpeg) == std::pair{512U, 256U});
+  CHECK(nde::picture_size(jpeg) == std::pair{512U, 256U});
   for (const std::string &whole : {png, jpeg})
-    for (std::size_t i = 0; i < whole.size(); ++i) CHECK(!nexo::picture_size(whole.substr(0, i)));
-  CHECK(!nexo::picture_size("\xff\xd8\xff\xe0\0\0\xff\xe0\0\0\0\0\0\0\0"s) && !nexo::picture_size("GIF89a"));
-  CHECK(!nexo::good_picture("/none"));
+    for (std::size_t i = 0; i < whole.size(); ++i) CHECK(!nde::picture_size(whole.substr(0, i)));
+  CHECK(!nde::picture_size("\xff\xd8\xff\xe0\0\0\xff\xe0\0\0\0\0\0\0\0"s) && !nde::picture_size("GIF89a"));
+  CHECK(!nde::good_picture("/none"));
 }
 
 }  // namespace
