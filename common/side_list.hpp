@@ -29,6 +29,7 @@ class SideList : public N_Group {
   void icon_size(int size);
   void add_heading(const std::string &text);
   void choose(int place);  // -1 for none of them
+  int wanted_width() const;  // for the longest name to fit in the font in use
   void clear_places();     // to fill it anew; not from its own callback
   int handle(int event) override;
   void resize(int x, int y, int w, int h) override;
@@ -38,6 +39,7 @@ class SideList : public N_Group {
 
  private:
   void go(int place);
+  int bar_width() const;
   void fit_lines();
 
   std::function<void(int)> chosen_;

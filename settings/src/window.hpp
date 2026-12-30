@@ -258,6 +258,7 @@ class SettingsWindow : public N_Double_Window {
 
   nde::Apps apps_;  // loaded for the pages that need them
 
+  void fit_places();
   nde::SideList *places_;
   N_Scroll *page_group_;
   int y_ = 0;  // where the next part goes

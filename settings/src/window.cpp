@@ -19,7 +19,7 @@ namespace nexo {
 namespace {
 
 constexpr int kWidth = 880, kHeight = 720, kLeastWidth = 700, kLeastHeight = 420;
-constexpr int kNavWidth = 220, kGap = 12;
+constexpr int kNavWidth = 220, kWidestNav = 320, kGap = 12;
 
 enum class Section { Personal, Hardware, System };
 
@@ -155,6 +155,16 @@ SettingsWindow::~SettingsWindow() {
   if (seconds_left_ > 0) displays_.apply(before_);
 }
 
+// The names are as long as the language makes them, and as wide as the font of the style.
+void SettingsWindow::fit_places() {
+  const int width = std::clamp(places_->wanted_width(), kNavWidth, kWidestNav);
+  if (width == places_->w()) return;
+  places_->size(width, places_->h());
+  const int x = width + 2 * kGap;
+  page_group_->resize(x, 0, w() - x, h());
+  init_sizes();
+}
+
 int SettingsWindow::left() const { return page_group_->x() + 2 * kGap; }
 
 int SettingsWindow::room() const {
@@ -225,6 +235,7 @@ void SettingsWindow::show_page(Page page) {
 void SettingsWindow::fill() {
   fill_later_ = false;
   Ntk::remove_timeout(on_fill, this);
+  fit_places();  // another style may have another font
   const int scrolled = page_group_->yposition();
   const int list = nde::list_position(*page_group_);
   const int focus = Ntk::focus() && Ntk::focus()->parent() == page_group_

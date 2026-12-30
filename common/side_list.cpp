@@ -11,15 +11,18 @@
 #include <NTK/n_draw.H>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "icons.hpp"
+#include "text.hpp"
 
 namespace nde {
 
 namespace {
 
 constexpr int kPad = 8, kRow = 35, kHeading = 26;
+constexpr int kIconAt = 14, kIconGap = 12, kEnd = 8;  // in a line
 
 }  // namespace
 
@@ -37,6 +40,12 @@ class Place : public N_Button {
     redraw();
   }
 
+  // The current one has bold letters, which are wider.
+  int wanted_width() const {
+    n_font(NTK_HELVETICA_BOLD, labelsize());
+    return kIconAt + size_ + kIconGap + static_cast<int>(std::ceil(n_width(label()))) + kEnd;
+  }
+
  protected:
   void draw() override {
     // Quiet keys don't paint what is behind them.
@@ -46,8 +55,8 @@ class Place : public N_Button {
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_CHOSEN));
     else if (over)
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_WELL));
-    constexpr int kIconAt = 14, kMark = 4;
-    const int text_at = kIconAt + size_ + 12;
+    constexpr int kMark = 4;
+    const int text_at = kIconAt + size_ + kIconGap;
     if (current_)
       N_Theme::fill_rounded(x() + 4, y() + h() / 4.0, kMark, h() / 2.0, kMark / 2.0, N_Relief::rgb(RELIEF_ACCENT));
     N_Image *icon = nullptr;  // each time, as its colour goes with the theme's
@@ -56,7 +65,8 @@ class Place : public N_Button {
     if (icon) icon->draw(x() + kIconAt, y() + (h() - icon->h()) / 2);
     n_font(current_ ? NTK_HELVETICA_BOLD : NTK_HELVETICA, labelsize());
     n_color(N_Relief::color(current_ || over ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
-    n_draw(label(), x() + text_at, y(), w() - text_at - 8, h(), NTK_ALIGN_LEFT | NTK_ALIGN_CLIP, nullptr, 0);
+    const int room = w() - text_at - kEnd;
+    n_draw(shortened(label(), room).c_str(), x() + text_at, y(), room, h(), NTK_ALIGN_LEFT | NTK_ALIGN_CLIP, nullptr, 0);
   }
   int handle(int event) override {
     if (event == NTK_ENTER || event == NTK_LEAVE) redraw();
@@ -132,11 +142,20 @@ void SideList::clear_places() {
 
 // The lines end before the scrollbar, if there is one.
 void SideList::fit_lines() {
-  constexpr int kSpace = 4;
-  const bool scrolls = below_ > list_->h();
-  const int size = list_->scrollbar_size() ? list_->scrollbar_size() : Ntk::scrollbar_size();
-  const int width = list_->w() - (scrolls ? size + kSpace : 0);
+  const int width = list_->w() - bar_width();
   for (Place *line : places_) line->size(width, line->h());
+}
+
+int SideList::bar_width() const {
+  constexpr int kSpace = 4;
+  if (below_ <= list_->h()) return 0;
+  return kSpace + (list_->scrollbar_size() ? list_->scrollbar_size() : Ntk::scrollbar_size());
+}
+
+int SideList::wanted_width() const {
+  int widest = 0;
+  for (const Place *line : places_) widest = std::max(widest, line->wanted_width());
+  return widest + bar_width() + 2 * kPad;
 }
 
 void SideList::resize(int x, int y, int w, int h) {
