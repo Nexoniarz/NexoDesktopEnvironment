@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Nexoniarz
+//
+// Made by CMake from the drawings in common/logos.
+#pragma once
+
+#include <array>
+#include <string_view>
+
+namespace nde {
+
+struct Logo {
+  std::string_view name;
+  const char *svg;
+};
+inline constexpr std::array<Logo, @count@> kLogos{{
+@logos@}};
+
+}  // namespace nde

@@ -5,6 +5,6 @@ Name[pl]=Zrzut ekranu
 Comment=Take a picture of a part of the screen
 Comment[pl]=Zrób zdjęcie części ekranu
 Exec=nexo-screenshot --area --delay=1
-Icon=applets-screenshooter
+Icon=org.nexodesktop.Screenshot
 Categories=Utility;
 OnlyShowIn=NDE;

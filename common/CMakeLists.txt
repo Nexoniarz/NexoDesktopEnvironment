@@ -29,11 +29,25 @@ target_link_libraries(nde_displays PUBLIC nde_x11 PkgConfig::RANDR)
 add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp)
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)
 
+# The logos of our programs: installed for others, and inside of the programs themselves.
+set(logos "")
+set(count 0)
+foreach(program IN ITEMS Calculator Files Monitor Screenshot Settings Terminal Viewer)
+  set(file ${CMAKE_CURRENT_SOURCE_DIR}/logos/org.nexodesktop.${program}.svg)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+  file(READ ${file} drawing)
+  string(APPEND logos "    {\"org.nexodesktop.${program}\", R\"svg(${drawing})svg\"},\n")
+  math(EXPR count "${count} + 1")
+  install(FILES ${file} DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+endforeach()
+configure_file(logos.hpp.in logos.hpp @ONLY)
+
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp picture_chooser.cpp side_list.cpp facts.cpp run_app.cpp
   tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp
   theme_import.cpp thumbnails.cpp)
+target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)
 
 # What computer and system this is; without the toolkit.

@@ -733,7 +733,7 @@ def test_icon_of_the_window(desk):
     icons.mkdir(parents=True)
     (icons.parent / "index.theme").write_text("[Icon Theme]\nName=Test\nDirectories=apps\n[apps]\nSize=48\nType=Scalable\n"
                                               "MinSize=8\nMaxSize=512\n", encoding="utf-8")
-    (icons / "preferences-system.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
+    (icons / "org.nexodesktop.Settings.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
                                                   '<rect width="24" height="48" fill="#ff8000"/></svg>', encoding="utf-8")
     desk.env["NTK_ICON_THEME"] = "Test"
     open_page(desk, "about")

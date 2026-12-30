@@ -42,7 +42,7 @@ struct Options {
   bool picture_frames = false;
   Dates dates = Dates::Plain;
   std::string own_date = "%d.%m.%Y %H:%M";
-  bool window_icon = true;  // that of the folder
+  bool window_icon = false;  // that of the folder, and not of the program
 
   bool side_pane = true, side_symbols = true;
   int side_icon = 18;

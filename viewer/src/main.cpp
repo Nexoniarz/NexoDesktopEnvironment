@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-viewer: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("image-x-generic");
+  nde::set_program_icon("org.nexodesktop.Viewer");
   nexo::ViewerWindow window;
   window.show();
   if (files.size() == 1) window.open(files[0]);

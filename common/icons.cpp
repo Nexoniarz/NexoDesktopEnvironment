@@ -4,6 +4,7 @@
 
 #include <NTK/N_Icon.H>
 #include <NTK/N_Image_Surface.H>
+#include <NTK/N_SVG_Image.H>
 #include <NTK/N_Shared_Image.H>
 #include <NTK/N_Window.H>
 #include <NTK/n_draw.H>
@@ -11,14 +12,39 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <string_view>
 #include <utility>
 #include <vector>
 
+#include "logos.hpp"
+
 namespace nde {
+
+namespace {
+
+// The logo of one of our own programs: it is there without being installed, and in any theme.
+N_Image *own_logo(const std::string &name, int size) {
+  static std::map<std::pair<std::string, int>, std::unique_ptr<N_Image>> made;
+  const auto it = std::ranges::find(kLogos, std::string_view(name), &Logo::name);
+  if (it == kLogos.end()) return nullptr;
+  std::unique_ptr<N_Image> &logo = made[{name, size}];
+  if (!logo) {
+    auto drawing = std::make_unique<N_SVG_Image>(nullptr, it->svg);
+    if (drawing->fail()) return nullptr;
+    drawing->scale(size, size, 1, 1);
+    logo = std::move(drawing);
+  }
+  return logo.get();
+}
+
+}  // namespace
 
 N_Image *find_icon(const std::string &name, int size) {
   if (name.empty()) return nullptr;
-  if (name[0] != '/') return N_Icon::get(name.c_str(), size);
+  if (name[0] != '/') {
+    N_Image *const icon = N_Icon::get(name.c_str(), size);
+    return icon ? icon : own_logo(name, size);
+  }
 
   static std::map<std::pair<std::string, int>, std::unique_ptr<N_Image>> files;
   const auto [it, is_new] = files.try_emplace({name, size});
@@ -75,15 +101,19 @@ std::unique_ptr<N_RGB_Image> with_opacity(N_Image &icon, int side) {
 
 }  // namespace
 
+std::unique_ptr<N_RGB_Image> icon_picture(const std::string &name, int side) {
+  N_Image *icon = find_icon(name, side);
+  return icon ? with_opacity(*icon, side) : nullptr;
+}
+
 void set_program_icon(const std::string &name) {
   std::vector<std::unique_ptr<N_RGB_Image>> pictures;
   std::vector<const N_RGB_Image *> pointers;
   for (const int side : {24, 64})  // for title bars, and for lists of windows
-    if (N_Image *icon = find_icon(name, side))
-      if (auto picture = with_opacity(*icon, side)) {
-        pointers.push_back(picture.get());
-        pictures.push_back(std::move(picture));
-      }
+    if (auto picture = icon_picture(name, side)) {
+      pointers.push_back(picture.get());
+      pictures.push_back(std::move(picture));
+    }
   if (!pointers.empty()) N_Window::default_icons(pointers.data(), static_cast<int>(pointers.size()));  // it copies them
 }
 

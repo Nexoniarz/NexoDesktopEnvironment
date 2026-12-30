@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-settings: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("preferences-system");
+  nde::set_program_icon("org.nexodesktop.Settings");
   nexo::SettingsWindow window(nexo::page_by_name(page), argv[0]);
   window.show();
   return Ntk::run();

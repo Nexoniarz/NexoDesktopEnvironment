@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-files: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("system-file-manager");
+  nde::set_program_icon("org.nexodesktop.Files");
   nexo::Shared shared;
   if (shared.options.one_program) {
     std::vector<std::string> wanted;

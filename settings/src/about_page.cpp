@@ -173,7 +173,7 @@ void SettingsWindow::fill_about() {
 }
 
 void SettingsWindow::add_system() {
-  constexpr int kIcon = 48;
+  constexpr int kIcon = 64;
   const nde::SystemInfo &system = about_->system;
   auto *line = new N_Row(kGap);
   line->across(N_Flex::CENTER);

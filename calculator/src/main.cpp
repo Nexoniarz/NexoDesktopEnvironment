@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-calculator: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("accessories-calculator");
+  nde::set_program_icon("org.nexodesktop.Calculator");
   nexo::CalculatorWindow window;
   window.show();
   return Ntk::run();

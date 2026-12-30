@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-terminal: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("utilities-terminal");
+  nde::set_program_icon("org.nexodesktop.Terminal");
   try {
     nexo::TerminalWindow window(std::move(start));
     window.show();

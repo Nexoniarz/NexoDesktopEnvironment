@@ -2,7 +2,10 @@
 // Copyright 2026 Nexoniarz
 #pragma once
 
+#include <NTK/N_RGB_Image.H>
+
 #include <initializer_list>
+#include <memory>
 #include <string>
 
 #include "colours.hpp"
@@ -24,6 +27,9 @@ N_Image *generic_icon(int size);
 // Gives the windows of this program the picture of its .desktop file, for title
 // bars and lists of windows. To be called before the first of them is made.
 void set_program_icon(const std::string &name);
+
+// The icon as pixels with their opacity, for those who need them. nullptr if there is none.
+std::unique_ptr<N_RGB_Image> icon_picture(const std::string &name, int side);
 
 // The colour a tile gets for this picture.
 Hue icon_hue(const std::string &name, const std::string &id);

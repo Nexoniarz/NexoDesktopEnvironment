@@ -707,7 +707,8 @@ void FilesWindow::loaded(Pane &pane, Listing listing) {
     copy_label(title_of_tab(pane.place).c_str());
     const std::string kind = pane.place.is_folder() ? "folder" : pane.place.trash ? "user-trash" : "computer";
     constexpr int kWindowIcon = 48;
-    icon(shared_.options.window_icon ? dynamic_cast<N_RGB_Image *>(nde::find_icon(kind, kWindowIcon)) : nullptr);
+    if (shared_.options.window_icon) icon(nde::icon_picture(kind, kWindowIcon).get());  // which it copies
+    else icon(static_cast<const N_RGB_Image *>(nullptr));
   }
   show_items(pane);
   if (auto next = std::exchange(pane.select_next, {}); !next.empty()) pane.view->select(std::move(next));

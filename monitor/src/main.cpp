@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-monitor: cannot set up signals\n", stderr);
     return 1;
   }
-  nde::set_program_icon("utilities-system-monitor");
+  nde::set_program_icon("org.nexodesktop.Monitor");
   nexo::MonitorWindow window;
   window.show();
   return Ntk::run();
