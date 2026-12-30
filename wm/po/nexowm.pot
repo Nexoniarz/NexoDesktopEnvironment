@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexowm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:19+0100\n"
+"POT-Creation-Date: 2026-12-30 01:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,11 +35,16 @@ msgstr ""
 msgid "nexowm: unknown or incomplete option \"%s\"\n"
 msgstr ""
 
-#: src/overlay.cpp:173
+#. TRANSLATORS: after the title of a window whose program doesn't answer
+#: src/overlay.cpp:52
+msgid "(not responding: close it again to end it)"
+msgstr ""
+
+#: src/overlay.cpp:177
 msgid "This session runs on the X.Org Server"
 msgstr ""
 
-#: src/overlay.cpp:174
+#: src/overlay.cpp:178
 msgid ""
 "NDE works on it, but does not recommend it: it gets fewer security fixes "
 "than XPrism and XLibre. Please consider switching to one of them.\n"
@@ -48,7 +53,7 @@ msgid ""
 msgstr ""
 
 #. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
-#: src/properties.cpp:285
+#: src/properties.cpp:288
 #, c-format
 msgid "Workspace %u"
 msgstr ""

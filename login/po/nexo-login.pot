@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-login\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:28+0100\n"
+"POT-Creation-Date: 2026-12-29 23:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "The system refused to do that."
 msgstr ""
 
-#: src/greeter/main.cpp:85 src/view/login_view.cpp:428
+#: src/greeter/main.cpp:85 src/view/login_view.cpp:430
 msgid "Log in"
 msgstr ""
 
@@ -88,66 +88,66 @@ msgid "Password"
 msgstr ""
 
 #. TRANSLATORS: the date on the locked screen, for strftime()
-#: src/view/login_view.cpp:370
+#: src/view/login_view.cpp:372
 #, no-c-format
 msgid "%A, %B %d"
 msgstr ""
 
 #. TRANSLATORS: the time on the locked screen, for strftime()
-#: src/view/login_view.cpp:373
+#: src/view/login_view.cpp:375
 #, no-c-format
 msgid "%H:%M"
 msgstr ""
 
-#: src/view/login_view.cpp:381
+#: src/view/login_view.cpp:383
 msgid "There is nobody who could log in here."
 msgstr ""
 
-#: src/view/login_view.cpp:410
+#: src/view/login_view.cpp:412
 msgid "Back"
 msgstr ""
 
-#: src/view/login_view.cpp:439
+#: src/view/login_view.cpp:441
 msgid "Caps Lock is on"
 msgstr ""
 
-#: src/view/login_view.cpp:445
+#: src/view/login_view.cpp:447
 msgid "Sign-in options"
 msgstr ""
 
-#: src/view/login_view.cpp:478
+#: src/view/login_view.cpp:480
 msgid "Ease of access"
 msgstr ""
 
-#: src/view/login_view.cpp:479
+#: src/view/login_view.cpp:481
 msgid "Power"
 msgstr ""
 
-#: src/view/login_view.cpp:482
+#: src/view/login_view.cpp:484
 msgid "Usual colours"
 msgstr ""
 
-#: src/view/login_view.cpp:482
+#: src/view/login_view.cpp:484
 msgid "High contrast"
 msgstr ""
 
-#: src/view/login_view.cpp:486
+#: src/view/login_view.cpp:488
 msgid "Usual size"
 msgstr ""
 
-#: src/view/login_view.cpp:486
+#: src/view/login_view.cpp:488
 msgid "Larger"
 msgstr ""
 
-#: src/view/login_view.cpp:570
+#: src/view/login_view.cpp:572
 msgid "Welcome"
 msgstr ""
 
-#: src/view/login_view.cpp:576
+#: src/view/login_view.cpp:578
 msgid "That was wrong. Try again."
 msgstr ""
 
-#: src/view/login_view.cpp:576
+#: src/view/login_view.cpp:578
 msgid "This doesn't work now."
 msgstr ""
 

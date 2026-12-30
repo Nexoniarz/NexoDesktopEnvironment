@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-login\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:25+0100\n"
+"POT-Creation-Date: 2026-12-29 23:58+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -18,7 +18,13 @@ msgid ""
 "  --config FILE  read FILE instead of the usual settings\n"
 "  --version      show the version and exit\n"
 "  --help         show this help and exit\n"
-msgstr "Użycie: nexo-login [OPCJA]...\nMenedżer logowania Nexo Desktop Environment. Uruchamia go system.\n\n  --config PLIK  czytaj PLIK zamiast zwykłych ustawień\n  --version      pokaż wersję i zakończ\n  --help         pokaż tę pomoc i zakończ\n"
+msgstr ""
+"Użycie: nexo-login [OPCJA]...\n"
+"Menedżer logowania Nexo Desktop Environment. Uruchamia go system.\n"
+"\n"
+"  --config PLIK  czytaj PLIK zamiast zwykłych ustawień\n"
+"  --version      pokaż wersję i zakończ\n"
+"  --help         pokaż tę pomoc i zakończ\n"
 
 #: src/daemon/main.cpp:310
 #, c-format
@@ -28,13 +34,15 @@ msgstr "nexo-login: nieznana lub niepełna opcja „%s”\n"
 #: src/daemon/main.cpp:315
 msgid ""
 "nexo-login: only the system can let people in; this has to run as root\n"
-msgstr "nexo-login: wpuszczać użytkowników może tylko system; ten program musi działać jako root\n"
+msgstr ""
+"nexo-login: wpuszczać użytkowników może tylko system; ten program musi "
+"działać jako root\n"
 
 #: src/greeter/main.cpp:84 src/lock/lock_window.cpp:39
 msgid "The system refused to do that."
 msgstr "System odmówił wykonania tej czynności."
 
-#: src/greeter/main.cpp:85 src/view/login_view.cpp:428
+#: src/greeter/main.cpp:85 src/view/login_view.cpp:430
 msgid "Log in"
 msgstr "Zaloguj się"
 
@@ -50,7 +58,14 @@ msgid ""
 "  --ready-fd N   write a byte to this file descriptor when it is locked\n"
 "  --version      show the version and exit\n"
 "  --help         show this help and exit\n"
-msgstr "Użycie: nexo-lock [OPCJA]\nBlokuje ekran do czasu wpisania hasła użytkownika.\n\n  --ready-fd N   zapisz bajt do tego deskryptora pliku, gdy ekran jest zablokowany\n  --version      pokaż wersję i zakończ\n  --help         pokaż tę pomoc i zakończ\n"
+msgstr ""
+"Użycie: nexo-lock [OPCJA]\n"
+"Blokuje ekran do czasu wpisania hasła użytkownika.\n"
+"\n"
+"  --ready-fd N   zapisz bajt do tego deskryptora pliku, gdy ekran jest "
+"zablokowany\n"
+"  --version      pokaż wersję i zakończ\n"
+"  --help         pokaż tę pomoc i zakończ\n"
 
 #: src/lock/main.cpp:168
 #, c-format
@@ -61,12 +76,15 @@ msgstr "nexo-lock: nieznana lub niepełna opcja „%s”\n"
 msgid ""
 "nexo-lock: the system doesn't know who you are, so it could not let you in "
 "again\n"
-msgstr "nexo-lock: system nie wie, kim jesteś, więc nie mógłby wpuścić Cię z powrotem\n"
+msgstr ""
+"nexo-lock: system nie wie, kim jesteś, więc nie mógłby wpuścić Cię z "
+"powrotem\n"
 
 #: src/lock/main.cpp:183
 msgid ""
 "nexo-lock: PAM has no rules for this, so it could not let you in again\n"
-msgstr "nexo-lock: PAM nie ma do tego reguł, więc nie mógłby wpuścić Cię z powrotem\n"
+msgstr ""
+"nexo-lock: PAM nie ma do tego reguł, więc nie mógłby wpuścić Cię z powrotem\n"
 
 #: src/lock/main.cpp:188
 msgid "nexo-lock: there is no X server\n"
@@ -81,66 +99,66 @@ msgid "Password"
 msgstr "Hasło"
 
 #. TRANSLATORS: the date on the locked screen, for strftime()
-#: src/view/login_view.cpp:370
+#: src/view/login_view.cpp:372
 #, no-c-format
 msgid "%A, %B %d"
 msgstr "%A, %-d %B"
 
 #. TRANSLATORS: the time on the locked screen, for strftime()
-#: src/view/login_view.cpp:373
+#: src/view/login_view.cpp:375
 #, no-c-format
 msgid "%H:%M"
 msgstr "%H:%M"
 
-#: src/view/login_view.cpp:381
+#: src/view/login_view.cpp:383
 msgid "There is nobody who could log in here."
 msgstr "Nie ma nikogo, kto mógłby się tu zalogować."
 
-#: src/view/login_view.cpp:410
+#: src/view/login_view.cpp:412
 msgid "Back"
 msgstr "Wstecz"
 
-#: src/view/login_view.cpp:439
+#: src/view/login_view.cpp:441
 msgid "Caps Lock is on"
 msgstr "Caps Lock jest włączony"
 
-#: src/view/login_view.cpp:445
+#: src/view/login_view.cpp:447
 msgid "Sign-in options"
 msgstr "Opcje logowania"
 
-#: src/view/login_view.cpp:478
+#: src/view/login_view.cpp:480
 msgid "Ease of access"
 msgstr "Ułatwienia dostępu"
 
-#: src/view/login_view.cpp:479
+#: src/view/login_view.cpp:481
 msgid "Power"
 msgstr "Zasilanie"
 
-#: src/view/login_view.cpp:482
+#: src/view/login_view.cpp:484
 msgid "Usual colours"
 msgstr "Zwykłe kolory"
 
-#: src/view/login_view.cpp:482
+#: src/view/login_view.cpp:484
 msgid "High contrast"
 msgstr "Wysoki kontrast"
 
-#: src/view/login_view.cpp:486
+#: src/view/login_view.cpp:488
 msgid "Usual size"
 msgstr "Zwykły rozmiar"
 
-#: src/view/login_view.cpp:486
+#: src/view/login_view.cpp:488
 msgid "Larger"
 msgstr "Większy tekst"
 
-#: src/view/login_view.cpp:570
+#: src/view/login_view.cpp:572
 msgid "Welcome"
 msgstr "Witaj"
 
-#: src/view/login_view.cpp:576
+#: src/view/login_view.cpp:578
 msgid "That was wrong. Try again."
 msgstr "To nie to. Spróbuj ponownie."
 
-#: src/view/login_view.cpp:576
+#: src/view/login_view.cpp:578
 msgid "This doesn't work now."
 msgstr "To teraz nie działa."
 

@@ -32,5 +32,5 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 nde_translations(nexo-terminal
-  src/main.cpp src/window.cpp src/tabs.cpp src/search_bar.cpp src/preferences.cpp src/colours.cpp
+  src/main.cpp src/window.cpp src/search_bar.cpp src/preferences.cpp src/colours.cpp
   src/actions.cpp)

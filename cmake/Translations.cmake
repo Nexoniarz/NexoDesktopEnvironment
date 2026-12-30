@@ -11,6 +11,12 @@ add_custom_target(update-translations)
 install(DIRECTORY ${CMAKE_BINARY_DIR}/locale/ DESTINATION ${CMAKE_INSTALL_LOCALEDIR})
 
 function(nde_translations domain)
+  # One that has gone would stop the update, and nobody would notice until then.
+  foreach(source IN LISTS ARGN)
+    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${source})
+      message(FATAL_ERROR "nde_translations(${domain}): there is no ${source}")
+    endif()
+  endforeach()
   set(po ${CMAKE_CURRENT_SOURCE_DIR}/po)
   file(STRINGS ${po}/LINGUAS languages REGEX "^[a-zA-Z]")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${po}/LINGUAS)

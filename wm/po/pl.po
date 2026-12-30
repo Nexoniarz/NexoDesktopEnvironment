@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexowm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 01:57+0100\n"
+"POT-Creation-Date: 2026-12-30 01:34+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,18 +19,32 @@ msgid ""
 "  --print-keys      show which keys do what, and exit\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
-msgstr "Użycie: nexowm [OPCJA]...\nMenedżer okien X11 środowiska Nexo Desktop Environment.\n\n  --replace         przejmij pracę po działającym menedżerze okien\n  --config PLIK     czytaj PLIK zamiast zwykłego pliku ustawień\n  --check-config    pokaż błędy w pliku ustawień i zakończ\n  --print-keys      pokaż, które klawisze co robią, i zakończ\n  --version         pokaż wersję i zakończ\n  --help            pokaż tę pomoc i zakończ\n"
+msgstr ""
+"Użycie: nexowm [OPCJA]...\n"
+"Menedżer okien X11 środowiska Nexo Desktop Environment.\n"
+"\n"
+"  --replace         przejmij pracę po działającym menedżerze okien\n"
+"  --config PLIK     czytaj PLIK zamiast zwykłego pliku ustawień\n"
+"  --check-config    pokaż błędy w pliku ustawień i zakończ\n"
+"  --print-keys      pokaż, które klawisze co robią, i zakończ\n"
+"  --version         pokaż wersję i zakończ\n"
+"  --help            pokaż tę pomoc i zakończ\n"
 
 #: src/main.cpp:95
 #, c-format
 msgid "nexowm: unknown or incomplete option \"%s\"\n"
 msgstr "nexowm: nieznana lub niepełna opcja \"%s\"\n"
 
-#: src/overlay.cpp:173
+#. TRANSLATORS: after the title of a window whose program doesn't answer
+#: src/overlay.cpp:52
+msgid "(not responding: close it again to end it)"
+msgstr "(nie odpowiada: zamknij ponownie, aby zakończyć)"
+
+#: src/overlay.cpp:177
 msgid "This session runs on the X.Org Server"
 msgstr "Ta sesja działa na serwerze X.Org"
 
-#: src/overlay.cpp:174
+#: src/overlay.cpp:178
 msgid ""
 "NDE works on it, but does not recommend it: it gets fewer security fixes "
 "than XPrism and XLibre. Please consider switching to one of them.\n"
@@ -43,7 +57,7 @@ msgstr ""
 "Kliknij, aby zamknąć."
 
 #. TRANSLATORS: the name of a workspace (virtual desktop), such as "Workspace 2"
-#: src/properties.cpp:285
+#: src/properties.cpp:288
 #, c-format
 msgid "Workspace %u"
 msgstr "Obszar roboczy %u"

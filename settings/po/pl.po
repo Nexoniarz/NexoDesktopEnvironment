@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:10+0100\n"
+"POT-Creation-Date: 2026-12-29 23:58+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,143 +39,143 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr "nexo-settings: nieznana opcja \"%s\"\n"
 
-#: src/window.cpp:66
+#: src/window.cpp:67
 msgid "Personal"
 msgstr "Osobiste"
 
-#: src/window.cpp:67 src/about_page.cpp:187
+#: src/window.cpp:68 src/about_page.cpp:193
 msgid "Hardware"
 msgstr "Sprzęt"
 
-#: src/window.cpp:68 src/about_page.cpp:149
+#: src/window.cpp:69 src/about_page.cpp:153
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:75 src/appearance_page.cpp:100
+#: src/window.cpp:76 src/appearance_page.cpp:99
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/window.cpp:76 src/background_page.cpp:99
+#: src/window.cpp:77 src/background_page.cpp:99
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:77 src/taskbar_pages.cpp:49
+#: src/window.cpp:78 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:78 src/taskbar_pages.cpp:108 src/about_page.cpp:202
+#: src/window.cpp:79 src/taskbar_pages.cpp:108 src/about_page.cpp:208
 msgid "Weather"
 msgstr "Pogoda"
 
-#: src/window.cpp:79 src/system_pages.cpp:94
+#: src/window.cpp:80 src/system_pages.cpp:94
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:80 src/pages.cpp:184
+#: src/window.cpp:81 src/pages.cpp:189
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:81 src/pages.cpp:204
+#: src/window.cpp:82 src/pages.cpp:209
 msgid "Lock screen"
 msgstr "Ekran blokady"
 
-#: src/window.cpp:82 src/hardware_pages.cpp:82
+#: src/window.cpp:83 src/hardware_pages.cpp:82
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:83 src/pages.cpp:169 src/pages.cpp:172
+#: src/window.cpp:84 src/pages.cpp:174 src/pages.cpp:177
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:84 src/device_pages.cpp:99 src/about_page.cpp:201
+#: src/window.cpp:85 src/device_pages.cpp:99 src/about_page.cpp:207
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:85 src/hardware_pages.cpp:230
+#: src/window.cpp:86 src/hardware_pages.cpp:230
 msgid "Mouse and touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/window.cpp:86 src/hardware_pages.cpp:245
+#: src/window.cpp:87 src/hardware_pages.cpp:245
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/window.cpp:87 src/hardware_pages.cpp:272
+#: src/window.cpp:88 src/hardware_pages.cpp:272
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:88 src/network_page.cpp:66 src/network_dialogs.cpp:85
+#: src/window.cpp:89 src/network_page.cpp:66 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:89 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:90 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:90 src/shortcuts_page.cpp:166
+#: src/window.cpp:91 src/shortcuts_page.cpp:166
 msgid "Shortcuts"
 msgstr "Skróty"
 
-#: src/window.cpp:91 src/computer_pages.cpp:218
+#: src/window.cpp:92 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr "Drukarki"
 
-#: src/window.cpp:92 src/computer_pages.cpp:136
+#: src/window.cpp:93 src/computer_pages.cpp:136
 msgid "Power"
 msgstr "Zasilanie"
 
-#: src/window.cpp:93 src/computer_pages.cpp:162
+#: src/window.cpp:94 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr "Data i czas"
 
-#: src/window.cpp:94 src/system_pages.cpp:115
+#: src/window.cpp:95 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:95 src/system_pages.cpp:161
+#: src/window.cpp:96 src/system_pages.cpp:161
 msgid "Startup"
 msgstr "Autostart"
 
-#: src/window.cpp:96
+#: src/window.cpp:97
 msgid "About"
 msgstr "O systemie"
 
-#: src/window.cpp:126
+#: src/window.cpp:127
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/pages.cpp:156
+#: src/pages.cpp:161
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:171
+#: src/pages.cpp:176
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:174
+#: src/pages.cpp:179
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:177
+#: src/pages.cpp:182
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:186
+#: src/pages.cpp:191
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:187
+#: src/pages.cpp:192
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
 "baterii."
 
-#: src/pages.cpp:192 src/background_page.cpp:292
+#: src/pages.cpp:197 src/background_page.cpp:292
 msgid "Never"
 msgstr "Nigdy"
 
-#: src/pages.cpp:194
+#: src/pages.cpp:199
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
@@ -183,132 +183,132 @@ msgstr[0] "Po %d minucie"
 msgstr[1] "Po %d minutach"
 msgstr[2] "Po %d minutach"
 
-#: src/pages.cpp:206
+#: src/pages.cpp:211
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 "Program nexo-lock, który jest częścią NexoLogin, nie jest zainstalowany."
 
-#: src/pages.cpp:207
+#: src/pages.cpp:212
 msgid "Nobody gets at your programs then without your password."
 msgstr "Wtedy bez hasła nikt nie dostanie się do Twoich programów."
 
-#: src/pages.cpp:208
+#: src/pages.cpp:213
 msgid "Lock when nobody does anything"
 msgstr "Zablokuj, gdy nikt nic nie robi"
 
-#: src/pages.cpp:209
+#: src/pages.cpp:214
 msgid "Lock before the computer sleeps"
 msgstr "Zablokuj przed uśpieniem komputera"
 
-#: src/pages.cpp:210
+#: src/pages.cpp:215
 msgid "Lock now"
 msgstr "Zablokuj teraz"
 
-#: src/pages.cpp:211
+#: src/pages.cpp:216
 msgid "The screen can't be locked."
 msgstr "Nie udało się zablokować ekranu."
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
-#: src/appearance_page.cpp:104
+#: src/appearance_page.cpp:103
 msgid "Colours"
 msgstr "Kolory"
 
-#: src/appearance_page.cpp:104 src/device_pages.cpp:174
+#: src/appearance_page.cpp:103 src/device_pages.cpp:174
 msgid "Programs"
 msgstr "Programy"
 
-#: src/appearance_page.cpp:104 src/appearance_page.cpp:220
+#: src/appearance_page.cpp:103 src/appearance_page.cpp:228
 msgid "Icons"
 msgstr "Ikony"
 
-#: src/appearance_page.cpp:104
+#: src/appearance_page.cpp:103
 msgid "Cursors"
 msgstr "Kursory"
 
-#: src/appearance_page.cpp:124
+#: src/appearance_page.cpp:123
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/appearance_page.cpp:130
+#: src/appearance_page.cpp:129
 msgid "Light"
 msgstr "Jasny"
 
-#: src/appearance_page.cpp:131
+#: src/appearance_page.cpp:130
 msgid "Dark"
 msgstr "Ciemny"
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/appearance_page.cpp:133
+#: src/appearance_page.cpp:132
 msgid "Black"
 msgstr "Czarny"
 
-#: src/appearance_page.cpp:147
+#: src/appearance_page.cpp:146
 msgid "Accent colour"
 msgstr "Kolor akcentu"
 
-#: src/appearance_page.cpp:153 src/appearance_page.cpp:212
+#: src/appearance_page.cpp:152
 msgid "Plain"
 msgstr "Bez koloru"
 
-#: src/appearance_page.cpp:153
+#: src/appearance_page.cpp:152
 msgid "Blue"
 msgstr "Niebieski"
 
-#: src/appearance_page.cpp:154
+#: src/appearance_page.cpp:153
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: src/appearance_page.cpp:154
+#: src/appearance_page.cpp:153
 msgid "Green"
 msgstr "Zielony"
 
-#: src/appearance_page.cpp:155
+#: src/appearance_page.cpp:154
 msgid "Violet"
 msgstr "Fioletowy"
 
-#: src/appearance_page.cpp:155
+#: src/appearance_page.cpp:154
 msgid "Rose"
 msgstr "Różowy"
 
-#: src/appearance_page.cpp:168
+#: src/appearance_page.cpp:167
 msgid "Corners"
 msgstr "Rogi"
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/appearance_page.cpp:172
+#: src/appearance_page.cpp:171
 msgid "Square"
 msgstr "Proste"
 
-#: src/appearance_page.cpp:172
+#: src/appearance_page.cpp:171
 msgid "Soft"
 msgstr "Miękkie"
 
-#: src/appearance_page.cpp:172
+#: src/appearance_page.cpp:171
 msgid "Round"
 msgstr "Okrągłe"
 
-#: src/appearance_page.cpp:208
-msgid "GTK programs"
-msgstr "Programy GTK"
-
-#: src/appearance_page.cpp:208
-msgid "Like the desktop (ReliefUI)"
-msgstr "Jak pulpit (ReliefUI)"
-
-#: src/appearance_page.cpp:208
-msgid "Leave them alone"
-msgstr "Nie zmieniaj"
-
-#: src/appearance_page.cpp:210
-msgid "Qt and KDE programs get the colours of the desktop"
-msgstr "Programy Qt i KDE dostają kolory pulpitu"
-
-#. TRANSLATORS: how the programs of the desktop itself draw their buttons
-#: src/appearance_page.cpp:212
+#. TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
+#: src/appearance_page.cpp:187
 msgid "Style of the desktop"
 msgstr "Styl pulpitu"
 
-#: src/appearance_page.cpp:214
+#: src/appearance_page.cpp:219
+msgid "GTK programs"
+msgstr "Programy GTK"
+
+#: src/appearance_page.cpp:219
+msgid "Like the desktop (ReliefUI)"
+msgstr "Jak pulpit (ReliefUI)"
+
+#: src/appearance_page.cpp:219
+msgid "Leave them alone"
+msgstr "Nie zmieniaj"
+
+#: src/appearance_page.cpp:221
+msgid "Qt and KDE programs get the colours of the desktop"
+msgstr "Programy Qt i KDE dostają kolory pulpitu"
+
+#: src/appearance_page.cpp:222
 msgid ""
 "Other desktops keep their own look: what is changed for these programs goes "
 "back when the session ends."
@@ -316,35 +316,35 @@ msgstr ""
 "Inne pulpity zachowują swój wygląd: zmiany dla tych programów są cofane, gdy "
 "sesja się kończy."
 
-#: src/appearance_page.cpp:215
+#: src/appearance_page.cpp:223
 msgid ""
 "Themes for GTK from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać motywy GTK z internetu, jako archiwum lub folder."
 
-#: src/appearance_page.cpp:220 src/appearance_page.cpp:239
-#: src/appearance_page.cpp:243
+#: src/appearance_page.cpp:228 src/appearance_page.cpp:247
+#: src/appearance_page.cpp:251
 msgid "As before"
 msgstr "Jak dotychczas"
 
-#: src/appearance_page.cpp:221
+#: src/appearance_page.cpp:229
 msgid "Icon themes from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać motywy ikon z internetu, jako archiwum lub folder."
 
-#: src/appearance_page.cpp:226
+#: src/appearance_page.cpp:234
 msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać kursory z internetu, jako archiwum lub folder."
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:245 src/system_pages.cpp:110
+#: src/appearance_page.cpp:253 src/system_pages.cpp:110
 #, c-format
 msgid "%d px"
 msgstr "%d px"
 
-#: src/appearance_page.cpp:247
+#: src/appearance_page.cpp:255
 msgid "Size"
 msgstr "Rozmiar"
 
-#: src/appearance_page.cpp:251
+#: src/appearance_page.cpp:259
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
@@ -352,27 +352,27 @@ msgstr ""
 "Uruchomione już programy mogą pokazać nowy kursor dopiero po ponownym "
 "uruchomieniu."
 
-#: src/appearance_page.cpp:255
+#: src/appearance_page.cpp:263
 msgid "Add more"
 msgstr "Dodaj więcej"
 
-#: src/appearance_page.cpp:257
+#: src/appearance_page.cpp:265
 msgid "Adding…"
 msgstr "Dodaję…"
 
-#: src/appearance_page.cpp:258
+#: src/appearance_page.cpp:266
 msgid "From an archive…"
 msgstr "Z archiwum…"
 
-#: src/appearance_page.cpp:260
+#: src/appearance_page.cpp:268
 msgid "From a folder…"
 msgstr "Z folderu…"
 
-#: src/appearance_page.cpp:261
+#: src/appearance_page.cpp:269
 msgid "Folder with a theme"
 msgstr "Folder z motywem"
 
-#: src/appearance_page.cpp:292
+#: src/appearance_page.cpp:300
 #, c-format
 msgid "Added: %s"
 msgstr "Dodano: %s"
@@ -553,7 +553,8 @@ msgstr "Komputer zasypia"
 
 #: src/computer_pages.cpp:156
 msgid "The computer can only sleep by itself when NexoLogin is installed."
-msgstr "Komputer może sam zasypiać tylko wtedy, gdy zainstalowany jest NexoLogin."
+msgstr ""
+"Komputer może sam zasypiać tylko wtedy, gdy zainstalowany jest NexoLogin."
 
 #: src/computer_pages.cpp:157
 msgid "Films keep the screen on, when their player asks for it."
@@ -764,7 +765,8 @@ msgstr "Klawiaturę ma teraz inny program."
 
 #: src/shortcuts_page.cpp:132
 msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
-msgstr "Przytrzymaj też Super, Ctrl lub Alt, bo inaczej nie dałoby się pisać liter."
+msgstr ""
+"Przytrzymaj też Super, Ctrl lub Alt, bo inaczej nie dałoby się pisać liter."
 
 #. TRANSLATORS: shown while the program waits for the new keys of a shortcut
 #: src/shortcuts_page.cpp:154
@@ -783,7 +785,9 @@ msgstr "Program nexowm nie odpowiada."
 msgid ""
 "Press a key on the right, and then the new keys. Escape leaves all as it is, "
 "Backspace takes them away."
-msgstr "Naciśnij przycisk po prawej, a potem nowe klawisze. Escape zostawia wszystko bez zmian, Backspace usuwa skrót."
+msgstr ""
+"Naciśnij przycisk po prawej, a potem nowe klawisze. Escape zostawia wszystko "
+"bez zmian, Backspace usuwa skrót."
 
 #: src/shortcuts_page.cpp:175
 msgid "Commands of your own"
@@ -1514,64 +1518,64 @@ msgstr ""
 "Prognozy: Open-Meteo.com. Miejsca: © autorzy OpenStreetMap, przez Photon. "
 "Dostają to, czego szukasz, i zaokrąglone współrzędne miejsca."
 
-#: src/about_page.cpp:79
+#: src/about_page.cpp:80
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: src/about_page.cpp:80
+#: src/about_page.cpp:81
 msgid "Toolkit"
 msgstr "Biblioteka okien"
 
-#: src/about_page.cpp:81
+#: src/about_page.cpp:82
 msgid "Window manager"
 msgstr "Menedżer okien"
 
-#: src/about_page.cpp:82
+#: src/about_page.cpp:83
 msgid "Window system"
 msgstr "System okien"
 
-#: src/about_page.cpp:83
+#: src/about_page.cpp:84
 msgid "Operating system"
 msgstr "System operacyjny"
 
-#: src/about_page.cpp:84
+#: src/about_page.cpp:85
 msgid "Build of the system"
 msgstr "Kompilacja systemu"
 
-#: src/about_page.cpp:85
+#: src/about_page.cpp:86
 msgid "Kernel"
 msgstr "Jądro"
 
-#: src/about_page.cpp:86
+#: src/about_page.cpp:87
 msgid "Architecture"
 msgstr "Architektura"
 
-#: src/about_page.cpp:93
+#: src/about_page.cpp:94
 msgid "Name of the computer"
 msgstr "Nazwa komputera"
 
-#: src/about_page.cpp:94
+#: src/about_page.cpp:95
 msgid "Model"
 msgstr "Model"
 
-#: src/about_page.cpp:95
+#: src/about_page.cpp:96
 msgid "Processor"
 msgstr "Procesor"
 
-#: src/about_page.cpp:96
+#: src/about_page.cpp:97
 msgid "Memory"
 msgstr "Pamięć"
 
-#: src/about_page.cpp:105
+#: src/about_page.cpp:106
 msgid "Graphics"
 msgstr "Grafika"
 
-#: src/about_page.cpp:107
+#: src/about_page.cpp:108
 msgid "Disk of the system"
 msgstr "Dysk systemowy"
 
 #. TRANSLATORS: how much of a disk, such as "120 GiB free"
-#: src/about_page.cpp:109
+#: src/about_page.cpp:110
 #, c-format
 msgid "%s free"
 msgstr "wolne: %s"
@@ -1585,75 +1589,75 @@ msgstr "Wersja %s"
 msgid "Made by Nexoniarz."
 msgstr "Autor: Nexoniarz."
 
-#: src/about_page.cpp:149
+#: src/about_page.cpp:153
 msgid "Credits"
 msgstr "Autorzy"
 
-#: src/about_page.cpp:149
+#: src/about_page.cpp:153
 msgid "License"
 msgstr "Licencja"
 
-#: src/about_page.cpp:156
+#: src/about_page.cpp:161
 msgid "Copy details"
 msgstr "Kopiuj szczegóły"
 
-#: src/about_page.cpp:159
+#: src/about_page.cpp:164
 msgid "Copied"
 msgstr "Skopiowano"
 
-#: src/about_page.cpp:181
+#: src/about_page.cpp:185
 msgid "Website"
 msgstr "Strona WWW"
 
-#: src/about_page.cpp:189
+#: src/about_page.cpp:195
 msgid "Software"
 msgstr "Oprogramowanie"
 
-#: src/about_page.cpp:194
+#: src/about_page.cpp:200
 msgid "Author"
 msgstr "Autor"
 
-#: src/about_page.cpp:195
+#: src/about_page.cpp:201
 msgid "The desktop, NexoWM and NTK"
 msgstr "Pulpit, NexoWM i NTK"
 
-#: src/about_page.cpp:196
+#: src/about_page.cpp:202
 msgid "Built with"
 msgstr "Zbudowano z użyciem"
 
-#: src/about_page.cpp:197
+#: src/about_page.cpp:203
 msgid "The toolkit, based on the work of the FLTK project"
 msgstr "Biblioteka okien, oparta na pracy projektu FLTK"
 
-#: src/about_page.cpp:198
+#: src/about_page.cpp:204
 msgid "The look"
 msgstr "Wygląd"
 
-#: src/about_page.cpp:199
+#: src/about_page.cpp:205
 msgid "Talking to the X server"
 msgstr "Rozmowa z serwerem X"
 
-#: src/about_page.cpp:200
+#: src/about_page.cpp:206
 msgid "Talking to other programs"
 msgstr "Rozmowa z innymi programami"
 
-#: src/about_page.cpp:203
+#: src/about_page.cpp:209
 msgid "Translations"
 msgstr "Tłumaczenia"
 
-#: src/about_page.cpp:204
+#: src/about_page.cpp:210
 msgid "Data"
 msgstr "Dane"
 
-#: src/about_page.cpp:205
+#: src/about_page.cpp:211
 msgid "Forecasts (CC BY 4.0)"
 msgstr "Prognozy (CC BY 4.0)"
 
-#: src/about_page.cpp:206
+#: src/about_page.cpp:212
 msgid "Places (ODbL), through Photon"
 msgstr "Miejsca (ODbL), przez Photon"
 
-#: src/about_page.cpp:210
+#: src/about_page.cpp:216
 msgid ""
 "Copyright 2026 Nexoniarz. The desktop is free software under the Apache "
 "License, Version 2.0."
@@ -1661,7 +1665,7 @@ msgstr ""
 "Copyright 2026 Nexoniarz. Pulpit jest wolnym oprogramowaniem na licencji "
 "Apache, wersja 2.0."
 
-#: src/about_page.cpp:211
+#: src/about_page.cpp:217
 msgid ""
 "You may use, change and share it, also for money, as long as the license and "
 "the notices stay with it. It comes without any warranty."
@@ -1669,11 +1673,11 @@ msgstr ""
 "Możesz go używać, zmieniać i rozdawać, także za pieniądze, jeśli zostanie "
 "przy nim licencja i noty. Nie ma żadnej gwarancji."
 
-#: src/about_page.cpp:213
+#: src/about_page.cpp:219
 msgid "The parts that others made have their own licenses."
 msgstr "Części zrobione przez innych mają własne licencje."
 
-#: src/about_page.cpp:214
+#: src/about_page.cpp:221
 msgid "Read the license"
 msgstr "Przeczytaj licencję"
 

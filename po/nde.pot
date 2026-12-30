@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:58+0100\n"
+"POT-Creation-Date: 2026-12-30 01:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,12 +36,13 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
+#: notifications/src/popup.cpp:129 portal/src/file_dialog.cpp:58
+#: portal/src/file_dialog.cpp:60 desktop/src/screen.cpp:332
 #: screenshot/src/main.cpp:99
 msgid "Open"
 msgstr ""
 
-#: settingsd/src/main.cpp:42
+#: settingsd/src/main.cpp:67
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -51,9 +52,104 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settingsd/src/main.cpp:49
+#: settingsd/src/main.cpp:74
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
+msgstr ""
+
+#: clipboard/src/main.cpp:51
+msgid ""
+"Usage: nexo-clipboard [OPTION]\n"
+"Keeps what was copied when the program it is from ends.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: clipboard/src/main.cpp:58
+#, c-format
+msgid "nexo-clipboard: unknown option \"%s\"\n"
+msgstr ""
+
+#: clipboard/src/main.cpp:69
+msgid "nexo-clipboard: there is no X server\n"
+msgstr ""
+
+#: polkit/src/main.cpp:58
+msgid ""
+"Usage: nexo-polkit-agent [OPTION]\n"
+"Asks for a password when a program needs more rights.\n"
+"\n"
+"  --helper FILE  polkit's helper: its socket, or the program polkit-agent-"
+"helper-1\n"
+"  --version      show the version and exit\n"
+"  --help         show this help and exit\n"
+msgstr ""
+
+#: polkit/src/main.cpp:68
+#, c-format
+msgid "nexo-polkit-agent: unknown option \"%s\"\n"
+msgstr ""
+
+#: polkit/src/question.cpp:16
+msgid "Password needed"
+msgstr ""
+
+#: polkit/src/question.cpp:19
+msgid "Administrator"
+msgstr ""
+
+#: polkit/src/question.cpp:24 common/device_lists.cpp:235
+msgid "Password"
+msgstr ""
+
+#: polkit/src/question.cpp:32
+msgid "Allow"
+msgstr ""
+
+#: polkit/src/question.cpp:67
+msgid "That was wrong. Try again."
+msgstr ""
+
+#: polkit/src/question.cpp:72
+msgid "The password can't be checked: polkit's helper is missing or refuses."
+msgstr ""
+
+#: polkit/src/question.cpp:90
+msgid "Checking…"
+msgstr ""
+
+#: portal/src/main.cpp:44
+msgid ""
+"Usage: nexo-portal [OPTION]\n"
+"Shows file windows for other programs and tells them the look of the "
+"desktop.\n"
+"xdg-desktop-portal starts it when it is needed.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: portal/src/main.cpp:52
+#, c-format
+msgid "nexo-portal: unknown option \"%s\"\n"
+msgstr ""
+
+#: portal/src/file_dialog.cpp:58 portal/src/file_dialog.cpp:60
+msgid "Save"
+msgstr ""
+
+#: portal/src/file_dialog.cpp:100
+#, c-format
+msgid "There is a file \"%s\" already. Replace it?"
+msgstr ""
+
+#: portal/src/file_dialog.cpp:101 taskbar/src/power.cpp:32 common/form.cpp:81
+msgid "Cancel"
+msgstr ""
+
+#: portal/src/file_dialog.cpp:101
+msgid "Replace"
 msgstr ""
 
 #: desktop/src/main.cpp:226
@@ -211,7 +307,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:120 taskbar/src/bar.cpp:442 taskbar/src/bar.cpp:563
+#: taskbar/src/bar.cpp:120 taskbar/src/bar.cpp:442 taskbar/src/bar.cpp:568
 msgid "Show the desktop"
 msgstr ""
 
@@ -231,84 +327,84 @@ msgstr ""
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:558
+#: taskbar/src/bar.cpp:563
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:560
+#: taskbar/src/bar.cpp:565
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:561
+#: taskbar/src/bar.cpp:566
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:573
+#: taskbar/src/bar.cpp:578
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:589
+#: taskbar/src/bar.cpp:594
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:590
+#: taskbar/src/bar.cpp:595
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:590
+#: taskbar/src/bar.cpp:595
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:590
+#: taskbar/src/bar.cpp:595
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:590
+#: taskbar/src/bar.cpp:595
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:591
+#: taskbar/src/bar.cpp:596
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:592
+#: taskbar/src/bar.cpp:597
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:592
+#: taskbar/src/bar.cpp:597
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:593
+#: taskbar/src/bar.cpp:598
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:594
+#: taskbar/src/bar.cpp:599
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:596
+#: taskbar/src/bar.cpp:601
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:618 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:623 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:625 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:630 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:645
+#: taskbar/src/bar.cpp:650
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:656
+#: taskbar/src/bar.cpp:661
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -335,7 +431,7 @@ msgstr ""
 msgid "Sound: %d%%"
 msgstr ""
 
-#: common/menus.cpp:114 taskbar/src/weather_view.cpp:212
+#: common/menus.cpp:114 taskbar/src/weather_view.cpp:218
 msgid "Settings"
 msgstr ""
 
@@ -383,34 +479,34 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:139
+#: taskbar/src/weather_view.cpp:141
 msgid "Waiting for the forecast…"
-msgstr ""
-
-#: taskbar/src/weather_view.cpp:158
-#, c-format
-msgid "Feels like %s"
-msgstr ""
-
-#: taskbar/src/weather_view.cpp:159
-#, c-format
-msgid "Wind %s"
 msgstr ""
 
 #: taskbar/src/weather_view.cpp:160
 #, c-format
+msgid "Feels like %s"
+msgstr ""
+
+#: taskbar/src/weather_view.cpp:161
+#, c-format
+msgid "Wind %s"
+msgstr ""
+
+#: taskbar/src/weather_view.cpp:162
+#, c-format
 msgid "Humidity %s"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:172
+#: taskbar/src/weather_view.cpp:174
 msgid "Now"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:190
+#: taskbar/src/weather_view.cpp:192
 msgid "Today"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:200
+#: taskbar/src/weather_view.cpp:202
 msgid "Weather"
 msgstr ""
 
@@ -780,20 +876,12 @@ msgstr ""
 msgid "Battery %d%%"
 msgstr ""
 
-#: common/device_lists.cpp:235
-msgid "Password"
-msgstr ""
-
 #: common/device_lists.cpp:239
 msgid "Connect"
 msgstr ""
 
 #: common/device_lists.cpp:284
 msgid "Forget"
-msgstr ""
-
-#: taskbar/src/power.cpp:32 common/form.cpp:47
-msgid "Cancel"
 msgstr ""
 
 #: taskbar/src/power.cpp:55
@@ -986,18 +1074,18 @@ msgstr ""
 msgid "New tab"
 msgstr ""
 
-#: common/options_window.cpp:48
+#: common/options_window.cpp:39
 msgid "Press the keys..."
 msgstr ""
 
-#: common/options_window.cpp:221
+#: common/options_window.cpp:213
 msgid "None"
 msgstr ""
 
-#: common/options_window.cpp:229
+#: common/options_window.cpp:221
 msgid "Clear"
 msgstr ""
 
-#: common/options_window.cpp:237
+#: common/options_window.cpp:229
 msgid "Reset"
 msgstr ""
