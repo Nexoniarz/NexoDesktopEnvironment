@@ -22,7 +22,7 @@ namespace {
 constexpr int kWidth = 760, kHeight = 680, kLeastWidth = 460, kLeastHeight = 600;
 constexpr int kBar = 52, kKey = 36, kEdge = 12, kGap = 8;
 constexpr const char *kFile = "calculator.conf";
-constexpr std::string_view kFunction = "function";  // and its number
+constexpr std::string_view kFunction = "function", kHidden = "hidden-function";  // one line for each
 
 }  // namespace
 
@@ -40,7 +40,7 @@ CalculatorWindow::CalculatorWindow() : N_Double_Window(kWidth, kHeight), setting
   past_ = new N_Button(0, 0, 10, 10);
   past_->copy_label(_("History"));
   past_->visible_focus(0);
-  past_->on([this] { calculator_->show_past(!calculator_->shows_past()); });
+  past_->on([this] { calculator_->toggle_past(); });
   pages_ = {calculator_ = new CalculatorPage(session_), programmer_ = new ProgrammerPage, graph_ = new GraphPage(session_), units_ = new UnitsPage(session_)};
   end();
   size_range(kLeastWidth, kLeastHeight);
@@ -59,6 +59,7 @@ void CalculatorWindow::read_options() {
     return error == std::errc() && end == text.data() + text.size() ? value : -1;
   };
   int base = 0, bits = 0;
+  std::vector<GraphPage::Function> functions;
   nde::read_lines(nde::config_file(kFile), [&](std::string_view name, const std::string &value) {
     if (name == "page") page_ = std::clamp(number(value), 0, static_cast<int>(pages_.size()) - 1);
     else if (name == "angle") calculator_->set_angle(static_cast<Angle>(std::clamp(number(value), 0, static_cast<int>(Angle::Gradians))));
@@ -66,22 +67,19 @@ void CalculatorWindow::read_options() {
     else if (name == "base") base = number(value);
     else if (name == "bits") bits = number(value);
     else if (name == "units") units_->set_kind(value);
-    else if (name.starts_with(kFunction) && name.size() == kFunction.size() + 1) {
-      const std::size_t index = static_cast<std::size_t>(name.back() - '1');
-      if (index < GraphPage::kCurves) graph_->set_function(index, value);
-    }
+    else if (name == kFunction || name == kHidden) functions.push_back({value, name == kFunction});
   });
   programmer_->set(base, bits);
+  graph_->set_functions(functions);
 }
 
 void CalculatorWindow::save_options() const {
   std::ostringstream out;
   out << "page=" << page_ << "\nangle=" << static_cast<int>(session_.angle) << "\nhistory=" << calculator_->shows_past()
       << "\nbase=" << programmer_->base() << "\nbits=" << programmer_->bits() << "\nunits=" << units_->kind() << '\n';
-  for (std::size_t i = 0; i < GraphPage::kCurves; ++i) {
-    std::string text = graph_->function(i);
-    std::erase_if(text, [](char c) { return c == '\n' || c == '\r'; });
-    if (!text.empty()) out << kFunction << i + 1 << '=' << text << '\n';
+  for (GraphPage::Function &function : graph_->functions()) {
+    std::erase_if(function.text, [](char c) { return c == '\n' || c == '\r'; });
+    out << (function.shown ? kFunction : kHidden) << '=' << function.text << '\n';
   }
   if (!nde::write_file(nde::config_file(kFile), out.str())) std::fputs("nexo-calculator: the options can't be saved\n", stderr);
 }
@@ -122,7 +120,7 @@ int CalculatorWindow::handle(int event) {
       return 1;
     }
     if (key == 'h' && page_ == 0) {
-      calculator_->show_past(!calculator_->shows_past());
+      calculator_->toggle_past();
       return 1;
     }
   }

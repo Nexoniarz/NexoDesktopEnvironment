@@ -52,6 +52,7 @@ class Entry : public N_Input {
   int handle(int event) override;
 
  private:
+  static bool event_is_for_window(int key);
   bool press_key();
   void begin_anew(std::string_view typed);
 

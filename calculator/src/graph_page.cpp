@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_Scroll.H>
 #include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
@@ -9,6 +10,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
+#include <utility>
 
 #include "colours.hpp"
 #include "i18n.hpp"
@@ -18,7 +21,8 @@ namespace nexo {
 
 namespace {
 
-constexpr std::array<nde::Hue, GraphPage::kCurves> kHues{nde::Hue::Blue, nde::Hue::Orange, nde::Hue::Green, nde::Hue::Violet};
+constexpr std::array<nde::Hue, 7> kHues{nde::Hue::Blue, nde::Hue::Orange, nde::Hue::Green, nde::Hue::Violet,
+                                        nde::Hue::Rose, nde::Hue::Amber,  nde::Hue::Red};
 constexpr double kFirstScale = 1.0 / 40;  // of a pixel: 40 for a whole
 
 N_Color colour_of(nde::Hue hue) { return static_cast<N_Color>(nde::info(hue).rgb << 8); }
@@ -76,8 +80,8 @@ class GraphPage::Plot : public N_Widget {
     n_push_clip(x(), y(), w(), h());
     n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_WELL));
     draw_grid();
-    for (std::size_t i = 0; i < kCurves; ++i)
-      if (page_.curves_[i]) draw_curve(*page_.curves_[i], colour_of(kHues[i]));
+    for (const auto &curve : page_.curves_)
+      if (curve->shown && curve->expression) draw_curve(*curve->expression, colour_of(kHues[curve->colour]));
     if (Ntk::belowmouse() == this) draw_reading();
     n_pop_clip();
   }
@@ -176,13 +180,14 @@ class GraphPage::Plot : public N_Widget {
     const double value = x_at(at);
     std::vector<std::pair<std::string, N_Color>> lines{{"x = " + number_text(value), N_Relief::color(RELIEF_TEXT)}};
     n_rectf(at, y(), 1, h(), N_Relief::color(RELIEF_TEXT_MUTED));
-    for (std::size_t i = 0; i < kCurves; ++i) {
-      if (!page_.curves_[i]) continue;
-      const double found = page_.curves_[i]->at(value, Angle::Radians);
-      lines.emplace_back(std::isfinite(found) ? "y = " + number_text(found) : "–", colour_of(kHues[i]));
+    for (const auto &curve : page_.curves_) {
+      if (!curve->shown || !curve->expression) continue;
+      const N_Color colour = colour_of(kHues[curve->colour]);
+      const double found = curve->expression->at(value, Angle::Radians);
+      lines.emplace_back(std::isfinite(found) ? "y = " + number_text(found) : "–", colour);
       const double pixel = pixel_y(found);
       if (std::isfinite(found) && pixel >= y() && pixel <= y() + h())
-        N_Theme::fill_rounded(at - kDot, static_cast<int>(pixel) - kDot, 2 * kDot + 1, 2 * kDot + 1, kDot, colour_of(kHues[i]));
+        N_Theme::fill_rounded(at - kDot, static_cast<int>(pixel) - kDot, 2 * kDot + 1, 2 * kDot + 1, kDot, colour);
     }
     const int height = static_cast<int>(lines.size()) * kRow + kInset;
     const int left = at < x() + w() / 2 ? x() + w() - kWidth - kInset : x() + kInset;  // not under the pointer
@@ -201,62 +206,189 @@ class GraphPage::Plot : public N_Widget {
   int last_x_ = 0, last_y_ = 0;
 };
 
-GraphPage::GraphPage(const Session &session) : session_(session) {
-  for (std::size_t i = 0; i < kCurves; ++i) {
-    auto *mark = new N_Box(0, 0, 10, 10);
-    mark->box(NTK_FLAT_BOX);
-    mark->color(colour_of(kHues[i]));
-    marks_[i] = mark;
-    entries_[i] = new Entry([this, i] { look(i); }, [] {});
-    entries_[i]->textsize(N_Relief::type(RELIEF_TYPE_BODY).size);
+// The colour of a function: full while it is shown, and a click changes that.
+class GraphPage::Mark : public N_Button {
+ public:
+  Mark(const Curve &curve, std::function<void()> press) : N_Button(0, 0, 10, 10), curve_(curve) {
+    visible_focus(0);
+    on(std::move(press));
+    look();
   }
+  void look() {
+    copy_tooltip(curve_.shown ? _("Hide this function") : _("Show this function"));
+    redraw();
+  }
+
+ protected:
+  void draw() override {
+    constexpr int kSide = 16, kLine = 2;
+    const double left = x() + (w() - kSide) / 2.0, top = y() + (h() - kSide) / 2.0;
+    n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
+    const N_Color colour = colour_of(kHues[curve_.colour]);
+    N_Theme::fill_rounded(left, top, kSide, kSide, kSide / 2.0, colour);
+    if (!curve_.shown)
+      N_Theme::fill_rounded(left + kLine, top + kLine, kSide - 2 * kLine, kSide - 2 * kLine, kSide / 2.0 - kLine, N_Relief::color(RELIEF_PLANE));
+  }
+
+ private:
+  const Curve &curve_;
+};
+
+GraphPage::GraphPage(const Session &session) : session_(session) {
+  lines_ = new N_Scroll(0, 0, 10, 10);
+  lines_->type(N_Scroll::VERTICAL);
+  lines_->box(NTK_FLAT_BOX);
+  lines_->color(N_Relief::color(RELIEF_PLANE));
+  lines_->end();
   auto *hint = new N_Box(0, 0, 10, 10);
   hint->align(NTK_ALIGN_LEFT | NTK_ALIGN_TOP | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
   hint->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
   hint->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
   hint_ = hint;
+  add_ = new N_Button(0, 0, 10, 10);
+  add_->copy_label(_("Add a function"));
+  add_->visible_focus(0);
+  add_->on([this] {
+    add().entry->take_focus();
+    place();
+    tell();
+  });
   home_ = new N_Button(0, 0, 10, 10);
   home_->copy_label(_("Back to the middle"));
   home_->visible_focus(0);
   home_->on([this] { plot_->home(); });
   plot_ = new Plot(*this);
+  add();
   made();
-  look(0);
+  tell();
+}
+
+GraphPage::Curve &GraphPage::add() {
+  Curve &curve = *curves_.emplace_back(std::make_unique<Curve>());
+  // The first colour that the fewest others have.
+  std::array<int, kHues.size()> used{};
+  for (const auto &other : curves_)
+    if (other.get() != &curve) ++used[other->colour];
+  curve.colour = static_cast<std::size_t>(std::ranges::min_element(used) - used.begin());
+  lines_->begin();
+  curve.mark = new Mark(curve, [this, &curve] {
+    curve.shown = !curve.shown;
+    curve.mark->look();
+    plot_->redraw();
+  });
+  curve.entry = new Entry([this, &curve] { look(curve); }, [this, &curve] { next(&curve); });
+  curve.entry->textsize(N_Relief::type(RELIEF_TYPE_BODY).size);
+  curve.remove = new N_Button(0, 0, 10, 10);
+  curve.remove->copy_label("×");
+  curve.remove->copy_tooltip(_("Remove this function"));
+  curve.remove->visible_focus(0);
+  N_Relief::style(curve.remove, RELIEF_STYLE_QUIET);
+  curve.remove->on([this, &curve] { remove(&curve); });
+  lines_->end();
+  return curve;
+}
+
+void GraphPage::remove(const Curve *curve) {
+  const auto it = std::ranges::find(curves_, curve, &std::unique_ptr<Curve>::get);
+  if (it == curves_.end()) return;
+  if (curves_.size() == 1) return (*it)->entry->set("");
+  for (N_Widget *widget : {static_cast<N_Widget *>((*it)->mark), static_cast<N_Widget *>((*it)->entry), static_cast<N_Widget *>((*it)->remove)}) {
+    lines_->remove(widget);
+    widget->hide();
+    Ntk::delete_widget(widget);  // later: we are called by one of them
+  }
+  const auto after = static_cast<std::size_t>(it - curves_.begin());
+  gone_.push_back(std::move(*it));  // the widgets still look at it until then
+  curves_.erase(it);
+  curves_[std::min(after, curves_.size() - 1)]->entry->take_focus();
+  place();
+  tell();
+  redraw();
+}
+
+void GraphPage::next(const Curve *curve) {
+  const auto it = std::ranges::find(curves_, curve, &std::unique_ptr<Curve>::get);
+  if (it == curves_.end()) return;
+  if (it + 1 != curves_.end()) return (void)(*(it + 1))->entry->take_focus();
+  if (curves_.size() >= kMostCurves || (*it)->entry->size() == 0) return;
+  add().entry->take_focus();
+  place();
+}
+
+std::vector<GraphPage::Function> GraphPage::functions() const {
+  std::vector<Function> out;
+  for (const auto &curve : curves_)
+    if (curve->entry->size() > 0) out.push_back({curve->entry->value(), curve->shown});
+  return out;
+}
+
+void GraphPage::set_functions(const std::vector<Function> &functions) {
+  for (std::size_t i = 0; i < std::min(functions.size(), kMostCurves); ++i) {
+    Curve &curve = i < curves_.size() ? *curves_[i] : add();
+    curve.shown = functions[i].shown;
+    curve.mark->look();
+    curve.entry->set(functions[i].text);
+  }
+  place();
 }
 
 void GraphPage::place() {
-  constexpr int kMark = 6, kLeastSide = 180, kHint = 150;
-  const int side = std::max(kLeastSide, w() * 3 / 10), left = x() + kPad;
-  int at = y() + kGap;
-  for (std::size_t i = 0; i < kCurves; ++i) {
-    marks_[i]->resize(left, at + 4, kMark, kLine - 8);
-    entries_[i]->resize(left + kMark + kGap, at, side - kMark - kGap, kLine);
-    at += kLine + kGap;
+  constexpr int kMark = 28, kLeastSide = 180, kHint = 110, kBar = 16;
+  const int side = std::max(kLeastSide, w() * 3 / 10), left = x() + kPad, top = y() + kGap, step = kLine + kGap;
+  const int wanted = static_cast<int>(curves_.size()) * step;
+  // What is below the functions stays in the window; they scroll.
+  const int room = std::max(y() + h() - kPad - kHint - 2 * step - top, step);
+  const bool scrolls = wanted > room;
+  const int width = side - (scrolls ? kBar : 0), at_line = lines_->yposition();
+  lines_->scroll_to(0, 0);
+  lines_->resize(left, top, side, std::min(wanted, room));
+  int at = top;
+  for (const auto &curve : curves_) {
+    curve->mark->resize(left, at, kMark, kLine);
+    curve->entry->resize(left + kMark, at, width - 2 * kMark - 4, kLine);
+    curve->remove->resize(left + width - kMark, at, kMark, kLine);
+    at += step;
   }
+  const bool last = Ntk::focus() == curves_.back()->entry;  // a new one has to be seen
+  lines_->scroll_to(0, scrolls ? std::min(last ? wanted : at_line, wanted - room) : 0);
+  at = top + std::min(wanted, room);
+  add_->resize(left, at, side, kLine);
+  if (curves_.size() < kMostCurves) add_->activate();
+  else add_->deactivate();
+  at += step;
   home_->resize(left, at, side, kLine);
-  at += kLine + kGap;
-  hint_->resize(left, at, side, std::clamp(y() + h() - kPad - at, 1, kHint));
-  plot_->resize(left + side + kPad, y() + kGap, std::max(w() - side - 3 * kPad, 1), std::max(h() - kGap - kPad, 1));
+  at += step;
+  hint_->resize(left, at, side, std::clamp(y() + h() - kPad - at, 1, kHint + kLine));
+  plot_->resize(left + side + kPad, top, std::max(w() - side - 3 * kPad, 1), std::max(h() - kGap - kPad, 1));
+  redraw();
 }
 
-void GraphPage::look(std::size_t index) {
-  std::string problem;
-  curves_[index].reset();
-  if (entries_[index]->size() > 0) {
+void GraphPage::look(Curve &curve) {
+  curve.problem.clear();
+  curve.expression.reset();
+  if (curve.entry->size() > 0) {
     try {
-      auto curve = std::make_unique<Expression>(entries_[index]->value(), session_.comma);
-      if (!curve->assigns().empty() && curve->assigns() != "y") throw CalcError{Problem::UnknownName, curve->assigns()};
-      curve->check_for_graph();
-      curves_[index] = std::move(curve);
+      auto expression = std::make_unique<Expression>(curve.entry->value(), session_.comma);
+      if (!expression->assigns().empty() && expression->assigns() != "y") throw CalcError{Problem::UnknownName, expression->assigns()};
+      expression->check_for_graph();
+      curve.expression = std::move(expression);
     } catch (const CalcError &error) {
-      problem = error_text(error);
+      curve.problem = error_text(error);
     }
   }
+  tell();
+  plot_->redraw();
+}
+
+// What is wrong, first of all with the one that is written now.
+void GraphPage::tell() {
+  std::string problem;
+  for (const auto &curve : curves_)
+    if (!curve->problem.empty() && (problem.empty() || Ntk::focus() == curve->entry)) problem = curve->problem;
   hint_->labelcolor(N_Relief::color(problem.empty() ? RELIEF_TEXT_SECONDARY : RELIEF_TEXT_DANGER));
   hint_->copy_label(problem.empty() ? _("Functions of x, such as x² − 2 or sin(x). Angles are in radians; x° is one in degrees. "
                                        "Drag to move, turn the wheel for larger or smaller.")
                                     : problem.c_str());
-  plot_->redraw();
   redraw();
 }
 

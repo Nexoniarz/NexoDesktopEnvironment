@@ -94,6 +94,9 @@ void Entry::back() {
   take_focus();
 }
 
+// Fields of text take Ctrl+H for a backspace, but here it is the history.
+bool Entry::event_is_for_window(int key) { return Ntk::event_state(NTK_CTRL) != 0 && key == 'h'; }
+
 bool Entry::press_key() {
   const int key = Ntk::event_key();
   if (key == NTK_Enter || key == NTK_KP_Enter) {
@@ -121,6 +124,7 @@ bool Entry::press_key() {
 }
 
 int Entry::handle(int event) {
+  if (event == NTK_KEYBOARD && event_is_for_window(Ntk::event_key())) return 0;
   if (event == NTK_KEYBOARD && press_key()) return 1;
   if (event == NTK_PASTE && done_) {
     done_ = false;

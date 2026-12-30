@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:49+0100\n"
+"POT-Creation-Date: 2026-12-30 17:02+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -36,7 +36,7 @@ msgid "Close"
 msgstr "Zamknij"
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
-#: screenshot/src/main.cpp:99 viewer/src/gallery.cpp:297
+#: screenshot/src/main.cpp:99 viewer/src/gallery.cpp:301
 msgid "Open"
 msgstr "Otwórz"
 
@@ -122,7 +122,7 @@ msgstr "Obraz"
 msgid "Clipboard"
 msgstr "Schowek"
 
-#: clipboard/src/chooser.cpp:167 calculator/src/calculator_page.cpp:128
+#: clipboard/src/chooser.cpp:167 calculator/src/calculator_page.cpp:129
 msgid "Forget all"
 msgstr "Zapomnij wszystko"
 
@@ -270,12 +270,12 @@ msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: desktop/src/screen.cpp:334 viewer/src/gallery.cpp:304
+#: desktop/src/screen.cpp:334 viewer/src/gallery.cpp:308
 msgid "Rename…"
 msgstr "Zmień nazwę…"
 
 #: desktop/src/screen.cpp:335 viewer/src/window.cpp:139
-#: viewer/src/window.cpp:369 viewer/src/gallery.cpp:307
+#: viewer/src/window.cpp:369 viewer/src/gallery.cpp:311
 msgid "Move to the trash"
 msgstr "Przenieś do kosza"
 
@@ -538,7 +538,7 @@ msgstr "Nauka"
 msgid "Office"
 msgstr "Biuro"
 
-#: common/menus.cpp:120 monitor/src/window.cpp:316
+#: common/menus.cpp:120 monitor/src/window.cpp:332
 msgid "Graphics"
 msgstr "Grafika"
 
@@ -680,7 +680,7 @@ msgid "Search programs"
 msgstr "Szukaj programów"
 
 #: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
-#: monitor/src/performance.cpp:364
+#: monitor/src/performance.cpp:380
 msgid "Power"
 msgstr "Zasilanie"
 
@@ -700,7 +700,7 @@ msgstr "Kafelki  ↑"
 msgid "Programs"
 msgstr "Programy"
 
-#: taskbar/src/start_screen.cpp:345 monitor/src/window.cpp:98
+#: taskbar/src/start_screen.cpp:345 monitor/src/window.cpp:109
 msgid "Search"
 msgstr "Szukaj"
 
@@ -716,7 +716,7 @@ msgstr "Usuń ze Startu"
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:332
+#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:348
 msgid "Size"
 msgstr "Rozmiar"
 
@@ -987,8 +987,8 @@ msgstr "Połącz"
 msgid "Forget"
 msgstr "Zapomnij"
 
-#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:449
-#: monitor/src/window.cpp:472
+#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:467
+#: monitor/src/window.cpp:490
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -1054,7 +1054,7 @@ msgstr "Wyłączone"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:336
+#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:352
 msgid "Network"
 msgstr "Sieć"
 
@@ -1242,7 +1242,7 @@ msgstr "Naciśnij klawisze..."
 msgid "None"
 msgstr "Brak"
 
-#: common/options_window.cpp:221 calculator/src/calculator_page.cpp:107
+#: common/options_window.cpp:221 calculator/src/calculator_page.cpp:108
 #: calculator/src/programmer_page.cpp:152
 msgid "Clear"
 msgstr "Wyczyść"
@@ -1318,11 +1318,11 @@ msgstr "Obróć w prawo"
 msgid "Full screen"
 msgstr "Pełny ekran"
 
-#: viewer/src/window.cpp:141 monitor/src/window.cpp:117
+#: viewer/src/window.cpp:141 monitor/src/window.cpp:128
 msgid "Menu"
 msgstr "Menu"
 
-#: viewer/src/window.cpp:306 viewer/src/gallery.cpp:322
+#: viewer/src/window.cpp:306 viewer/src/gallery.cpp:326
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
@@ -1355,7 +1355,7 @@ msgstr "Brak innych programów"
 msgid "Show in its folder"
 msgstr "Pokaż w folderze"
 
-#: viewer/src/window.cpp:367 viewer/src/gallery.cpp:303
+#: viewer/src/window.cpp:367 viewer/src/gallery.cpp:307
 msgid "Use as background"
 msgstr "Ustaw jako tło"
 
@@ -1371,7 +1371,7 @@ msgstr[2] "%d obrazów"
 msgid "To the folder above"
 msgstr "Do folderu wyżej"
 
-#: viewer/src/gallery.cpp:83 viewer/src/gallery.cpp:301
+#: viewer/src/gallery.cpp:83 viewer/src/gallery.cpp:305
 msgid "Show in the file manager"
 msgstr "Pokaż w menedżerze plików"
 
@@ -1413,7 +1413,7 @@ msgstr "Nie można odczytać tego folderu: %s"
 msgid "There are no pictures in this folder."
 msgstr "W tym folderze nie ma obrazów."
 
-#: viewer/src/gallery.cpp:314
+#: viewer/src/gallery.cpp:318
 #, c-format
 msgid "\"%s\" can't be renamed: %s"
 msgstr "Nie można zmienić nazwy „%s”: %s"
@@ -1453,96 +1453,96 @@ msgstr "Zakończone"
 msgid "Low priority"
 msgstr "Niski priorytet"
 
-#: monitor/src/window.cpp:86
+#: monitor/src/window.cpp:97
 msgid "Task Manager"
 msgstr "Menedżer zadań"
 
-#: monitor/src/window.cpp:92 monitor/src/performance.cpp:291
+#: monitor/src/window.cpp:103 monitor/src/performance.cpp:307
 msgid "Processes"
 msgstr "Procesy"
 
-#: monitor/src/window.cpp:93
+#: monitor/src/window.cpp:104
 msgid "Performance"
 msgstr "Wydajność"
 
-#: monitor/src/window.cpp:94
+#: monitor/src/window.cpp:105
 msgid "Details"
 msgstr "Szczegóły"
 
-#: monitor/src/window.cpp:95
+#: monitor/src/window.cpp:106
 msgid "Startup programs"
 msgstr "Autostart"
 
-#: monitor/src/window.cpp:101
+#: monitor/src/window.cpp:112
 msgid "Find by name, command or number"
 msgstr "Szukaj według nazwy, polecenia lub numeru"
 
-#: monitor/src/window.cpp:107
+#: monitor/src/window.cpp:118
 msgid "Run…"
 msgstr "Uruchom…"
 
-#: monitor/src/window.cpp:110 monitor/src/window.cpp:532
+#: monitor/src/window.cpp:121 monitor/src/window.cpp:550
 msgid "End task"
 msgstr "Zakończ zadanie"
 
-#: monitor/src/window.cpp:141 monitor/src/window.cpp:472
+#: monitor/src/window.cpp:152 monitor/src/window.cpp:490
 msgid "End by force"
 msgstr "Wymuś koniec"
 
-#: monitor/src/window.cpp:148
+#: monitor/src/window.cpp:159
 msgid "Leave it"
 msgstr "Zostaw"
 
-#: monitor/src/window.cpp:311 monitor/src/window.cpp:371
+#: monitor/src/window.cpp:327 monitor/src/window.cpp:388
 msgid "Name"
 msgstr "Nazwa"
 
-#: monitor/src/window.cpp:312 monitor/src/window.cpp:371
+#: monitor/src/window.cpp:328 monitor/src/window.cpp:388
 msgid "State"
 msgstr "Stan"
 
-#: monitor/src/window.cpp:313 monitor/src/window.cpp:373
-#: monitor/src/performance.cpp:275
+#: monitor/src/window.cpp:329 monitor/src/window.cpp:390
+#: monitor/src/performance.cpp:291
 msgid "Processor"
 msgstr "Procesor"
 
-#: monitor/src/window.cpp:314 monitor/src/window.cpp:373
-#: monitor/src/performance.cpp:302
+#: monitor/src/window.cpp:330 monitor/src/window.cpp:390
+#: monitor/src/performance.cpp:318
 msgid "Memory"
 msgstr "Pamięć"
 
-#: monitor/src/window.cpp:315
+#: monitor/src/window.cpp:331
 msgid "Drive"
 msgstr "Dysk"
 
-#: monitor/src/window.cpp:341
+#: monitor/src/window.cpp:357
 #, c-format
 msgid "Programs (%d)"
 msgstr "Programy (%d)"
 
-#: monitor/src/window.cpp:341
+#: monitor/src/window.cpp:357
 #, c-format
 msgid "In the background (%d)"
 msgstr "W tle (%d)"
 
-#: monitor/src/window.cpp:341
+#: monitor/src/window.cpp:357
 #, c-format
 msgid "Of the system (%d)"
 msgstr "Systemowe (%d)"
 
-#: monitor/src/window.cpp:372
+#: monitor/src/window.cpp:389
 msgid "Number"
 msgstr "Numer"
 
-#: monitor/src/window.cpp:372
+#: monitor/src/window.cpp:389
 msgid "User"
 msgstr "Użytkownik"
 
-#: monitor/src/window.cpp:374
+#: monitor/src/window.cpp:391
 msgid "Command"
 msgstr "Polecenie"
 
-#: monitor/src/window.cpp:449
+#: monitor/src/window.cpp:467
 #, c-format
 msgid ""
 "%s is a part of the desktop. Without it, the session may end and unsaved "
@@ -1551,202 +1551,202 @@ msgstr ""
 "%s to część pulpitu. Bez niej sesja może się zakończyć, a niezapisana praca "
 "przepaść."
 
-#: monitor/src/window.cpp:449
+#: monitor/src/window.cpp:467
 msgid "End it all the same"
 msgstr "Zakończ mimo to"
 
-#: monitor/src/window.cpp:472
+#: monitor/src/window.cpp:490
 #, c-format
 msgid "End %s by force? What isn't saved is lost."
 msgstr "Wymusić zakończenie %s? Niezapisane dane przepadną."
 
-#: monitor/src/window.cpp:487
+#: monitor/src/window.cpp:505
 msgid "This belongs to another user, and you may not end it."
 msgstr "To należy do innego użytkownika i nie możesz tego zakończyć."
 
-#: monitor/src/window.cpp:502
+#: monitor/src/window.cpp:520
 #, c-format
 msgid "%s doesn't end. It may be asking something in its window."
 msgstr "%s się nie kończy. Może pyta o coś w swoim oknie."
 
-#: monitor/src/window.cpp:513
+#: monitor/src/window.cpp:531
 msgid "Command to run:"
 msgstr "Polecenie do uruchomienia:"
 
-#: monitor/src/window.cpp:515 monitor/src/window.cpp:547
+#: monitor/src/window.cpp:533 monitor/src/window.cpp:565
 #, c-format
 msgid "\"%s\" can't be started: %s"
 msgstr "Nie można uruchomić „%s”: %s"
 
-#: monitor/src/window.cpp:534
+#: monitor/src/window.cpp:552
 msgid "End by force…"
 msgstr "Wymuś koniec…"
 
-#: monitor/src/window.cpp:539
+#: monitor/src/window.cpp:557
 msgid "Continue"
 msgstr "Wznów"
 
-#: monitor/src/window.cpp:539
+#: monitor/src/window.cpp:557
 msgid "Pause"
 msgstr "Wstrzymaj"
 
-#: monitor/src/window.cpp:541
+#: monitor/src/window.cpp:559
 msgid "Lower its priority"
 msgstr "Obniż priorytet"
 
-#: monitor/src/window.cpp:546
+#: monitor/src/window.cpp:564
 msgid "Show its file"
 msgstr "Pokaż plik programu"
 
-#: monitor/src/window.cpp:550
+#: monitor/src/window.cpp:568
 msgid "Copy its command"
 msgstr "Kopiuj polecenie"
 
-#: monitor/src/window.cpp:555
+#: monitor/src/window.cpp:573
 msgid "Show in the details"
 msgstr "Pokaż w szczegółach"
 
-#: monitor/src/window.cpp:566
+#: monitor/src/window.cpp:584
 msgid "Fast"
 msgstr "Często"
 
-#: monitor/src/window.cpp:566
+#: monitor/src/window.cpp:584
 msgid "Normal"
 msgstr "Normalnie"
 
-#: monitor/src/window.cpp:566
+#: monitor/src/window.cpp:584
 msgid "Slow"
 msgstr "Rzadko"
 
-#: monitor/src/window.cpp:566
+#: monitor/src/window.cpp:584
 msgid "Stopped"
 msgstr "Zatrzymane"
 
-#: monitor/src/window.cpp:567
+#: monitor/src/window.cpp:585
 msgid "New figures"
 msgstr "Odświeżanie"
 
-#: monitor/src/window.cpp:576
+#: monitor/src/window.cpp:594
 msgid "Always on top"
 msgstr "Zawsze na wierzchu"
 
 #. TRANSLATORS: so much in a second, such as "3.2 MiB/s"
-#: monitor/src/performance.cpp:91
+#: monitor/src/performance.cpp:93
 #, c-format
 msgid "%s/s"
 msgstr "%s/s"
 
-#: monitor/src/performance.cpp:170
+#: monitor/src/performance.cpp:183
 msgid "Use of each processor"
 msgstr "Użycie każdego procesora"
 
-#: monitor/src/performance.cpp:176
+#: monitor/src/performance.cpp:189
 msgid "The last minute"
 msgstr "Ostatnia minuta"
 
-#: monitor/src/performance.cpp:214
+#: monitor/src/performance.cpp:227
 msgid "Each processor"
 msgstr "Każdy procesor"
 
-#: monitor/src/performance.cpp:278 monitor/src/performance.cpp:288
-#: monitor/src/performance.cpp:355 monitor/src/performance.cpp:357
+#: monitor/src/performance.cpp:294 monitor/src/performance.cpp:304
+#: monitor/src/performance.cpp:371 monitor/src/performance.cpp:373
 msgid "Use"
 msgstr "Użycie"
 
-#: monitor/src/performance.cpp:289 calculator/src/units.cpp:61
+#: monitor/src/performance.cpp:305 calculator/src/units.cpp:61
 msgid "Speed"
 msgstr "Szybkość"
 
-#: monitor/src/performance.cpp:290 monitor/src/performance.cpp:363
+#: monitor/src/performance.cpp:306 monitor/src/performance.cpp:379
 #: calculator/src/units.cpp:60
 msgid "Temperature"
 msgstr "Temperatura"
 
-#: monitor/src/performance.cpp:290 monitor/src/performance.cpp:353
-#: monitor/src/performance.cpp:363
+#: monitor/src/performance.cpp:306 monitor/src/performance.cpp:369
+#: monitor/src/performance.cpp:379
 #, c-format
 msgid "%d °C"
 msgstr "%d °C"
 
-#: monitor/src/performance.cpp:292
+#: monitor/src/performance.cpp:308
 msgid "Threads"
 msgstr "Wątki"
 
-#: monitor/src/performance.cpp:293
+#: monitor/src/performance.cpp:309
 msgid "Logical processors"
 msgstr "Procesory logiczne"
 
-#: monitor/src/performance.cpp:294
+#: monitor/src/performance.cpp:310
 msgid "Time since the start"
 msgstr "Czas pracy"
 
-#: monitor/src/performance.cpp:306
+#: monitor/src/performance.cpp:322
 msgid "Memory in use"
 msgstr "Pamięć w użyciu"
 
-#: monitor/src/performance.cpp:309
+#: monitor/src/performance.cpp:325
 msgid "In use"
 msgstr "W użyciu"
 
-#: monitor/src/performance.cpp:309
+#: monitor/src/performance.cpp:325
 msgid "Available"
 msgstr "Dostępna"
 
-#: monitor/src/performance.cpp:309
+#: monitor/src/performance.cpp:325
 msgid "Files kept in it"
 msgstr "Pamięć podręczna"
 
-#: monitor/src/performance.cpp:310
+#: monitor/src/performance.cpp:326
 msgid "Swapped out"
 msgstr "Plik wymiany"
 
-#: monitor/src/performance.cpp:320
+#: monitor/src/performance.cpp:336
 #, c-format
 msgid "Drive %d"
 msgstr "Dysk %d"
 
-#: monitor/src/performance.cpp:325 monitor/src/performance.cpp:331
+#: monitor/src/performance.cpp:341 monitor/src/performance.cpp:347
 msgid "Time it is busy"
 msgstr "Czas aktywności"
 
-#: monitor/src/performance.cpp:327
+#: monitor/src/performance.cpp:343
 msgid "Reading, and writing as a thin line"
 msgstr "Odczyt, a cienką linią zapis"
 
-#: monitor/src/performance.cpp:331
+#: monitor/src/performance.cpp:347
 msgid "Reading"
 msgstr "Odczyt"
 
-#: monitor/src/performance.cpp:331
+#: monitor/src/performance.cpp:347
 msgid "Writing"
 msgstr "Zapis"
 
-#: monitor/src/performance.cpp:341
+#: monitor/src/performance.cpp:357
 msgid "Receiving, and sending as a thin line"
 msgstr "Odbieranie, a cienką linią wysyłanie"
 
-#: monitor/src/performance.cpp:345
+#: monitor/src/performance.cpp:361
 msgid "Receiving"
 msgstr "Odbieranie"
 
-#: monitor/src/performance.cpp:345
+#: monitor/src/performance.cpp:361
 msgid "Sending"
 msgstr "Wysyłanie"
 
-#: monitor/src/performance.cpp:350
+#: monitor/src/performance.cpp:366
 #, c-format
 msgid "Graphics %d"
 msgstr "Karta graficzna %d"
 
-#: monitor/src/performance.cpp:359
+#: monitor/src/performance.cpp:375
 msgid "Its memory in use"
 msgstr "Jej pamięć w użyciu"
 
-#: monitor/src/performance.cpp:361
+#: monitor/src/performance.cpp:377
 msgid "Its memory"
 msgstr "Jej pamięć"
 
-#: monitor/src/performance.cpp:364
+#: monitor/src/performance.cpp:380
 #, c-format
 msgid "%d W"
 msgstr "%d W"
@@ -1831,78 +1831,78 @@ msgstr "Tylko dla liczb całkowitych"
 msgid "This is too long"
 msgstr "To jest za długie"
 
-#: calculator/src/parts.cpp:170
+#: calculator/src/parts.cpp:174
 msgid "Click to copy"
 msgstr "Kliknij, aby skopiować"
 
-#: calculator/src/parts.cpp:184 calculator/src/units_page.cpp:78
+#: calculator/src/parts.cpp:188 calculator/src/units_page.cpp:78
 msgid "Copied"
 msgstr "Skopiowano"
 
-#: calculator/src/calculator_page.cpp:68
+#: calculator/src/calculator_page.cpp:69
 msgid "What you calculate will be here"
 msgstr "Tu pojawią się obliczenia"
 
-#: calculator/src/calculator_page.cpp:90
+#: calculator/src/calculator_page.cpp:91
 msgid "Degrees"
 msgstr "Stopnie"
 
-#: calculator/src/calculator_page.cpp:91
+#: calculator/src/calculator_page.cpp:92
 msgid "Radians"
 msgstr "Radiany"
 
-#: calculator/src/calculator_page.cpp:92
+#: calculator/src/calculator_page.cpp:93
 msgid "Gradians"
 msgstr "Gradusy"
 
-#: calculator/src/calculator_page.cpp:100
+#: calculator/src/calculator_page.cpp:101
 msgid "Write a calculation, such as 2sin(30) + √2, or a = 5 to keep a value"
 msgstr ""
 "Wpisz obliczenie, na przykład 2sin(30) + √2, albo a = 5, żeby zapamiętać "
 "wartość"
 
-#: calculator/src/calculator_page.cpp:106
+#: calculator/src/calculator_page.cpp:107
 #: calculator/src/programmer_page.cpp:155
 msgid "The last result"
 msgstr "Ostatni wynik"
 
-#: calculator/src/calculator_page.cpp:109
+#: calculator/src/calculator_page.cpp:110
 msgid "More functions"
 msgstr "Więcej funkcji"
 
-#: calculator/src/calculator_page.cpp:204
+#: calculator/src/calculator_page.cpp:225
 msgid "Rounded"
 msgstr "Zaokrąglone"
 
-#: calculator/src/calculator_page.cpp:226
+#: calculator/src/calculator_page.cpp:247
 msgid "Powers and logarithms"
 msgstr "Potęgi i logarytmy"
 
-#: calculator/src/calculator_page.cpp:227
+#: calculator/src/calculator_page.cpp:248
 msgid "Angles"
 msgstr "Kąty"
 
-#: calculator/src/calculator_page.cpp:228
+#: calculator/src/calculator_page.cpp:249
 msgid "Hyperbolic"
 msgstr "Hiperboliczne"
 
-#: calculator/src/calculator_page.cpp:229
+#: calculator/src/calculator_page.cpp:250
 msgid "Rounding"
 msgstr "Zaokrąglanie"
 
-#: calculator/src/calculator_page.cpp:230
+#: calculator/src/calculator_page.cpp:251
 msgid "Whole numbers"
 msgstr "Liczby całkowite"
 
-#: calculator/src/calculator_page.cpp:231
+#: calculator/src/calculator_page.cpp:252
 msgid "Many numbers"
 msgstr "Wiele liczb"
 
-#: calculator/src/calculator_page.cpp:232
+#: calculator/src/calculator_page.cpp:253
 msgid "Constants"
 msgstr "Stałe"
 
-#: calculator/src/calculator_page.cpp:234
+#: calculator/src/calculator_page.cpp:255
 msgid "Your values"
 msgstr "Twoje wartości"
 
@@ -1912,11 +1912,27 @@ msgstr ""
 "0x, 0o i 0b zaczynają liczby w innych systemach; & | ^ ~ << >> działają na "
 "bitach"
 
-#: calculator/src/graph_page.cpp:219
+#: calculator/src/graph_page.cpp:218
+msgid "Hide this function"
+msgstr "Ukryj tę funkcję"
+
+#: calculator/src/graph_page.cpp:218
+msgid "Show this function"
+msgstr "Pokaż tę funkcję"
+
+#: calculator/src/graph_page.cpp:249
+msgid "Add a function"
+msgstr "Dodaj funkcję"
+
+#: calculator/src/graph_page.cpp:257
 msgid "Back to the middle"
 msgstr "Wróć do środka"
 
-#: calculator/src/graph_page.cpp:256
+#: calculator/src/graph_page.cpp:283
+msgid "Remove this function"
+msgstr "Usuń tę funkcję"
+
+#: calculator/src/graph_page.cpp:389
 msgid ""
 "Functions of x, such as x² − 2 or sin(x). Angles are in radians; x° is one "
 "in degrees. Drag to move, turn the wheel for larger or smaller."

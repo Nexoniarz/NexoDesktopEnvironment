@@ -53,6 +53,7 @@ class CalculatorPage::PastList : public N_Widget {
       const Session::Past past = page_.session_.past[index];
       if ((Ntk::event_y() - y()) % kPastLine < kPastLine / 2) page_.entry_->set(past.text);
       else page_.entry_->put(past.result.starts_with('-') ? '(' + past.result + ')' : past.result);
+      if (page_.past_over_) page_.toggle_past();  // the keys are wanted again
       page_.entry_->take_focus();
       return 1;
     }
@@ -137,8 +138,8 @@ CalculatorPage::CalculatorPage(Session &session) : session_(session) {
 }
 
 void CalculatorPage::place() {
-  constexpr int kEntry = 46, kResult = 74, kLeastKeys = 420;
-  const bool past = past_on_ && w() >= kPastWidth + kLeastKeys;
+  constexpr int kEntry = 46, kResult = 74;
+  const bool past = past_on_ && has_room(), over = past_over_ && !has_room();
   const int width = w() - 2 * kPad - (past ? kPastWidth + kPad : 0), left = x() + kPad;
   int at = y() + kGap;
   angle_->resize(left, at, std::min(width, 330), kLine);
@@ -149,14 +150,34 @@ void CalculatorPage::place() {
   at += kResult + kGap;
   keys_->resize(left, at, width, std::max(y() + h() - kPad - at, 1));
   for (N_Widget *part : {static_cast<N_Widget *>(past_), static_cast<N_Widget *>(clear_)}) {
-    if (past) part->show();
+    if (past || over) part->show();
     else part->hide();
   }
+  if (over) {
+    keys_->hide();
+    past_->resize(left, at, width, std::max(y() + h() - kPad - kLine - kGap - at, 1));
+    clear_->resize(left, y() + h() - kPad - kLine, width, kLine);
+    return fill_past();
+  }
+  keys_->show();
   if (!past) return;
   const int column = left + width + kPad;
   past_->resize(column, y() + kGap, kPastWidth, h() - kGap - kPad - kLine - kGap);
   clear_->resize(column, y() + h() - kPad - kLine, kPastWidth, kLine);
   fill_past();
+}
+
+bool CalculatorPage::has_room() const {
+  constexpr int kLeastKeys = 420;
+  return w() >= kPastWidth + kLeastKeys;
+}
+
+void CalculatorPage::toggle_past() {
+  if (has_room()) return show_past(!past_on_);
+  past_over_ = !past_over_;
+  place();
+  entry_->take_focus();
+  redraw();
 }
 
 void CalculatorPage::show_past(bool on) {
@@ -173,7 +194,7 @@ void CalculatorPage::set_angle(Angle angle) {
 void CalculatorPage::fill_past() {
   past_->scroll_to(0, 0);
   const int lines = std::max(static_cast<int>(session_.past.size()), 1);
-  list_->resize(past_->x(), past_->y(), kPastWidth - kBar, lines * kPastLine);
+  list_->resize(past_->x(), past_->y(), past_->w() - kBar, lines * kPastLine);
   if (session_.past.empty() && session_.variables.empty()) clear_->deactivate();
   else clear_->activate();
   past_->redraw();

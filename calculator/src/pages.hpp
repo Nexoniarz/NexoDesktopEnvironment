@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 #include "bits.hpp"
 #include "parts.hpp"
@@ -23,7 +25,8 @@ class CalculatorPage : public Page {
  public:
   explicit CalculatorPage(Session &session);
   void begin_typing() override { entry_->take_focus(); }
-  void show_past(bool on);
+  void show_past(bool on);  // beside the keys, where there is room for both
+  void toggle_past();       // where there isn't: in place of the keys, for as long as it is needed
   void set_angle(Angle angle);
   bool shows_past() const { return past_on_; }
 
@@ -36,7 +39,8 @@ class CalculatorPage : public Page {
   void fill_past();
 
   Session &session_;
-  bool past_on_ = true;
+  bool has_room() const;
+  bool past_on_ = true, past_over_ = false;
   N_Segmented *angle_;
   Entry *entry_;
   Result *result_;
@@ -77,23 +81,41 @@ class ProgrammerPage : public Page {
 
 class GraphPage : public Page {
  public:
-  static constexpr std::size_t kCurves = 4;
+  static constexpr std::size_t kMostCurves = 24;  // each is calculated for every half pixel
+  struct Function {
+    std::string text;
+    bool shown = true;
+  };
   explicit GraphPage(const Session &session);
-  void begin_typing() override { entries_[0]->take_focus(); }
-  std::string function(std::size_t index) const { return entries_[index]->value(); }
-  void set_function(std::size_t index, const std::string &text) { entries_[index]->set(text); }
+  void begin_typing() override { curves_[0]->entry->take_focus(); }
+  std::vector<Function> functions() const;  // without empty ones
+  void set_functions(const std::vector<Function> &functions);
 
  private:
   class Plot;
+  class Mark;
+  struct Curve {
+    std::unique_ptr<Expression> expression;  // none while what is written has no sense
+    std::string problem;
+    std::size_t colour = 0;
+    bool shown = true;
+    Mark *mark = nullptr;
+    Entry *entry = nullptr;
+    N_Button *remove = nullptr;
+  };
   void place() override;
-  void look(std::size_t index);
+  Curve &add();
+  void remove(const Curve *curve);
+  void look(Curve &curve);
+  void tell();
+  void next(const Curve *curve);  // the line below, a new one after the last
 
   const Session &session_;
-  std::array<Entry *, kCurves> entries_{};
-  std::array<std::unique_ptr<Expression>, kCurves> curves_;
-  std::array<N_Widget *, kCurves> marks_{};
+  std::vector<std::unique_ptr<Curve>> curves_;  // never empty; the widgets have pointers to them
+  std::vector<std::unique_ptr<Curve>> gone_;    // until their widgets are
+  N_Scroll *lines_;
   N_Widget *hint_;
-  N_Button *home_;
+  N_Button *home_, *add_;
   Plot *plot_;
 };
 

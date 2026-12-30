@@ -148,16 +148,55 @@ def test_graph(desk):
     desk.type("x^2")
     wait_for(lambda: curve(middle_x + 40, middle_y - 40), "x² at 1")
     assert curve(middle_x - 80, middle_y - 160) and not curve(middle_x - 80, middle_y + 100)
+    desk.type_key("Return")  # a second one
+    desk.type("-2")
+    orange = "f"
+
+    def second():
+        return any(c.startswith(orange) and c != "ffffff" for c in desk.pixels(-p.x + middle_x + 60, -p.y + middle_y + 77, 7, 7))
+    wait_for(second, "-2 in another colour")
+    click(desk, PAD + 14, top + 18)  # its colour hides the first one
+    wait_for(lambda: not curve(middle_x + 40, middle_y - 40), "hidden")
     text = end(desk)
-    assert "function1=x^2\n" in text
-    start(desk)  # it is there again
-    wait_for(lambda: curve(middle_x + 40, middle_y - 40), "x² from the options")
+    assert "hidden-function=x^2\nfunction=-2\n" in text
+    start(desk)  # they are there again
+    p = desk.window.translate_coords(desk.root, 0, 0)
+    wait_for(second, "-2 from the options")
+    assert not curve(middle_x + 40, middle_y - 40)
+    click(desk, PAD + 14, top + 18)
+    wait_for(lambda: curve(middle_x + 40, middle_y - 40), "shown again")
+    click(desk, PAD + 228 - 14, top + 18 + 44)
+    wait_for(lambda: not second(), "removed")
+    text = end(desk)
+    assert "function=x^2\n" in text and "-2" not in text
+
+
+def test_many_functions(desk):
+    folder = desk.tmp_path / "nexo"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "calculator.conf").write_text("page=2\n" + "".join(f"function=x+{i}\n" for i in range(40)), encoding="utf-8")
+    start(desk)
+    assert end(desk).count("function=") == 24
+
+
+def test_history_in_a_small_window(desk):
+    start(desk)
+    desk.window.configure(width=500, height=620)
+    wait_for(lambda: desk.window.get_geometry().width == 500, "a small window")
+    desk.type("7*8")
+    desk.type_key("Return")
+    desk.type_key("Escape")
+    desk.keys("Control_L", "h")
+    time.sleep(0.2)
+    click(desk, 300, ENTRY + 46 + 74 + GAP + 12)  # the calculation, in place of the keys
+    result_is(desk, "56")
+    assert "history=1\n" in end(desk), "that is for windows with room"
 
 
 def test_wrong_options_and_smallest_window(desk):
     folder = desk.tmp_path / "nexo"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "calculator.conf").write_text("page=99\nangle=-4\nbase=7\nbits=0\nunits=none\nfunction9=x\nfunction=x\nfunction1=)(\n", encoding="utf-8")
+    (folder / "calculator.conf").write_text("page=99\nangle=-4\nbase=7\nbits=0\nunits=none\nfunction9=x\nfunction=x\nfunction=)(\n", encoding="utf-8")
     start(desk)
     for page in "1234":
         desk.keys("Control_L", page)

@@ -135,7 +135,7 @@ The task manager; Ctrl+Shift+Escape opens it, and so does a right click on the t
 - `2pi` and `1/2pi` multiply as if `×` were written: the latter is π/2. `200 + 10%` is 220. Where numbers have a comma, `;` is
   between the values of a function; a point is read too.
 - Programmer: whole numbers of 8 to 64 bits in bases 16, 10, 8 and 2, with every bit to turn over. In base 10 they have a sign.
-- Graph: four functions of x; the wheel makes it larger at the pointer, which reads the values.
+- Graph: up to 24 functions of x, each with a colour that hides and shows it; the wheel makes it larger at the pointer, which reads the values.
 - Units: an amount, or a calculation, in all units of its kind. No currencies: these would have to be asked for on the network.
 - `nexo-calculator --evaluate "2^64"` prints the result, with angles in radians.
 - [libmpdec](https://www.bytereef.org/mpdecimal/) (BSD 2-clause) has the decimal numbers.
