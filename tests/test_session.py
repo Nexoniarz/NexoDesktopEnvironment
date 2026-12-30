@@ -13,7 +13,7 @@ from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from test_taskbar import menus
 
 PARTS = {"nexowm": "NEXOWM", "nexo-compositor": "NEXO_COMPOSITOR",
-         "nexo-settingsd": "NEXO_SETTINGSD", "nexo-desktop": "NEXO_DESKTOP",
+         "nexo-settingsd": "NEXO_SETTINGSD", "nexo-clipboard": "NEXO_CLIPBOARD", "nexo-desktop": "NEXO_DESKTOP",
          "nexo-taskbar": "NEXO_TASKBAR", "nexo-notify": "NEXO_NOTIFY"}
 
 
