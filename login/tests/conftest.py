@@ -31,6 +31,8 @@ nde = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(nde)
 
 PROGRAMS = Path("/run/programs")
+# The installed NDE has just been hidden, and these with it: they are the ones to test.
+os.environ["PATH"] = os.pathsep.join((str(PROGRAMS), os.environ["PATH"]))
 PASSWORD = "right one"
 SCREEN = (1280, 800)
 TIMEOUT = 20
