@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:44+0100\n"
+"POT-Creation-Date: 2026-12-30 16:49+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -175,7 +175,7 @@ msgstr "Potrzebne hasło"
 msgid "Administrator"
 msgstr "Administrator"
 
-#: polkit/src/question.cpp:24 common/device_lists.cpp:235
+#: polkit/src/question.cpp:24 common/device_lists.cpp:236
 msgid "Password"
 msgstr "Hasło"
 
@@ -390,104 +390,104 @@ msgstr "Pasek zadań"
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:426 taskbar/src/bar.cpp:584
+#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:429 taskbar/src/bar.cpp:588
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
-#: taskbar/src/bar.cpp:379
+#: taskbar/src/bar.cpp:382
 msgid "Remove from the taskbar"
 msgstr "Usuń z paska zadań"
 
-#: taskbar/src/bar.cpp:379
+#: taskbar/src/bar.cpp:382
 msgid "Keep on the taskbar"
 msgstr "Zachowaj na pasku zadań"
 
-#: taskbar/src/bar.cpp:394
+#: taskbar/src/bar.cpp:397
 msgid "Close the window"
 msgstr "Zamknij okno"
 
-#: taskbar/src/bar.cpp:394
+#: taskbar/src/bar.cpp:397
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:579
+#: taskbar/src/bar.cpp:583
 msgid "Cascade windows"
 msgstr "Ułóż okna kaskadowo"
 
-#: taskbar/src/bar.cpp:581
+#: taskbar/src/bar.cpp:585
 msgid "Stack windows"
 msgstr "Ułóż okna jedno pod drugim"
 
-#: taskbar/src/bar.cpp:582
+#: taskbar/src/bar.cpp:586
 msgid "Windows side by side"
 msgstr "Ułóż okna obok siebie"
 
-#: taskbar/src/bar.cpp:594
+#: taskbar/src/bar.cpp:598
 msgid "Taskbar settings…"
 msgstr "Ustawienia paska zadań…"
 
-#: taskbar/src/bar.cpp:610
+#: taskbar/src/bar.cpp:614
 msgid "Place on the screen"
 msgstr "Miejsce na ekranie"
 
-#: taskbar/src/bar.cpp:611
+#: taskbar/src/bar.cpp:615
 msgid "Bottom"
 msgstr "Dół"
 
-#: taskbar/src/bar.cpp:611
+#: taskbar/src/bar.cpp:615
 msgid "Top"
 msgstr "Góra"
 
-#: taskbar/src/bar.cpp:611
+#: taskbar/src/bar.cpp:615
 msgid "Left"
 msgstr "Lewa strona"
 
-#: taskbar/src/bar.cpp:611
+#: taskbar/src/bar.cpp:615
 msgid "Right"
 msgstr "Prawa strona"
 
-#: taskbar/src/bar.cpp:612
+#: taskbar/src/bar.cpp:616
 msgid "Hiding"
 msgstr "Ukrywanie"
 
-#: taskbar/src/bar.cpp:613
+#: taskbar/src/bar.cpp:617
 msgid "Always shown"
 msgstr "Zawsze widoczny"
 
-#: taskbar/src/bar.cpp:613
+#: taskbar/src/bar.cpp:617
 msgid "Hide when a window needs the room"
 msgstr "Ukrywaj, gdy okno potrzebuje miejsca"
 
-#: taskbar/src/bar.cpp:614
+#: taskbar/src/bar.cpp:618
 msgid "Hide when not in use"
 msgstr "Ukrywaj, gdy nieużywany"
 
-#: taskbar/src/bar.cpp:615
+#: taskbar/src/bar.cpp:619
 msgid "Small taskbar"
 msgstr "Mały pasek zadań"
 
-#: taskbar/src/bar.cpp:617
+#: taskbar/src/bar.cpp:621
 msgid "Floating taskbar"
 msgstr "Pływający pasek zadań"
 
-#: taskbar/src/bar.cpp:639 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:643 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: taskbar/src/bar.cpp:646 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:650 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:666 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:670 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr "%e %b"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:677
+#: taskbar/src/bar.cpp:681
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
@@ -945,7 +945,7 @@ msgid "Connected"
 msgstr "Połączono"
 
 #: common/device_lists.cpp:121 common/device_lists.cpp:163
-#: common/device_lists.cpp:222
+#: common/device_lists.cpp:223
 msgid "Couldn't connect"
 msgstr "Nie udało się połączyć"
 
@@ -965,17 +965,25 @@ msgstr "Wymaga więcej niż hasła"
 msgid "Secured"
 msgstr "Zabezpieczona"
 
+#: common/device_lists.cpp:217
+msgid "Connecting… Is it on?"
+msgstr "Łączenie… Czy urządzenie jest włączone?"
+
 #. TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
 #: common/device_lists.cpp:221
 #, c-format
 msgid "Battery %d%%"
 msgstr "Bateria %d%%"
 
-#: common/device_lists.cpp:239
+#: common/device_lists.cpp:222
+msgid "Weak signal"
+msgstr "Słaby sygnał"
+
+#: common/device_lists.cpp:240
 msgid "Connect"
 msgstr "Połącz"
 
-#: common/device_lists.cpp:284
+#: common/device_lists.cpp:285
 msgid "Forget"
 msgstr "Zapomnij"
 
@@ -1107,15 +1115,50 @@ msgstr "Pokaż ukryte ikony"
 msgid "Level"
 msgstr "Poziom"
 
-#: taskbar/src/battery_alert.cpp:65
+#: taskbar/src/battery_alert.cpp:18
 #, c-format
 msgid "%s: the battery is nearly empty"
 msgstr "%s: bateria jest prawie pusta"
 
-#: taskbar/src/battery_alert.cpp:65
+#: taskbar/src/battery_alert.cpp:18
 #, c-format
 msgid "%d%% are left."
 msgstr "Zostało %d%%."
+
+#: taskbar/src/bluetooth_watch.cpp:40 taskbar/src/bluetooth_watch.cpp:44
+#, c-format
+msgid "%s was disconnected"
+msgstr "%s: rozłączono"
+
+#: taskbar/src/bluetooth_watch.cpp:40
+msgid "It has to be paired again, in the settings for Bluetooth."
+msgstr "Trzeba je sparować ponownie w ustawieniach Bluetooth."
+
+#: taskbar/src/bluetooth_watch.cpp:44 taskbar/src/bluetooth_watch.cpp:86
+#, c-format
+msgid "Its battery is nearly empty: %d%% were left."
+msgstr "Bateria jest prawie pusta: zostało %d%%."
+
+#: taskbar/src/bluetooth_watch.cpp:84
+msgid "It suddenly stopped answering."
+msgstr "Urządzenie nagle przestało odpowiadać."
+
+#: taskbar/src/bluetooth_watch.cpp:87
+msgid ""
+"Its signal is weak. It may help to bring it nearer to the computer's antenna."
+msgstr ""
+"Sygnał jest słaby. Może pomóc przysunięcie urządzenia bliżej anteny "
+"komputera."
+
+#: taskbar/src/bluetooth_watch.cpp:89
+#, c-format
+msgid "%s is connected again"
+msgstr "%s: połączono ponownie"
+
+#: taskbar/src/bluetooth_watch.cpp:89
+#, c-format
+msgid "%s lost its connection"
+msgstr "%s: utracono połączenie"
 
 #: taskbar/src/clock_panel.cpp:53
 msgid "Remove"

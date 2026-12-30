@@ -45,6 +45,7 @@ class ObjectTree {
     std::function<void()> changed;
     std::function<void(const std::string &path, const std::string &interface,
                        const std::string &name, const Value &value)> now;
+    std::function<void(DBusMessage *signal)> signal{};  // others of the service that bus() listens for
   };
   ObjectTree(std::string service, const char *manager_path, Handlers handlers);
   ~ObjectTree();

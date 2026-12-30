@@ -165,6 +165,7 @@ class BlueZ(Service):
             return {DEVICE: {"Alias": ("s", name), "Name": ("s", name), "Paired": ("b", paired),
                              "Connected": ("b", connected), "Icon": ("s", "audio-headset")}}
         self.agent = self.question = None
+        self.away = set()  # paths of devices that only connect while there is a search
         super().__init__(address, "org.bluez", {
             ADAPTER: {"org.bluez.Adapter1": {"Powered": ("b", False), "Discovering": ("b", False)}},
             ADAPTER + "/dev_1": {**device("Headset", True),
@@ -177,11 +178,25 @@ class BlueZ(Service):
         elif name == "RegisterAgent":
             self.agent = DBusAddress(message.body[0], interface="org.bluez.Agent1",
                                      bus_name=message.header.fields[HeaderFields.sender])
+        elif name == "Connect" and path in self.away:
+            return new_error(message, "org.bluez.Error.Failed")
+        elif name == "Connect":
+            self.change(path, DEVICE, Connected=("b", True))
         elif name == "Pair":
             self.question = (path, message)
             self.bus.send(new_method_call(self.agent, "RequestConfirmation", "ou", (path, CODE)))
             return None
         return new_method_return(message)
+
+    def come(self, path, strength=-50):
+        """A device that was away is heard by the search."""
+        self.away.discard(path)
+        self.change(path, DEVICE, RSSI=("n", strength))
+
+    def lose(self, path, reason):
+        self.change(path, DEVICE, Connected=("b", False))
+        self.bus.send(new_signal(DBusAddress(path, interface=DEVICE), "Disconnected", "ss",
+                                 (f"org.bluez.Reason.{reason}", "")))
 
     def replied(self, message):
         path, pair = self.question

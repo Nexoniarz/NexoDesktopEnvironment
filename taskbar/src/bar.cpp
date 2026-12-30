@@ -116,7 +116,10 @@ Bar::Bar(std::function<void()> quit)
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           }});
-  sources_ = std::make_unique<Sources>([this] { sources_changed(); });
+  sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
+    if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
+  });
+  bluetooth_watch_ = std::make_unique<BluetoothWatch>(sources_->bluetooth);
   media_keys_ = std::make_unique<MediaKeys>(*sources_);
   missed_ = std::make_unique<MissedNotifications>([this] { missed_changed(); });
   take_place();
@@ -459,6 +462,7 @@ void Bar::open_settings_program(const std::string &page) {
 void Bar::sources_changed() {
   if (sources_) battery_alert_.look(sources_->batteries.all());
   if (!sources_) return;  // the first ones are still being made
+  if (bluetooth_watch_) bluetooth_watch_->look();
   follow_settings();
   status_->refresh();
   weather_changed();

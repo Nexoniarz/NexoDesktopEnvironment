@@ -23,8 +23,8 @@ class Menu;
 
 // Where the panel's values come from, for the panel and the bar's icons.
 struct Sources {
-  explicit Sources(const std::function<void()> &changed)
-      : network(changed), bluetooth(changed), sound(changed), batteries(changed), camera(changed),
+  Sources(const std::function<void()> &changed, Bluetooth::Lost lost)
+      : network(changed), bluetooth(changed, std::move(lost)), sound(changed), batteries(changed), camera(changed),
         settings(changed) {}
 
   Network network;

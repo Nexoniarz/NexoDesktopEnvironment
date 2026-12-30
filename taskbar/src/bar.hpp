@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "battery_alert.hpp"
+#include "bluetooth_watch.hpp"
 #include "apps.hpp"
 #include "bar_buttons.hpp"
 #include "clock_panel.hpp"
@@ -131,6 +132,7 @@ class Bar : public N_Shell_Window {
   std::unique_ptr<Sources> sources_;  // they call the others
   std::unique_ptr<MediaKeys> media_keys_;
   BatteryAlert battery_alert_;
+  std::unique_ptr<BluetoothWatch> bluetooth_watch_;  // of sources_
 };
 
 }  // namespace nde

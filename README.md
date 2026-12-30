@@ -83,6 +83,8 @@ open it, and so does Super+A; the wheel over them changes the volume.
 - The microphone, and the batteries of the computer, mice, keyboards, headsets and so on (UPower).
   The first two are also beside the clock, with their percentage.
 - A battery that is nearly empty is told about once, with a notification.
+- "Connect" for a Bluetooth device looks for it too when it doesn't answer at once, for up to 40 seconds. A device whose
+  connection breaks is brought back, and a notification says why it was lost, as far as that is known.
 - Red signs beside the clock tell that a program uses the microphone (PulseAudio) or the camera
   (the open files in `/proc`, so only on Linux and only the user's own programs). Who looks at the
   screen can't be shown: X11 has no record of it.

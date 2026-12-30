@@ -231,8 +231,13 @@ bool ObjectTree::handle(DBusMessage *message) {
       const Value &now = properties[name] = read_value(value);
       if (handlers_.now) handlers_.now(object->first, interface, name, now);
     });
+    // Those that are no longer there, such as the strength of a signal nobody measures.
+    if (dbus_message_iter_next(&it))
+      if (const Value gone = read_value(&it); const auto *names = std::get_if<std::vector<std::string>>(&gone))
+        for (const std::string &name : *names) properties.erase(name);
   } else {
-    return false;
+    if (handlers_.signal) handlers_.signal(message);
+    return handlers_.signal != nullptr;
   }
   report();
   return true;

@@ -9,7 +9,7 @@ import time
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from jeepney import DBusAddress, new_method_return, new_signal
-from system_services import (ADAPTER, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service,
+from system_services import (ADAPTER, DEVICE, EAP, NM_PATH, PSK, WIFI, BlueZ, NetworkManager, Service,
                              UPower, mouse)
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
@@ -202,6 +202,68 @@ def test_bluetooth(desk):
     desk.click(*row(0))
     wait_for(lambda: bluez.called("Connect"), "the headset")
     assert bluez.called("Connect") == [(ADAPTER + "/dev_1", ())]
+
+
+HEADSET = ADAPTER + "/dev_1"
+
+
+def test_connect_looks_for_the_device(desk):
+    bluez = service(desk, BlueZ)
+    bluez.objects[ADAPTER]["org.bluez.Adapter1"]["Powered"] = ("b", True)
+    bluez.away.add(HEADSET)
+    desk.start_taskbar()
+    open_panel(desk)
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    desk.click(*more(desk, 0))
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    desk.click(*row(0))
+    wait_for(lambda: bluez.called("StartDiscovery"), "a search for it")
+    assert bluez.objects[HEADSET][DEVICE]["Trusted"] == ("b", True), "it may come back by itself"
+    bluez.come(HEADSET)
+    wait_for(lambda: bluez.objects[HEADSET][DEVICE]["Connected"][1], "connected once it was heard")
+    wait_for(lambda: bluez.called("StopDiscovery"), "the search is over")
+    assert len(bluez.called("Connect")) == 2
+
+
+def lost_headset(desk, reason, away=False, battery=70):
+    said = Service(desk.env["DBUS_SESSION_BUS_ADDRESS"], "org.freedesktop.Notifications", {})
+    desk.services.append(said)
+    bluez = service(desk, BlueZ)
+    bluez.objects[ADAPTER]["org.bluez.Adapter1"]["Powered"] = ("b", True)
+    bluez.objects[HEADSET][DEVICE]["Connected"] = ("b", True)
+    bluez.objects[HEADSET]["org.bluez.Battery1"]["Percentage"] = ("y", battery)
+    desk.start_taskbar()
+    open_panel(desk)  # it has read the devices then
+    desk.settled_pixels(LEFT, 200, 340, 540)
+    if away:
+        bluez.away.add(HEADSET)
+    bluez.lose(HEADSET, reason)
+    return bluez, said
+
+
+def test_brings_back_a_lost_device(desk):
+    bluez, said = lost_headset(desk, "Timeout", away=True)
+    wait_for(lambda: bluez.called("StartDiscovery"), "a search for it")
+    bluez.come(HEADSET, -90)
+    wait_for(lambda: said.called("Notify"), "a notification")
+    body = said.called("Notify")[0][1]
+    assert body[3] == "Headset is connected again" and "weak" in body[4], body
+    assert bluez.objects[HEADSET][DEVICE]["Connected"][1]
+    assert "Trusted" not in bluez.objects[HEADSET][DEVICE], "that is for the user to say"
+
+
+def test_leaves_a_device_that_was_disconnected(desk):
+    bluez, said = lost_headset(desk, "Local")
+    time.sleep(3)  # longer than it waits before it would try
+    assert not bluez.called("Connect") and not said.called("Notify")
+
+
+def test_tells_of_an_empty_device(desk):
+    bluez, said = lost_headset(desk, "Remote", battery=4)
+    wait_for(lambda: said.called("Notify"), "a notification")
+    body = said.called("Notify")[0][1]
+    assert body[3] == "Headset was disconnected" and "4%" in body[4], body
+    assert not bluez.called("Connect")
 
 
 def test_brightness(desk):
