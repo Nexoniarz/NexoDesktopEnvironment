@@ -9,6 +9,7 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace nde {
 
@@ -23,13 +24,24 @@ class PictureClipboard {
   bool ours() const { return ours_; }
 
  private:
+  // A large picture goes in pieces: the next one when the last one was taken (INCR).
+  struct Transfer {
+    Window to = 0;
+    Atom property = None, type = None;
+    std::size_t sent = 0;
+  };
   static int on_event(void *event, void *self);
-  void answer(const XSelectionRequestEvent &request) const;
+  Time server_time() const;
+  void answer(const XSelectionRequestEvent &request);
+  bool give(Window to, Atom target, Atom property);
+  void send_next(Window to, Atom property);
 
   const std::string png_;
   std::function<void()> lost_;
   Window window_ = 0;
-  Atom clipboard_, targets_, picture_;
+  Atom clipboard_, targets_, picture_, timestamp_, multiple_, pair_, pieces_;
+  Time since_ = CurrentTime;
+  std::vector<Transfer> transfers_;
   bool ours_ = false;
 };
 

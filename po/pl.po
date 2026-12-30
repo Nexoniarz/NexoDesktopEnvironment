@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:02+0100\n"
+"POT-Creation-Date: 2026-12-30 17:11+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -36,7 +36,7 @@ msgid "Close"
 msgstr "Zamknij"
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
-#: screenshot/src/main.cpp:99 viewer/src/gallery.cpp:301
+#: screenshot/src/notice.cpp:51 viewer/src/gallery.cpp:301
 msgid "Open"
 msgstr "Otwórz"
 
@@ -274,8 +274,8 @@ msgstr "Pulpit"
 msgid "Rename…"
 msgstr "Zmień nazwę…"
 
-#: desktop/src/screen.cpp:335 viewer/src/window.cpp:139
-#: viewer/src/window.cpp:369 viewer/src/gallery.cpp:311
+#: desktop/src/screen.cpp:335 viewer/src/window.cpp:140
+#: viewer/src/window.cpp:376 viewer/src/gallery.cpp:311
 msgid "Move to the trash"
 msgstr "Przenieś do kosza"
 
@@ -816,8 +816,8 @@ msgstr "Wzór"
 msgid "Picture as the background"
 msgstr "Obraz jako tło"
 
-#: common/ask_for_files.cpp:31 viewer/src/window.cpp:330
-#: viewer/src/window.cpp:377 viewer/src/window.cpp:380
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:331
+#: viewer/src/window.cpp:384 viewer/src/window.cpp:387
 msgid "Pictures"
 msgstr "Obrazy"
 
@@ -864,58 +864,49 @@ msgstr "Archiwum z motywem"
 msgid "Archives"
 msgstr "Archiwa"
 
-#: screenshot/src/main.cpp:63
-msgid "Screenshots"
-msgstr "Zrzuty ekranu"
-
-#. TRANSLATORS: the name of a file; %s is the date and time
-#: screenshot/src/main.cpp:67
-#, c-format
-msgid "Screenshot %s.png"
-msgstr "Zrzut ekranu %s.png"
-
-#: screenshot/src/main.cpp:90
-msgid "Picture of the screen"
-msgstr "Zrzut ekranu"
-
-#: screenshot/src/main.cpp:139
-msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
-msgstr "nexo-screenshot: serwer X nie daje obrazu ekranu\n"
-
-#: screenshot/src/main.cpp:145
-msgid "nexo-screenshot: there is no active window\n"
-msgstr "nexo-screenshot: nie ma aktywnego okna\n"
-
-#: screenshot/src/main.cpp:155
+#: screenshot/src/main.cpp:52
 #, c-format
 msgid "nexo-screenshot: cannot write %s\n"
 msgstr "nexo-screenshot: nie można zapisać %s\n"
 
-#: screenshot/src/main.cpp:169
+#: screenshot/src/main.cpp:67
+#, c-format
+msgid "nexo-screenshot: cannot read %s\n"
+msgstr "nexo-screenshot: nie można odczytać %s\n"
+
+#: screenshot/src/main.cpp:79
 msgid ""
 "Usage: nexo-screenshot [OPTION]...\n"
-"Takes a picture of the screen, for a file and the clipboard.\n"
+"Takes a picture of the screen, for a file and the clipboard. Without an\n"
+"option it is shown in a window first, to draw on it and to cut it.\n"
 "\n"
-"  --screen          the whole screen; without an option too\n"
+"  --screen          the whole screen\n"
+"  --monitor         only the monitor with the pointer\n"
 "  --window          the active window\n"
 "  --area            a part of the screen, chosen with the mouse\n"
+"  --edit            show it in the window also with other options\n"
+"  --edit=FILE       draw on a picture that there is already\n"
 "  --delay=SECONDS   wait first, up to a minute\n"
 "  --output=FILE     write to FILE, not to a new one among the pictures\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
 msgstr ""
 "Użycie: nexo-screenshot [OPCJA]...\n"
-"Robi zrzut ekranu do pliku i schowka.\n"
+"Robi zrzut ekranu do pliku i schowka. Bez opcji pokazuje go najpierw\n"
+"w oknie, w którym można po nim rysować i go przyciąć.\n"
 "\n"
-"  --screen          cały ekran; także bez opcji\n"
+"  --screen          cały ekran\n"
+"  --monitor         tylko monitor ze wskaźnikiem\n"
 "  --window          aktywne okno\n"
 "  --area            część ekranu, wybrana myszą\n"
+"  --edit            pokaż go w oknie także przy innych opcjach\n"
+"  --edit=PLIK       rysuj po obrazie, który już jest\n"
 "  --delay=SEKUNDY   najpierw poczekaj, do minuty\n"
 "  --output=PLIK     zapisz do PLIKU, a nie do nowego wśród obrazów\n"
 "  --version         pokaż wersję i zakończ\n"
 "  --help            pokaż tę pomoc i zakończ\n"
 
-#: screenshot/src/main.cpp:214
+#: screenshot/src/main.cpp:134
 #, c-format
 msgid "nexo-screenshot: unknown option \"%s\"\n"
 msgstr "nexo-screenshot: nieznana opcja „%s”\n"
@@ -924,6 +915,220 @@ msgstr "nexo-screenshot: nieznana opcja „%s”\n"
 msgid ""
 "Draw over the part you want. Enter takes the whole screen, Escape nothing."
 msgstr "Zaznacz część ekranu. Enter bierze cały ekran, Escape nic."
+
+#: screenshot/src/editor.cpp:45
+msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
+msgstr "nexo-screenshot: serwer X nie daje obrazu ekranu\n"
+
+#: screenshot/src/editor.cpp:51
+msgid "nexo-screenshot: there is no active window\n"
+msgstr "nexo-screenshot: nie ma aktywnego okna\n"
+
+#: screenshot/src/editor.cpp:89 screenshot/src/editor.cpp:183
+msgid "New picture"
+msgstr "Nowy zrzut"
+
+#: screenshot/src/editor.cpp:90
+msgid "Undo"
+msgstr "Cofnij"
+
+#: screenshot/src/editor.cpp:91
+msgid "Do it again"
+msgstr "Ponów"
+
+#: screenshot/src/editor.cpp:92 viewer/src/window.cpp:139
+msgid "Turn to the right"
+msgstr "Obróć w prawo"
+
+#: screenshot/src/editor.cpp:93
+msgid "Cut to the chosen part"
+msgstr "Przytnij do zaznaczenia"
+
+#: screenshot/src/editor.cpp:94
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: screenshot/src/editor.cpp:95 screenshot/src/editor.cpp:266
+msgid "Save"
+msgstr "Zapisz"
+
+#: screenshot/src/editor.cpp:96 viewer/src/window.cpp:142
+#: monitor/src/window.cpp:128
+msgid "Menu"
+msgstr "Menu"
+
+#: screenshot/src/editor.cpp:188
+#, c-format
+msgid "Chosen: %s"
+msgstr "Zaznaczone: %s"
+
+#: screenshot/src/editor.cpp:214 screenshot/src/editor.cpp:217
+msgid "The picture can't be copied."
+msgstr "Nie można skopiować obrazu."
+
+#: screenshot/src/editor.cpp:219
+msgid "The chosen part is on the clipboard."
+msgstr "Zaznaczona część jest w schowku."
+
+#: screenshot/src/editor.cpp:219
+msgid "The picture is on the clipboard."
+msgstr "Obraz jest w schowku."
+
+#: screenshot/src/editor.cpp:225
+#, c-format
+msgid "The picture can't be saved as %s."
+msgstr "Nie można zapisać obrazu jako %s."
+
+#: screenshot/src/editor.cpp:230
+#, c-format
+msgid "Saved in %s"
+msgstr "Zapisano w %s"
+
+#: screenshot/src/editor.cpp:247
+msgid "Save the picture"
+msgstr "Zapisz obraz"
+
+#: screenshot/src/editor.cpp:251
+msgid "PNG pictures"
+msgstr "Obrazy PNG"
+
+#: screenshot/src/editor.cpp:255 viewer/src/window.cpp:337
+msgid "The file manager can't be started."
+msgstr "Nie udało się uruchomić menedżera plików."
+
+#: screenshot/src/editor.cpp:266 taskbar/src/power.cpp:32 common/form.cpp:81
+#: monitor/src/window.cpp:467 monitor/src/window.cpp:490
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: screenshot/src/editor.cpp:266
+msgid "Don't save"
+msgstr "Nie zapisuj"
+
+#: screenshot/src/editor.cpp:266
+msgid "What you have drawn isn't saved."
+msgstr "To, co zostało narysowane, nie jest zapisane."
+
+#: screenshot/src/editor.cpp:300
+msgid "The whole screen"
+msgstr "Cały ekran"
+
+#: screenshot/src/editor.cpp:301
+msgid "The monitor with the pointer"
+msgstr "Monitor ze wskaźnikiem"
+
+#: screenshot/src/editor.cpp:302
+msgid "The active window"
+msgstr "Aktywne okno"
+
+#: screenshot/src/editor.cpp:303
+msgid "A part of the screen…"
+msgstr "Część ekranu…"
+
+#: screenshot/src/editor.cpp:306
+msgid "At once"
+msgstr "Od razu"
+
+#: screenshot/src/editor.cpp:306
+#, c-format
+msgid "After %d second"
+msgid_plural "After %d seconds"
+msgstr[0] "Po %d sekundzie"
+msgstr[1] "Po %d sekundach"
+msgstr[2] "Po %d sekundach"
+
+#: screenshot/src/editor.cpp:313
+msgid "Save as…"
+msgstr "Zapisz jako…"
+
+#: screenshot/src/editor.cpp:315 viewer/src/gallery.cpp:83
+#: viewer/src/gallery.cpp:305
+msgid "Show in the file manager"
+msgstr "Pokaż w menedżerze plików"
+
+#: screenshot/src/editor.cpp:316 viewer/src/window.cpp:370
+#: monitor/src/window.cpp:533 monitor/src/window.cpp:565
+#, c-format
+msgid "\"%s\" can't be started: %s"
+msgstr "Nie można uruchomić „%s”: %s"
+
+#: screenshot/src/editor.cpp:321
+msgid "Choose all"
+msgstr "Zaznacz wszystko"
+
+#: screenshot/src/editor.cpp:323
+msgid "Remove what is chosen"
+msgstr "Usuń zaznaczone"
+
+#: screenshot/src/editor.cpp:327
+msgid "All of the picture"
+msgstr "Cały obraz"
+
+#: screenshot/src/editor.cpp:329
+msgid "Original size"
+msgstr "Oryginalny rozmiar"
+
+#: screenshot/src/tools.cpp:72
+msgid "Choose a part, or move what was drawn"
+msgstr "Zaznacz część albo przesuń to, co narysowane"
+
+#: screenshot/src/tools.cpp:73 common/batteries.cpp:190
+msgid "Pen"
+msgstr "Pióro"
+
+#: screenshot/src/tools.cpp:74
+msgid "Marker"
+msgstr "Zakreślacz"
+
+#: screenshot/src/tools.cpp:75
+msgid "Line"
+msgstr "Linia"
+
+#: screenshot/src/tools.cpp:76
+msgid "Arrow"
+msgstr "Strzałka"
+
+#: screenshot/src/tools.cpp:77
+msgid "Rectangle"
+msgstr "Prostokąt"
+
+#: screenshot/src/tools.cpp:78
+msgid "Ellipse"
+msgstr "Elipsa"
+
+#: screenshot/src/tools.cpp:79
+msgid "Text"
+msgstr "Tekst"
+
+#: screenshot/src/tools.cpp:80
+msgid "Numbers, one after the other"
+msgstr "Kolejne numery"
+
+#: screenshot/src/tools.cpp:81
+msgid "Make a part unreadable"
+msgstr "Zamaż część obrazu"
+
+#: screenshot/src/tools.cpp:130
+msgid "How thick lines are, and how large letters are"
+msgstr "Grubość linii i wielkość liter"
+
+#: screenshot/src/output.cpp:35
+msgid "Screenshots"
+msgstr "Zrzuty ekranu"
+
+#. TRANSLATORS: the name of a file; %s is the date and time
+#: screenshot/src/output.cpp:39
+#, c-format
+msgid "Screenshot %s.png"
+msgstr "Zrzut ekranu %s.png"
+
+#: screenshot/src/notice.cpp:42
+msgid "Picture of the screen"
+msgstr "Zrzut ekranu"
+
+#: screenshot/src/notice.cpp:51
+msgid "Edit"
+msgstr "Edytuj"
 
 #: common/device_lists.cpp:104
 msgid "Connected by cable"
@@ -986,11 +1191,6 @@ msgstr "Połącz"
 #: common/device_lists.cpp:285
 msgid "Forget"
 msgstr "Zapomnij"
-
-#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:467
-#: monitor/src/window.cpp:490
-msgid "Cancel"
-msgstr "Anuluj"
 
 #: taskbar/src/power.cpp:55
 msgid "Lock"
@@ -1208,10 +1408,6 @@ msgstr "Tablet"
 msgid "Gamepad"
 msgstr "Pad"
 
-#: common/batteries.cpp:190
-msgid "Pen"
-msgstr "Pióro"
-
 #: common/batteries.cpp:191
 msgid "Speaker"
 msgstr "Głośnik"
@@ -1278,84 +1474,76 @@ msgstr ""
 msgid "nexo-viewer: unknown option \"%s\"\n"
 msgstr "nexo-viewer: nieznana opcja \"%s\"\n"
 
-#: viewer/src/window.cpp:57
+#: viewer/src/window.cpp:58
 msgid "This picture can't be shown."
 msgstr "Nie można pokazać tego obrazu."
 
-#: viewer/src/window.cpp:123 viewer/src/window.cpp:344
+#: viewer/src/window.cpp:124 viewer/src/window.cpp:345
 msgid "All pictures in this folder"
 msgstr "Wszystkie obrazy w tym folderze"
 
-#: viewer/src/window.cpp:124
+#: viewer/src/window.cpp:125
 msgid "Previous picture"
 msgstr "Poprzedni obraz"
 
-#: viewer/src/window.cpp:125
+#: viewer/src/window.cpp:126
 msgid "Next picture"
 msgstr "Następny obraz"
 
-#: viewer/src/window.cpp:129
+#: viewer/src/window.cpp:130
 msgid "Smaller"
 msgstr "Pomniejsz"
 
-#: viewer/src/window.cpp:130
+#: viewer/src/window.cpp:131
 msgid "Original size, or all of it"
 msgstr "Oryginalny rozmiar albo całość"
 
-#: viewer/src/window.cpp:136
+#: viewer/src/window.cpp:137
 msgid "Larger"
 msgstr "Powiększ"
 
-#: viewer/src/window.cpp:137
+#: viewer/src/window.cpp:138
 msgid "Turn to the left"
 msgstr "Obróć w lewo"
 
-#: viewer/src/window.cpp:138
-msgid "Turn to the right"
-msgstr "Obróć w prawo"
-
-#: viewer/src/window.cpp:140 viewer/src/window.cpp:372
+#: viewer/src/window.cpp:141 viewer/src/window.cpp:379
 msgid "Full screen"
 msgstr "Pełny ekran"
 
-#: viewer/src/window.cpp:141 monitor/src/window.cpp:128
-msgid "Menu"
-msgstr "Menu"
-
-#: viewer/src/window.cpp:306 viewer/src/gallery.cpp:326
+#: viewer/src/window.cpp:307 viewer/src/gallery.cpp:326
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
 
-#: viewer/src/window.cpp:328
+#: viewer/src/window.cpp:329
 msgid "Open pictures"
 msgstr "Otwórz obrazy"
 
-#: viewer/src/window.cpp:330
+#: viewer/src/window.cpp:331
 msgid "All files"
 msgstr "Wszystkie pliki"
 
-#: viewer/src/window.cpp:336
-msgid "The file manager can't be started."
-msgstr "Nie udało się uruchomić menedżera plików."
-
-#: viewer/src/window.cpp:345
+#: viewer/src/window.cpp:346
 msgid "Open…"
 msgstr "Otwórz…"
 
-#: viewer/src/window.cpp:349
+#: viewer/src/window.cpp:350
 msgid "Open with"
 msgstr "Otwórz za pomocą"
 
-#: viewer/src/window.cpp:362
+#: viewer/src/window.cpp:363
 msgid "No other program"
 msgstr "Brak innych programów"
 
-#: viewer/src/window.cpp:366
+#: viewer/src/window.cpp:368
+msgid "Draw on it, or cut it…"
+msgstr "Rysuj po nim albo przytnij…"
+
+#: viewer/src/window.cpp:373
 msgid "Show in its folder"
 msgstr "Pokaż w folderze"
 
-#: viewer/src/window.cpp:367 viewer/src/gallery.cpp:307
+#: viewer/src/window.cpp:374 viewer/src/gallery.cpp:307
 msgid "Use as background"
 msgstr "Ustaw jako tło"
 
@@ -1370,10 +1558,6 @@ msgstr[2] "%d obrazów"
 #: viewer/src/gallery.cpp:81
 msgid "To the folder above"
 msgstr "Do folderu wyżej"
-
-#: viewer/src/gallery.cpp:83 viewer/src/gallery.cpp:305
-msgid "Show in the file manager"
-msgstr "Pokaż w menedżerze plików"
 
 #: viewer/src/gallery.cpp:151
 msgid "Places"
@@ -1572,11 +1756,6 @@ msgstr "%s się nie kończy. Może pyta o coś w swoim oknie."
 #: monitor/src/window.cpp:531
 msgid "Command to run:"
 msgstr "Polecenie do uruchomienia:"
-
-#: monitor/src/window.cpp:533 monitor/src/window.cpp:565
-#, c-format
-msgid "\"%s\" can't be started: %s"
-msgstr "Nie można uruchomić „%s”: %s"
 
 #: monitor/src/window.cpp:552
 msgid "End by force…"
@@ -2382,9 +2561,6 @@ msgstr "Kąt"
 
 #~ msgid "Drop a picture here, or press Ctrl+O."
 #~ msgstr "Upuść tu obraz albo naciśnij Ctrl+O."
-
-#~ msgid "Save"
-#~ msgstr "Zapisz"
 
 #, c-format
 #~ msgid "There is a file \"%s\" already. Replace it?"

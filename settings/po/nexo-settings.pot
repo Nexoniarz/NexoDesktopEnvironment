@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:37+0100\n"
+"POT-Creation-Date: 2026-12-30 17:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -113,7 +113,7 @@ msgstr ""
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:94 src/shortcuts_page.cpp:173
+#: src/window.cpp:94 src/shortcuts_page.cpp:174
 msgid "Shortcuts"
 msgstr ""
 
@@ -589,7 +589,7 @@ msgid "This system has no timedatectl, so the clock can't be set here."
 msgstr ""
 
 #: src/computer_pages.cpp:167 src/computer_pages.cpp:240
-#: src/shortcuts_page.cpp:175 src/device_pages.cpp:72
+#: src/shortcuts_page.cpp:176 src/device_pages.cpp:72
 msgid "One moment…"
 msgstr ""
 
@@ -710,143 +710,147 @@ msgid "What was copied before"
 msgstr ""
 
 #: src/shortcuts_page.cpp:42
-msgid "Picture of the screen"
+msgid "Take a picture of the screen, and draw on it"
 msgstr ""
 
 #: src/shortcuts_page.cpp:43
-msgid "Picture of the window"
+msgid "Picture of the screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:44
-msgid "Picture of a part of the screen"
+msgid "Picture of the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:45
-msgid "Next window"
+msgid "Picture of a part of the screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:46
-msgid "Previous window"
+msgid "Next window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:47
-msgid "Close the window"
+msgid "Previous window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:48
-msgid "Menu of the window"
+msgid "Close the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:49
-msgid "Move the window with the arrow keys"
+msgid "Menu of the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:50
-msgid "Resize the window with the arrow keys"
+msgid "Move the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:51
-msgid "Minimize the window"
+msgid "Resize the window with the arrow keys"
 msgstr ""
 
 #: src/shortcuts_page.cpp:52
-msgid "Maximize the window"
+msgid "Minimize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:53
-msgid "Window on the whole screen"
+msgid "Maximize the window"
 msgstr ""
 
 #: src/shortcuts_page.cpp:54
-msgid "Window on the left half"
+msgid "Window on the whole screen"
 msgstr ""
 
 #: src/shortcuts_page.cpp:55
-msgid "Window on the right half"
+msgid "Window on the left half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:56
-msgid "Window on the upper half"
+msgid "Window on the right half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:57
-msgid "Window on the lower half"
+msgid "Window on the upper half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:58
-msgid "Window above all others"
+msgid "Window on the lower half"
 msgstr ""
 
 #: src/shortcuts_page.cpp:59
-msgid "Show the desktop"
+msgid "Window above all others"
 msgstr ""
 
 #: src/shortcuts_page.cpp:60
-msgid "Previous workspace"
+msgid "Show the desktop"
 msgstr ""
 
 #: src/shortcuts_page.cpp:61
-msgid "Next workspace"
+msgid "Previous workspace"
 msgstr ""
 
 #: src/shortcuts_page.cpp:62
-msgid "Move the window to the previous workspace"
+msgid "Next workspace"
 msgstr ""
 
 #: src/shortcuts_page.cpp:63
+msgid "Move the window to the previous workspace"
+msgstr ""
+
+#: src/shortcuts_page.cpp:64
 msgid "Move the window to the next workspace"
 msgstr ""
 
-#: src/shortcuts_page.cpp:65
+#: src/shortcuts_page.cpp:66
 #, c-format
 msgid "Workspace %d"
 msgstr ""
 
-#: src/shortcuts_page.cpp:67
+#: src/shortcuts_page.cpp:68
 #, c-format
 msgid "Move the window to workspace %d"
 msgstr ""
 
-#: src/shortcuts_page.cpp:101 src/shortcuts_page.cpp:214
+#: src/shortcuts_page.cpp:102 src/shortcuts_page.cpp:215
 msgid "The settings of the window manager can't be saved."
 msgstr ""
 
-#: src/shortcuts_page.cpp:112
+#: src/shortcuts_page.cpp:113
 msgid "Another program has the keyboard now."
 msgstr ""
 
-#: src/shortcuts_page.cpp:139
+#: src/shortcuts_page.cpp:140
 msgid "Hold Super, Ctrl or Alt with it, or letters could no longer be typed."
 msgstr ""
 
 #. TRANSLATORS: shown while the program waits for the new keys of a shortcut
-#: src/shortcuts_page.cpp:161
+#: src/shortcuts_page.cpp:162
 msgid "Press the keys…"
 msgstr ""
 
-#: src/shortcuts_page.cpp:174 src/system_pages.cpp:96
+#: src/shortcuts_page.cpp:175 src/system_pages.cpp:96
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr ""
 
-#: src/shortcuts_page.cpp:175
+#: src/shortcuts_page.cpp:176
 msgid "The program nexowm doesn't answer."
 msgstr ""
 
-#: src/shortcuts_page.cpp:176
+#: src/shortcuts_page.cpp:177
 msgid ""
 "Press a key on the right, and then the new keys. Escape leaves all as it is, "
 "Backspace takes them away."
 msgstr ""
 
-#: src/shortcuts_page.cpp:182
+#: src/shortcuts_page.cpp:183
 msgid "Commands of your own"
 msgstr ""
 
-#: src/shortcuts_page.cpp:200
+#: src/shortcuts_page.cpp:201
 msgid "Choose its keys"
 msgstr ""
 
-#: src/shortcuts_page.cpp:202
+#: src/shortcuts_page.cpp:203
 msgid "All as at first"
 msgstr ""
 

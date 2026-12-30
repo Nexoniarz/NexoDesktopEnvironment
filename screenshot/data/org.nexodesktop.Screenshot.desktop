@@ -2,9 +2,9 @@
 Type=Application
 Name=Screenshot
 Name[pl]=Zrzut ekranu
-Comment=Take a picture of a part of the screen
-Comment[pl]=Zrób zdjęcie części ekranu
-Exec=nexo-screenshot --area --delay=1
+Comment=Take a picture of the screen, and draw on it
+Comment[pl]=Zrób zdjęcie ekranu i rysuj po nim
+Exec=nexo-screenshot
 Icon=org.nexodesktop.Screenshot
 Categories=Utility;
 OnlyShowIn=NDE;

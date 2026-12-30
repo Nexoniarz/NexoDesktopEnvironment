@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:02+0100\n"
+"POT-Creation-Date: 2026-12-30 17:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgid "Close"
 msgstr ""
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:332
-#: screenshot/src/main.cpp:99 viewer/src/gallery.cpp:301
+#: screenshot/src/notice.cpp:51 viewer/src/gallery.cpp:301
 msgid "Open"
 msgstr ""
 
@@ -239,8 +239,8 @@ msgstr ""
 msgid "Rename…"
 msgstr ""
 
-#: desktop/src/screen.cpp:335 viewer/src/window.cpp:139
-#: viewer/src/window.cpp:369 viewer/src/gallery.cpp:311
+#: desktop/src/screen.cpp:335 viewer/src/window.cpp:140
+#: viewer/src/window.cpp:376 viewer/src/gallery.cpp:311
 msgid "Move to the trash"
 msgstr ""
 
@@ -771,8 +771,8 @@ msgstr ""
 msgid "Picture as the background"
 msgstr ""
 
-#: common/ask_for_files.cpp:31 viewer/src/window.cpp:330
-#: viewer/src/window.cpp:377 viewer/src/window.cpp:380
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:331
+#: viewer/src/window.cpp:384 viewer/src/window.cpp:387
 msgid "Pictures"
 msgstr ""
 
@@ -817,48 +817,35 @@ msgstr ""
 msgid "Archives"
 msgstr ""
 
-#: screenshot/src/main.cpp:63
-msgid "Screenshots"
-msgstr ""
-
-#. TRANSLATORS: the name of a file; %s is the date and time
-#: screenshot/src/main.cpp:67
-#, c-format
-msgid "Screenshot %s.png"
-msgstr ""
-
-#: screenshot/src/main.cpp:90
-msgid "Picture of the screen"
-msgstr ""
-
-#: screenshot/src/main.cpp:139
-msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
-msgstr ""
-
-#: screenshot/src/main.cpp:145
-msgid "nexo-screenshot: there is no active window\n"
-msgstr ""
-
-#: screenshot/src/main.cpp:155
+#: screenshot/src/main.cpp:52
 #, c-format
 msgid "nexo-screenshot: cannot write %s\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:169
+#: screenshot/src/main.cpp:67
+#, c-format
+msgid "nexo-screenshot: cannot read %s\n"
+msgstr ""
+
+#: screenshot/src/main.cpp:79
 msgid ""
 "Usage: nexo-screenshot [OPTION]...\n"
-"Takes a picture of the screen, for a file and the clipboard.\n"
+"Takes a picture of the screen, for a file and the clipboard. Without an\n"
+"option it is shown in a window first, to draw on it and to cut it.\n"
 "\n"
-"  --screen          the whole screen; without an option too\n"
+"  --screen          the whole screen\n"
+"  --monitor         only the monitor with the pointer\n"
 "  --window          the active window\n"
 "  --area            a part of the screen, chosen with the mouse\n"
+"  --edit            show it in the window also with other options\n"
+"  --edit=FILE       draw on a picture that there is already\n"
 "  --delay=SECONDS   wait first, up to a minute\n"
 "  --output=FILE     write to FILE, not to a new one among the pictures\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:214
+#: screenshot/src/main.cpp:134
 #, c-format
 msgid "nexo-screenshot: unknown option \"%s\"\n"
 msgstr ""
@@ -866,6 +853,219 @@ msgstr ""
 #: screenshot/src/area.cpp:94
 msgid ""
 "Draw over the part you want. Enter takes the whole screen, Escape nothing."
+msgstr ""
+
+#: screenshot/src/editor.cpp:45
+msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
+msgstr ""
+
+#: screenshot/src/editor.cpp:51
+msgid "nexo-screenshot: there is no active window\n"
+msgstr ""
+
+#: screenshot/src/editor.cpp:89 screenshot/src/editor.cpp:183
+msgid "New picture"
+msgstr ""
+
+#: screenshot/src/editor.cpp:90
+msgid "Undo"
+msgstr ""
+
+#: screenshot/src/editor.cpp:91
+msgid "Do it again"
+msgstr ""
+
+#: screenshot/src/editor.cpp:92 viewer/src/window.cpp:139
+msgid "Turn to the right"
+msgstr ""
+
+#: screenshot/src/editor.cpp:93
+msgid "Cut to the chosen part"
+msgstr ""
+
+#: screenshot/src/editor.cpp:94
+msgid "Copy"
+msgstr ""
+
+#: screenshot/src/editor.cpp:95 screenshot/src/editor.cpp:266
+msgid "Save"
+msgstr ""
+
+#: screenshot/src/editor.cpp:96 viewer/src/window.cpp:142
+#: monitor/src/window.cpp:128
+msgid "Menu"
+msgstr ""
+
+#: screenshot/src/editor.cpp:188
+#, c-format
+msgid "Chosen: %s"
+msgstr ""
+
+#: screenshot/src/editor.cpp:214 screenshot/src/editor.cpp:217
+msgid "The picture can't be copied."
+msgstr ""
+
+#: screenshot/src/editor.cpp:219
+msgid "The chosen part is on the clipboard."
+msgstr ""
+
+#: screenshot/src/editor.cpp:219
+msgid "The picture is on the clipboard."
+msgstr ""
+
+#: screenshot/src/editor.cpp:225
+#, c-format
+msgid "The picture can't be saved as %s."
+msgstr ""
+
+#: screenshot/src/editor.cpp:230
+#, c-format
+msgid "Saved in %s"
+msgstr ""
+
+#: screenshot/src/editor.cpp:247
+msgid "Save the picture"
+msgstr ""
+
+#: screenshot/src/editor.cpp:251
+msgid "PNG pictures"
+msgstr ""
+
+#: screenshot/src/editor.cpp:255 viewer/src/window.cpp:337
+msgid "The file manager can't be started."
+msgstr ""
+
+#: screenshot/src/editor.cpp:266 taskbar/src/power.cpp:32 common/form.cpp:81
+#: monitor/src/window.cpp:467 monitor/src/window.cpp:490
+msgid "Cancel"
+msgstr ""
+
+#: screenshot/src/editor.cpp:266
+msgid "Don't save"
+msgstr ""
+
+#: screenshot/src/editor.cpp:266
+msgid "What you have drawn isn't saved."
+msgstr ""
+
+#: screenshot/src/editor.cpp:300
+msgid "The whole screen"
+msgstr ""
+
+#: screenshot/src/editor.cpp:301
+msgid "The monitor with the pointer"
+msgstr ""
+
+#: screenshot/src/editor.cpp:302
+msgid "The active window"
+msgstr ""
+
+#: screenshot/src/editor.cpp:303
+msgid "A part of the screen…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:306
+msgid "At once"
+msgstr ""
+
+#: screenshot/src/editor.cpp:306
+#, c-format
+msgid "After %d second"
+msgid_plural "After %d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: screenshot/src/editor.cpp:313
+msgid "Save as…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:315 viewer/src/gallery.cpp:83
+#: viewer/src/gallery.cpp:305
+msgid "Show in the file manager"
+msgstr ""
+
+#: screenshot/src/editor.cpp:316 viewer/src/window.cpp:370
+#: monitor/src/window.cpp:533 monitor/src/window.cpp:565
+#, c-format
+msgid "\"%s\" can't be started: %s"
+msgstr ""
+
+#: screenshot/src/editor.cpp:321
+msgid "Choose all"
+msgstr ""
+
+#: screenshot/src/editor.cpp:323
+msgid "Remove what is chosen"
+msgstr ""
+
+#: screenshot/src/editor.cpp:327
+msgid "All of the picture"
+msgstr ""
+
+#: screenshot/src/editor.cpp:329
+msgid "Original size"
+msgstr ""
+
+#: screenshot/src/tools.cpp:72
+msgid "Choose a part, or move what was drawn"
+msgstr ""
+
+#: screenshot/src/tools.cpp:73 common/batteries.cpp:190
+msgid "Pen"
+msgstr ""
+
+#: screenshot/src/tools.cpp:74
+msgid "Marker"
+msgstr ""
+
+#: screenshot/src/tools.cpp:75
+msgid "Line"
+msgstr ""
+
+#: screenshot/src/tools.cpp:76
+msgid "Arrow"
+msgstr ""
+
+#: screenshot/src/tools.cpp:77
+msgid "Rectangle"
+msgstr ""
+
+#: screenshot/src/tools.cpp:78
+msgid "Ellipse"
+msgstr ""
+
+#: screenshot/src/tools.cpp:79
+msgid "Text"
+msgstr ""
+
+#: screenshot/src/tools.cpp:80
+msgid "Numbers, one after the other"
+msgstr ""
+
+#: screenshot/src/tools.cpp:81
+msgid "Make a part unreadable"
+msgstr ""
+
+#: screenshot/src/tools.cpp:130
+msgid "How thick lines are, and how large letters are"
+msgstr ""
+
+#: screenshot/src/output.cpp:35
+msgid "Screenshots"
+msgstr ""
+
+#. TRANSLATORS: the name of a file; %s is the date and time
+#: screenshot/src/output.cpp:39
+#, c-format
+msgid "Screenshot %s.png"
+msgstr ""
+
+#: screenshot/src/notice.cpp:42
+msgid "Picture of the screen"
+msgstr ""
+
+#: screenshot/src/notice.cpp:51
+msgid "Edit"
 msgstr ""
 
 #: common/device_lists.cpp:104
@@ -928,11 +1128,6 @@ msgstr ""
 
 #: common/device_lists.cpp:285
 msgid "Forget"
-msgstr ""
-
-#: taskbar/src/power.cpp:32 common/form.cpp:81 monitor/src/window.cpp:467
-#: monitor/src/window.cpp:490
-msgid "Cancel"
 msgstr ""
 
 #: taskbar/src/power.cpp:55
@@ -1149,10 +1344,6 @@ msgstr ""
 msgid "Gamepad"
 msgstr ""
 
-#: common/batteries.cpp:190
-msgid "Pen"
-msgstr ""
-
 #: common/batteries.cpp:191
 msgid "Speaker"
 msgstr ""
@@ -1210,84 +1401,76 @@ msgstr ""
 msgid "nexo-viewer: unknown option \"%s\"\n"
 msgstr ""
 
-#: viewer/src/window.cpp:57
+#: viewer/src/window.cpp:58
 msgid "This picture can't be shown."
 msgstr ""
 
-#: viewer/src/window.cpp:123 viewer/src/window.cpp:344
+#: viewer/src/window.cpp:124 viewer/src/window.cpp:345
 msgid "All pictures in this folder"
 msgstr ""
 
-#: viewer/src/window.cpp:124
+#: viewer/src/window.cpp:125
 msgid "Previous picture"
 msgstr ""
 
-#: viewer/src/window.cpp:125
+#: viewer/src/window.cpp:126
 msgid "Next picture"
 msgstr ""
 
-#: viewer/src/window.cpp:129
+#: viewer/src/window.cpp:130
 msgid "Smaller"
 msgstr ""
 
-#: viewer/src/window.cpp:130
+#: viewer/src/window.cpp:131
 msgid "Original size, or all of it"
 msgstr ""
 
-#: viewer/src/window.cpp:136
+#: viewer/src/window.cpp:137
 msgid "Larger"
 msgstr ""
 
-#: viewer/src/window.cpp:137
+#: viewer/src/window.cpp:138
 msgid "Turn to the left"
 msgstr ""
 
-#: viewer/src/window.cpp:138
-msgid "Turn to the right"
-msgstr ""
-
-#: viewer/src/window.cpp:140 viewer/src/window.cpp:372
+#: viewer/src/window.cpp:141 viewer/src/window.cpp:379
 msgid "Full screen"
 msgstr ""
 
-#: viewer/src/window.cpp:141 monitor/src/window.cpp:128
-msgid "Menu"
-msgstr ""
-
-#: viewer/src/window.cpp:306 viewer/src/gallery.cpp:326
+#: viewer/src/window.cpp:307 viewer/src/gallery.cpp:326
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr ""
 
-#: viewer/src/window.cpp:328
+#: viewer/src/window.cpp:329
 msgid "Open pictures"
 msgstr ""
 
-#: viewer/src/window.cpp:330
+#: viewer/src/window.cpp:331
 msgid "All files"
 msgstr ""
 
-#: viewer/src/window.cpp:336
-msgid "The file manager can't be started."
-msgstr ""
-
-#: viewer/src/window.cpp:345
+#: viewer/src/window.cpp:346
 msgid "Open…"
 msgstr ""
 
-#: viewer/src/window.cpp:349
+#: viewer/src/window.cpp:350
 msgid "Open with"
 msgstr ""
 
-#: viewer/src/window.cpp:362
+#: viewer/src/window.cpp:363
 msgid "No other program"
 msgstr ""
 
-#: viewer/src/window.cpp:366
+#: viewer/src/window.cpp:368
+msgid "Draw on it, or cut it…"
+msgstr ""
+
+#: viewer/src/window.cpp:373
 msgid "Show in its folder"
 msgstr ""
 
-#: viewer/src/window.cpp:367 viewer/src/gallery.cpp:307
+#: viewer/src/window.cpp:374 viewer/src/gallery.cpp:307
 msgid "Use as background"
 msgstr ""
 
@@ -1300,10 +1483,6 @@ msgstr[1] ""
 
 #: viewer/src/gallery.cpp:81
 msgid "To the folder above"
-msgstr ""
-
-#: viewer/src/gallery.cpp:83 viewer/src/gallery.cpp:305
-msgid "Show in the file manager"
 msgstr ""
 
 #: viewer/src/gallery.cpp:151
@@ -1495,11 +1674,6 @@ msgstr ""
 
 #: monitor/src/window.cpp:531
 msgid "Command to run:"
-msgstr ""
-
-#: monitor/src/window.cpp:533 monitor/src/window.cpp:565
-#, c-format
-msgid "\"%s\" can't be started: %s"
 msgstr ""
 
 #: monitor/src/window.cpp:552

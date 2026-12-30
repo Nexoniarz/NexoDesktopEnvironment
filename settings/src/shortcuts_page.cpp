@@ -39,6 +39,7 @@ std::vector<Action> actions() {
                           {"exec:nexo-lock", _("Lock the screen")},
                           {"exec:nexo-monitor", _("Task manager")},
                           {"exec:nexo-clipboard --history", _("What was copied before")},
+                          {"exec:nexo-screenshot", _("Take a picture of the screen, and draw on it")},
                           {"exec:nexo-screenshot --screen", _("Picture of the screen")},
                           {"exec:nexo-screenshot --window", _("Picture of the window")},
                           {"exec:nexo-screenshot --area", _("Picture of a part of the screen")},

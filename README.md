@@ -93,9 +93,20 @@ open it, and so does Super+A; the wheel over them changes the volume.
 
 ## nexo-screenshot
 
-`nexo-screenshot` takes a picture of the screen (`--window`: of the active window, `--area`: of a part that is drawn
-with the mouse; `--delay=SECONDS`, `--output=FILE`). It goes into the folder "Screenshots" among the user's pictures and
-onto the clipboard, and a notification opens it. NexoWM starts it with Print, Alt+Print and Shift+Print.
+`nexo-screenshot` (the Print key) takes a picture of the screen and shows it in a window:
+
+- Pen, marker, line, arrow, rectangle, ellipse, text, numbers, and blocks that make a part unreadable, in eight colours
+  and three widths. The keys 1 to 0 choose them; Shift keeps lines straight, and squares square.
+- The first tool chooses a part (Enter cuts the picture to it, Ctrl+C copies only that) or something that was drawn, to
+  move it, give it another colour, or remove it. Ctrl+Z and Ctrl+Y undo and redo.
+- Ctrl+C copies the picture as it is seen. It stays on the clipboard when the window is closed, and large ones go in
+  pieces (INCR). Ctrl+S saves it among the pictures, Ctrl+Shift+S elsewhere, as PNG.
+- "New picture" takes another one: the screen, one monitor, the active window or a part, at once or after some seconds.
+
+With `--screen`, `--monitor`, `--window` or `--area` (a part that is drawn with the mouse) there is no window: the picture
+goes to a file in the folder `Screenshots` of the user's pictures (`--output=FILE`: to another one) and onto the clipboard,
+and a notification opens or edits it. NexoWM does that with Super+Print, Alt+Print and Shift+Print. `--delay=SECONDS` waits
+first, and `--edit=FILE` draws on a picture that there is already, as nexo-viewer's menu does.
 
 ## nexo-viewer
 

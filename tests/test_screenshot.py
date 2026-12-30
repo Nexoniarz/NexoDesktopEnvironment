@@ -148,3 +148,229 @@ def test_unwritable(desk):
     done = subprocess.run([PROGRAM, "--output=/nonexistent/a.png"], env=desk.env, capture_output=True, text=True,
                           timeout=TIMEOUT, check=False)
     assert done.returncode == 1 and "/nonexistent/a.png" in done.stderr and not has_clipboard(desk)
+
+
+# --- the window to draw in -----------------------------------------------------------
+
+SIDE, BAR, FOOT = 56, 56, 30  # around the picture, as in editor.cpp
+RED = "e5383b"
+GROUND = "204060"
+
+
+def write_png(path, width, height, rows=None):
+    """In one colour, or with these bytes."""
+    rows = rows or bytes.fromhex(GROUND) * (width * height)
+    raw = b"".join(b"\0" + rows[y * width * 3:(y + 1) * width * 3] for y in range(height))
+    parts = ((b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)), (b"IDAT", zlib.compress(raw, 1)), (b"IEND", b""))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + b"".join(struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b)) for k, b in parts))
+
+
+class Editor:
+    """Its window with a small picture, which is seen in its own size in the middle."""
+
+    def __init__(self, desk, width=300, height=200):
+        self.desk, self.size = desk, (width, height)
+        self.file = desk.tmp_path / "old.png"
+        write_png(self.file, width, height)
+        self.program = shoot(desk, f"--edit={self.file}")
+        self.find()
+
+    def find(self):
+        d = self.desk
+        self.window = d.dpy.create_resource_object("window", wait_for(lambda: d.prop(d.root, "_NET_CLIENT_LIST"), "its window")[0])
+        wait_for(lambda: d.active() == self.window.id, "it is active")
+        d.settled_pixels(0, 0, *SCREEN)
+
+    def title(self):
+        self.desk.dpy.sync()
+        return self.window.get_full_property(self.desk.dpy.intern_atom("_NET_WM_NAME"), X.AnyPropertyType).value.decode()
+
+    def at(self, x, y):
+        """Where this pixel of the picture is on the screen."""
+        own, place = self.window.get_geometry(), self.desk.root.translate_coords(self.window, 0, 0)
+        left = SIDE + (own.width - SIDE - self.size[0]) // 2
+        top = BAR + (own.height - BAR - FOOT - self.size[1]) // 2
+        return abs(place.x) + left + x, abs(place.y) + top + y
+
+    def drag(self, *points):
+        self.desk.move(*self.at(*points[0]))
+        self.desk.press_button(True)
+        for point in points[1:]:
+            self.desk.move(*self.at(*point))
+        self.desk.press_button(False)
+        self.desk.settled_pixels(0, 0, *SCREEN)
+
+    def colour(self, x, y):
+        return next(iter(self.desk.pixels(*self.at(x, y), 1, 1)))
+
+    def copied(self):
+        """Presses Ctrl+C, and reads what is on the clipboard then."""
+        before = self.desk.dpy.get_selection_owner(self.desk.dpy.intern_atom("CLIPBOARD"))
+        self.desk.keys("Control_L", "c")
+        wait_for(lambda: self.desk.dpy.get_selection_owner(self.desk.dpy.intern_atom("CLIPBOARD")) not in (X.NONE, before), "a new clipboard")
+        path = self.desk.tmp_path / "copied.png"
+        path.write_bytes(bytes(ask_clipboard(self.desk, "image/png", self.desk.dpy.intern_atom("image/png")).value))
+        return read_png(path)
+
+
+def test_opens_with_the_screen(desk):
+    window = desk.window()
+    place = desk.root.translate_coords(window, 0, 0)
+    program = shoot(desk)
+    wait_for(lambda: len(desk.prop(desk.root, "_NET_CLIENT_LIST") or []) == 2, "the window to draw in")
+    wait_for(lambda: desk.active() != window.id, "it is active")
+    desk.settled_pixels(0, 0, *SCREEN)
+    assert not (desk.tmp_path / "Pictures/Screenshots").exists(), "it isn't saved by itself"
+    desk.keys("Control_L", "s")
+    folder = desk.tmp_path / "Pictures/Screenshots"
+    file = wait_for(lambda: folder.exists() and next((f for f in folder.iterdir() if f.stat().st_size), None), "a file")
+    desk.settled_pixels(0, 0, *SCREEN)
+    width, height, colour = read_png(file)
+    assert (width, height) == SCREEN and colour(abs(place.x) + 5, abs(place.y) + 5) == WORK
+    desk.type_key("Escape")
+    assert program.wait(TIMEOUT) == 0, "nothing was copied that it would have to wait for"
+
+
+def test_draw_move_and_undo(desk):
+    editor = Editor(desk)
+    desk.type_key("4")  # a line
+    editor.drag((50, 50), (150, 50))
+    assert editor.colour(100, 50) == RED and editor.colour(100, 70) == GROUND and editor.title().startswith("old.png *")
+    desk.type_key("1")
+    editor.drag((100, 50), (100, 75), (100, 100))
+    assert editor.colour(120, 100) == RED and editor.colour(120, 50) == GROUND
+    desk.keys("Control_L", "z")
+    wait_for(lambda: editor.colour(120, 50) == RED, "it is back")
+    desk.keys("Control_L", "y")
+    wait_for(lambda: editor.colour(120, 100) == RED, "it is moved again")
+    width, height, colour = editor.copied()
+    assert (width, height) == editor.size and colour(120, 100) == RED and colour(120, 50) == GROUND
+    desk.keys("Control_L", "s")
+    copied = (desk.tmp_path / "copied.png").read_bytes()
+    wait_for(lambda: editor.file.read_bytes() == copied, "it is saved")
+    assert not list(desk.tmp_path.glob(".nexo-screenshot-*")), "nothing is left beside it"
+
+
+def test_choose_a_part(desk):
+    editor = Editor(desk)
+    desk.type_key("6")  # a rectangle
+    editor.drag((100, 80), (200, 160))
+    desk.type_key("1")
+    editor.drag((90, 70), (130, 120))
+    width, height, colour = editor.copied()
+    assert (width, height) == (40, 50) and colour(30, 10) == RED and colour(2, 2) == GROUND, "only the part"
+    desk.type_key("Return")
+    editor.size = (40, 50)
+    wait_for(lambda: editor.colour(30, 10) == RED, "it is cut")
+    assert editor.copied()[:2] == (40, 50)
+
+
+def test_text(desk):
+    editor = Editor(desk)
+    desk.type_key("8")
+    desk.click(*editor.at(50, 50))
+    desk.settled_pixels(0, 0, *SCREEN)
+    desk.type("hi14")  # numbers choose no tools while one writes
+    desk.type_key("Return")
+    desk.settled_pixels(0, 0, *SCREEN)
+    _, _, colour = editor.copied()
+    assert any(colour(x, y) == RED for x in range(50, 120) for y in range(50, 90))
+
+
+def test_asks_before_it_is_lost(desk):
+    editor = Editor(desk)
+    desk.type_key("4")
+    editor.drag((50, 50), (150, 50))
+    desk.keys("Control_L", "w")
+    wait_for(lambda: len(desk.prop(desk.root, "_NET_CLIENT_LIST")) == 2, "a question")
+    desk.settled_pixels(0, 0, *SCREEN)
+    desk.type_key("Escape")
+    wait_for(lambda: len(desk.prop(desk.root, "_NET_CLIENT_LIST")) == 1, "it stays")
+    assert editor.program.poll() is None and read_png(editor.file)[2](100, 50) == GROUND
+
+
+def test_clipboard_outlives_the_window(desk):
+    editor = Editor(desk)
+    editor.copied()
+    desk.keys("Control_L", "w")
+    wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window is gone")
+    assert editor.program.poll() is None
+    assert ask_clipboard(desk, "image/png", desk.dpy.intern_atom("image/png")) is not None
+    desk.root.create_window(0, 0, 1, 1, 0, X.CopyFromParent).set_selection_owner(desk.dpy.intern_atom("CLIPBOARD"), X.CurrentTime)
+    desk.dpy.sync()
+    assert editor.program.wait(TIMEOUT) == 0
+
+
+def test_large_pictures_go_in_pieces(desk):
+    width, height = 1600, 1200
+    noise = os.urandom(width * height * 3)  # nothing makes that smaller
+    old = desk.tmp_path / "large.png"
+    write_png(old, width, height, noise)
+    program = shoot(desk, f"--edit={old}")
+    wait_for(lambda: desk.prop(desk.root, "_NET_CLIENT_LIST"), "its window")
+    desk.settled_pixels(0, 0, *SCREEN)
+    desk.keys("Control_L", "c")
+    wait_for(lambda: has_clipboard(desk), "the picture on the clipboard")
+
+    dpy = desk.dpy
+    window = desk.root.create_window(0, 0, 1, 1, 0, X.CopyFromParent)
+    place, png = dpy.intern_atom("PLACE"), dpy.intern_atom("image/png")
+    window.convert_selection(dpy.intern_atom("CLIPBOARD"), png, place, X.CurrentTime)
+
+    event = wait_for(lambda: dpy.pending_events() and dpy.next_event(), "an answer")
+    while event.type != X.SelectionNotify:
+        event = wait_for(lambda: dpy.pending_events() and dpy.next_event(), "an answer")
+    assert event.property == place
+    first = window.get_full_property(place, X.AnyPropertyType)
+    assert first.property_type == dpy.intern_atom("INCR")
+    window.delete_property(place)
+    dpy.sync()
+    pieces = []
+    while not pieces or pieces[-1]:
+        wait_for(lambda: (p := window.get_full_property(place, X.AnyPropertyType)) is not None and pieces.append(bytes(p.value)) is None, "a piece")
+        window.delete_property(place)
+        dpy.sync()
+    whole = b"".join(pieces)
+    assert len(pieces) > 2 and len(whole) == first.value[0]
+    copy = desk.tmp_path / "copy.png"
+    copy.write_bytes(whole)
+    _, _, colour = read_png(copy)
+    assert colour(1599, 1199) == noise[-3:].hex() and program.poll() is None
+
+
+@pytest.mark.parametrize("content", [None, b"", b"no picture"])
+def test_unreadable_picture(desk, content):
+    file = desk.tmp_path / "bad.png"
+    if content is not None:
+        file.write_bytes(content)
+    done = subprocess.run([PROGRAM, f"--edit={file}"], env=desk.env, capture_output=True, text=True, timeout=TIMEOUT, check=False)
+    assert done.returncode == 1 and str(file) in done.stderr
+
+
+def test_another_picture(desk):
+    """The window is not on the picture that it takes."""
+    editor = Editor(desk)
+    desk.keys("Control_L", "n")
+    wait_for(lambda: not desk.prop(desk.root, "_NET_CLIENT_LIST"), "the window goes away")
+    editor.find()
+    width, height, colour = editor.copied()
+    assert (width, height) == SCREEN
+    assert {colour(x, y) for x in range(200, 1100, 50) for y in range(100, 700, 50)} == {"000000"}, "only the empty screen"
+    assert read_png(editor.file)[:2] == editor.size, "the old file stays"
+
+
+def test_pen_and_removing(desk):
+    editor = Editor(desk)
+    desk.type_key("2")
+    desk.move(*editor.at(40, 40))
+    desk.press_button(True)
+    for x, y in ((80, 40), (80, 90), (120, 90)):
+        desk.move(*editor.at(x, y))
+        wait_for(lambda x=x, y=y: editor.colour(x - 1, y - 1) == RED, "the pen follows")
+    desk.press_button(False)
+    desk.settled_pixels(0, 0, *SCREEN)
+    assert editor.colour(80, 65) == RED and editor.colour(60, 65) == GROUND
+    desk.type_key("1")
+    desk.click(*editor.at(80, 65))
+    desk.type_key("Delete")
+    wait_for(lambda: editor.colour(80, 65) == GROUND, "it is removed")

@@ -35,6 +35,7 @@ namespace {
 
 constexpr int kWidth = 960, kHeight = 680, kLeastWidth = 560, kLeastHeight = 320;
 constexpr int kBar = 52, kKey = 40, kIcon = 20, kGap = 4, kEdge = 8, kSizeWidth = 72;
+constexpr const char *kEditor = "nexo-screenshot";
 constexpr double kStep = 1.25;      // of one step of the wheel or the keys
 
 }  // namespace
@@ -363,6 +364,12 @@ void ViewerWindow::open_menu(int x, int y) {
       menu.disable_last();
     }
     menu.end();
+    if (nde::has_program(kEditor)) {
+      menu.add(_("Draw on it, or cut it…"), [this] {
+        if (const int error = nde::launch({kEditor, "--edit=" + file_.string()}, {}))
+          n_alert(_("\"%s\" can't be started: %s"), kEditor, std::strerror(error));
+      });
+    }
     menu.add(_("Show in its folder"), [this] { show_in_files(file_); });
     if (picture_ && settings_.available()) menu.add(_("Use as background"), [this] { as_background(file_); });
     menu.divider();
