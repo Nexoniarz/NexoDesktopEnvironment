@@ -25,6 +25,7 @@ from web_server import Server  # noqa: E402
 LEFT, TOP = 244 + 24, 24 + 52  # of a page's parts, in the window
 TEXT = 39  # a line of text and the gap below it
 VPN = 26 + 48  # its heading and key, without a list
+STYLES = TOP + 60 + 26 + 118 + 22 + 24 + 26 + 44 + 24 + 26 + 36 + 24 + 26  # the keys to add and remove them
 LIST = TOP + TEXT + 48  # the lists, below a line of text and a switch
 
 
@@ -514,9 +515,44 @@ def test_appearance(desk):
     click(desk, LEFT + 40, accents + 44 + 24 + 26 + 18)
     wait_for(lambda: shared() == "oled violet square", "other corners")
     assert desk.setting("Style") == "reliefui"
-    pick(desk, accents + 44 + 24 + 26 + 36 + 24 + 18, -1)
-    wait_for(lambda: desk.setting("Style") == "nord", "the style before our own")
+    rest(desk)
+    click(desk, LEFT + 60, STYLES + 36 + 12 + 2 * TEXT + 30)
+    wait_for(lambda: desk.setting("Style") == "adwaita", "the first style")
     wait_for(lambda: shared().startswith("oled violet square plane="), "its colours for the title bars")
+
+
+def add_style(d, name, text):
+    file = d.tmp_path / name
+    file.write_text(text, encoding="utf-8")
+    d.start_settings()
+    open_page(d, "appearance")
+    click(d, LEFT + 80, STYLES + 18)
+    wait_for(lambda: d.active() not in (None, 0, d.window.id), "the file chooser")
+    rest(d)
+    d.type(str(file))
+    d.type_key("Return")
+    wait_for(lambda: d.active() == d.window.id, "the chooser is gone")
+    rest(d)
+    return d.tmp_path / "data/ntk/themes"
+
+
+def test_own_style(desk):
+    """A file of NTK's becomes the style of the whole desktop, and can be removed again."""
+    folder = add_style(desk, "My Style.theme.json",
+                       '{"name": "Mine", "extends": "flat", "colors": {"plane": "#123456"}}')
+    wait_for(lambda: desk.setting("Style") == "my-style", "added and chosen")
+    look = desk.dpy.intern_atom("_NEXO_THEME")
+    wait_for(lambda: b"plane=123456" in desk.root.get_full_property(look, X.AnyPropertyType).value, "for the title bars")
+    assert [p.name for p in folder.iterdir()] == ["my-style.theme.json"]
+    click(desk, LEFT + 170 + 12 + 60, STYLES + 18)
+    wait_for(lambda: desk.setting("Style") == "reliefui", "our own again")
+    wait_for(lambda: not list(folder.iterdir()), "it is gone")
+
+
+def test_broken_style(desk):
+    folder = add_style(desk, "bad.json", '{"name": "Bad",\n"colors": {"nothing": 1}}')
+    assert desk.setting("Style") == "reliefui" and not folder.exists()
+    assert desk.program.poll() is None
 
 
 def test_lock(desk):

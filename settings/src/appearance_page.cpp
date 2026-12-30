@@ -13,11 +13,13 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <filesystem>
 #include <system_error>
 #include <utility>
 
 #include "i18n.hpp"
 #include "look.hpp"
+#include "style_files.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 #include "themes.hpp"
@@ -50,6 +52,55 @@ void draw_theme(Relief_Theme theme, int x, int y, int w, int h) {
   N_Theme::fill_rounded(wx + 10, wy + 20, ww / 2.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
   N_Theme::fill_rounded(wx + 10, wy + wh - 18, ww / 4.0, 9, 4, colour(RELIEF_ACCENT));
   N_Theme::fill_rounded(x + 6, y + h - kBar - 5, w - 12, kBar, 5, colour(RELIEF_PLANE));
+}
+
+// A small window in that style: its bar, a field, a key and the main one.
+void draw_style(N_Theme &theme, Relief_Theme base, int x, int y, int w, int h) {
+  if (theme.base() >= 0) base = static_cast<Relief_Theme>(theme.base());
+  std::array<unsigned, RELIEF_ROLE_COUNT> made{};
+  const int own_accent = theme.accent_in(base);
+  N_Relief::roles_for(base, own_accent >= 0 ? static_cast<unsigned>(own_accent) : N_Relief::accent(), false, made.data());
+  const auto colour = [&](Relief_Role role) {
+    return static_cast<N_Color>((theme.role(role, base, false, made[role]) & 0xFFFFFFU) << 8);
+  };
+  const auto corner = [&theme](N_Part part, Relief_Radius usual, int height) {
+    const int own = theme.style(part).radius, made_so = usual == RELIEF_RADIUS_PLANE ? 12 : 8;
+    return std::min(own >= 0 ? own : theme.radius_px(usual, made_so), height / 2);
+  };
+  // Its own drawing of keys and fields: with a lip, flat, or with light and shade.
+  const auto part = [&](N_Part which, int px, int py, int pw, int ph, Relief_Role face) {
+    const N_Part_Style::Drawing drawing = theme.style(which).drawing;
+    const int r = corner(which, RELIEF_RADIUS_KEY, ph);
+    if (drawing == N_Part_Style::BEVEL) {
+      const bool sunk = which == N_PART_WELL;
+      n_rectf(px, py, pw, ph, colour(face));
+      n_color(colour(sunk ? RELIEF_KEY_LIP : RELIEF_KEY_HIGHLIGHT));
+      n_xyline(px, py, px + pw - 1);
+      n_yxline(px, py, py + ph - 1);
+      n_color(colour(sunk ? RELIEF_KEY_HIGHLIGHT : RELIEF_KEY_EDGE));
+      n_xyline(px, py + ph - 1, px + pw - 1);
+      n_yxline(px + pw - 1, py, py + ph - 1);
+      return;
+    }
+    constexpr int kLip = 2;
+    if (drawing == N_Part_Style::RELIEF && which != N_PART_WELL) {
+      N_Theme::fill_rounded(px, py + kLip, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT_LIP : RELIEF_KEY_LIP));
+    }
+    N_Theme::fill_rounded(px, py, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT : RELIEF_KEY_EDGE));
+    if (which != N_PART_ACCENT_KEY) N_Theme::fill_rounded(px + 1, py + 1, pw - 2, ph - 2, std::max(r - 1, 0), colour(face));
+  };
+  constexpr int kEdge = 12, kBar = 18, kLineHeight = 4, kControl = 18;
+  n_rectf(x, y, w, h, colour(RELIEF_WELL));
+  const int wx = x + kEdge, wy = y + kEdge, ww = w - 2 * kEdge, wh = h - 2 * kEdge;
+  const int round = std::min(corner(N_PART_PLANE, RELIEF_RADIUS_PLANE, kBar * 2), 16);
+  N_Theme::fill_rounded(wx, wy, ww, wh, round, colour(RELIEF_LINE));
+  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, std::max(round - 1, 0), colour(RELIEF_PLANE));
+  N_Theme::fill_rounded(wx + kEdge, wy + 9, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
+  const int inside = wx + kEdge, room = ww - 2 * kEdge, half = (room - 8) / 2;
+  part(N_PART_WELL, inside, wy + kBar + 4, room, kControl, RELIEF_WELL);
+  N_Theme::fill_rounded(inside + 8, wy + kBar + 11, room / 3.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
+  part(N_PART_KEY, inside, wy + wh - kControl - 10, half, kControl, RELIEF_KEY);
+  part(N_PART_ACCENT_KEY, inside + half + 8, wy + wh - kControl - 10, half, kControl, RELIEF_ACCENT);
 }
 
 // As the toolkit wants it: a pointer's colours are multiplied with their opacity.
@@ -176,14 +227,66 @@ void SettingsWindow::fill_colours() {
   if (settings_.text(nde::kStyle) != nde::kOwnStyle) corners->deactivate();  // the others have their own
   y_ += kKey + 2 * kGap;
 
-  read_themes();
-  std::vector<std::string> names, ids;
-  for (const N_Theme::Info &style : styles_) {
-    names.push_back(nde::printable(style.name));
-    ids.push_back(style.id);
-  }
+  add_styles();
+}
+
+void SettingsWindow::add_styles() {
   // TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
-  add_theme_menu(_("Style of the desktop"), nde::kStyle, names, ids, {});
+  add_heading(_("Style of the desktop"));
+  read_themes();
+  const std::string chosen = settings_.text(nde::kStyle);
+  N_Button *add = add_key(_("Add from a file…"), left());
+  add->on([this] {
+    nde::FileQuestion question;
+    question.title = _("File with a style");
+    question.filters = {{_("Styles"), {"*.json"}}};
+    ask_for_file(std::move(question), [this](const std::string &file) { import_style(file); });
+  });
+  const auto it = std::ranges::find(styles_, chosen, &N_Theme::Info::id);
+  if (it != styles_.end() && !it->path.empty() && std::filesystem::path(it->path).parent_path() == nde::own_styles_folder())
+    add_key(_("Remove this style"), left() + add->w() + kGap)->on([this, path = it->path] {
+      if (!nde::remove_style(path, nde::own_styles_folder())) import_trouble_ = _("The style can't be removed.");
+      else settings_.set(nde::kStyle, std::string(nde::kOwnStyle));
+      themes_read_ = false;
+      refresh();
+    });
+  y_ += kKey + kGap;
+  if (!import_trouble_.empty()) add_text(import_trouble_);
+  add_text(_("A style is a file of NTK in JSON: its colours, corners, letters, buttons and movements are used in the whole desktop."));
+  Relief_Theme base = N_Relief::theme();
+  if (settings_.text(nde::kTheme) == "light") base = RELIEF_LIGHT;
+  constexpr int kWidth = 176, kHeight = 104;
+  const int columns = std::max(1, (room() + kGap) / (kWidth + kGap)), width = (room() - (columns - 1) * kGap) / columns;
+  int column = 0;
+  for (const N_Theme::Info &style : styles_) {
+    N_Theme *const theme = N_Theme::named(style.id.c_str());  // kept by NTK
+    if (!theme) continue;
+    const int x = left() + column * (width + kGap);
+    const std::string name = nde::printable(style.name);
+    nde::add_choice(x, y_, width, kHeight, name, [this, id = style.id] { return settings_.text(nde::kStyle) == id; },
+                    [theme, base](int px, int py, int pw, int ph) { draw_style(*theme, base, px, py, pw, ph); })
+        ->on([this, id = style.id] {
+          settings_.set(nde::kStyle, id);
+          refresh();  // the corners, and what can be removed
+        });
+    auto *label = new N_Box(x, y_ + kHeight + 2, width, kLine);
+    label->copy_label(nde::shortened(name, width).c_str());
+    if (++column < columns) continue;
+    column = 0;
+    y_ += kHeight + kLine + kGap;
+  }
+  if (column > 0) y_ += kHeight + kLine + kGap;
+}
+
+void SettingsWindow::import_style(const std::string &file) {
+  if (file.empty() || !shown()) return;
+  const nde::AddedStyle added = nde::add_style(file, nde::own_styles_folder());
+  import_trouble_ = added.trouble;
+  if (added.trouble.empty()) {
+    themes_read_ = false;
+    settings_.set(nde::kStyle, added.id);
+  }
+  refresh();
 }
 
 void SettingsWindow::read_themes() {

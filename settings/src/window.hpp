@@ -158,6 +158,8 @@ class SettingsWindow : public N_Double_Window {
   void load_apps();
   // These are in appearance_page.cpp.
   void fill_colours();
+  void add_styles();
+  void import_style(const std::string &file);
   void fill_programs_look();
   void fill_icons();
   void fill_cursors();

@@ -26,6 +26,7 @@
 #include "mime.hpp"
 #include "theme_import.hpp"
 #include "senders.hpp"
+#include "style_files.hpp"
 #include "wallpaper_list.hpp"
 
 using namespace nde;
@@ -628,6 +629,30 @@ void test_backgrounds(const fs::path &dir) {
   CHECK(read_monitor_files(";=;=/a;x;y=;z=relative;;").empty());
 }
 
+void test_styles(const fs::path &dir) {
+  CHECK(style_id("My Theme.theme.json") == "my-theme" && style_id("../żółw!.json") == "w" && style_id(".json") == "json");
+  CHECK(style_id("---") == "style" && style_id(std::string(300, 'a')).size() < 100);
+  const fs::path folder = dir / "own/ntk/themes";
+  write(dir / "one/nice.json", R"({"name": "Nice", "extends": "flat"})");
+  write(dir / "two/nice.json", R"({"name": "Nicer", "extends": "flat"})");
+  write(dir / "material.json", R"({"extends": "material"})");
+  write(dir / "bad.json", "{\n\"extends\": 1}");
+  const AddedStyle nice = add_style(dir / "one/nice.json", folder);
+  CHECK(nice.id == "nice" && nice.trouble.empty() && fs::exists(folder / "nice.theme.json"));
+  CHECK(add_style(dir / "one/nice.json", folder).id == "nice");    // the same again
+  CHECK(add_style(dir / "two/nice.json", folder).id == "nice-2");  // another one with its name
+  CHECK(add_style(dir / "material.json", folder).id == "material-2");
+  const AddedStyle bad = add_style(dir / "bad.json", folder);
+  CHECK(bad.id.empty() && bad.trouble.find("line 2") != std::string::npos);
+  CHECK(!add_style(dir / "none.json", folder).trouble.empty() && !add_style(dir, folder).trouble.empty());
+  write(dir / "huge.json", "{}");
+  fs::resize_file(dir / "huge.json", std::uintmax_t{1} << 30);
+  CHECK(!add_style(dir / "huge.json", folder).trouble.empty());
+  CHECK(!remove_style(dir / "bad.json", folder) && fs::exists(dir / "bad.json"));  // not one of those
+  CHECK(!remove_style(folder / "../../../bad.json", folder) && fs::exists(dir / "bad.json"));
+  CHECK(remove_style(folder / "nice.theme.json", folder) && !fs::exists(folder / "nice.theme.json"));
+}
+
 // Too loud, cut off or without an end, they would hurt or crackle.
 void test_cues() {
   constexpr int kLoudest = 16000, kSilent = 100;  // of 32767
@@ -685,6 +710,7 @@ int main() {
   setenv("XDG_CONFIG_HOME", (name + "/config").c_str(), 1);
   test_senders();
   test_cues();
+  test_styles(fs::path(name) / "styles");
   test_kept_profiles(fs::path(name) / "kept profiles");
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");

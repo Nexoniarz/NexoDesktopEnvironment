@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:35+0100\n"
+"POT-Creation-Date: 2026-12-30 21:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,7 +42,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: settingsd/src/main.cpp:68
+#: settingsd/src/main.cpp:80
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -52,7 +52,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settingsd/src/main.cpp:75
+#: settingsd/src/main.cpp:87
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
@@ -859,6 +859,28 @@ msgstr ""
 
 #: common/theme_import.cpp:203
 msgid "Archives"
+msgstr ""
+
+#: common/style_files.cpp:86
+msgid "There is no home folder to put it in."
+msgstr ""
+
+#: common/style_files.cpp:88
+msgid "This file can't be read, or is too large to be a style."
+msgstr ""
+
+#: common/style_files.cpp:91
+#, c-format
+msgid "This file isn't a style that can be used: %s"
+msgstr ""
+
+#: common/style_files.cpp:95
+#, c-format
+msgid "The style can't be saved: %s"
+msgstr ""
+
+#: common/style_files.cpp:107
+msgid "The style can't be saved in your home folder."
 msgstr ""
 
 #: screenshot/src/main.cpp:52
