@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:46+0100\n"
+"POT-Creation-Date: 2026-12-30 16:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -105,12 +105,12 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:417 src/window.cpp:716
+#: src/window.cpp:417 src/window.cpp:720
 msgid "File system"
 msgstr ""
 
 #. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
-#: src/window.cpp:420 src/window.cpp:718
+#: src/window.cpp:420 src/window.cpp:722
 #, c-format
 msgid "Disk, %s"
 msgstr ""
@@ -123,128 +123,128 @@ msgstr ""
 msgid "Add a network drive…"
 msgstr ""
 
-#: src/window.cpp:484
+#: src/window.cpp:488
 msgid "This disk can't be mounted."
 msgstr ""
 
-#: src/window.cpp:497 src/window_files.cpp:138 src/window_files.cpp:236
+#: src/window.cpp:501 src/window_files.cpp:138 src/window_files.cpp:236
 #: src/window_files.cpp:253 src/choose_bar.cpp:27 src/actions.cpp:23
 msgid "Open"
 msgstr ""
 
-#: src/window.cpp:499 src/window_files.cpp:239 src/actions.cpp:24
+#: src/window.cpp:503 src/window_files.cpp:239 src/actions.cpp:24
 msgid "Open in a new tab"
 msgstr ""
 
-#: src/window.cpp:500 src/window_files.cpp:265
+#: src/window.cpp:504 src/window_files.cpp:265
 msgid "Open in a new window"
 msgstr ""
 
-#: src/window.cpp:502 src/window_files.cpp:240 src/window_files.cpp:267
+#: src/window.cpp:506 src/window_files.cpp:240 src/window_files.cpp:267
 #: src/actions.cpp:27
 msgid "Open a terminal here"
 msgstr ""
 
-#: src/window.cpp:504 src/window_files.cpp:213
+#: src/window.cpp:508 src/window_files.cpp:213
 msgid "Empty the trash…"
 msgstr ""
 
-#: src/window.cpp:506 src/window.cpp:512
+#: src/window.cpp:510 src/window.cpp:516
 msgid "Remove from this list"
 msgstr ""
 
-#: src/window.cpp:508 src/window_files.cpp:241 src/window_files.cpp:316
+#: src/window.cpp:512 src/window_files.cpp:241 src/window_files.cpp:316
 msgid "Unmount this disk"
 msgstr ""
 
-#: src/window.cpp:510
+#: src/window.cpp:514
 msgid "Disconnect"
 msgstr ""
 
-#: src/window.cpp:514 src/window.cpp:555 src/window_files.cpp:258
+#: src/window.cpp:518 src/window.cpp:559 src/window_files.cpp:258
 msgid "The network drives can't be saved."
 msgstr ""
 
-#: src/window.cpp:527
+#: src/window.cpp:531
 #, c-format
 msgid "Still connecting to %s."
 msgstr ""
 
-#: src/window.cpp:540
+#: src/window.cpp:544
 #, c-format
 msgid "There is no connection to %s: %s"
 msgstr ""
 
-#: src/window.cpp:572
+#: src/window.cpp:576
 msgid "The disk can be taken out now."
 msgstr ""
 
-#: src/window.cpp:573
+#: src/window.cpp:577
 msgid "The disk can't be unmounted. Is a program still using it?"
 msgstr ""
 
-#: src/window.cpp:583
+#: src/window.cpp:587
 #, c-format
 msgid "The drive can't be disconnected: %s"
 msgstr ""
 
-#: src/window.cpp:607 src/window_choose.cpp:93
+#: src/window.cpp:611 src/window_choose.cpp:93
 #, c-format
 msgid "There is no %s."
 msgstr ""
 
-#: src/window.cpp:710 src/window.cpp:855
+#: src/window.cpp:714 src/window.cpp:859
 #, c-format
 msgid "%s free"
 msgstr ""
 
-#: src/window.cpp:751 src/window.cpp:794
+#: src/window.cpp:755 src/window.cpp:798
 msgid "Looking around…"
 msgstr ""
 
-#: src/window.cpp:792
+#: src/window.cpp:796
 #, c-format
 msgid "This folder can't be read: %s"
 msgstr ""
 
-#: src/window.cpp:793
+#: src/window.cpp:797
 #, c-format
 msgid "The network can't be shown: %s"
 msgstr ""
 
-#: src/window.cpp:795
+#: src/window.cpp:799
 msgid "Nothing was found in the network."
 msgstr ""
 
-#: src/window.cpp:796 src/window.cpp:856
+#: src/window.cpp:800 src/window.cpp:860
 msgid "Searching in the folders below…"
 msgstr ""
 
-#: src/window.cpp:797
+#: src/window.cpp:801
 msgid "Nothing has this in its name."
 msgstr ""
 
-#: src/window.cpp:798
+#: src/window.cpp:802
 msgid "The trash is empty."
 msgstr ""
 
-#: src/window.cpp:798
+#: src/window.cpp:802
 msgid "This folder is empty."
 msgstr ""
 
-#: src/window.cpp:852
+#: src/window.cpp:856
 #, c-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/window.cpp:857
+#: src/window.cpp:861
 #, c-format
 msgid "Connecting to %s…"
 msgstr ""
 
-#: src/window.cpp:892
+#: src/window.cpp:896
 msgid "The bookmark can't be saved."
 msgstr ""
 

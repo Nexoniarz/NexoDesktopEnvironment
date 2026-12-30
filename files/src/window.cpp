@@ -444,9 +444,13 @@ void FilesWindow::fill_places() {
 }
 
 void FilesWindow::choose_place() {
-  const auto it = std::ranges::find_if(side_places_, [this](const SidePlace &p) {
+  const auto shows = [this](const SidePlace &p) {
     return p.kind != SidePlace::Kind::AddNetwork && (!p.place.is_folder() || !p.place.folder.empty()) && p.place == here().place;
-  });
+  };
+  // A folder may be there twice, as a place and a bookmark: the one that was pressed stays.
+  const int now = side_->current();
+  if (now >= 0 && static_cast<std::size_t>(now) < side_places_.size() && shows(side_places_[static_cast<std::size_t>(now)])) return side_->choose(now);
+  const auto it = std::ranges::find_if(side_places_, shows);
   side_->choose(it == side_places_.end() ? -1 : static_cast<int>(it - side_places_.begin()));
 }
 

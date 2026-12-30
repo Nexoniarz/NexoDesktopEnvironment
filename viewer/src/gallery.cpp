@@ -265,8 +265,12 @@ void Gallery::on_look(void *data) {
 }
 
 void Gallery::tell() {
-  const auto it = std::ranges::find(side_places_, folder_, &SidePlace::folder);
-  side_->choose(it == side_places_.end() || folder_.empty() ? -1 : static_cast<int>(it - side_places_.begin()));
+  // A folder may be there twice, as a place and a bookmark: the one that was pressed stays.
+  const int now = side_->current();
+  if (now < 0 || static_cast<std::size_t>(now) >= side_places_.size() || side_places_[static_cast<std::size_t>(now)].folder != folder_) {
+    const auto it = std::ranges::find(side_places_, folder_, &SidePlace::folder);
+    side_->choose(it == side_places_.end() || folder_.empty() ? -1 : static_cast<int>(it - side_places_.begin()));
+  }
   back_.empty() ? back_key_->deactivate() : back_key_->activate();
   folder_ == folder_.parent_path() ? up_key_->deactivate() : up_key_->activate();
   const auto count = std::ranges::count(view_->items(), false, &Item::folder);
