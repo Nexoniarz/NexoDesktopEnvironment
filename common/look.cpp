@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "look.hpp"
 
+#include "colours.hpp"
 #include "send_cue.hpp"
 
 #include <NTK/N_Icon.H>
@@ -23,6 +24,7 @@
 #include <numbers>
 #include <string_view>
 #include <utility>
+#include "colours.hpp"
 #include <vector>
 
 namespace nde {
@@ -107,6 +109,10 @@ void use_look(const Look &look) {
         accent_in_use = look.accent;
         N_Relief::accent(value);
       }
+  if (const auto rgb = read_rgb(look.accent); rgb && look.accent != accent_in_use) {
+    accent_in_use = look.accent;
+    N_Relief::accent(*rgb);
+  }
   use_shape(look.style, look.corners);
 }
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:37+0100\n"
+"POT-Creation-Date: 2026-12-31 00:10+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,7 +40,7 @@ msgstr "Zamknij"
 msgid "Open"
 msgstr "Otwórz"
 
-#: settingsd/src/main.cpp:93
+#: settingsd/src/main.cpp:96
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -55,7 +55,7 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: settingsd/src/main.cpp:100
+#: settingsd/src/main.cpp:103
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr "nexo-settingsd: nieznana opcja \"%s\"\n"
@@ -430,7 +430,7 @@ msgstr "Pasek zadań"
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:104 taskbar/src/bar.cpp:446 taskbar/src/bar.cpp:606
+#: taskbar/src/bar.cpp:104 taskbar/src/bar.cpp:446 taskbar/src/bar.cpp:612
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
@@ -454,88 +454,88 @@ msgstr "Zamknij okno"
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:601
+#: taskbar/src/bar.cpp:607
 msgid "Cascade windows"
 msgstr "Ułóż okna kaskadowo"
 
-#: taskbar/src/bar.cpp:603
+#: taskbar/src/bar.cpp:609
 msgid "Stack windows"
 msgstr "Ułóż okna jedno pod drugim"
 
-#: taskbar/src/bar.cpp:604
+#: taskbar/src/bar.cpp:610
 msgid "Windows side by side"
 msgstr "Ułóż okna obok siebie"
 
-#: taskbar/src/bar.cpp:616
+#: taskbar/src/bar.cpp:622
 msgid "Taskbar settings…"
 msgstr "Ustawienia paska zadań…"
 
-#: taskbar/src/bar.cpp:632
+#: taskbar/src/bar.cpp:638
 msgid "Place on the screen"
 msgstr "Miejsce na ekranie"
 
-#: taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:639
 msgid "Bottom"
 msgstr "Dół"
 
-#: taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:639
 msgid "Top"
 msgstr "Góra"
 
-#: taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:639
 msgid "Left"
 msgstr "Lewa strona"
 
-#: taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:639
 msgid "Right"
 msgstr "Prawa strona"
 
-#: taskbar/src/bar.cpp:634
+#: taskbar/src/bar.cpp:640
 msgid "Hiding"
 msgstr "Ukrywanie"
 
-#: taskbar/src/bar.cpp:635
+#: taskbar/src/bar.cpp:641
 msgid "Always shown"
 msgstr "Zawsze widoczny"
 
-#: taskbar/src/bar.cpp:635
+#: taskbar/src/bar.cpp:641
 msgid "Hide when a window needs the room"
 msgstr "Ukrywaj, gdy okno potrzebuje miejsca"
 
-#: taskbar/src/bar.cpp:636
+#: taskbar/src/bar.cpp:642
 msgid "Hide when not in use"
 msgstr "Ukrywaj, gdy nieużywany"
 
-#: taskbar/src/bar.cpp:637
+#: taskbar/src/bar.cpp:643
 msgid "Small taskbar"
 msgstr "Mały pasek zadań"
 
-#: taskbar/src/bar.cpp:639
+#: taskbar/src/bar.cpp:645
 msgid "Floating taskbar"
 msgstr "Pływający pasek zadań"
 
-#: taskbar/src/bar.cpp:641
+#: taskbar/src/bar.cpp:647
 msgid "Seconds on the clock"
 msgstr "Sekundy na zegarze"
 
-#: taskbar/src/bar.cpp:662 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:668 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: taskbar/src/bar.cpp:669 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:675 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:692 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:698 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr "%e %b"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:707
+#: taskbar/src/bar.cpp:717
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
@@ -1146,7 +1146,7 @@ msgstr "Oryginalny rozmiar"
 msgid "Choose a part, or move what was drawn"
 msgstr "Zaznacz część albo przesuń to, co narysowane"
 
-#: screenshot/src/tools.cpp:73 common/batteries.cpp:204
+#: screenshot/src/tools.cpp:73 common/batteries.cpp:207
 msgid "Pen"
 msgstr "Pióro"
 
@@ -1515,52 +1515,52 @@ msgstr "Powiadomienia"
 msgid "Remove all"
 msgstr "Usuń wszystkie"
 
-#: common/batteries.cpp:196
+#: common/batteries.cpp:199
 msgid "Battery"
 msgstr "Bateria"
 
-#: common/batteries.cpp:197
+#: common/batteries.cpp:200
 msgid "Mouse"
 msgstr "Mysz"
 
-#: common/batteries.cpp:198
+#: common/batteries.cpp:201
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: common/batteries.cpp:199
+#: common/batteries.cpp:202
 msgid "Touchpad"
 msgstr "Panel dotykowy"
 
-#: common/batteries.cpp:200
+#: common/batteries.cpp:203
 msgid "Headphones"
 msgstr "Słuchawki"
 
-#: common/batteries.cpp:201
+#: common/batteries.cpp:204
 msgid "Phone"
 msgstr "Telefon"
 
-#: common/batteries.cpp:202
+#: common/batteries.cpp:205
 msgid "Tablet"
 msgstr "Tablet"
 
-#: common/batteries.cpp:203
+#: common/batteries.cpp:206
 msgid "Gamepad"
 msgstr "Pad"
 
-#: common/batteries.cpp:205
+#: common/batteries.cpp:208
 msgid "Speaker"
 msgstr "Głośnik"
 
-#: common/batteries.cpp:208
+#: common/batteries.cpp:211
 msgid "Device"
 msgstr "Urządzenie"
 
-#: common/batteries.cpp:212
+#: common/batteries.cpp:215
 #, c-format
 msgid "%d%%, charging"
 msgstr "%d%%, ładuje się"
 
-#: common/batteries.cpp:212
+#: common/batteries.cpp:215
 #, c-format
 msgid "%d%%"
 msgstr "%d%%"

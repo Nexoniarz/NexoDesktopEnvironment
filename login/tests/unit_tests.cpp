@@ -124,6 +124,8 @@ void test_server_arguments() {
 
 void test_look() {
   CHECK(nexo::look_of_settings("") == "light blue round blue");
+  CHECK(nexo::look_of_settings("accent=#12abef") == "light #12abef round blue");
+  CHECK(nexo::look_of_settings("accent=#12abeg") == "light blue round blue");
   CHECK(nexo::look_of_settings("theme=dark\naccent=violet\nwallpaper-colour=none\ncorners=x y\nother=1") == "dark violet round none");
 }
 

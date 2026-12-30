@@ -7,6 +7,8 @@
 #include <set>
 #include <sstream>
 
+#include "colours.hpp"
+
 namespace nexo {
 
 std::string look_of_settings(const std::string &text) {
@@ -21,7 +23,8 @@ std::string look_of_settings(const std::string &text) {
     const auto equals = line.find('=');
     if (equals == std::string::npos) continue;
     const auto it = known.find(line.substr(0, equals));
-    if (it != known.end() && it->second.contains(line.substr(equals + 1))) found[it->first] = line.substr(equals + 1);
+    const std::string word = line.substr(equals + 1);
+    if (it != known.end() && (it->second.contains(word) || (it->first == "accent" && nde::read_rgb(word)))) found[it->first] = word;
   }
   return found["theme"] + " " + found["accent"] + " " + found["corners"] + " " + found["wallpaper-colour"];
 }

@@ -81,7 +81,7 @@ Store::Store(std::filesystem::path file)
                 {"DesktopTrash", "desktop-trash", false},
                 {"Theme", "theme", std::string("light"), 0, 0, {"light", "dark", "oled"}},
                 {"Accent", "accent", std::string("blue"), 0, 0,
-                 {"mono", "blue", "signal", "green", "violet", "rose"}},
+                 {"mono", "blue", "signal", "green", "violet", "rose"}, {}, true},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
                 {"Style", "style", std::string(kOwnStyle), 0, 0, {}, kNameLetters},
                 {"IconTheme", "icon-theme", std::string(), 0, kLongestTheme},
@@ -179,6 +179,7 @@ bool Store::allowed(const Setting &setting, const Value &value) {
   if (const auto *number = std::get_if<std::uint32_t>(&value))
     return *number >= setting.least && *number <= setting.most;
   if (const auto *text = std::get_if<std::string>(&value)) {
+    if (setting.colours && read_rgb(*text)) return true;
     if (!setting.choices.empty()) return std::ranges::find(setting.choices, *text) != setting.choices.end();
     constexpr std::size_t kLongest = 4096;  // PATH_MAX nearly everywhere
     if (!setting.letters.empty())

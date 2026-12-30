@@ -73,6 +73,7 @@ class SettingsWindow : public N_Double_Window {
 
   // The pages; each adds its parts from the top (in pages.cpp).
   void fill_appearance();
+  void choose_own_accent();
   void fill_background();
   void fill_network();
   void fill_bluetooth();

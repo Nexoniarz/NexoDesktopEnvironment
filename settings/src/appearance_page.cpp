@@ -4,6 +4,7 @@
 // The look: colours, and the themes of programs, icons and pointers.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_Color_Chooser.H>
 #include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
@@ -12,11 +13,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <system_error>
 #include <utility>
 
+#include "colours.hpp"
 #include "i18n.hpp"
 #include "look.hpp"
 #include "style_files.hpp"
@@ -30,6 +33,7 @@ namespace nexo {
 namespace {
 
 constexpr int kKey = 36, kLine = 22, kGap = 12;
+constexpr std::array<unsigned, 6> kSpectrum{0xF4212E, 0xFFAD1F, 0x00B07A, 0x1D8CF0, 0x8B5CF6, 0xEE2B7F};
 constexpr int kSample = 32;  // how large the pointers are shown
 constexpr int kCursorWidth = 196, kCursorHeight = 84;
 
@@ -145,6 +149,17 @@ void draw_cursors(const std::string &name, const std::vector<std::shared_ptr<N_R
 
 }  // namespace
 
+void SettingsWindow::choose_own_accent() {
+  constexpr unsigned kByte = 0xFF;
+  const unsigned now = N_Relief::accent();
+  auto r = static_cast<uchar>(now >> 16 & kByte), g = static_cast<uchar>(now >> 8 & kByte), b = static_cast<uchar>(now & kByte);
+  constexpr int kHex = 2;  // how the numbers are shown first
+  if (!n_color_chooser(_("Your own colour"), r, g, b, kHex)) return;
+  std::array<char, sizeof "#rrggbb"> text{};
+  std::snprintf(text.data(), text.size(), "#%02x%02x%02x", unsigned{r}, unsigned{g}, unsigned{b});
+  settings_.set(nde::kAccent, std::string(text.data()));
+}
+
 void SettingsWindow::fill_appearance() {
   add_title(_("Appearance"));
   if (!has_settings()) return;
@@ -212,6 +227,14 @@ void SettingsWindow::fill_colours() {
         ->on([this, name = a.name] { settings_.set(nde::kAccent, std::string(name)); });
     x += kDrop + kGap;
   }
+  const auto own = nde::read_rgb(settings_.text(nde::kAccent));
+  nde::add_choice(x, y_, kDrop, kDrop, _("Your own colour"), [own] { return own.has_value(); },
+                  [own](int px, int py, int pw, int ph) {
+                    if (own) return n_rectf(px, py, pw, ph, static_cast<N_Color>(*own << 8));
+                    for (int i = 0; i < pw; ++i)  // all there are
+                      n_rectf(px + i, py, 1, ph, static_cast<N_Color>(kSpectrum[static_cast<std::size_t>(i) * kSpectrum.size() / static_cast<std::size_t>(pw)] << 8));
+                  })
+      ->on([this] { choose_own_accent(); });
   y_ += kDrop + 2 * kGap;
 
   add_heading(_("Corners"));

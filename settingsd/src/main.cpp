@@ -12,11 +12,14 @@
 #include <cstdlib>
 #include <exception>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 
+#include "colours.hpp"
 #include "displays.hpp"
+#include "headphone_battery.hpp"
 #include "i18n.hpp"
 #include "input.hpp"
 #include "lines.hpp"
@@ -133,8 +136,11 @@ int main(int argc, char **argv) {
     // The window manager reads it from the root window. It has the colours of our own style itself.
     std::string told;
     const auto tell_look = [&] {
-      std::string look = store.text(nde::kTheme) + " " + store.text(nde::kAccent) + " " + store.text(nde::kCorners);
+      const std::string accent = store.text(nde::kAccent);
+      const bool own_accent = nde::read_rgb(accent).has_value();
+      std::string look = store.text(nde::kTheme) + (own_accent ? "" : " " + accent) + " " + store.text(nde::kCorners);
       if (store.text(nde::kStyle) != nde::kOwnStyle) look += title_bar_colours() + title_bar_shape();
+      else if (own_accent) look += title_bar_colours();
       if (look == told) return;
       told = look;
       XChangeProperty(n_display, RootWindow(n_display, n_screen),
@@ -173,6 +179,12 @@ int main(int argc, char **argv) {
     power->set(store.number(nde::kScreenOffAfter));
     others = std::make_unique<nde::OtherToolkits>(store);
     look_so();
+    std::unique_ptr<nde::HeadphoneBattery> headphones;
+    try {
+      headphones = std::make_unique<nde::HeadphoneBattery>();
+    } catch (const std::runtime_error &) {
+      // Without a system bus there is no Bluetooth either.
+    }
     shine();  // not before the bus says that we are the only one
     constexpr double kForever = 1e20;
     while (running) Ntk::wait(kForever);

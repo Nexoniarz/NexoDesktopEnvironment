@@ -7,8 +7,10 @@
 #include <iterator>
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "borrowed.hpp"
+#include "edifier.hpp"
 #include "store.hpp"
 #include "warmth.hpp"
 #include "xsettings.hpp"
@@ -31,6 +33,26 @@ void check(bool ok, const char *what, int line) {
 std::string read(const fs::path &file) {
   std::ifstream in(file);
   return {std::istreambuf_iterator<char>(in), {}};
+}
+
+void test_headphones() {
+  using namespace std::string_view_literals;
+  using namespace std::string_literals;
+  constexpr std::string_view kSixty = "\xBB\xEC\xD0\0\1\x99\x11"sv;  // what a WH950NB says
+  static_assert(edifier_battery(kSixty) == 60);
+  CHECK(edifier_battery("\xBB\xEC\xC6\0\1\0\x6E"s + std::string(kSixty)) == 60);  // after something else
+  CHECK(!edifier_battery(kSixty.substr(0, 6)) && !edifier_battery(""sv));
+  CHECK(!edifier_battery("\xBB\xEC\xD0\0\1\x99\x12"sv));     // a wrong sum
+  CHECK(!edifier_battery("\xBB\xEC\xD0\0\1\0\x78"sv));       // 165 %
+  CHECK(!edifier_battery("\xBB\xEC\xD0\xFF\xFF\x99\x11"sv));  // more than there is
+}
+
+void test_accents() {
+  Store store(fs::path{});
+  CHECK(store.set("Accent", std::string("#12ab00")) != Store::Result::Wrong);
+  CHECK(store.text("Accent") == "#12ab00");
+  CHECK(store.set("Accent", std::string("#12AB00")) == Store::Result::Wrong && store.set("Accent", std::string("pink")) == Store::Result::Wrong);
+  CHECK(store.set("Theme", std::string("#12ab00")) == Store::Result::Wrong);
 }
 
 void test_ini() {
@@ -175,6 +197,8 @@ int main() {
   test_store(dir / "nexo/settings.conf");
   test_warmth();
   test_ini();
+  test_headphones();
+  test_accents();
   fs::create_directories(dir / "borrowed");
   test_borrowed(dir / "borrowed");
   test_xsettings();

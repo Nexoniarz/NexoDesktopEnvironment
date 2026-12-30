@@ -512,6 +512,10 @@ def test_appearance(desk):
     accents = themes + width * 5 // 8 + 22 + 24 + 26
     click(desk, LEFT + 4 * 56 + 20, accents + 20)
     wait_for(lambda: shared() == "oled violet round", "another accent")
+    desk.setting("Accent", ("s", "#12ab34"))
+    wait_for(lambda: "accent=12AB34" in shared(), "a colour of the user's own")
+    desk.setting("Accent", ("s", "violet"))
+    wait_for(lambda: shared() == "oled violet round", "ours again")
     click(desk, LEFT + 40, accents + 44 + 24 + 26 + 18)
     wait_for(lambda: shared() == "oled violet square", "other corners")
     assert desk.setting("Style") == "reliefui"

@@ -23,6 +23,7 @@ class Store {
     // What a text may be. Without any of these three it is the path of a file.
     std::vector<std::string> choices{};
     std::string letters{};
+    bool colours = false;  // besides the choices: any as "#rrggbb"
   };
   enum class Result { Changed, Same, Unknown, Wrong, NotSaved };
 

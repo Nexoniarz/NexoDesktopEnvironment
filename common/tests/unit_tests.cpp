@@ -8,10 +8,15 @@
 #include <fstream>
 #include <iterator>
 #include <sstream>
+#include <span>
+#include <cstdint>
+#include <vector>
 #include <string>
 
 #include "apps.hpp"
 #include "batteries.hpp"
+#include "colours.hpp"
+#include "hidpp.hpp"
 #include "cues.hpp"
 #include "cursor_file.hpp"
 #include "colour_profile.hpp"
@@ -664,6 +669,56 @@ void test_charged_batteries() {
   CHECK(with_charged({}, {}).empty());
 }
 
+// A receiver with a keyboard at 2, whose number of a battery is missing, a mouse of the older kind at 3, and
+// one that sleeps at 4.
+void test_hidpp() {
+  std::vector<std::uint8_t> last;
+  HidppReceiver receiver("bolt", [&last](std::span<const std::uint8_t> message) { last.assign(message.begin(), message.end()); });
+  std::uint8_t level = 4;
+  const auto answer = [&] {
+    std::vector<std::uint8_t> out(20);
+    out[0] = 0x11;
+    std::copy(last.begin() + 1, last.begin() + 4, out.begin() + 1);
+    const std::string name = last[1] == 2 ? "POP Keys with a long name" : "Mouse";
+    if (last[1] == 1 || last[1] > 4) return receiver.read(std::vector<std::uint8_t>{0x10, last[1], 0x8F, last[2], last[3], 8, 0});
+    if (last[1] == 4) return receiver.no_answer();
+    if (last[2] == 0 && last[4] == 0x10) out[4] = last[5] == (last[1] == 2 ? 4 : 0) ? 7 : 0;
+    else if (last[2] == 0) out[4] = 9;
+    else if (last[2] == 7 && last[1] == 2) out[5] = level;
+    else if (last[2] == 7) out[4] = 62, out[5] = 50, out[6] = 1;
+    else if (last[3] >> 4 == 0) out[4] = static_cast<std::uint8_t>(name.size());
+    else if (last[3] >> 4 == 1) std::copy_n(name.begin() + last[4], std::min<std::size_t>(16, name.size() - last[4]), out.begin() + 4);
+    else out[4] = last[1] == 2 ? 0 : 3;
+    std::vector<std::uint8_t> other = out;  // the answer to another program doesn't count
+    other[3] ^= 1;
+    receiver.read(other);
+    receiver.read(out);
+  };
+  const auto ask_all = [&] {
+    receiver.ask();
+    for (int i = 0; i < 100 && receiver.waiting(); ++i) answer();
+    CHECK(!receiver.waiting());
+  };
+  receiver.read(std::vector<std::uint8_t>{0x10, 1, 0x41, 0, 0, 0, 0});  // before anything is asked
+  ask_all();
+  Battery keys{.id = "bolt/2", .kind = Battery::Kind::Keyboard, .name = "POP Keys with a long name", .percent = 50};
+  const Battery mouse{.id = "bolt/3", .kind = Battery::Kind::Mouse, .name = "Mouse", .percent = 62, .charging = true};
+  CHECK((receiver.batteries() == std::vector<Battery>{keys, mouse}));
+  level = 1;
+  ask_all();
+  keys.percent = 5;
+  keys.low = true;
+  CHECK((receiver.batteries() == std::vector<Battery>{keys, mouse}));
+  receiver.ask();
+  while (receiver.waiting()) receiver.no_answer();
+  CHECK(receiver.batteries().size() == 2);  // asleep, not gone
+}
+
+void test_colours_of_ones_own() {
+  CHECK(read_rgb("#1d8cf0") == 0x1D8CF0U && read_rgb("#000000") == 0U);
+  for (const char *wrong : {"", "#", "1d8cf0", "#1d8cf", "#1d8cf00", "#1D8CF0", "#1d8cfg", "blue"}) CHECK(!read_rgb(wrong));
+}
+
 // Too loud, cut off or without an end, they would hurt or crackle.
 void test_cues() {
   constexpr int kLoudest = 16000, kSilent = 100;  // of 32767
@@ -722,6 +777,8 @@ int main() {
   test_senders();
   test_cues();
   test_charged_batteries();
+  test_hidpp();
+  test_colours_of_ones_own();
   test_styles(fs::path(name) / "styles");
   test_kept_profiles(fs::path(name) / "kept profiles");
   fs::remove_all(name);

@@ -178,7 +178,9 @@ void OtherToolkits::show_qt() {
   const std::string icons = store_.text(kIconTheme);
   const fs::path folder = config_file("");
   if (store_.on(kQtColours)) {
-    const std::string name = "NDE-" + store_.text(kTheme) + "-" + store_.text(kAccent) +
+    std::string accent = store_.text(kAccent);
+    std::erase(accent, '#');
+    const std::string name = "NDE-" + store_.text(kTheme) + "-" + accent +
                              (store_.text(kStyle) == kOwnStyle ? "" : "-" + store_.text(kStyle));
     // The name changes with the look, which qt5ct and qt6ct notice.
     const fs::path palette = folder / ("qt-" + name + ".conf");

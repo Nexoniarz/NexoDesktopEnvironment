@@ -34,6 +34,21 @@ constexpr std::array<HueInfo, 8> kHues{{{Hue::Plain, "none", 0x000000, false},
 constexpr const HueInfo &info(Hue hue) { return kHues[static_cast<std::size_t>(hue)]; }
 std::optional<Hue> hue_by_name(std::string_view name);
 
+// A colour of the user's own, "#1d8cf0": 0xRRGGBB.
+constexpr std::optional<std::uint32_t> read_rgb(std::string_view text) {
+  constexpr std::size_t kLength = 7;
+  if (text.size() != kLength || text[0] != '#') return std::nullopt;
+  std::uint32_t rgb = 0;
+  for (const char c : text.substr(1)) {
+    std::uint32_t digit = 0;
+    if (c >= '0' && c <= '9') digit = static_cast<std::uint32_t>(c - '0');
+    else if (c >= 'a' && c <= 'f') digit = static_cast<std::uint32_t>(c - 'a') + 10;
+    else return std::nullopt;  // capitals too: one colour has one text
+    rgb = rgb << 4 | digit;
+  }
+  return rgb;
+}
+
 // The hue most of a picture has; Plain if it is grey. Pixels are RGB, or RGBA
 // when `channels` is 4.
 Hue main_hue(std::span<const unsigned char> pixels, std::size_t channels);
