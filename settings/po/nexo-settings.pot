@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:58+0100\n"
+"POT-Creation-Date: 2026-12-30 23:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -65,7 +65,7 @@ msgstr ""
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:83 src/taskbar_pages.cpp:108 src/about_page.cpp:208
+#: src/window.cpp:83 src/taskbar_pages.cpp:109 src/about_page.cpp:208
 msgid "Weather"
 msgstr ""
 
@@ -1612,46 +1612,50 @@ msgstr ""
 msgid "Floating taskbar"
 msgstr ""
 
-#: src/taskbar_pages.cpp:113
+#: src/taskbar_pages.cpp:83
+msgid "Seconds on the clock"
+msgstr ""
+
+#: src/taskbar_pages.cpp:114
 #, c-format
 msgid "The taskbar shows the weather in: %s"
 msgstr ""
 
-#: src/taskbar_pages.cpp:114
+#: src/taskbar_pages.cpp:115
 msgid "No weather"
 msgstr ""
 
-#: src/taskbar_pages.cpp:117
+#: src/taskbar_pages.cpp:118
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
 msgstr ""
 
-#: src/taskbar_pages.cpp:120
+#: src/taskbar_pages.cpp:121
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
 msgstr ""
 
-#: src/taskbar_pages.cpp:123
+#: src/taskbar_pages.cpp:124
 msgid "Search"
 msgstr ""
 
-#: src/taskbar_pages.cpp:126
+#: src/taskbar_pages.cpp:127
 msgid "Searching…"
 msgstr ""
 
-#: src/taskbar_pages.cpp:128
+#: src/taskbar_pages.cpp:129
 msgid "The search didn't work. Is there a connection to the internet?"
 msgstr ""
 
-#: src/taskbar_pages.cpp:138
+#: src/taskbar_pages.cpp:139
 msgid "There is no such place."
 msgstr ""
 
-#: src/taskbar_pages.cpp:142
+#: src/taskbar_pages.cpp:143
 msgid "Temperature"
 msgstr ""
 
-#: src/taskbar_pages.cpp:148
+#: src/taskbar_pages.cpp:149
 msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "

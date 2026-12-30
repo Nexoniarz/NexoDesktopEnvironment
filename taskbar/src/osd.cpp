@@ -21,7 +21,8 @@ namespace {
 
 constexpr int kLevelWidth = 300, kHeight = 52;
 constexpr int kLeastText = 160, kMostText = 560;
-constexpr int kIconAt = 20, kTextAt = 56, kEdge = 24;
+constexpr int kSide = 64;            // beside the level: the icon at the left, the number at the right
+constexpr int kEdge = 22, kGap = 12;  // around a text and its icon
 constexpr int kAbove = 24;  // the taskbar
 constexpr double kLevelSeconds = 1.6, kTextSeconds = 2.4;
 constexpr std::size_t kMostWaiting = 4;  // a hub with everything in it isn't news for a minute
@@ -77,7 +78,7 @@ void Osd::next() {
   text_ = std::move(now.text);
   copy_label(text_.c_str());  // for those who can't see it
   n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
-  present(std::clamp(kTextAt + static_cast<int>(n_width(text_.c_str())) + kEdge + 1, kLeastText, kMostText), kTextSeconds);
+  present(std::clamp(2 * kEdge + icon_room() + static_cast<int>(n_width(text_.c_str())) + 1, kLeastText, kMostText), kTextSeconds);
 }
 
 void Osd::on_end(void *data) {
@@ -86,26 +87,31 @@ void Osd::on_end(void *data) {
   else self->next();
 }
 
+int Osd::icon_room() const { return icon_ ? icon_->w() + kGap : 0; }
+
 void Osd::draw() {
   n_rectf(0, 0, w(), h(), N_Relief::color(RELIEF_PLANE));
-  if (icon_) icon_->draw(kIconAt, (h() - icon_->h()) / 2);
   n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
   if (text_.empty()) return draw_level();
+  // Both together in the middle.
+  const std::string text = shortened(text_, w() - 2 * kEdge - icon_room());
+  const int wide = static_cast<int>(n_width(text.c_str())) + 1, left = (w() - icon_room() - wide) / 2;
+  if (icon_) icon_->draw(left, (h() - icon_->h()) / 2);
   n_color(N_Relief::color(RELIEF_TEXT));
-  const int room = w() - kTextAt - kEdge;
-  n_draw(shortened(text_, room).c_str(), kTextAt, 0, room, h(), NTK_ALIGN_LEFT, nullptr, 0);
+  n_draw(text.c_str(), left + icon_room(), 0, wide, h(), NTK_ALIGN_LEFT, nullptr, 0);
 }
 
 void Osd::draw_level() const {
-  constexpr int kMeterHeight = 6, kNumber = 60, kNumberEdge = 16, kFull = 100;
-  const int width = w() - kTextAt - kNumber, y = (h() - kMeterHeight) / 2;
-  N_Theme::fill_rounded(kTextAt, y, width, kMeterHeight, kMeterHeight / 2.0, N_Relief::color(RELIEF_LINE));
+  constexpr int kMeterHeight = 6, kFull = 100;
+  if (icon_) icon_->draw((kSide - icon_->w()) / 2, (h() - icon_->h()) / 2);
+  const int width = w() - 2 * kSide, y = (h() - kMeterHeight) / 2;
+  N_Theme::fill_rounded(kSide, y, width, kMeterHeight, kMeterHeight / 2.0, N_Relief::color(RELIEF_LINE));
   const int part = width * std::clamp(percent_, 0, kFull) / kFull;
   if (part > 0)
-    N_Theme::fill_rounded(kTextAt, y, std::max(part, kMeterHeight), kMeterHeight, kMeterHeight / 2.0,
+    N_Theme::fill_rounded(kSide, y, std::max(part, kMeterHeight), kMeterHeight, kMeterHeight / 2.0,
                           N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_ACCENT));
   n_color(N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_TEXT));
-  n_draw((std::to_string(percent_) + "%").c_str(), w() - kNumber, 0, kNumber - kNumberEdge, h(), NTK_ALIGN_RIGHT, nullptr, 0);
+  n_draw((std::to_string(percent_) + "%").c_str(), w() - kSide, 0, kSide, h(), NTK_ALIGN_CENTER, nullptr, 0);
 }
 
 }  // namespace nde

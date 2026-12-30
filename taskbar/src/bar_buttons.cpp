@@ -28,18 +28,21 @@ void StartButton::draw() {
       n_rounded_rectf(left + column * (kTile + kGap), top + row * (kTile + kGap), kTile, kTile, kRound);
 }
 
-void ClockButton::light(bool on) {
-  if (on == light_) return;
+bool ClockButton::light(bool on) {
+  if (on == light_) return false;
   light_ = on;
   redraw();
+  return true;
 }
+
+// The text is in the middle, so there is as much below it.
+int ClockButton::room_for_light() const { return light_ && standing_ ? 2 * (kLight + kFromEdge) : 0; }
 
 void ClockButton::draw() {
   N_Button::draw();
   if (!light_) return;
-  constexpr int kLight = 8, kFromEdge = 4;
   n_color(N_Relief::color(RELIEF_DANGER));
-  n_pie(x() + w() - kLight - kFromEdge, y() + kFromEdge, kLight, kLight, 0, 360);
+  n_pie(standing_ ? x() + (w() - kLight) / 2 : x() + w() - kLight - kFromEdge, y() + kFromEdge, kLight, kLight, 0, 360);
 }
 
 SignsButton::SignsButton() : N_Button(0, 0, 10, 10) {}

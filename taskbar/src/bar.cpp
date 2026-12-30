@@ -10,6 +10,7 @@
 #include <langinfo.h>
 
 #include <algorithm>
+#include <chrono>
 #include <array>
 #include <cmath>
 #include <cstdlib>
@@ -254,8 +255,12 @@ void Bar::arrange() {
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size - (standing ? place_.small ? 3 : 2 : 0));
   n_font(clock_->labelfont(), clock_->labelsize());
   int width = 0, height = 0;
-  n_measure(clock_->label() ? clock_->label() : "", width, height, 0);
-  const int clock = standing ? height + kClockPad : width + 2 * kClockPad;
+  // As wide as with zeros, or everything beside it would move with each second.
+  std::string widest = clock_->label() ? clock_->label() : "";
+  std::ranges::replace_if(widest, [](char c) { return c >= '0' && c <= '9'; }, '0');
+  n_measure(widest.c_str(), width, height, 0);
+  clock_->standing(standing);
+  const int clock = standing ? height + kClockPad + clock_->room_for_light() : width + 2 * kClockPad;
   end -= clock + kBetween;
   put(clock_, end, clock);
   for (SignsButton *signs : {static_cast<SignsButton *>(status_), static_cast<SignsButton *>(weather_button_)}) {
@@ -318,6 +323,10 @@ void Bar::follow_settings() {
              .small = settings.on(kTaskbarSmall),
              .floating = settings.on(kTaskbarFloats)});
   set_hiding(hiding_by_name(settings.text(kTaskbarHiding)));
+  if (std::exchange(seconds_, settings.on(kTaskbarSeconds)) != seconds_) {
+    Ntk::remove_timeout(on_tick, this);
+    on_tick(this);
+  }
   weather_.place(settings.text(kWeatherPlace));
 }
 
@@ -493,6 +502,12 @@ void Bar::pass_click(const N_Widget *anchor) {
   Ntk::handle(NTK_PUSH, this);
 }
 
+void Bar::light_clock(bool on) {
+  if (!clock_->light(on)) return;
+  arrange();  // the light needs room
+  redraw();
+}
+
 void Bar::open_calendar() {
   if (!calendar_) {
     calendar_ = std::make_unique<ClockPanel>([this] { missed_->clear(); });
@@ -505,7 +520,7 @@ void Bar::open_calendar() {
   load_apps();
   fill_calendar();
   missed_->look_at_all();
-  clock_->light(false);
+  light_clock(false);
   open_beside(*calendar_, *clock_);
 }
 
@@ -535,7 +550,7 @@ void Bar::missed_changed() {
     fill_calendar();
     put_beside(*calendar_, *clock_);
   }
-  clock_->light(missed_->has_new());
+  light_clock(missed_->has_new());
 }
 
 // NTK opens popovers below or above a widget; beside a bar that stands is ours.
@@ -629,6 +644,7 @@ void Bar::add_place_settings(Menu &menu) {
                  [this] { sources_->settings.set(kTaskbarSmall, !place_.small); });
   menu.add_check(_("Floating taskbar"), place_.floating,
                  [this] { sources_->settings.set(kTaskbarFloats, !place_.floating); });
+  menu.add_check(_("Seconds on the clock"), seconds_, [this] { sources_->settings.set(kTaskbarSeconds, !seconds_); });
 }
 
 void Bar::show_menu(Menu &menu, const N_Widget &at) { show_menu_at(menu, place_.vertical() ? at.y() : at.x()); }
@@ -662,11 +678,14 @@ void Bar::start(const App &app, const std::vector<std::string> &wanted) {
 void Bar::on_tick(void *data) {
   auto *self = static_cast<Bar *>(data);
   self->tick();
-  const double left = 60 - static_cast<double>(std::time(nullptr) % 60);
+  constexpr auto kMinute = std::chrono::duration<double>(std::chrono::minutes(1)).count();
+  const double now = std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+  const double step = self->seconds_ ? 1 : kMinute, left = step - std::fmod(now, step);
   Ntk::add_timeout(std::min(left, kMaxTick), on_tick, data);
 }
 
 void Bar::tick() {
+  constexpr std::time_t kInMinute = 60;
   const std::time_t now = std::time(nullptr);
   std::tm local{};
   tzset();  // the user may have travelled
@@ -677,13 +696,21 @@ void Bar::tick() {
     // TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
     // xgettext:no-c-format
     const char *date = _("%b %e");
-    text = format_time(twelve_hours() ? "%I:%M\n%p" : "%H:%M", local) + "\n" + format_time(date, local);
+    text = format_time(twelve_hours() ? (seconds_ ? "%I:%M\n:%S %p" : "%I:%M\n%p") : seconds_ ? "%H:%M\n:%S" : "%H:%M", local) + "\n" +
+           format_time(date, local);
   } else {
-    text = format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local) +
+    text = format_time(twelve_hours() ? (seconds_ ? "%I:%M:%S %p" : "%I:%M %p") : seconds_ ? "%H:%M:%S" : "%H:%M", local) +
            (place_.small ? "" : "\n" + format_time("%x", local));
   }
   if (text == time_) return;
+  const bool only_seconds = now / kInMinute == ticked_ / kInMinute && text.size() == time_.size();
+  ticked_ = now;
   time_ = text;
+  if (only_seconds) {
+    clock_->copy_label(text.c_str());
+    damage(NTK_DAMAGE_ALL, clock_->x(), clock_->y(), clock_->w(), clock_->h());  // the bar is behind it
+    return;
+  }
   if (quick_) quick_->refresh();
   clock_->copy_label(text.c_str());
   // TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"

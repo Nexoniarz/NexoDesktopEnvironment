@@ -80,6 +80,7 @@ void SettingsWindow::fill_taskbar() {
              "its edge of the screen."));
   add_setting_switch(_("Small taskbar"), nde::kTaskbarSmall);
   add_setting_switch(_("Floating taskbar"), nde::kTaskbarFloats);
+  add_setting_switch(_("Seconds on the clock"), nde::kTaskbarSeconds);
 }
 
 void SettingsWindow::use_place(const nde::WeatherPlace &place) {

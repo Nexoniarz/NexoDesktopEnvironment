@@ -44,6 +44,7 @@ constexpr const char *kQtColours = "QtColours";  // ours for programs with Qt
 constexpr const char *kTaskbarFloats = "TaskbarFloats";
 constexpr const char *kTaskbarEdge = "TaskbarEdge";      // bottom, top, left, right
 constexpr const char *kTaskbarSmall = "TaskbarSmall";
+constexpr const char *kTaskbarSeconds = "TaskbarSeconds";  // on its clock
 constexpr const char *kTaskbarHiding = "TaskbarHiding";  // never, smart, always
 constexpr const char *kWeatherPlace = "WeatherPlace";    // see weather.hpp; empty: no weather
 constexpr const char *kWeatherFahrenheit = "WeatherFahrenheit";

@@ -10,6 +10,7 @@
 #include <NTK/N_Shell_Window.H>
 
 #include <functional>
+#include <ctime>
 #include <memory>
 #include <string>
 #include <vector>
@@ -86,6 +87,7 @@ class Bar : public N_Shell_Window {
   void open_start();
   void open_start_menu();
   void open_calendar();
+  void light_clock(bool on);
   void fill_calendar();
   void missed_changed();
   void open_quick();
@@ -122,6 +124,8 @@ class Bar : public N_Shell_Window {
   WeatherButton *weather_button_ = nullptr;
   Tray *tray_ = nullptr;
   std::vector<TaskButton *> buttons_;
+  bool seconds_ = false;     // on the clock
+  std::time_t ticked_ = 0;
   std::string time_;
   int programs_end_ = 0;      // where the buttons have to stop
   BarPlace place_;

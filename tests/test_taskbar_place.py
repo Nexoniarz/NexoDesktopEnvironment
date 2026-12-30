@@ -114,8 +114,8 @@ def test_small_and_floating(placed, edge):
 def test_moved_from_its_menu(placed):
     d = placed()
     d.click(640, SCREEN[1] - 24, number=3)
-    x, y, w, h = still_menus(d, 1)[0]  # cascade, stack, side by side, desktop, place, hiding, small, floating
-    d.move(x + w // 2, y + int(h * 4.5 / 8))
+    x, y, w, h = still_menus(d, 1)[0]  # cascade, stack, side by side, desktop, place, hiding, small, floating, seconds
+    d.move(x + w // 2, y + int(h * 4.5 / 9))
     x2, y2, w2, h2 = next(m for m in still_menus(d, 2) if m[2:] != (w, h))
     d.click(x2 + w2 // 2, y2 + int(h2 * 2.5 / 4))
     wait_for(lambda: d.setting("TaskbarEdge") == "left", "the setting")
@@ -216,3 +216,20 @@ def test_tray_goes_with_it(placed):
             return x <= at.x < x + w and y <= at.y < y + h and d.pixels(at.x, at.y, 1, 1) == {"aa00ff"}
         wait_for(seen, f"the icon in the bar at the {edge}")
     assert icon.get_attributes().map_state == X.IsViewable
+
+
+def test_seconds_on_the_clock(bar):
+    """Something changes each second, and only when that is asked for."""
+    bar.start_settings()
+    clock = (SCREEN[0] - 130, SCREEN[1] - 48, 110, 48)
+
+    def picture():
+        return bar.root.get_image(*clock, X.ZPixmap, 0xFFFFFFFF).data
+    for on in (True, False):
+        bar.setting("TaskbarSeconds", ("b", on))
+        time.sleep(1.2)
+        seen = set()
+        for _ in range(12):
+            seen.add(picture())
+            time.sleep(0.2)
+        assert (len(seen) >= 2) if on else len(seen) <= 2, "a minute may have begun meanwhile"

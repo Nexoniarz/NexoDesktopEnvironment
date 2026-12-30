@@ -335,7 +335,7 @@ def test_small_taskbar_and_window_arrangement(bar):
     a, b = bar.window("aa"), bar.window("bb")
     empty = SCREEN[0] // 2, MIDDLE
     bar.click(*empty, number=3)
-    choose(bar, 2, 8)  # cascade, stack, side by side, desktop, place, hiding, small, floating
+    choose(bar, 2, 9)  # cascade, stack, side by side, desktop, place, hiding, small, floating, seconds
 
     def rect(w):
         frame = bar.prop(w, "_NET_FRAME_EXTENTS")
@@ -346,7 +346,7 @@ def test_small_taskbar_and_window_arrangement(bar):
     wait_for(lambda: sorted([rect(a), rect(b)]) == [(0, 0, half, TOP), (half, 0, half, TOP)],
              "the windows side by side")
     bar.click(*empty, number=3)
-    choose(bar, 6, 8)
+    choose(bar, 6, 9)
     wait_for(lambda: bar.prop(bar.root, "_NET_WORKAREA")[3] == SCREEN[1] - 36, "a lower bar")
     assert bar.setting("TaskbarSmall") is True
 

@@ -35,6 +35,7 @@ class Osd : public N_Shell_Window {
   void present(int width, double seconds);
   void next();
   void draw_level() const;
+  int icon_room() const;  // with the gap beside it
   static void on_end(void *self);
 
   std::deque<Text> waiting_;

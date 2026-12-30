@@ -251,6 +251,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperColour`       | `s`  | `none`, `blue`, `green`, `amber`, …            |
 | `DesktopIcons`          | `b`  | Files are shown on the desktop                 |
 | `TaskbarEdge`           | `s`  | `bottom`, `top`, `left`, `right`               |
+| `TaskbarSeconds`        | `b`  | The clock shows seconds                        |
 | `TaskbarHiding`         | `s`  | `never`, `smart`, `always`                     |
 | `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |
 | `WeatherPlace`          | `s`  | `49.75;19.97;Name;Region`; empty: no weather   |

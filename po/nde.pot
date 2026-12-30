@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:02+0100\n"
+"POT-Creation-Date: 2026-12-30 23:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,11 +57,11 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:61
+#: clipboard/src/main.cpp:62
 msgid "nexo-clipboard: there is no X server\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:127
+#: clipboard/src/main.cpp:128
 msgid ""
 "Usage: nexo-clipboard [OPTION]\n"
 "Keeps what was copied when the program it is from ends.\n"
@@ -71,61 +71,61 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:136
+#: clipboard/src/main.cpp:137
 #, c-format
 msgid "nexo-clipboard: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:47
+#: clipboard/src/chooser.cpp:48
 msgid "Just now"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:50
+#: clipboard/src/chooser.cpp:51
 #, c-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:53
+#: clipboard/src/chooser.cpp:54
 #, c-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:75
+#: clipboard/src/chooser.cpp:76
 #, c-format
 msgid "and %d more"
 msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:92
+#: clipboard/src/chooser.cpp:93
 msgid "Picture"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:157 clipboard/src/chooser.cpp:161
+#: clipboard/src/chooser.cpp:158 clipboard/src/chooser.cpp:162
 msgid "Clipboard"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:167 calculator/src/calculator_page.cpp:129
+#: clipboard/src/chooser.cpp:168 calculator/src/calculator_page.cpp:129
 msgid "Forget all"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:182
+#: clipboard/src/chooser.cpp:183
 msgid "Switch it on"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:273
+#: clipboard/src/chooser.cpp:289
 msgid "The history of the clipboard is switched off."
 msgstr ""
 
-#: clipboard/src/chooser.cpp:274
+#: clipboard/src/chooser.cpp:290
 msgid "The program that keeps the clipboard doesn't answer."
 msgstr ""
 
-#: clipboard/src/chooser.cpp:275
+#: clipboard/src/chooser.cpp:291
 msgid "What you copy will be here. Passwords from password managers never are."
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "All settings"
 msgstr ""
 
-#: session/src/main.cpp:158
+#: session/src/main.cpp:164
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -349,16 +349,16 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: session/src/main.cpp:165
+#: session/src/main.cpp:171
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr ""
 
-#: session/src/main.cpp:171
+#: session/src/main.cpp:177
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr ""
 
-#: session/src/main.cpp:175
+#: session/src/main.cpp:181
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr ""
 
@@ -376,144 +376,148 @@ msgstr ""
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr ""
 
-#: taskbar/src/bar.cpp:69
+#: taskbar/src/bar.cpp:70
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:81 taskbar/src/start_screen.cpp:200
+#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:200
 #: taskbar/src/start_screen.cpp:366
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:103 taskbar/src/bar.cpp:437 taskbar/src/bar.cpp:597
+#: taskbar/src/bar.cpp:104 taskbar/src/bar.cpp:446 taskbar/src/bar.cpp:606
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:117
+#: taskbar/src/bar.cpp:118
 msgid "Account settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:390
+#: taskbar/src/bar.cpp:399
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:390
+#: taskbar/src/bar.cpp:399
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:405
+#: taskbar/src/bar.cpp:414
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:405
+#: taskbar/src/bar.cpp:414
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:592
+#: taskbar/src/bar.cpp:601
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:594
+#: taskbar/src/bar.cpp:603
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:595
+#: taskbar/src/bar.cpp:604
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:607
+#: taskbar/src/bar.cpp:616
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:623
+#: taskbar/src/bar.cpp:632
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:624
+#: taskbar/src/bar.cpp:633
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:624
+#: taskbar/src/bar.cpp:633
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:624
+#: taskbar/src/bar.cpp:633
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:624
+#: taskbar/src/bar.cpp:633
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:625
+#: taskbar/src/bar.cpp:634
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:626
+#: taskbar/src/bar.cpp:635
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:626
+#: taskbar/src/bar.cpp:635
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:627
+#: taskbar/src/bar.cpp:636
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:628
+#: taskbar/src/bar.cpp:637
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:630
+#: taskbar/src/bar.cpp:639
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:652 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:641
+msgid "Seconds on the clock"
+msgstr ""
+
+#: taskbar/src/bar.cpp:662 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:659 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:669 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:679 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:692 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:690
+#: taskbar/src/bar.cpp:707
 msgid "%A, %B %e, %Y"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:98 taskbar/src/quick_panel.cpp:106
+#: taskbar/src/bar_buttons.cpp:101 taskbar/src/quick_panel.cpp:106
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:120
+#: taskbar/src/bar_buttons.cpp:123
 #, c-format
 msgid "Uses the camera: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:125
+#: taskbar/src/bar_buttons.cpp:128
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:135 taskbar/src/quick_panel.cpp:320
+#: taskbar/src/bar_buttons.cpp:138 taskbar/src/quick_panel.cpp:320
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:136
+#: taskbar/src/bar_buttons.cpp:139
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
 
-#: common/menus.cpp:114 taskbar/src/weather_view.cpp:218
+#: common/menus.cpp:114 taskbar/src/weather_view.cpp:222
 msgid "Settings"
 msgstr ""
 
@@ -561,34 +565,34 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:141
+#: taskbar/src/weather_view.cpp:144
 msgid "Waiting for the forecast…"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:160
+#: taskbar/src/weather_view.cpp:163
 #, c-format
 msgid "Feels like %s"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:161
+#: taskbar/src/weather_view.cpp:164
 #, c-format
 msgid "Wind %s"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:162
+#: taskbar/src/weather_view.cpp:165
 #, c-format
 msgid "Humidity %s"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:174
+#: taskbar/src/weather_view.cpp:177
 msgid "Now"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:192
+#: taskbar/src/weather_view.cpp:195
 msgid "Today"
 msgstr ""
 
-#: taskbar/src/weather_view.cpp:202
+#: taskbar/src/weather_view.cpp:205
 msgid "Weather"
 msgstr ""
 
@@ -679,7 +683,7 @@ msgid "Search programs"
 msgstr ""
 
 #: taskbar/src/start_screen.cpp:226 taskbar/src/quick_panel.cpp:370
-#: monitor/src/performance.cpp:380
+#: monitor/src/performance.cpp:383
 msgid "Power"
 msgstr ""
 
@@ -715,7 +719,7 @@ msgstr ""
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:548 monitor/src/performance.cpp:348
+#: taskbar/src/start_screen.cpp:548 monitor/src/performance.cpp:351
 msgid "Size"
 msgstr ""
 
@@ -1296,7 +1300,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:352
+#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:355
 msgid "Network"
 msgstr ""
 
@@ -1353,7 +1357,7 @@ msgstr ""
 msgid "Show hidden icons"
 msgstr ""
 
-#: taskbar/src/osd.cpp:32 taskbar/src/osd.cpp:63
+#: taskbar/src/osd.cpp:33 taskbar/src/osd.cpp:64
 msgid "Level"
 msgstr ""
 
@@ -1685,7 +1689,7 @@ msgstr ""
 msgid "Task Manager"
 msgstr ""
 
-#: monitor/src/window.cpp:103 monitor/src/performance.cpp:307
+#: monitor/src/window.cpp:103 monitor/src/performance.cpp:310
 msgid "Processes"
 msgstr ""
 
@@ -1730,12 +1734,12 @@ msgid "State"
 msgstr ""
 
 #: monitor/src/window.cpp:329 monitor/src/window.cpp:390
-#: monitor/src/performance.cpp:291
+#: monitor/src/performance.cpp:294
 msgid "Processor"
 msgstr ""
 
 #: monitor/src/window.cpp:330 monitor/src/window.cpp:390
-#: monitor/src/performance.cpp:318
+#: monitor/src/performance.cpp:321
 msgid "Memory"
 msgstr ""
 
@@ -1869,105 +1873,105 @@ msgstr ""
 msgid "Each processor"
 msgstr ""
 
-#: monitor/src/performance.cpp:294 monitor/src/performance.cpp:304
-#: monitor/src/performance.cpp:371 monitor/src/performance.cpp:373
+#: monitor/src/performance.cpp:297 monitor/src/performance.cpp:307
+#: monitor/src/performance.cpp:374 monitor/src/performance.cpp:376
 msgid "Use"
 msgstr ""
 
-#: monitor/src/performance.cpp:305 calculator/src/units.cpp:61
+#: monitor/src/performance.cpp:308 calculator/src/units.cpp:61
 msgid "Speed"
 msgstr ""
 
-#: monitor/src/performance.cpp:306 monitor/src/performance.cpp:379
+#: monitor/src/performance.cpp:309 monitor/src/performance.cpp:382
 #: calculator/src/units.cpp:60
 msgid "Temperature"
 msgstr ""
 
-#: monitor/src/performance.cpp:306 monitor/src/performance.cpp:369
-#: monitor/src/performance.cpp:379
+#: monitor/src/performance.cpp:309 monitor/src/performance.cpp:372
+#: monitor/src/performance.cpp:382
 #, c-format
 msgid "%d °C"
 msgstr ""
 
-#: monitor/src/performance.cpp:308
+#: monitor/src/performance.cpp:311
 msgid "Threads"
 msgstr ""
 
-#: monitor/src/performance.cpp:309
+#: monitor/src/performance.cpp:312
 msgid "Logical processors"
 msgstr ""
 
-#: monitor/src/performance.cpp:310
+#: monitor/src/performance.cpp:313
 msgid "Time since the start"
 msgstr ""
 
-#: monitor/src/performance.cpp:322
+#: monitor/src/performance.cpp:325
 msgid "Memory in use"
 msgstr ""
 
-#: monitor/src/performance.cpp:325
+#: monitor/src/performance.cpp:328
 msgid "In use"
 msgstr ""
 
-#: monitor/src/performance.cpp:325
+#: monitor/src/performance.cpp:328
 msgid "Available"
 msgstr ""
 
-#: monitor/src/performance.cpp:325
+#: monitor/src/performance.cpp:328
 msgid "Files kept in it"
 msgstr ""
 
-#: monitor/src/performance.cpp:326
+#: monitor/src/performance.cpp:329
 msgid "Swapped out"
 msgstr ""
 
-#: monitor/src/performance.cpp:336
+#: monitor/src/performance.cpp:339
 #, c-format
 msgid "Drive %d"
 msgstr ""
 
-#: monitor/src/performance.cpp:341 monitor/src/performance.cpp:347
+#: monitor/src/performance.cpp:344 monitor/src/performance.cpp:350
 msgid "Time it is busy"
 msgstr ""
 
-#: monitor/src/performance.cpp:343
+#: monitor/src/performance.cpp:346
 msgid "Reading, and writing as a thin line"
 msgstr ""
 
-#: monitor/src/performance.cpp:347
+#: monitor/src/performance.cpp:350
 msgid "Reading"
 msgstr ""
 
-#: monitor/src/performance.cpp:347
+#: monitor/src/performance.cpp:350
 msgid "Writing"
 msgstr ""
 
-#: monitor/src/performance.cpp:357
+#: monitor/src/performance.cpp:360
 msgid "Receiving, and sending as a thin line"
 msgstr ""
 
-#: monitor/src/performance.cpp:361
+#: monitor/src/performance.cpp:364
 msgid "Receiving"
 msgstr ""
 
-#: monitor/src/performance.cpp:361
+#: monitor/src/performance.cpp:364
 msgid "Sending"
 msgstr ""
 
-#: monitor/src/performance.cpp:366
+#: monitor/src/performance.cpp:369
 #, c-format
 msgid "Graphics %d"
 msgstr ""
 
-#: monitor/src/performance.cpp:375
+#: monitor/src/performance.cpp:378
 msgid "Its memory in use"
 msgstr ""
 
-#: monitor/src/performance.cpp:377
+#: monitor/src/performance.cpp:380
 msgid "Its memory"
 msgstr ""
 
-#: monitor/src/performance.cpp:380
+#: monitor/src/performance.cpp:383
 #, c-format
 msgid "%d W"
 msgstr ""

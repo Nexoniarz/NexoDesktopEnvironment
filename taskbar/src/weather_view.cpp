@@ -104,6 +104,9 @@ void WeatherSource::take(const std::optional<std::string> &answer) {
   changed_();
 }
 
+// The popover's round corners and its edge stay clear of what scrolls.
+constexpr int kClear = 12;
+
 class WeatherView::Sheet : public N_Widget {
  public:
   explicit Sheet(const WeatherSource &source) : N_Widget(0, 0, kWidth, 10), source_(source) {}
@@ -134,7 +137,7 @@ void WeatherView::Sheet::draw() {
   const auto &place = source_.place();
   const Forecast *forecast = source_.forecast();
   if (!place) return;
-  int y = this->y() + kEdge;  // it may be scrolled
+  int y = this->y() + kEdge - kClear;  // it may be scrolled
   text(printable(place->name), kEdge, y - 4, kInner, 26, 20, RELIEF_TEXT, NTK_ALIGN_LEFT, NTK_HELVETICA_BOLD);
   text(printable(place->region), kEdge, y + 22, kInner, 18, 12, RELIEF_TEXT_MUTED);
   if (!forecast) {
@@ -200,7 +203,8 @@ void WeatherView::Sheet::draw_days(const Forecast &f, int top) const {
 
 WeatherView::WeatherView(const WeatherSource &source, std::function<void()> open_settings) : N_Popover(kWidth, 300) {
   copy_label(_("Weather"));
-  scroll_ = new N_Scroll(0, 0, kWidth, 300 - kFoot);
+  scroll_ = new N_Scroll(1, kClear, kWidth - 2, 300 - kFoot - kClear);
+  scroll_->color(color());
   scroll_->type(N_Scroll::VERTICAL);
   scroll_->box(NTK_NO_BOX);
   sheet_ = new Sheet(source);
@@ -229,17 +233,17 @@ WeatherView::WeatherView(const WeatherSource &source, std::function<void()> open
 void WeatherView::refresh(bool fahrenheit, int most) {
   sheet_->fahrenheit = fahrenheit;
   const Forecast *f = sheet_->forecast();
-  int height = kEdge + kHead + kNow;
+  int height = kEdge - kClear + kHead + kNow;
   if (f && !f->hours.empty()) height += kHours;
   if (f) height += 12 + static_cast<int>(std::min(f->days.size(), static_cast<std::size_t>(kMostDays))) * kDay;
-  constexpr int kBelow = kFoot + 4;
+  constexpr int kBelow = kFoot + 4 + kClear;
   const int seen = std::clamp(height, 1, std::max(most - kBelow, 1));
   const int scrolled = std::min(scroll_->yposition(), height - seen);
   scroll_->scroll_to(0, 0);
-  scroll_->resize(0, 0, kWidth, seen);
-  sheet_->resize(0, 0, kWidth, height);
+  scroll_->resize(1, kClear, kWidth - 2, seen);
+  sheet_->resize(0, kClear, kWidth, height);
   scroll_->scroll_to(0, scrolled);
-  for (const int i : {1, 2}) child(i)->position(child(i)->x(), seen);
+  for (const int i : {1, 2}) child(i)->position(child(i)->x(), kClear + seen);
   if (h() != seen + kBelow) size(kWidth, seen + kBelow);
   redraw();
 }

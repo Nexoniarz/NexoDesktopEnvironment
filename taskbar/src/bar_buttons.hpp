@@ -34,13 +34,17 @@ class StartButton : public N_Button {
 class ClockButton : public N_Button {
  public:
   using N_Button::N_Button;
-  void light(bool on);
+  bool light(bool on);  // whether that changed something
+  // Above the text then, not at its side, where a standing bar has no room.
+  void standing(bool on) { standing_ = on; }
+  int room_for_light() const;  // that it needs beside the text
 
  protected:
   void draw() override;
 
  private:
-  bool light_ = false;
+  static constexpr int kLight = 8, kFromEdge = 4;
+  bool light_ = false, standing_ = false;
 };
 
 // Symbols one after the other, some with a text.
