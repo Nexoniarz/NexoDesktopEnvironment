@@ -86,6 +86,13 @@ def command(d, text):
     d.type_key("Return")
 
 
+def after_click(d):
+    """Clicks go through the window manager, and keys that follow at once overtake them."""
+    time.sleep(0.1)
+    left, top = corner(d)
+    d.settled_pixels(left, top, 600, 400)
+
+
 def content(d, name):
     path = d.tmp_path / name
     return path.read_bytes() if path.exists() else b""
@@ -230,9 +237,11 @@ def test_menu(plain):
     x, y, _, _ = spot(plain, 1, 0, 1, 1)
     for _ in range(2):
         plain.click(x, y + 9)
+    after_click(plain)
     plain.keys("Control_L", "Shift_L", "c")
     plain.click(x + 300, y + 200, 3)
     wait_for(lambda: len(plain.pixels(x + 300, y + 200, 100, 200)) > 1, "the menu")
+    plain.settled_pixels(x + 300, y + 200, 100, 200)  # it has the keyboard by then
     plain.type_key("Down")
     plain.type_key("Down")
     plain.type_key("Return")
@@ -325,6 +334,7 @@ def test_split_terminals(desk):
     desk.keys("Alt_L", "Left")
     command(desk, "touch first")
     command(desk, "exit")
+    wait_for(lambda: not border(), "it closed")  # what is typed before is for the one that ends
     wait_for((desk.tmp_path / "first").exists, "the left one")
     command(desk, "stty size >wide")
     rows, columns = map(int, wait_for(lambda: content(desk, "wide"), "one of the others has the keyboard").split())
@@ -351,6 +361,7 @@ def test_border_can_be_dragged(plain):
     command(plain, "stty size >small")
     assert int(wait_for(lambda: content(plain, "small"), "its size").split()[1]) < 20
     plain.click(left + 100, top + 200)
+    after_click(plain)
     command(plain, "stty size >large")
     assert int(wait_for(lambda: content(plain, "large"), "a click gives the keyboard").split()[1]) > 75
 
