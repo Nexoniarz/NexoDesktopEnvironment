@@ -172,6 +172,7 @@ Config::Config()
            {"Super+A", "quick-settings"},
            {"Super+D", "show-desktop"},
            {"Super+L", "exec:nexo-lock"},
+           {"Ctrl+Shift+Escape", "exec:nexo-monitor"},
            {"Super+Return", "terminal"},
            {"Print", "exec:nexo-screenshot --screen"},
            {"Alt+Print", "exec:nexo-screenshot --window"},

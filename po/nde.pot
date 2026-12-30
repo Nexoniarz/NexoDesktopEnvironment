@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 04:54+0100\n"
+"POT-Creation-Date: 2026-12-30 05:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -145,6 +145,7 @@ msgid "There is a file \"%s\" already. Replace it?"
 msgstr ""
 
 #: portal/src/file_dialog.cpp:101 taskbar/src/power.cpp:32 common/form.cpp:81
+#: monitor/src/window.cpp:449 monitor/src/window.cpp:472
 msgid "Cancel"
 msgstr ""
 
@@ -456,7 +457,7 @@ msgstr ""
 msgid "Office"
 msgstr ""
 
-#: common/menus.cpp:120
+#: common/menus.cpp:120 monitor/src/window.cpp:316
 msgid "Graphics"
 msgstr ""
 
@@ -598,6 +599,7 @@ msgid "Search programs"
 msgstr ""
 
 #: taskbar/src/start_screen.cpp:199 taskbar/src/quick_panel.cpp:370
+#: monitor/src/performance.cpp:362
 msgid "Power"
 msgstr ""
 
@@ -617,7 +619,7 @@ msgstr ""
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:345
+#: taskbar/src/start_screen.cpp:345 monitor/src/window.cpp:98
 msgid "Search"
 msgstr ""
 
@@ -633,7 +635,7 @@ msgstr ""
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:517
+#: taskbar/src/start_screen.cpp:517 monitor/src/performance.cpp:330
 msgid "Size"
 msgstr ""
 
@@ -947,7 +949,7 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:246
+#: taskbar/src/quick_panel.cpp:246 monitor/src/performance.cpp:334
 msgid "Network"
 msgstr ""
 
@@ -1164,7 +1166,7 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
-#: viewer/src/window.cpp:133
+#: viewer/src/window.cpp:133 monitor/src/window.cpp:117
 msgid "Menu"
 msgstr ""
 
@@ -1203,4 +1205,329 @@ msgstr ""
 
 #: viewer/src/window.cpp:325
 msgid "Use as background"
+msgstr ""
+
+#: monitor/src/main.cpp:40
+msgid ""
+"Usage: nexo-monitor [OPTION]\n"
+"Shows what runs and how much it uses, and ends what hangs.\n"
+"\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: monitor/src/main.cpp:47
+#, c-format
+msgid "nexo-monitor: unknown option \"%s\"\n"
+msgstr ""
+
+#: monitor/src/window.cpp:73
+msgid "Not responding"
+msgstr ""
+
+#: monitor/src/window.cpp:74
+msgid "Paused"
+msgstr ""
+
+#: monitor/src/window.cpp:75
+msgid "Ended"
+msgstr ""
+
+#: monitor/src/window.cpp:76
+msgid "Low priority"
+msgstr ""
+
+#: monitor/src/window.cpp:86
+msgid "Task Manager"
+msgstr ""
+
+#: monitor/src/window.cpp:92 monitor/src/performance.cpp:289
+msgid "Processes"
+msgstr ""
+
+#: monitor/src/window.cpp:93
+msgid "Performance"
+msgstr ""
+
+#: monitor/src/window.cpp:94
+msgid "Details"
+msgstr ""
+
+#: monitor/src/window.cpp:95
+msgid "Startup programs"
+msgstr ""
+
+#: monitor/src/window.cpp:101
+msgid "Find by name, command or number"
+msgstr ""
+
+#: monitor/src/window.cpp:107
+msgid "Run…"
+msgstr ""
+
+#: monitor/src/window.cpp:110 monitor/src/window.cpp:532
+msgid "End task"
+msgstr ""
+
+#: monitor/src/window.cpp:141 monitor/src/window.cpp:472
+msgid "End by force"
+msgstr ""
+
+#: monitor/src/window.cpp:148
+msgid "Leave it"
+msgstr ""
+
+#: monitor/src/window.cpp:311 monitor/src/window.cpp:371
+msgid "Name"
+msgstr ""
+
+#: monitor/src/window.cpp:312 monitor/src/window.cpp:371
+msgid "State"
+msgstr ""
+
+#: monitor/src/window.cpp:313 monitor/src/window.cpp:373
+#: monitor/src/performance.cpp:273
+msgid "Processor"
+msgstr ""
+
+#: monitor/src/window.cpp:314 monitor/src/window.cpp:373
+#: monitor/src/performance.cpp:300
+msgid "Memory"
+msgstr ""
+
+#: monitor/src/window.cpp:315
+msgid "Drive"
+msgstr ""
+
+#: monitor/src/window.cpp:341
+#, c-format
+msgid "Programs (%d)"
+msgstr ""
+
+#: monitor/src/window.cpp:341
+#, c-format
+msgid "In the background (%d)"
+msgstr ""
+
+#: monitor/src/window.cpp:341
+#, c-format
+msgid "Of the system (%d)"
+msgstr ""
+
+#: monitor/src/window.cpp:372
+msgid "Number"
+msgstr ""
+
+#: monitor/src/window.cpp:372
+msgid "User"
+msgstr ""
+
+#: monitor/src/window.cpp:374
+msgid "Command"
+msgstr ""
+
+#: monitor/src/window.cpp:449
+#, c-format
+msgid ""
+"%s is a part of the desktop. Without it, the session may end and unsaved "
+"work be lost."
+msgstr ""
+
+#: monitor/src/window.cpp:449
+msgid "End it all the same"
+msgstr ""
+
+#: monitor/src/window.cpp:472
+#, c-format
+msgid "End %s by force? What isn't saved is lost."
+msgstr ""
+
+#: monitor/src/window.cpp:487
+msgid "This belongs to another user, and you may not end it."
+msgstr ""
+
+#: monitor/src/window.cpp:502
+#, c-format
+msgid "%s doesn't end. It may be asking something in its window."
+msgstr ""
+
+#: monitor/src/window.cpp:513
+msgid "Command to run:"
+msgstr ""
+
+#: monitor/src/window.cpp:515 monitor/src/window.cpp:547
+#, c-format
+msgid "\"%s\" can't be started: %s"
+msgstr ""
+
+#: monitor/src/window.cpp:534
+msgid "End by force…"
+msgstr ""
+
+#: monitor/src/window.cpp:539
+msgid "Continue"
+msgstr ""
+
+#: monitor/src/window.cpp:539
+msgid "Pause"
+msgstr ""
+
+#: monitor/src/window.cpp:541
+msgid "Lower its priority"
+msgstr ""
+
+#: monitor/src/window.cpp:546
+msgid "Show its file"
+msgstr ""
+
+#: monitor/src/window.cpp:550
+msgid "Copy its command"
+msgstr ""
+
+#: monitor/src/window.cpp:555
+msgid "Show in the details"
+msgstr ""
+
+#: monitor/src/window.cpp:566
+msgid "Fast"
+msgstr ""
+
+#: monitor/src/window.cpp:566
+msgid "Normal"
+msgstr ""
+
+#: monitor/src/window.cpp:566
+msgid "Slow"
+msgstr ""
+
+#: monitor/src/window.cpp:566
+msgid "Stopped"
+msgstr ""
+
+#: monitor/src/window.cpp:567
+msgid "New figures"
+msgstr ""
+
+#: monitor/src/window.cpp:576
+msgid "Always on top"
+msgstr ""
+
+#. TRANSLATORS: so much in a second, such as "3.2 MiB/s"
+#: monitor/src/performance.cpp:91
+#, c-format
+msgid "%s/s"
+msgstr ""
+
+#: monitor/src/performance.cpp:170
+msgid "Use of each processor"
+msgstr ""
+
+#: monitor/src/performance.cpp:176
+msgid "The last minute"
+msgstr ""
+
+#: monitor/src/performance.cpp:214
+msgid "Each processor"
+msgstr ""
+
+#: monitor/src/performance.cpp:276 monitor/src/performance.cpp:286
+#: monitor/src/performance.cpp:353 monitor/src/performance.cpp:355
+msgid "Use"
+msgstr ""
+
+#: monitor/src/performance.cpp:287
+msgid "Speed"
+msgstr ""
+
+#: monitor/src/performance.cpp:288 monitor/src/performance.cpp:361
+msgid "Temperature"
+msgstr ""
+
+#: monitor/src/performance.cpp:288 monitor/src/performance.cpp:351
+#: monitor/src/performance.cpp:361
+#, c-format
+msgid "%d °C"
+msgstr ""
+
+#: monitor/src/performance.cpp:290
+msgid "Threads"
+msgstr ""
+
+#: monitor/src/performance.cpp:291
+msgid "Logical processors"
+msgstr ""
+
+#: monitor/src/performance.cpp:292
+msgid "Time since the start"
+msgstr ""
+
+#: monitor/src/performance.cpp:304
+msgid "Memory in use"
+msgstr ""
+
+#: monitor/src/performance.cpp:307
+msgid "In use"
+msgstr ""
+
+#: monitor/src/performance.cpp:307
+msgid "Available"
+msgstr ""
+
+#: monitor/src/performance.cpp:307
+msgid "Files kept in it"
+msgstr ""
+
+#: monitor/src/performance.cpp:308
+msgid "Swapped out"
+msgstr ""
+
+#: monitor/src/performance.cpp:318
+#, c-format
+msgid "Drive %d"
+msgstr ""
+
+#: monitor/src/performance.cpp:323 monitor/src/performance.cpp:329
+msgid "Time it is busy"
+msgstr ""
+
+#: monitor/src/performance.cpp:325
+msgid "Reading, and writing as a thin line"
+msgstr ""
+
+#: monitor/src/performance.cpp:329
+msgid "Reading"
+msgstr ""
+
+#: monitor/src/performance.cpp:329
+msgid "Writing"
+msgstr ""
+
+#: monitor/src/performance.cpp:339
+msgid "Receiving, and sending as a thin line"
+msgstr ""
+
+#: monitor/src/performance.cpp:343
+msgid "Receiving"
+msgstr ""
+
+#: monitor/src/performance.cpp:343
+msgid "Sending"
+msgstr ""
+
+#: monitor/src/performance.cpp:348
+#, c-format
+msgid "Graphics %d"
+msgstr ""
+
+#: monitor/src/performance.cpp:357
+msgid "Its memory in use"
+msgstr ""
+
+#: monitor/src/performance.cpp:359
+msgid "Its memory"
+msgstr ""
+
+#: monitor/src/performance.cpp:362
+#, c-format
+msgid "%d W"
 msgstr ""

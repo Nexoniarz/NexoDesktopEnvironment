@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+Name[pl]=Menedżer zadań
+Comment=See what runs and how much it uses, and end what hangs
+Comment[pl]=Uruchomione programy, zużycie zasobów i kończenie zawieszonych zadań
+Exec=nexo-monitor
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+Keywords=process;cpu;memory;kill;performance;monitor;
+Keywords[pl]=proces;procesor;pamięć;zabij;wydajność;monitor;zadania;
+StartupWMClass=nexo-monitor
+StartupNotify=false

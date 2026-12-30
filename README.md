@@ -14,7 +14,7 @@ NDE is a desktop for X11, made for [XPrism](https://github.com/XPrismOrg/xserver
 | `settings`      | [NexoSettings](settings/README.md), the settings program                    |
 | `files`         | [NexoFiles](files/README.md), the file manager                              |
 | `terminal`      | [NexoTerminal](terminal/README.md)                                          |
-| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `session`, `settingsd` | Below           |
+| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `monitor`, `session`, `settingsd` | Below           |
 | `common`        | What they share                                                             |
 | `tests`         | Tests of the parts below, and what all tests start: an X server and a bus   |
 
@@ -105,6 +105,22 @@ Shows pictures: PNG, JPEG, GIF, WebP, AVIF, TIFF, BMP, SVG, PPM, PGM, PBM, PAM, 
 - Two clicks, F or F11 fill the screen. Delete moves the file to the trash. The menu opens it with another
   program, shows it in its folder, or makes it the background.
 - GIF, WebP and AVIF move, if all of it fits into 768 MiB. Of a TIFF the first page is shown.
+
+## nexo-monitor
+
+The task manager; Ctrl+Shift+Escape opens it, and so does a right click on the taskbar.
+
+- Processes: programs with all that belongs to them, what runs in the background, and the system's. The more one uses, the
+  stronger its colour; a click on a column sorts by it. "Not responding" is what doesn't answer for five seconds.
+- "End task" (Delete) closes the windows as their own button does, so a program can ask what to save; one without a window
+  gets SIGTERM. What is still there after four seconds can be ended by force. What belongs to others is ended through
+  `pkexec`, and before a part of the desktop itself there is a question.
+- A right click also pauses a program, lowers its priority, and shows its file.
+- Performance: the last minute of the processor (or of each), the memory, drives, networks and graphics cards. AMD's cards are
+  read from the kernel, NVIDIA's through their driver's library if it is there; cards that sleep are not woken up. Intel's
+  have no figures yet.
+- The memory of a process is what it doesn't share. How much each uses the network, only the administrator could see.
+- It reads `/proc` and `/sys`. On other systems it asks `ps`, and shows only processes and the memory.
 
 ## nexo-desktop
 
