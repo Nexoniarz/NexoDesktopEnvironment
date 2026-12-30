@@ -331,6 +331,8 @@ class Wm {
   bool workareas_dirty_ = false;
   bool monitors_dirty_ = false;
   std::uint8_t input_opcode_ = 0;     // of XInput; 0: not there
+  xcb_keycode_t released_key_ = 0;    // the last one, and when
+  xcb_timestamp_t released_at_ = 0;
   std::uint32_t super_down_ = 0;      // its key code, while nothing else was pressed
   bool running_ = true;
 };

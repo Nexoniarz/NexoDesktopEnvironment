@@ -4,6 +4,7 @@
 
 import os
 import subprocess
+import time
 
 import pytest
 from conftest import SCREEN
@@ -198,6 +199,19 @@ def test_exec_runs_without_leaving_zombies(wm):
     wm.eventually(lambda: ran.exists() and ran.read_text() == "a b\n", "the program")
     children = f"/proc/{wm.wm.pid}/task/{wm.wm.pid}/children"
     wm.eventually(lambda: open(children, encoding="ascii").read() == "", "the child reaped")
+
+
+@pytest.mark.config("[keys]\nSuper+V = exec:sh -c 'echo x >> \"$HOME/ran\"'\n")
+def test_a_held_key_starts_a_program_once(wm):
+    ran = wm.config.parent / "ran"
+    repeats = 1.2  # seconds; the server begins to repeat a key after 0.66
+    wm.key("Super_L", True)
+    for expected in ("x\n", "x\nx\n"):
+        wm.key("v", True)
+        time.sleep(repeats)
+        wm.key("v", False)
+        wm.eventually(lambda e=expected: ran.exists() and ran.read_text() == e, "once each time it is pressed")
+    wm.key("Super_L", False)
 
 
 @pytest.fixture(params=["nexo-terminal", "xterm"])

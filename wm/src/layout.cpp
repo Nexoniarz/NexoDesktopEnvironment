@@ -190,6 +190,8 @@ void Wm::write_look(Client &c) {
   constexpr std::uint32_t kWindow = 2, kWindowInUse = 3;
   std::vector<std::uint32_t> look;
   if (c.is_furniture() || c.type == WindowType::Notification) look = c.own_look;
+  else if (!c.decorated() && c.is_floating() && !c.own_look.empty())  // one without a frame that wants round corners
+    look = {c.own_look[0], &c == active_ ? kWindowInUse : kWindow};
   else if (c.decorated() && c.is_floating())
     look = {static_cast<std::uint32_t>(style_.radius), &c == active_ ? kWindowInUse : kWindow,
             edge_colour(style_, look_of(c)), static_cast<std::uint32_t>(style_.border)};

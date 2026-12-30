@@ -295,6 +295,13 @@ void Wm::on_key_press(const xcb_key_press_event_t &e) {
   }
   if (!binding || drag_) return;
   if (step != 0) return begin_switch(*binding, step);
+  // The keyboard repeats a key that is held, which would start a program over and
+  // over. Only keys alone go on, such as those for the volume.
+  constexpr std::uint16_t kWith = XCB_MOD_MASK_SHIFT | XCB_MOD_MASK_CONTROL | XCB_MOD_MASK_1 | XCB_MOD_MASK_4;
+  // It says so with a release and a press at once. A finger is slower, and raw events tell of it.
+  constexpr xcb_timestamp_t kAtOnce = 5;  // milliseconds
+  const bool repeated = released_key_ == e.detail && e.time - released_at_ <= kAtOnce;
+  if (repeated && (e.state & kWith) != 0) return;
   run_action(std::string(binding->action));  // a copy: "reload" replaces the bindings
 }
 
@@ -326,13 +333,16 @@ void Wm::on_raw_input(const xcb_ge_generic_event_t &event) {
     if (it != config_.keys.end()) run_action(std::string(it->second));
     return;
   }
+  if (event.event_type == XCB_INPUT_RAW_KEY_PRESS) released_key_ = 0;
   const xcb_keysym_t key = event.event_type == XCB_INPUT_RAW_KEY_PRESS
                                ? keys_.keysym(static_cast<xcb_keycode_t>(code))
                                : XCB_NO_SYMBOL;
   super_down_ = key == XKB_KEY_Super_L || key == XKB_KEY_Super_R ? code : 0;
 }
 
-void Wm::on_key_release(const xcb_key_release_event_t &) {
+void Wm::on_key_release(const xcb_key_release_event_t &e) {
+  released_key_ = e.detail;
+  released_at_ = e.time;
   if (!switch_) return;
   const Reply<xcb_query_pointer_reply_t> pointer(
       xcb_query_pointer_reply(x_, xcb_query_pointer(x_, x_.root()), nullptr));
