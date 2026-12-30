@@ -552,6 +552,28 @@ def test_bookmark(desk):
     wait_for(lambda: bookmarks.read_text(encoding="utf-8") == "sftp://host/x Far\n", "only ours is gone")
 
 
+def test_pressed_bookmark_is_marked(desk):
+    """And not the place that is the same folder."""
+    bookmarks = desk.tmp_path / "gtk-3.0" / "bookmarks"
+    bookmarks.parent.mkdir()
+    bookmarks.write_text(f"file://{desk.home} Mine\n", encoding="utf-8")
+    start(desk, desk.docs)
+    first, own = PLACE, PLACE + 35 + 61
+
+    def ground(y):
+        left, top = corner(desk)
+        return desk.pixels(left + 180, top + y, 1, 1)
+
+    plain = ground(own)
+    assert ground(first) == plain, "neither is open"
+    for pressed, other in ((own, first), (first, own)):
+        click(desk, 60, pressed)
+        wait_for(lambda: title(desk) == "home", "it is open")
+        desk.move(5, 5)
+        rest(desk)
+        assert ground(pressed) != plain and ground(other) == plain
+
+
 UDISKS = "org.freedesktop.UDisks2"
 STICK = "/org/freedesktop/UDisks2/block_devices/sdz1"
 
