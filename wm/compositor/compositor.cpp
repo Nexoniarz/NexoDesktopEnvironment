@@ -221,6 +221,9 @@ Compositor::Windows::iterator Compositor::find(xcb_window_t id) {
 
 void Compositor::add(xcb_window_t id) {
   if (id == overlay_ || find(id) != windows_.end()) return;
+  // Every one has its place in the order, for the events say what is above what.
+  Window &w = windows_.emplace_back();
+  w.id = id;
   const Reply<xcb_get_window_attributes_reply_t> attributes(
       xcb_get_window_attributes_reply(x_, xcb_get_window_attributes(x_, id), nullptr));
   const Reply<xcb_get_geometry_reply_t> geometry(
@@ -228,8 +231,6 @@ void Compositor::add(xcb_window_t id) {
   if (!attributes || !geometry || attributes->_class != XCB_WINDOW_CLASS_INPUT_OUTPUT) return;
   const auto format = direct_formats_.find(attributes->visual);
   if (format == direct_formats_.end()) return;
-  Window w;
-  w.id = id;
   const int border = 2 * geometry->border_width;
   w.rect = {geometry->x, geometry->y, geometry->width + border, geometry->height + border};
   w.visual = attributes->visual;
@@ -243,37 +244,24 @@ void Compositor::add(xcb_window_t id) {
   read_look(w);
   read_opacity(w);
   read_shape(w);
-  windows_.push_back(std::move(w));
-  if (attributes->map_state != XCB_MAP_STATE_UNMAPPED) map(windows_.back());
+  if (attributes->map_state != XCB_MAP_STATE_UNMAPPED) map(w);
 }
 
 void Compositor::remove(Windows::iterator w) {
   unmap(*w);
   // Its damage object went with it if it was destroyed; then this is an error
   // that nobody minds.
-  xcb_damage_destroy(x_, w->damage);
+  if (w->has_contents()) xcb_damage_destroy(x_, w->damage);
   windows_.erase(w);
 }
 
 void Compositor::put_above(Windows::iterator w, xcb_window_t sibling) {
-  // The sibling below it; none: it is the lowest.
+  // The sibling below it; none: it is the lowest. The server isn't asked for the
+  // order: it would answer with a later one than that of the events to come.
   auto to = windows_.begin();
   if (sibling != XCB_WINDOW_NONE) {
     to = find(sibling);
-    // One we don't show, an input-only window: where we are stays right
-    // enough only if we look at the real order.
-    if (to == windows_.end()) {
-      const Reply<xcb_query_tree_reply_t> tree(
-          xcb_query_tree_reply(x_, xcb_query_tree(x_, x_.root()), nullptr));
-      if (!tree) return;
-      const xcb_window_t *children = xcb_query_tree_children(tree.get());
-      const int count = xcb_query_tree_children_length(tree.get());
-      to = windows_.begin();
-      for (int i = 0; i < count && children[i] != w->id; ++i)
-        if (const auto below = find(children[i]); below != windows_.end()) to = std::next(below);
-    } else {
-      ++to;
-    }
+    if (to != windows_.end()) ++to;
   }
   if (to == w || to == std::next(w)) return;
   windows_.splice(to, windows_, w);
@@ -316,7 +304,7 @@ void Compositor::read_shape(Window &w) {
 }
 
 void Compositor::map(Window &w) {
-  if (w.mapped) return;
+  if (w.mapped || !w.has_contents()) return;
   w.mapped = true;
   w.damaged = true;  // so that its damage starts from nothing
   spoil(extents(w));

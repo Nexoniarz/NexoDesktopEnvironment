@@ -4,6 +4,8 @@
 
 import os
 import random
+import signal
+import time
 import subprocess
 
 import pytest
@@ -97,6 +99,31 @@ def test_order(screen):
     shows(screen, 300, 250, BLUE)
     b.destroy()
     shows(screen, 300, 250, BLUE)
+
+
+def test_order_with_windows_that_cannot_be_seen(screen):
+    """It hears late about many changes at once, some of them relative to windows without contents."""
+    colours = (0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00)
+    unseen = [screen.root.create_window(0, 0, 9, 9, 0, 0, window_class=X.InputOnly, override_redirect=1)
+              for _ in range(3)]
+    seen = [screen.root.create_window(300, 200, 200, 200, 0, X.CopyFromParent, background_pixel=colour,
+                                      override_redirect=1) for colour in colours]
+    for w in seen:
+        w.map()
+    shows(screen, 400, 300, (0xFF, 0xFF, 0))
+    rng = random.Random(1)
+    for _ in range(12):
+        screen.compositor.send_signal(signal.SIGSTOP)
+        for _ in range(8):
+            w, other = rng.sample([*seen, *unseen], 2)
+            w.configure(sibling=other, stack_mode=rng.choice((X.Above, X.Below)))
+        screen.dpy.sync()
+        order = [w.id for w in screen.root.query_tree().children]
+        screen.compositor.send_signal(signal.SIGCONT)
+        top = colours[max(range(len(seen)), key=lambda i: order.index(seen[i].id))]
+        shows(screen, 400, 300, (top >> 16, top >> 8 & 0xFF, top & 0xFF))
+        time.sleep(0.03)  # and it stays so
+        shows(screen, 400, 300, (top >> 16, top >> 8 & 0xFF, top & 0xFF))
 
 
 def test_see_through(screen):

@@ -53,6 +53,8 @@ class Compositor {
     xcb_pixmap_t pixmap = XCB_NONE;
     xcb_render_picture_t picture = XCB_NONE, mask = XCB_NONE;
 
+    // Others, input-only ones, are here for their place in the order.
+    bool has_contents() const { return damage != XCB_NONE; }
     bool solid() const { return !alpha && opacity == 0xffffffffU && !shaped; }
   };
   using Windows = std::list<Window>;  // bottom to top
