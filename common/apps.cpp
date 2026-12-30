@@ -173,6 +173,16 @@ AppContext AppContext::from_environment() {
 
 bool has_program(const std::string &command) { return !command.empty() && runs(command, AppContext::from_environment().path); }
 
+namespace {
+
+// "https://nixos.org" or "mailto:…", not a file: those have whole paths here, or no ":" before the first "/".
+bool is_address(const std::string &text) {
+  const auto colon = text.find(':');
+  return colon != std::string::npos && colon > 0 && text.find('/') > colon;
+}
+
+}  // namespace
+
 std::vector<std::string> split_command(std::string_view exec, const App &app,
                                        const std::string &file, const std::string &open) {
   std::vector<std::string> out;
@@ -210,7 +220,7 @@ std::vector<std::string> split_command(std::string_view exec, const App &app,
         case 'f': case 'F': case 'u': case 'U':
           if (!open.empty()) {
             const bool address = exec[i] == 'u' || exec[i] == 'U';
-            word += address ? "file://" + escape_path(open) : open;
+            word += address && !is_address(open) ? "file://" + escape_path(open) : open;
             opened = true;
             break;
           }

@@ -49,6 +49,7 @@ void test_files_to_open() {
   const App app;
   const std::string file = "/a b/ż%.txt";
   CHECK((split_command("edit --new %f", app, "", file) == Words{"edit", "--new", file}));
+  CHECK((split_command("web %u", app, "", "http://localhost:631/admin") == Words{"web", "http://localhost:631/admin"}));
   CHECK((split_command("edit %U", app, "", file) == Words{"edit", "file:///a%20b/%C5%BC%25.txt"}));
   CHECK((split_command("edit", app, "", file) == Words{"edit", file}));
   CHECK((split_command("edit %F", app, "") == Words{"edit"}));
