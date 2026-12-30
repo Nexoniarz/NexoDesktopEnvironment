@@ -33,6 +33,7 @@ void quit() {
 }
 
 int show_history() {
+  if (nde::Chooser::close_other()) return 0;  // the same keys open and close it
   Ntk::lock();  // pictures are read in other threads
   n_register_images();
   N_Image::RGB_scaling(NTK_RGB_SCALING_BILINEAR);

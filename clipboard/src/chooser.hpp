@@ -27,7 +27,9 @@ class Chooser : public N_Double_Window {
   Chooser();
   ~Chooser() override;
 
-  void open();  // where the pointer is
+  void open();  // on the screen with the pointer
+  // Asks the one that is open to close; false if there is none.
+  static bool close_other();
   int handle(int event) override;
 
  private:

@@ -29,6 +29,7 @@ namespace {
 
 constexpr int kWidth = 400, kHeight = 520, kEdge = 12, kGap = 8, kKey = 34, kBar = 16;
 constexpr int kPad = 12, kLine = 20, kFoot = 20, kPictureHeight = 110, kCross = 24;
+constexpr const char *kWindowSelection = "_NEXO_CLIPBOARD_WINDOW";  // owned by the one that is open
 constexpr std::size_t kMostLines = 3, kMostEntries = 100;
 
 Message question(const char *method) {
@@ -203,15 +204,30 @@ Chooser::~Chooser() {
   for (N_Task &task : tasks_) task.cancel();
 }
 
+bool Chooser::close_other() {
+  const Window other = XGetSelectionOwner(n_display, XInternAtom(n_display, kWindowSelection, False));
+  if (other == None) return false;
+  XEvent event{};
+  event.xclient.type = ClientMessage;
+  event.xclient.window = other;
+  event.xclient.message_type = XInternAtom(n_display, "WM_PROTOCOLS", False);
+  event.xclient.format = 32;
+  event.xclient.data.l[0] = static_cast<long>(XInternAtom(n_display, "WM_DELETE_WINDOW", False));
+  XSendEvent(n_display, other, False, NoEventMask, &event);
+  XFlush(n_display);
+  return true;
+}
+
 void Chooser::open() {
   int x = 0, y = 0, area_x = 0, area_y = 0, area_w = 0, area_h = 0;
   Ntk::get_mouse(x, y);
   Ntk::screen_work_area(area_x, area_y, area_w, area_h, Ntk::screen_num(x, y));
-  position(std::clamp(x - w() / 2, area_x, std::max(area_x, area_x + area_w - w())),
-           std::clamp(y - kKey, area_y, std::max(area_y, area_y + area_h - h())));
+  // In the middle of the screen in use, so it is always at the same place.
+  position(area_x + std::max((area_w - w()) / 2, 0), area_y + std::max((area_h - h()) / 2, 0));
   show();
   wait_for_expose();
   round_window(*this, N_Relief::radius(RELIEF_RADIUS_PLANE), Height::Window);
+  XSetSelectionOwner(n_display, XInternAtom(n_display, kWindowSelection, False), n_xid(this), CurrentTime);
   // It is gone in a moment, and has no place among the programs.
   const X11 x11;
   constexpr std::uint32_t kAdd = 1, kFromProgram = 1;
@@ -353,8 +369,12 @@ bool Chooser::press_key() {
 
 int Chooser::handle(int event) {
   if (event == NTK_FOCUS) return 1;
-  if (event == NTK_UNFOCUS) {  // another window has the keyboard now
-    hide();
+  if (event == NTK_UNFOCUS) {
+    // Not when only a shortcut was pressed, which takes the keyboard for a moment.
+    Window focused = None;
+    int revert = 0;
+    XGetInputFocus(n_display, &focused, &revert);
+    if (focused != n_xid(this)) hide();
     return 1;
   }
   if (event == NTK_KEYBOARD && press_key()) return 1;

@@ -329,6 +329,19 @@ def test_history_window(full):
     assert program.wait(5) == 0
 
 
+def test_history_window_opens_once(full):
+    """Asking again closes it, and it is at the same place wherever the pointer is."""
+    places = []
+    for at in ((100, 100), (900, 600)):
+        full.move(*at)
+        program, window = open_window(full)
+        p = window.translate_coords(full.root, 0, 0)
+        places.append((-p.x, -p.y))
+        again = full.start([os.environ["NEXO_CLIPBOARD"], "--history"])
+        assert again.wait(5) == 0 and program.wait(5) == 0
+    assert places[0] == places[1]
+
+
 def test_history_window_switches_it_on(full):
     full.setting("ClipboardHistory", ("b", False))
     wait_for(lambda: texts(full) == [], "nothing")
