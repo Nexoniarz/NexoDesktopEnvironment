@@ -69,8 +69,15 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
-  batteries.cpp camera.cpp)
+  batteries.cpp kernel_batteries.cpp camera.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
+# Optional: without it nothing is told about USB devices other than disks, nor
+# about devices that UPower forgets while they are charged.
+pkg_check_modules(UDEV IMPORTED_TARGET libudev)
+if(UDEV_FOUND)
+  target_link_libraries(nde_devices PUBLIC PkgConfig::UDEV)
+  target_compile_definitions(nde_devices PUBLIC NDE_HAS_UDEV)
+endif()
 
 nde_precompile(std nde_lines nde_x11 nde_programs nde_displays nde_system)
 
@@ -78,7 +85,7 @@ nde_precompile(toolkit nde_common nde_ui nde_weather nde_devices)
 
 if(BUILD_TESTING)
   add_executable(common-unit-tests tests/unit_tests.cpp)
-  target_link_libraries(common-unit-tests PRIVATE nde_ui nde_programs nde_displays nde_weather nde_system)
+  target_link_libraries(common-unit-tests PRIVATE nde_devices nde_ui nde_programs nde_displays nde_weather nde_system)
   nde_precompile(toolkit common-unit-tests)
   add_test(NAME common-unit COMMAND common-unit-tests)
 endif()

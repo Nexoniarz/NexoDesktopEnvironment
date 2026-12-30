@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "i18n.hpp"
+#include "kernel_batteries.hpp"
 #include "text.hpp"
 
 namespace nde {
@@ -48,6 +49,7 @@ Battery::Kind kind_of(std::int64_t type) {
 }  // namespace
 
 Batteries::Batteries(std::function<void()> changed) : changed_(std::move(changed)) {
+  kernel_ = std::make_unique<KernelBatteries>([this] { changed_(); });
   try {
     bus_ = std::make_unique<DBus>(DBUS_BUS_SYSTEM, [this](DBusMessage *m) { return handle(m); });
   } catch (const std::runtime_error &) {
@@ -58,6 +60,8 @@ Batteries::Batteries(std::function<void()> changed) : changed_(std::move(changed
   bus_->listen("type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='" + service + "'");
   load();
 }
+
+Batteries::~Batteries() = default;
 
 void Batteries::load() {
   // The bus starts UPower for this if it has to: it is there to be asked.
@@ -129,7 +133,7 @@ bool Batteries::handle(DBusMessage *message) {
 }
 
 std::vector<Battery> Batteries::all() const {
-  std::vector<Battery> out;
+  std::map<std::string, Battery> known;
   for (const auto &[path, p] : devices_) {
     const std::int64_t type = get<std::int64_t>(p, "Type");
     if (type == kLinePower || type == 0 || !get<bool>(p, "IsPresent", true)) continue;
@@ -144,8 +148,18 @@ std::vector<Battery> Batteries::all() const {
     // That of a mouse is a "battery" too where only the kernel tells of it.
     if (battery.kind == Battery::Kind::Computer && !get<bool>(p, "PowerSupply", true))
       battery.kind = Battery::Kind::Other;
-    out.push_back(std::move(battery));
+    // Its last part, for some are whole paths; "" for none.
+    std::string native = get<std::string>(p, "NativePath");
+    native.erase(0, native.rfind('/') + 1);
+    known.emplace(native.empty() ? path : native, std::move(battery));
   }
+  return with_charged(std::move(known), kernel_->charged());
+}
+
+std::vector<Battery> with_charged(std::map<std::string, Battery> known, const std::vector<Battery> &charged) {
+  for (const Battery &battery : charged) known.emplace(battery.id, battery);  // UPower knows more, such as when it is low
+  std::vector<Battery> out;
+  for (auto &[name, battery] : known) out.push_back(std::move(battery));
   std::ranges::stable_sort(out, [](const Battery &a, const Battery &b) {
     return a.kind != b.kind ? a.kind < b.kind : a.name < b.name;
   });

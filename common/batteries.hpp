@@ -23,11 +23,20 @@ struct Battery {
   int percent = 0;
   bool charging = false;
   bool low = false;
+  bool operator==(const Battery &) const = default;
 };
+
+class KernelBatteries;
+
+// `known`, by the kernel's names, and those of `charged` that aren't in it.
+std::vector<Battery> with_charged(std::map<std::string, Battery> known, const std::vector<Battery> &charged);
 
 class Batteries {
  public:
   explicit Batteries(std::function<void()> changed);
+  ~Batteries();
+  Batteries(const Batteries &) = delete;
+  Batteries &operator=(const Batteries &) = delete;
 
   std::vector<Battery> all() const;  // the computer's own first
 
@@ -40,6 +49,7 @@ class Batteries {
   std::map<std::string, Properties> devices_;
   std::string owner_;  // UPower's unique name; signals of others don't count
   std::unique_ptr<DBus> bus_;
+  std::unique_ptr<KernelBatteries> kernel_;
 };
 
 // Names of a symbol for it, best first.

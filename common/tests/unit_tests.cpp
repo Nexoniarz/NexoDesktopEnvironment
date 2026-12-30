@@ -11,6 +11,7 @@
 #include <string>
 
 #include "apps.hpp"
+#include "batteries.hpp"
 #include "cues.hpp"
 #include "cursor_file.hpp"
 #include "colour_profile.hpp"
@@ -653,6 +654,16 @@ void test_styles(const fs::path &dir) {
   CHECK(remove_style(folder / "nice.theme.json", folder) && !fs::exists(folder / "nice.theme.json"));
 }
 
+// A mouse with a cable is known to the kernel only.
+void test_charged_batteries() {
+  const Battery pad{.id = "/upower/pad", .kind = Battery::Kind::Gamepad, .name = "Pad", .percent = 81};
+  const Battery mouse{.id = "/upower/mouse", .kind = Battery::Kind::Mouse, .name = "Mouse", .percent = 40, .charging = true};
+  const Battery cable{.id = "hidpp_battery_0", .kind = Battery::Kind::Mouse, .name = "Mouse", .percent = 88, .charging = true};
+  CHECK((with_charged({{"pad", pad}}, {cable}) == std::vector<Battery>{cable, pad}));
+  CHECK((with_charged({{"hidpp_battery_0", mouse}}, {cable}) == std::vector<Battery>{mouse}));  // once
+  CHECK(with_charged({}, {}).empty());
+}
+
 // Too loud, cut off or without an end, they would hurt or crackle.
 void test_cues() {
   constexpr int kLoudest = 16000, kSilent = 100;  // of 32767
@@ -710,6 +721,7 @@ int main() {
   setenv("XDG_CONFIG_HOME", (name + "/config").c_str(), 1);
   test_senders();
   test_cues();
+  test_charged_batteries();
   test_styles(fs::path(name) / "styles");
   test_kept_profiles(fs::path(name) / "kept profiles");
   fs::remove_all(name);
