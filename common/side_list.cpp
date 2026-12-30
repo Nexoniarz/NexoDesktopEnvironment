@@ -35,6 +35,13 @@ class Place : public N_Button {
     visible_focus(0);  // the list has it, for the arrow keys
   }
 
+  void compact(bool compact) {
+    if (compact) copy_tooltip(label());
+    else tooltip(nullptr);
+    compact_ = compact;
+    redraw();
+  }
+
   void current(bool current) {
     current_ = current;
     redraw();
@@ -62,7 +69,8 @@ class Place : public N_Button {
     N_Image *icon = nullptr;  // each time, as its colour goes with the theme's
     for (const std::string &name : icons_)
       if (!icon) icon = find_icon(name, size_);
-    if (icon) icon->draw(x() + kIconAt, y() + (h() - icon->h()) / 2);
+    if (icon) icon->draw(compact_ ? x() + (w() - icon->w()) / 2 : x() + kIconAt, y() + (h() - icon->h()) / 2);
+    if (compact_) return;
     n_font(current_ ? NTK_HELVETICA_BOLD : NTK_HELVETICA, labelsize());
     n_color(N_Relief::color(current_ || over ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
     const int room = w() - text_at - kEnd;
@@ -76,7 +84,7 @@ class Place : public N_Button {
  private:
   const std::vector<std::string> icons_;
   const int size_;
-  bool current_ = false;
+  bool current_ = false, compact_ = false;
 };
 
 SideList::SideList(int x, int y, int w, int h, std::function<void(int)> chosen)
@@ -94,10 +102,18 @@ void SideList::add_place(const std::string &name, const std::vector<std::string>
   auto *line = new Place(list_->x(), list_->y() + below_, list_->w(), name, icons, icon_size_);
   below_ += kRow;
   line->current(place == current_);
+  if (compact_) line->compact(true);
   line->on([this, place] { go(place); });
   list_->add(line);
   places_.push_back(line);
   fit_lines();
+}
+
+void SideList::compact(bool compact) {
+  if (compact == compact_) return;
+  compact_ = compact;
+  for (Place *line : places_) line->compact(compact);
+  for (N_Box *box : headings_) box->labeltype(compact ? NTK_NO_LABEL : NTK_NORMAL_LABEL);
 }
 
 void SideList::icon_size(int size) { icon_size_ = std::clamp(size, 8, kRow - 3); }

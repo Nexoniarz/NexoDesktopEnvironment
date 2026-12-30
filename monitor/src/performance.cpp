@@ -20,7 +20,9 @@ namespace nexo {
 namespace {
 
 constexpr std::size_t kPoints = 61;  // a minute of seconds
-constexpr int kListWidth = 270, kCard = 68, kGap = 6, kPad = 20;
+constexpr int kListWidth = 270, kNarrowList = 170, kLeastForWide = 640;  // the last one: of the whole page
+constexpr int kCard = 68, kGap = 6, kPad = 20, kBar = 18;
+constexpr int kTitle = 40, kKeyWidth = 150;
 
 N_Color colour_of(nde::Hue hue) { return static_cast<N_Color>(nde::info(hue).rgb << 8); }
 
@@ -113,9 +115,13 @@ class Performance::PartCard : public N_Widget {
     const double radius = N_Relief::radius(RELIEF_RADIUS_KEY);
     if (part.id == owner_.chosen_) N_Theme::fill_rounded(x(), y(), w(), h(), radius, N_Relief::color(RELIEF_CHOSEN));
     else if (Ntk::belowmouse() == this) N_Theme::fill_rounded(x(), y(), w(), h(), radius, N_Relief::color(RELIEF_HOVER));
-    constexpr int kInset = 10, kPlot = 70, kLine = 22;
-    draw_plot(x() + kInset, y() + kInset, kPlot, h() - 2 * kInset, part.curves[0], part.hue, false);
-    const int left = x() + 2 * kInset + kPlot, room = w() - 3 * kInset - kPlot;
+    constexpr int kInset = 10, kLine = 22, kLeastForPlot = 220;
+    const int kPlot = w() < kLeastForPlot ? 0 : 70;  // the words need the room first
+    constexpr int kStripe = 4;
+    if (kPlot > 0) draw_plot(x() + kInset, y() + kInset, kPlot, h() - 2 * kInset, part.curves[0], part.hue, false);
+    else N_Theme::fill_rounded(x() + kInset, y() + kInset + 4, kStripe, h() - 2 * kInset - 8, kStripe / 2.0, colour_of(part.hue));
+    const int before = kPlot > 0 ? kPlot : kStripe;
+    const int left = x() + 2 * kInset + before, room = w() - 3 * kInset - before;
     draw_words(part.title, left, y() + kInset + 2, room, kLine, RELIEF_TYPE_STRONG, RELIEF_TEXT);
     draw_words(part.brief, left, y() + kInset + kLine + 2, room, kLine, RELIEF_TYPE_LABEL, RELIEF_TEXT_SECONDARY);
   }
@@ -151,11 +157,18 @@ class Performance::Detail : public N_Widget {
 
  private:
   void draw_part(const Part &part) const {
-    constexpr int kTitle = 40, kLabel = 20, kFact = 50, kFactWidth = 150, kLeast = 40;
+    constexpr int kLabel = 20, kFact = 50, kFactWidth = 150, kLeastFact = 90, kLeast = 40;
     const int left = x() + kPad, width = w() - 2 * kPad;
-    draw_words(part.title, left, y() + 4, width / 3, kTitle, RELIEF_TYPE_2XL, RELIEF_TEXT);
-    draw_words(part.name, left + width / 3, y() + 4, width * 2 / 3, kTitle, RELIEF_TYPE_BODY, RELIEF_TEXT_SECONDARY, true);
-    const int across = std::max(width / kFactWidth, 1);
+    const Relief_Type_Style title = N_Relief::type(RELIEF_TYPE_2XL);
+    n_font(NTK_HELVETICA_BOLD, title.size);
+    const int titled = std::min(static_cast<int>(std::ceil(n_width(part.title.c_str()))) + kGap, width);
+    draw_words(part.title, left, y() + 4, titled, kTitle, RELIEF_TYPE_2XL, RELIEF_TEXT);
+    const int beside = width - titled - kPad - (owner_.has_each() ? kKeyWidth + kGap : 0);
+    if (beside > 2 * kPad) draw_words(part.name, left + titled + kPad, y() + 4, beside, kTitle, RELIEF_TYPE_BODY, RELIEF_TEXT_SECONDARY, true);
+    // The figures get at most half of the height: rather narrower ones than more rows.
+    const int most_rows = std::max((h() - kTitle) / 2 / kFact, 1);
+    const int wanted = (static_cast<int>(part.facts.size()) + most_rows - 1) / most_rows;
+    const int across = std::clamp(wanted, std::max(width / kFactWidth, 1), std::max(width / kLeastFact, 1));
     const int fact_rows = (static_cast<int>(part.facts.size()) + across - 1) / across;
     const int facts = y() + h() - kPad / 2 - fact_rows * kFact;
     int at = y() + kTitle + kGap;
@@ -227,12 +240,14 @@ Performance::Performance(int x, int y, int w, int h, bool each, std::function<vo
 bool Performance::has_each() const { return chosen_ == "processor" && !parts_.empty() && parts_[0].each.size() > 1; }
 
 void Performance::place() {
-  constexpr int kKeyHeight = 32, kKeyWidth = 150;
-  list_->resize(x(), y(), kListWidth, h());
+  constexpr int kKeyHeight = 32;
+  const int list = w() < kLeastForWide ? kNarrowList : kListWidth;
+  list_->resize(x(), y(), list, h());
+  for (std::size_t i = 0; i < cards_.size(); ++i)
+    cards_[i]->resize(x() + kGap, y() + kGap + static_cast<int>(i) * (kCard + kGap) - list_->yposition(), list - kGap - kBar, kCard);
   const bool many = has_each();
-  const int foot = many ? kKeyHeight + kGap : 0;
-  detail_->resize(x() + kListWidth, y(), w() - kListWidth, h() - foot);
-  each_key_->resize(x() + w() - kPad - kKeyWidth, y() + h() - kKeyHeight - 2, kKeyWidth, kKeyHeight);
+  detail_->resize(x() + list, y(), w() - list, h());
+  each_key_->resize(x() + w() - kPad - kKeyWidth, y() + 4 + (kTitle - kKeyHeight) / 2, kKeyWidth, kKeyHeight);
   if (many) each_key_->show();
   else each_key_->hide();
 }
@@ -246,6 +261,7 @@ void Performance::resize(int px, int py, int pw, int ph) {
 void Performance::draw() {
   if (damage() & ~NTK_DAMAGE_CHILD) n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
   draw_children();
+  if (each_key_->visible()) draw_child(*each_key_);  // it lies on the detail, which is drawn more often
 }
 
 Part &Performance::part(const std::string &id) {
@@ -375,9 +391,8 @@ void Performance::show_parts() {
     list_->clear();
     cards_.clear();
     list_->begin();
-    constexpr int kBar = 18;
     for (std::size_t i = 0; i < parts_.size(); ++i)
-      cards_.push_back(new PartCard(x() + kGap, y() + kGap + static_cast<int>(i) * (kCard + kGap) - list_->yposition(), kListWidth - kGap - kBar, *this, i));
+      cards_.push_back(new PartCard(0, 0, 10, *this, i));  // place() below knows where
     list_->end();
     place();
     list_->redraw();

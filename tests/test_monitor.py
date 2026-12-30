@@ -138,7 +138,7 @@ def test_pages_and_options(desk):
     wait_for(lambda: "page=1\n" in config.read_text(encoding="utf-8"), "the other page")
 
     def each():  # the key comes with the second look at the processors
-        desk.click(-p.x + g.width - 90, -p.y + g.height - 18)
+        desk.click(-p.x + g.width - 90, -p.y + 56 + 24)
         time.sleep(0.3)
         return "each-processor=1" in config.read_text(encoding="utf-8")
     wait_for(each, "a curve for each processor")

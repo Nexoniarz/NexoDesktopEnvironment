@@ -54,6 +54,12 @@ Table::Table(int x, int y, int w, int h, Host host) : N_Group(x, y, w, h), host_
 
 int Table::inner_width() const { return w() - kBar; }
 
+bool Table::has_room(const std::vector<Column> &columns) const {
+  int room = inner_width() - kLeastName;
+  for (std::size_t i = 1; i < columns.size(); ++i) room -= columns[i].width;
+  return room >= 0;
+}
+
 std::size_t Table::shown_columns() const {
   int room = inner_width() - kLeastName;
   std::size_t n = 1;

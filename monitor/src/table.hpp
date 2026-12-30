@@ -57,6 +57,7 @@ class Table : public N_Group {
     std::function<void(int x, int y)> menu;
   };
   Table(int x, int y, int w, int h, Host host);
+  bool has_room(const std::vector<Column> &columns) const;  // for all of them
 
   // Columns that don't fit are left out, the later ones first.
   void set(std::vector<Column> columns, std::vector<Line> lines, int sorted_by, bool down);

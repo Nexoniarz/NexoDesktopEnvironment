@@ -27,7 +27,10 @@ class SideList : public N_Group {
   void on_menu(std::function<void(int place, int x, int y)> menu) { menu_ = std::move(menu); }
   void add_place(const std::string &name, const std::vector<std::string> &icons);  // the first there is
   void icon_size(int size);
+  static constexpr int kCompactWidth = 64;
+  void compact(bool compact);  // only the pictures, for narrow windows; the names are in tooltips
   void add_heading(const std::string &text);
+  int current() const { return current_; }  // -1: none
   void choose(int place);  // -1 for none of them
   int wanted_width() const;  // for the longest name to fit in the font in use
   void clear_places();     // to fill it anew; not from its own callback
@@ -50,6 +53,7 @@ class SideList : public N_Group {
   int below_ = 0;  // where the next line goes
   int current_ = 0;
   int icon_size_ = 18;
+  bool compact_ = false;
 };
 
 }  // namespace nde

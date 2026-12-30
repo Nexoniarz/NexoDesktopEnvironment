@@ -77,6 +77,17 @@ std::string state_text(const Process &p, bool hangs) {
   return {};
 }
 
+// Where not all columns fit, the figures matter more; a state that is something special goes behind the name.
+void leave_out_state(std::vector<Column> &columns, std::vector<Line> &lines) {
+  columns.erase(columns.begin() + 1);
+  for (Line &line : lines) {
+    if (line.heading) continue;
+    if (!line.cells[1].text.empty()) line.cells[0].text += " – " + line.cells[1].text;
+    line.cells.erase(line.cells.begin() + 1);
+    line.warns = false;
+  }
+}
+
 Key key_of(const Process &p, bool group = false) { return {p.pid, p.started, group}; }
 
 }  // namespace
@@ -199,23 +210,27 @@ void MonitorWindow::save_options() const {
 
 void MonitorWindow::place() {
   constexpr int kStartWidth = 110, kEndWidth = 130, kMostSearch = 340, kStuck = 52, kForceWidth = 140, kLeaveWidth = 110;
-  side_->resize(0, 0, kSideWidth, h());
+  constexpr int kLeastWithNames = 880;
+  const bool narrow = w() < kLeastWithNames;
+  const int side = narrow ? nde::SideList::kCompactWidth : kSideWidth;
+  side_->compact(narrow);
+  side_->resize(0, 0, side, h());
   int right = w() - kGap;
-  const int top = (kBar - kKey) / 2, left = kSideWidth + kGap;
+  const int top = (kBar - kKey) / 2, left = side + kGap;
   const auto put = [&](N_Widget *widget, int width) {
     right -= width;
     widget->resize(right, top, width, kKey);
     right -= kGap;
   };
   put(more_, kKey);
-  put(end_, kEndWidth);
+  if (end_->visible()) put(end_, kEndWidth);
   put(start_, kStartWidth);
   search_->resize(left, top, std::clamp(right - left, 1, kMostSearch), kKey);
   const bool stuck = stuck_->visible() != 0;
   const int below = h() - (stuck ? kStuck : 0);
   for (N_Widget *page : {static_cast<N_Widget *>(processes_), static_cast<N_Widget *>(details_), static_cast<N_Widget *>(performance_)})
-    page->resize(kSideWidth, kBar, w() - kSideWidth, below - kBar);
-  stuck_->resize(kSideWidth, below, w() - kSideWidth, kStuck);
+    page->resize(side, kBar, w() - side, below - kBar);
+  stuck_->resize(side, below, w() - side, kStuck);
   const int middle = below + (kStuck - kKey) / 2;
   leave_->resize(w() - kGap - kLeaveWidth, middle, kLeaveWidth, kKey);
   force_->resize(leave_->x() - kGap - kForceWidth, middle, kForceWidth, kKey);
@@ -225,6 +240,7 @@ void MonitorWindow::resize(int x, int y, int w, int h) {
   N_Double_Window::resize(x, y, w, h);
   if (!leave_) return;  // still being made
   place();
+  refill();  // other columns may fit
   redraw();
 }
 
@@ -364,6 +380,7 @@ void MonitorWindow::fill_processes() {
       }
     }
   }
+  if (!processes_->has_room(columns)) leave_out_state(columns, lines);
   processes_->set(std::move(columns), std::move(lines), order_.by, order_.down);
 }
 
@@ -398,6 +415,7 @@ void MonitorWindow::fill_details() {
                   processor_cell(r->usage.processor), memory_cell(r->usage.memory, now_.snapshot.memory), {nde::printable(r->process.command)}};
     lines.push_back(std::move(line));
   }
+  if (!details_->has_room(columns)) leave_out_state(columns, lines);
   details_->set(std::move(columns), std::move(lines), details_order_.by, details_order_.down);
 }
 
