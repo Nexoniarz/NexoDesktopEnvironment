@@ -17,7 +17,7 @@ from Xlib import X, Xatom
 
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
-from conftest import SCREEN, TIMEOUT, Desktop, wait_for  # noqa: E402
+from conftest import SCREEN, TIMEOUT, Desktop, colour_profile, wait_for  # noqa: E402
 from system_services import (ADAPTER, CABLE, DEVICE, EAP, NM, NM_PATH, PSK, WIFI, BlueZ, NetworkManager,  # noqa: E402
                              UPower, mouse)
 from test_desktop import png  # noqa: E402
@@ -955,3 +955,19 @@ def test_scale(desk):
     wait_for(lambda: desk.window.get_geometry().width > 1000, "the window, too")
     wait_for(lambda: dots() == "96", "back without an answer", timeout=20)
     assert desk.setting("Displays") == ""
+
+
+def test_colour_profile(desk):
+    """Those in the folders for them can be chosen."""
+    folder = desk.tmp_path / "data/icc"
+    folder.mkdir(parents=True)
+    (folder / "one.icc").write_bytes(colour_profile("Just measured", (1, 0.8, 0.6)))
+    (folder / "broken.icc").write_bytes(b"nothing")
+    name = next(line.split()[0] for line in xrandr(desk).splitlines() if " connected" in line)
+    desk.start_settings()
+    open_page(desk, "displays")
+    line = TOP + 220 + 12 + 4 * 48 + 26 + 18
+    pick(desk, line, 1)
+    wait_for(lambda: desk.setting("ColourProfiles") == f"{name}={folder}/one.icc", "the profile")
+    pick(desk, line, -1)
+    wait_for(lambda: desk.setting("ColourProfiles") == "", "none")

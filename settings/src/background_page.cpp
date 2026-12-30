@@ -98,7 +98,7 @@ void SettingsWindow::add_preview() {
 void SettingsWindow::fill_background() {
   add_title(_("Background"));
   if (!has_settings()) return;
-  const auto own = nde::read_monitor_pictures(settings_.text(nde::kWallpaperOf));
+  const auto own = nde::read_monitor_files(settings_.text(nde::kWallpaperOf));
   const auto mine = own.find(background_monitor_);
   style_.picture = mine == own.end() ? settings_.text(nde::kWallpaper) : mine->second;
   style_.fit = settings_.text(nde::kWallpaperFit);
@@ -184,21 +184,21 @@ void SettingsWindow::add_monitor_choice() {
     background_monitor_ = i > 0 && static_cast<std::size_t>(i) <= monitors.size() ? monitors[static_cast<std::size_t>(i) - 1] : "";
     refresh();
   });
-  auto own = nde::read_monitor_pictures(settings_.text(nde::kWallpaperOf));
+  auto own = nde::read_monitor_files(settings_.text(nde::kWallpaperOf));
   if (background_monitor_.empty() || !own.contains(background_monitor_)) return;
   N_Button *same = add_key(_("Same as the others"), left());
   same->on([this, own]() mutable {
     own.erase(background_monitor_);
-    settings_.set(nde::kWallpaperOf, nde::monitor_pictures_text(own));
+    settings_.set(nde::kWallpaperOf, nde::monitor_files_text(own));
   });
   y_ += kKey + kGap;
 }
 
 void SettingsWindow::use_picture(const std::string &file, const std::string &folder) {
   if (!background_monitor_.empty()) {
-    auto own = nde::read_monitor_pictures(settings_.text(nde::kWallpaperOf));
+    auto own = nde::read_monitor_files(settings_.text(nde::kWallpaperOf));
     own[background_monitor_] = file;
-    settings_.set(nde::kWallpaperOf, nde::monitor_pictures_text(own));
+    settings_.set(nde::kWallpaperOf, nde::monitor_files_text(own));
     return;
   }
   settings_.set(nde::kWallpaperFolder, folder);

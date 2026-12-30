@@ -7,9 +7,10 @@ import subprocess
 import shutil
 
 import pytest
-from conftest import Desktop, wait_for
+from conftest import Desktop, colour_profile, wait_for
 from jeepney import DBusAddress, MessageType, new_method_call
 from jeepney.io.blocking import open_dbus_connection
+from Xlib import X
 from Xlib.ext import randr
 
 
@@ -157,6 +158,70 @@ def size(d):
 def xrandr(d, *command):
     return subprocess.run(["xrandr", *command], env=d.env, check=True, capture_output=True, text=True,
                           timeout=5).stdout
+
+
+def told_profile(d, name="_ICC_PROFILE"):
+    """What programs are told about the colours of a monitor."""
+    d.dpy.sync()
+    value = d.root.get_full_property(d.dpy.intern_atom(name), X.AnyPropertyType)
+    return bytes(value.value) if value else None
+
+
+def monitor_name(d):
+    return next(line.split()[0] for line in xrandr(d).splitlines() if " connected" in line)
+
+
+def test_colour_profile(desk):
+    """Its calibration is loaded, under the night light, and programs find it."""
+    set_light(desk, 0.9, 0.9, 0.9)  # by some other program
+    profile = colour_profile("Measured", (1, 0.8, 0.6))
+    file = desk.tmp_path / "a b.icc"
+    file.write_bytes(profile)
+    text = f"{monitor_name(desk)}={file}".replace(" ", "%20")
+    assert desk.setting("ColourProfiles", ("s", text))
+    wait_for(lambda: light(desk) == (1, 0.8, 0.6), "the calibration")
+    wait_for(lambda: told_profile(desk) == profile, "programs know it")
+    desk.setting("NightLight", ("b", True))
+    wait_for(lambda: light(desk)[2] < 0.4, "warm light")
+    red, green, blue = light(desk)
+    assert red == 1 and green < 0.7 and blue > 0, "both together"
+    desk.setting("NightLight", ("b", False))
+    wait_for(lambda: light(desk) == (1, 0.8, 0.6), "only the calibration")
+    desk.setting("ColourProfiles", ("s", ""))
+    wait_for(lambda: light(desk) == (0.9, 0.9, 0.9), "as it was before")
+    wait_for(lambda: told_profile(desk) is None, "no profile")
+
+
+def test_colour_profile_in_the_next_session(desk):
+    file = desk.tmp_path / "one.icc"
+    file.write_bytes(colour_profile("One", (1, 0.8, 0.6)))
+    desk.setting("ColourProfiles", ("s", f"{monitor_name(desk)}={file}"))
+    wait_for(lambda: light(desk) == (1, 0.8, 0.6), "the calibration")
+    desk.daemon.terminate()
+    assert desk.daemon.wait(5) == 0
+    assert light(desk) == (1, 1, 1) and told_profile(desk) is None, "the light of the X server"
+    desk.daemon = desk.start_settings()
+    wait_for(lambda: light(desk) == (1, 0.8, 0.6), "again")
+    # After a crash its light is still there: that isn't what to go back to.
+    desk.daemon.kill()
+    desk.daemon.wait(5)
+    desk.daemon = desk.start_settings()
+    wait_for(lambda: light(desk) == (1, 0.8, 0.6), "still")
+    desk.setting("ColourProfiles", ("s", ""))
+    wait_for(lambda: light(desk) == (1, 1, 1), "nothing left of it")
+
+
+def test_colour_profiles_that_cannot_be_used(desk):
+    name = monitor_name(desk)
+    damaged = desk.tmp_path / "damaged.icc"
+    damaged.write_bytes(colour_profile("Damaged", (1, 0.8, 0.6))[:-3])
+    dark = desk.tmp_path / "dark.icc"
+    dark.write_bytes(colour_profile("Dark", (0, 0, 0)))
+    before = light(desk)
+    for wrong in (f"{name}={damaged}", f"{name}={dark}", f"{name}=/nowhere.icc", f"{name}=/dev/zero", f"other={damaged}"):
+        desk.setting("ColourProfiles", ("s", wrong))
+        assert desk.setting("NightLight") is False  # answered after the one before
+        assert light(desk) == before and told_profile(desk) is None, wrong
 
 
 def test_displays(desk):

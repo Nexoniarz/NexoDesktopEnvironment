@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 05:39+0100\n"
+"POT-Creation-Date: 2026-12-30 05:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,7 +43,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: settingsd/src/main.cpp:67
+#: settingsd/src/main.cpp:68
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -53,7 +53,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settingsd/src/main.cpp:74
+#: settingsd/src/main.cpp:75
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""

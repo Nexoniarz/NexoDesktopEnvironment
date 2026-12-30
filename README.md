@@ -228,6 +228,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `WeatherPlace`          | `s`  | `49.75;19.97;Name;Region`; empty: no weather   |
 | `WeatherFahrenheit`     | `b`  | Degrees Fahrenheit and miles                   |
 | `Displays`              | `s`  | Where the monitors stand, their resolutions and scales |
+| `ColourProfiles`        | `s`  | `DP-1=/a/profile.icc;…`, with `%` escapes      |
 | `MouseSpeed`            | `u`  | 0 to 200; 100 is the speed of the mouse itself |
 | `KeyboardLayout`        | `s`  | Such as `pl`; empty: what the X server has     |
 | `KeyRepeatDelay`, `KeyRepeatRate` | `u` | Milliseconds, and letters a second    |

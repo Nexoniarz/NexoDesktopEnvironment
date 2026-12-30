@@ -19,12 +19,13 @@
 #include "input.hpp"
 #include "lines.hpp"
 #include "look.hpp"
-#include "night_light.hpp"
 #include "other_toolkits.hpp"
 #include "quit_signals.hpp"
+#include "screen_colours.hpp"
 #include "screen_power.hpp"
 #include "service.hpp"
 #include "settings_client.hpp"
+#include "wallpaper_list.hpp"
 
 namespace {
 bool running = true;
@@ -94,10 +95,11 @@ int main(int argc, char **argv) {
       if (nde::read_displays(wanted, all) && !displays.apply(all))
         std::fputs("nexo-settingsd: the X server refuses these displays\n", stderr);
     };
-    nde::NightLight light;
-    if (!light.ok()) std::fputs("nexo-settingsd: no RandR 1.3, so no night light\n", stderr);
+    nde::ScreenColours light;
+    if (!light.ok()) std::fputs("nexo-settingsd: no RandR 1.3, so no night light or colour profiles\n", stderr);
     const auto shine = [&] {
-      light.set(store.on(nde::kNightLight), store.number(nde::kNightLightTemperature));
+      light.show({.warm = store.on(nde::kNightLight), .kelvin = store.number(nde::kNightLightTemperature),
+                  .profiles = nde::read_monitor_files(store.text(nde::kColourProfiles))});
     };
     const auto our_look = [&] {
       return nde::Look{.theme = store.text(nde::kTheme), .accent = store.text(nde::kAccent),
@@ -128,7 +130,7 @@ int main(int argc, char **argv) {
     const nde::Service service(
         store,
         [&](const std::string &name) {
-          if (name == nde::kNightLight || name == nde::kNightLightTemperature) shine();
+          if (name == nde::kNightLight || name == nde::kNightLightTemperature || name == nde::kColourProfiles) shine();
           else if (name == nde::kDisplays) {
             place_displays();
             if (others) others->show();  // the scale

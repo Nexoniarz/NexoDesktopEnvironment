@@ -16,7 +16,7 @@ One window with a page for each of these:
 | `taskbar`       | Edge of the screen, hiding, small, floating                          |
 | `weather`       | The place for the weather on the taskbar, down to hamlets; °C or °F  |
 | `windows`       | NexoWM: what gets the keyboard, workspaces, snapping                 |
-| `displays`      | Where the monitors stand, resolution, refresh rate, rotation, scale  |
+| `displays`      | Where the monitors stand, resolution, refresh rate, rotation, scale; colour profiles |
 | `mouse`         | Speed, acceleration, direction of the wheel, buttons; touchpads      |
 | `keyboard`      | Layout, and how a held key repeats                                   |
 | `devices`       | Batteries (UPower), and who uses the microphone and the camera       |
@@ -48,10 +48,6 @@ are fine.
 X11 has one scale for the whole screen. Programs draw for the monitor with the largest one, and the
 X server shows the others smaller (RandR's transforms), so that things have the wanted size everywhere.
 On those the picture is a little softer; where all monitors have the same scale nothing is resized.
-
-## Not there yet
-
-- Colour profiles.
 
 ## Building
 

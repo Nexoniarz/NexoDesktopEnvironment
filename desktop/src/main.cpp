@@ -144,7 +144,7 @@ class Desktop {
       style.pattern = pattern_by_name(settings_.text(kWallpaperPattern)).value_or(style.pattern);
       style.hue = hue_by_name(settings_.text(kWallpaperColour)).value_or(style.hue);
       icons = settings_.on(kDesktopIcons);
-      own = read_monitor_pictures(settings_.text(kWallpaperOf));
+      own = read_monitor_files(settings_.text(kWallpaperOf));
       wait_for_next();
     }
     const bool other_theme = std::ranges::any_of(screens_, [](const auto &s) { return s->outdated(); });

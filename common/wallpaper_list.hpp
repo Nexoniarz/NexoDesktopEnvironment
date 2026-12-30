@@ -30,8 +30,8 @@ std::filesystem::path own_backgrounds();  // where added ones go
 std::filesystem::path next_picture(const std::vector<std::filesystem::path> &all, const std::filesystem::path &current, bool shuffled,
                                    std::uint32_t chance);
 
-// Pictures of single monitors, as one setting: "DP-1=/a%20b;HDMI-1=/c".
-std::map<std::string, std::string> read_monitor_pictures(const std::string &text);
-std::string monitor_pictures_text(const std::map<std::string, std::string> &pictures);
+// Pictures of single monitors, or their colour profiles, as one setting: "DP-1=/a%20b;HDMI-1=/c".
+std::map<std::string, std::string> read_monitor_files(const std::string &text);
+std::string monitor_files_text(const std::map<std::string, std::string> &pictures);
 
 }  // namespace nde

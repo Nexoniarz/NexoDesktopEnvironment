@@ -82,7 +82,7 @@ fs::path next_picture(const std::vector<fs::path> &all, const fs::path &current,
   return all[(at + step) % all.size()];
 }
 
-std::map<std::string, std::string> read_monitor_pictures(const std::string &text) {
+std::map<std::string, std::string> read_monitor_files(const std::string &text) {
   std::map<std::string, std::string> out;
   for (std::string_view rest = text; !rest.empty();) {
     const std::string_view one = rest.substr(0, rest.find(';'));
@@ -96,7 +96,7 @@ std::map<std::string, std::string> read_monitor_pictures(const std::string &text
   return out;
 }
 
-std::string monitor_pictures_text(const std::map<std::string, std::string> &pictures) {
+std::string monitor_files_text(const std::map<std::string, std::string> &pictures) {
   std::string out;
   for (const auto &[monitor, file] : pictures) {
     if (file.empty()) continue;

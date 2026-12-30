@@ -8,8 +8,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import Desktop, wait_for
-from Xlib import Xatom
+from conftest import Desktop, colour_profile, wait_for
+from Xlib import X, Xatom
 from Xlib.ext import randr
 
 pytestmark = pytest.mark.skipif(
@@ -84,6 +84,33 @@ def test_the_scale_is_there_after_a_new_login(desk):
     assert monitors(desk) != scaled
     desk.daemon = desk.start_settings()
     wait_for(lambda: monitors(desk) == scaled and dots(desk) == "120", "the same again")
+
+
+def test_a_colour_profile_for_each(desk):
+    profiles = [colour_profile("First", (1, 0.8, 0.6)), colour_profile("Second", (0.5, 0.6, 1))]
+    for i, profile in enumerate(profiles):
+        (desk.tmp_path / f"{i}.icc").write_bytes(profile)
+
+    def told(name):
+        value = desk.root.get_full_property(desk.dpy.intern_atom(name), X.AnyPropertyType)
+        return bytes(value.value) if value else None
+
+    def blue(crtc):
+        return round(randr.get_crtc_gamma(desk.root, crtc).blue[-1] / 65535, 1)
+
+    def lit():
+        resources = randr.get_screen_resources(desk.root)
+        return [c for c in resources.crtcs if randr.get_crtc_info(desk.root, c, resources.config_timestamp).mode]
+    xrandr(desk, "--output", "DUMMY0", "--primary")
+    desk.setting("ColourProfiles", ("s", f"DUMMY0={desk.tmp_path}/0.icc;DUMMY1={desk.tmp_path}/1.icc"))
+    wait_for(lambda: told("_ICC_PROFILE") == profiles[0] and told("_ICC_PROFILE_1") == profiles[1], "both")
+    assert [blue(c) for c in lit()] == [0.6, 1]
+    assert subprocess.run(["xrandr", "--prop"], env=desk.env, capture_output=True, text=True).stdout.count("_ICC_PROFILE") == 2
+    xrandr(desk, "--output", "DUMMY1", "--primary")  # the numbers of programs begin with the main one
+    wait_for(lambda: told("_ICC_PROFILE") == profiles[1] and told("_ICC_PROFILE_1") == profiles[0], "changed places")
+    desk.setting("ColourProfiles", ("s", f"DUMMY1={desk.tmp_path}/1.icc"))
+    wait_for(lambda: told("_ICC_PROFILE_1") is None, "only one")
+    assert told("_ICC_PROFILE") == profiles[1]
 
 
 def test_programs_that_run_get_larger(desk):

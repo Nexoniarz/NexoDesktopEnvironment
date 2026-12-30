@@ -9,6 +9,7 @@ import re
 import resource
 import shutil
 import signal
+import struct
 import subprocess
 import tempfile
 import time
@@ -351,3 +352,19 @@ def desktop(tmp_path):
     d.start_notify()
     yield d
     d.close()
+
+
+def colour_profile(name, ends):
+    """An ICC profile that calibrates red, green and blue to end at these parts of the full light."""
+    calibration = b"vcgt" + struct.pack(">IIHHH", 0, 0, 3, 2, 2)
+    for end in ends:
+        calibration += struct.pack(">HH", 0, round(end * 65535))
+    text = name.encode("ascii")
+    parts = {b"desc": b"desc" + struct.pack(">II", 0, len(text) + 1) + text + b"\0", b"vcgt": calibration}
+    head = bytearray(128)
+    head[12:20], head[36:40] = b"mntrRGB ", b"acsp"
+    table, data, at = struct.pack(">I", len(parts)), b"", 132 + 12 * len(parts)
+    for key, part in parts.items():
+        table += key + struct.pack(">II", at + len(data), len(part))
+        data += part
+    return bytes(head) + table + data

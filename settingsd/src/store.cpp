@@ -90,6 +90,7 @@ Store::Store(std::filesystem::path file)
                 {"WeatherPlace", "weather-place", std::string(), 0, kLongestPlace},
                 {"WeatherFahrenheit", "weather-fahrenheit", false},
                 {"Displays", "displays", std::string(), 0, 0, {}, kNameLetters + "=@+;"},
+                {"ColourProfiles", "colour-profiles", std::string(), 0, 0, {}, kNameLetters + "=;/%~"},
                 {"MouseSpeed", "mouse-speed", kNoChange, 0, 2 * kNoChange},
                 {"MouseAcceleration", "mouse-acceleration", true},
                 {"MouseNaturalScrolling", "mouse-natural-scrolling", false},

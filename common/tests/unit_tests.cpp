@@ -10,6 +10,7 @@
 
 #include "apps.hpp"
 #include "cursor_file.hpp"
+#include "colour_profile.hpp"
 #include "displays.hpp"
 #include "resources.hpp"
 #include "entries.hpp"
@@ -334,6 +335,92 @@ void test_scales() {
   CHECK(with_scale("Xft.dpi: 96\na: b\n", 200) == "a: b\nXft.dpi:\t192\n");
 }
 
+std::string big(std::uint32_t value, int bytes = 4) {
+  std::string out;
+  for (int i = bytes - 1; i >= 0; --i) out += static_cast<char>(value >> (8 * i) & 0xFF);
+  return out;
+}
+
+// An ICC profile with these parts, and what they need around them.
+std::string icc(const std::vector<std::pair<std::string, std::string>> &tags) {
+  std::string out(128, '\0');
+  out.replace(12, 4, "mntr").replace(16, 4, "RGB ").replace(36, 4, "acsp");
+  out += big(static_cast<std::uint32_t>(tags.size()));
+  std::size_t at = out.size() + 12 * tags.size();
+  for (const auto &[name, data] : tags) {
+    out += name + big(static_cast<std::uint32_t>(at)) + big(static_cast<std::uint32_t>(data.size()));
+    at += data.size();
+  }
+  for (const auto &[name, data] : tags) out += data;
+  return out;
+}
+
+void test_colour_profiles() {
+  const std::string old_name = "desc" + big(0) + big(8) + std::string("Monitor\0", 8);
+  const std::string new_name = "mluc" + big(0) + big(1) + big(12) + "plPL" + big(8) + big(28) + big(0x017B, 2) + big('a', 2) + big(0xD83D, 2) + big(0xDE00, 2);
+  const std::string table = "vcgt" + big(0) + big(0) + big(3, 2) + big(2, 2) + big(2, 2) + big(0, 2) + big(65535, 2) + big(0, 2) + big(60000, 2) + big(100, 2) + big(50000, 2);
+  const auto profile = read_colour_profile(icc({{"desc", old_name}, {"vcgt", table}}));
+  CHECK(profile && profile->name == "Monitor");
+  CHECK(profile && profile->curves[1] == std::vector<std::uint16_t>({0, 60000}) && profile->curves[2] == std::vector<std::uint16_t>({100, 50000}));
+  const auto plain = read_colour_profile(icc({{"desc", new_name}}));
+  CHECK(plain && plain->name == "Ża😀" && plain->curves[0].empty());
+
+  const std::string bytes = "vcgt" + big(0) + big(0) + big(1, 2) + big(3, 2) + big(1, 2) + std::string("\0\x40\xFF", 3);
+  const auto grey = read_colour_profile(icc({{"vcgt", bytes}}));
+  CHECK(grey && grey->curves[2] == std::vector<std::uint16_t>({0, 64 * 257, 65535}));
+  std::string formula = "vcgt" + big(0) + big(1);
+  for (int i = 0; i < 3; ++i) formula += big(2 << 16) + big(0) + big(1 << 15);  // gamma of 2, up to a half
+  const auto bent = read_colour_profile(icc({{"vcgt", formula}}));
+  CHECK(bent && bent->curves[0].size() == 256 && bent->curves[0].back() == 32768 && bent->curves[0][128] < 8400);
+
+  const auto refused = [](const std::string &calibration) { return !read_colour_profile(icc({{"vcgt", calibration}})); };
+  CHECK(refused("vcgt" + big(0) + big(0) + big(1, 2) + big(2, 2) + big(1, 2) + std::string(2, '\0')));  // all dark
+  CHECK(refused("vcgt" + big(0) + big(0) + big(1, 2) + big(65535, 2) + big(2, 2) + "abc"));            // shorter than it says
+  CHECK(refused("vcgt" + big(0) + big(0) + big(2, 2) + big(2, 2) + big(1, 2) + "abcd"));
+  CHECK(refused("vcgt" + big(0) + big(0) + big(1, 2) + big(1, 2) + big(1, 2) + "abcd"));
+  CHECK(refused("vcgt" + big(0) + big(7)));
+  std::string negative = "vcgt" + big(0) + big(1);
+  for (int i = 0; i < 3; ++i) negative += big(0xFFFF0000U) + big(0) + big(1 << 16);
+  CHECK(refused(negative));
+  std::string printer = icc({});
+  printer.replace(12, 4, "prtr");
+  CHECK(!read_colour_profile(printer) && !read_colour_profile("") && !read_colour_profile(std::string(200, 'x')));
+
+  // Damaged ones: no more than an answer is asked for, and the sanitizers look on.
+  const std::string whole = icc({{"desc", new_name}, {"vcgt", formula}});
+  for (std::size_t size = 0; size < whole.size(); ++size) CHECK(!read_colour_profile(whole.substr(0, size)));
+  for (std::size_t at = 0; at < whole.size(); ++at)
+    for (const char odd : {'\0', '\x7F', '\xFF'}) {
+      std::string damaged = whole;
+      damaged[at] = odd;
+      const auto read = read_colour_profile(damaged);
+      CHECK(!read || read->curves[0].size() == read->curves[1].size());
+    }
+
+  CHECK(resampled({0, 100}, 5) == std::vector<std::uint16_t>({0, 25, 50, 75, 100}));
+  CHECK(resampled({0, 50, 100}, 2) == std::vector<std::uint16_t>({0, 100}));
+  CHECK(resampled({1, 2, 3}, 0).empty() && resampled({1, 2, 3}, 1).front() == 3 && resampled({}, 2) == std::vector<std::uint16_t>({0, 0}));
+}
+
+void test_kept_profiles(const fs::path &home) {
+  setenv("XDG_DATA_HOME", home.c_str(), 1);
+  setenv("XDG_DATA_DIRS", (home / "none").c_str(), 1);
+  const auto write = [&](const char *name, const std::string &text) {
+    fs::create_directories(home);
+    std::ofstream(home / name, std::ios::binary) << text;
+    return home / name;
+  };
+  const std::string one = icc({{"desc", "desc" + big(0) + big(3) + "One"}}), two = icc({{"desc", "desc" + big(0) + big(3) + "Two"}});
+  const fs::path kept = keep_colour_profile(write("mine.icm", one));
+  CHECK(kept == home / "icc" / "mine.icc" && load_colour_profile(kept) == one);
+  CHECK(keep_colour_profile(home / "mine.icm") == kept);  // once is enough
+  CHECK(keep_colour_profile(write("mine.icm", two)) == home / "icc" / "mine 2.icc");
+  CHECK(keep_colour_profile(write("text", "no profile")).empty() && keep_colour_profile(home).empty() && keep_colour_profile(home / "gone").empty());
+  CHECK(!load_colour_profile(write("large", std::string(4 * 1024 * 1024 + 1, 'x'))));
+  const auto found = find_colour_profiles();
+  CHECK(found.size() == 2 && found[0].name == "One" && found[0].file == kept && found[1].name == "Two");
+}
+
 void test_weather_places() {
   const WeatherPlace village{49.913522, 20.563938, "Łopuszna Dolna", "powiat bocheński"};
   const std::string text = to_text(village);
@@ -486,8 +573,8 @@ void test_backgrounds(const fs::path &dir) {
   CHECK(next_picture({}, "/a", true, 1).empty() && next_picture({"/a"}, "/a", true, 1) == "/a");
   for (unsigned chance = 0; chance < 10; ++chance) CHECK(next_picture(all, all[1], true, chance) != all[1]);
   const std::map<std::string, std::string> pictures{{"DP-1", "/a b;c=d%.png"}, {"HDMI-1", "/ż"}};
-  CHECK(read_monitor_pictures(monitor_pictures_text(pictures)) == pictures);
-  CHECK(read_monitor_pictures(";=;=/a;x;y=;z=relative;;").empty());
+  CHECK(read_monitor_files(monitor_files_text(pictures)) == pictures);
+  CHECK(read_monitor_files(";=;=/a;x;y=;z=relative;;").empty());
 }
 
 void test_senders() {
@@ -526,11 +613,13 @@ int main() {
   test_terminal(name);
   test_displays();
   test_scales();
+  test_colour_profiles();
   test_weather_places();
   test_forecast();
   test_system();
   setenv("XDG_CONFIG_HOME", (name + "/config").c_str(), 1);
   test_senders();
+  test_kept_profiles(fs::path(name) / "kept profiles");
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

@@ -41,6 +41,7 @@ constexpr const char *kTaskbarSmall = "TaskbarSmall";
 constexpr const char *kTaskbarHiding = "TaskbarHiding";  // never, smart, always
 constexpr const char *kWeatherPlace = "WeatherPlace";    // see weather.hpp; empty: no weather
 constexpr const char *kWeatherFahrenheit = "WeatherFahrenheit";
+constexpr const char *kColourProfiles = "ColourProfiles";  // of the monitors, as kWallpaperOf
 constexpr const char *kDisplays = "Displays";  // see displays.hpp; empty: as the server has them
 constexpr const char *kMouseSpeed = "MouseSpeed";  // 0 to 200, 100 changes nothing
 constexpr const char *kMouseAcceleration = "MouseAcceleration";

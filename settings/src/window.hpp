@@ -24,6 +24,7 @@
 #include "command.hpp"
 #include "cursor_file.hpp"
 #include "device_lists.hpp"
+#include "colour_profile.hpp"
 #include "displays.hpp"
 #include "facts.hpp"
 #include "download.hpp"
@@ -130,6 +131,10 @@ class SettingsWindow : public N_Double_Window {
   void look_at_displays();
   void ask_about_displays();
   void add_display_choices(nde::Display &display);
+  void add_display_keys();
+  void add_colour_profile(const std::string &monitor);
+  void use_colour_profile(const std::string &monitor, const std::string &file);
+  void add_profile_file(const std::string &monitor);
   void try_displays();
   void keep_displays(bool keep);
   static void on_second(void *self);
@@ -232,6 +237,8 @@ class SettingsWindow : public N_Double_Window {
   std::size_t display_ = 0;              // the one that is being changed
   int seconds_left_ = 0;                 // to say that the new ones are fine
   bool refused_ = false;
+  std::vector<nde::FoundProfile> colour_profiles_;  // those in the folders for them
+  bool colour_profiles_read_ = false, profile_refused_ = false;
 
   std::unique_ptr<nde::Command> asked_;  // of a page; one question at a time
   std::string page_trouble_;

@@ -5,6 +5,7 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Input.H>
+#include <NTK/N_Native_File_Chooser.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
 #include <NTK/N_Theme.H>
@@ -21,6 +22,7 @@
 #include "icons.hpp"
 #include "keyboard_layouts.hpp"
 #include "text.hpp"
+#include "wallpaper_list.hpp"
 #include "window.hpp"
 
 namespace nexo {
@@ -113,6 +115,11 @@ void SettingsWindow::fill_displays() {
   }
   add_display_choices(wanted_[display_]);
 
+  add_display_keys();
+  if (wanted_[display_].on) add_colour_profile(wanted_[display_].name);
+}
+
+void SettingsWindow::add_display_keys() {
   if (refused_) add_text(_("The X server refuses this."));
   if (nde::displays_text(wanted_) == displays_seen_) return;
   add_key(_("Apply"), left())->on([this] { try_displays(); });
@@ -199,6 +206,52 @@ void SettingsWindow::add_display_choices(nde::Display &d) {
     add_text(_("Programs draw for the largest scale, and it is made smaller on the other displays."));
   else if (d.scale != kScales.front())
     add_text(_("Programs that don't notice the change need to be started again."));
+}
+
+void SettingsWindow::add_colour_profile(const std::string &monitor) {
+  if (!settings_.available()) return;
+  if (!std::exchange(colour_profiles_read_, true)) colour_profiles_ = nde::find_colour_profiles();
+  add_heading(_("Colours"));
+  const auto used = nde::read_monitor_files(settings_.text(nde::kColourProfiles));
+  const auto own = used.find(monitor);
+  std::vector<std::string> names{_("No profile")};
+  int current = own == used.end() ? 0 : -1;
+  for (const nde::FoundProfile &profile : colour_profiles_) {
+    if (own != used.end() && own->second == profile.file) current = static_cast<int>(names.size());
+    names.push_back(nde::printable(profile.name));
+  }
+  add_menu(_("Colour profile"), names, current, [this, monitor](int i) {
+    if (i < 0 || static_cast<std::size_t>(i) > colour_profiles_.size()) return;
+    use_colour_profile(monitor, i == 0 ? std::string() : colour_profiles_[static_cast<std::size_t>(i) - 1].file.string());
+  });
+  if (profile_refused_) add_text(_("This isn't the colour profile of a monitor, or it is damaged."));
+  N_Button *add = add_key(_("Add from a file…"), left());
+  add->copy_tooltip(_("An ICC profile (.icc or .icm), from the maker of the display or a program that measures it"));
+  add->on([this, monitor] { add_profile_file(monitor); });
+  y_ += kKey + kGap;
+}
+
+void SettingsWindow::use_colour_profile(const std::string &monitor, const std::string &file) {
+  auto used = nde::read_monitor_files(settings_.text(nde::kColourProfiles));
+  used[monitor] = file;  // "" isn't written
+  settings_.set(nde::kColourProfiles, nde::monitor_files_text(used));
+  profile_refused_ = false;
+  refresh();
+}
+
+void SettingsWindow::add_profile_file(const std::string &monitor) {
+  N_Native_File_Chooser chooser(N_Native_File_Chooser::BROWSE_FILE);
+  chooser.title(_("Add a colour profile"));
+  // TRANSLATORS: a kind of files; what follows the tab isn't for translation
+  chooser.filter(_("Colour profiles\t*.{icc,icm,ICC,ICM}"));
+  if (chooser.show() != 0 || !chooser.filename() || !shown()) return;
+  const std::filesystem::path kept = nde::keep_colour_profile(chooser.filename());
+  if (kept.empty()) {
+    profile_refused_ = true;
+    return refresh();
+  }
+  colour_profiles_ = nde::find_colour_profiles();
+  use_colour_profile(monitor, kept.string());
 }
 
 void SettingsWindow::try_displays() {
