@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "gtk2_theme.hpp"
+#include "gtk_shape.hpp"
 #include "lines.hpp"
 
 namespace nde {
@@ -50,10 +51,10 @@ toolbar, .toolbar, menubar, statusbar, actionbar > revealer > box, .inline-toolb
   box-shadow: none; }
 
 button, combobox button, spinbutton button {
-  background-image: none; background-color: @headerbar_bg_color; color: @window_fg_color;
-  border: 1px solid @borders; border-radius: KEYpx; box-shadow: none; outline-color: @accent_color; }
+  background-image: none; background-color: @nde_key; color: @window_fg_color;
+  border: KEYEDGEpx solid @nde_key_edge; border-radius: KEYpx; box-shadow: none; outline-color: @accent_color; }
 button:hover { background-image: none; background-color: @nde_key_hover; }
-button:active { background-image: none; background-color: @nde_hover; }
+button:active { background-image: none; background-color: @nde_key_press; }
 button:checked, button:checked:hover, button.suggested-action {
   background-image: none; background-color: @accent_bg_color; color: @accent_fg_color; border-color: @accent_bg_color; }
 button.destructive-action {
@@ -75,8 +76,8 @@ button.flat:hover:not(:checked), button.titlebutton:hover, toolbar button:hover:
 .linked:not(.vertical) > combobox:last-child > box > button { border-top-right-radius: KEYpx; border-bottom-right-radius: KEYpx; }
 
 entry, spinbutton:not(.vertical) {
-  background-image: none; background-color: @view_bg_color; color: @view_fg_color; caret-color: @view_fg_color;
-  border: 1px solid @borders; border-radius: KEYpx; box-shadow: none; }
+  background-image: none; background-color: @nde_field; color: @view_fg_color; caret-color: @view_fg_color;
+  border: FIELDEDGEpx solid @nde_field_edge; border-radius: FIELDpx; box-shadow: none; }
 entry:focus, entry:focus-within, spinbutton:not(.vertical):focus, spinbutton:not(.vertical):focus-within {
   border-color: @accent_color; box-shadow: inset 0 0 0 1px @accent_color; outline: none; }
 entry:disabled, spinbutton:disabled { background-color: @window_bg_color; color: @nde_quiet; }
@@ -138,7 +139,7 @@ tooltip * { color: @nde_tip_text; background-color: transparent; }
 
 constexpr const char *kRules3 = R"(
 popover.background { background-color: @popover_bg_color; color: @popover_fg_color; border: 1px solid @borders;
-  border-radius: PLANEpx; }
+  border-radius: POPUPpx; }
 .csd menu, .csd .menu { border-radius: SMALLpx; }
 window.csd > .titlebar:not(headerbar), window.csd > headerbar.titlebar { border-radius: PLANEpx PLANEpx 0 0; }
 window.maximized > .titlebar, window.fullscreen > .titlebar, window.tiled > .titlebar { border-radius: 0; }
@@ -166,11 +167,21 @@ textview.view, textview.view text { background-color: @view_bg_color; color: @vi
 
 constexpr const char *kRules4 = R"(
 popover > contents, popover > arrow { background-color: @popover_bg_color; color: @popover_fg_color; border: 1px solid @borders; }
-popover > contents { border-radius: PLANEpx; }
+popover > contents { border-radius: POPUPpx; }
 dropdown > button { border-radius: KEYpx; }
 listview > row, columnview > listview > row { background-color: transparent; }
 listview > row:selected, columnview > listview > row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }
 .boxed-list, .card { background-color: @card_bg_color; border: 1px solid @borders; border-radius: PLANEpx; }
+)";
+
+// Light and shade on the edges, for styles that have them.
+constexpr const char *kBevelRules = R"(
+button, combobox button, button:hover, button:checked, button.suggested-action {
+  border: 2px solid; border-color: @nde_light @nde_dark @nde_dark @nde_light; border-radius: 0; }
+button:active, button:checked, entry, spinbutton:not(.vertical) {
+  border: 2px solid; border-color: @nde_shade @nde_light @nde_light @nde_shade; border-radius: 0; }
+button.flat:not(:checked), button.titlebutton, toolbar button:not(:checked) { border-color: transparent; }
+scrollbar slider, scale slider, switch, switch slider, scale trough, progressbar trough, progressbar progress { border-radius: 0; }
 )";
 
 // GTK's own theme names some things more closely than we do, and would win. A
@@ -192,12 +203,6 @@ std::string stronger(const std::string &rules) {
   return out;
 }
 
-Roles roles_in_use() {
-  Roles out{};
-  N_Relief::roles_for(N_Relief::theme(), N_Relief::accent(), N_Relief::high_contrast(), out.data());
-  return out;
-}
-
 std::string hex(unsigned colour) {
   std::array<char, 8> text{};
   std::snprintf(text.data(), text.size(), "#%06x", colour & 0xFFFFFFU);
@@ -211,7 +216,16 @@ std::string colours() {
     out += std::string("@define-color ") + name + " " + value + ";\n";
   };
   define("nde_quiet", hex(roles[RELIEF_TEXT_SECONDARY]));
-  define("nde_key_hover", hex(roles[RELIEF_KEY_HOVER]));
+  const GtkShape key = gtk_shape(N_PART_KEY), field = gtk_shape(N_PART_WELL);
+  define("nde_key", hex(key.face));
+  define("nde_key_hover", hex(key.hover));
+  define("nde_key_press", hex(key.press));
+  define("nde_key_edge", hex(key.edge));
+  define("nde_field", hex(field.face));
+  define("nde_field_edge", hex(field.edge));
+  define("nde_light", hex(roles[RELIEF_KEY_HIGHLIGHT]));
+  define("nde_shade", hex(roles[RELIEF_KEY_LIP]));
+  define("nde_dark", hex(roles[RELIEF_KEY_EDGE]));
   define("nde_tip", hex(roles[RELIEF_TOOLTIP]));
   define("nde_tip_text", hex(roles[RELIEF_TOOLTIP_TEXT]));
   define("nde_hover", "alpha(@window_fg_color, 0.08)");
@@ -219,13 +233,17 @@ std::string colours() {
   return out;
 }
 
-std::string with_radii(std::string text) {
-  constexpr int kRoundestCheck = 4;  // more would make a circle of it, which means "one of these"
-  const int small = N_Relief::radius(RELIEF_RADIUS_SMALL);
-  const std::array<std::pair<std::string_view, int>, 4> radii{
-      {{"SMALLpx", small},
-       {"CHECKpx", std::min(small, kRoundestCheck)},
-       {"KEYpx", N_Relief::radius(RELIEF_RADIUS_KEY)},
+std::string with_sizes(std::string text) {
+  constexpr int kPill = 99;  // GTK makes the most of it that fits
+  const GtkShape key = gtk_shape(N_PART_KEY), field = gtk_shape(N_PART_WELL);
+  const std::array<std::pair<std::string_view, int>, 8> radii{
+      {{"SMALLpx", N_Relief::radius(RELIEF_RADIUS_SMALL)},
+       {"CHECKpx", check_radius()},
+       {"KEYEDGEpx", key.width},
+       {"KEYpx", std::min(key.radius, kPill)},
+       {"FIELDEDGEpx", field.width},
+       {"FIELDpx", std::min(field.radius, kPill)},
+       {"POPUPpx", std::min(popup_radius(), kPill)},
        {"PLANEpx", N_Relief::radius(RELIEF_RADIUS_PLANE)}}};
   for (const auto &[name, radius] : radii)
     for (std::size_t at = 0; (at = text.find(name, at)) != std::string::npos;)
@@ -259,11 +277,11 @@ std::string gtk_theme_name(const std::string &theme, const std::string &accent, 
 bool write_gtk_theme(const fs::path &themes, const std::string &name) {
   const bool dark = N_Relief::is_dark();
   const fs::path folder = themes / name;
-  const std::string rules = colours() + stronger(with_radii(kRules));
+  const std::string rules = colours() + stronger(with_sizes(kRules)) + (gtk_shape(N_PART_KEY).bevel ? stronger(kBevelRules) : std::string());
   const std::string gtk3 = std::string("@import url(\"resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained") +
-                           (dark ? "-dark" : "") + ".css\");\n" + rules + stronger(with_radii(kRules3));
+                           (dark ? "-dark" : "") + ".css\");\n" + rules + stronger(with_sizes(kRules3));
   const std::string gtk4 = std::string("@import url(\"resource:///org/gtk/libgtk/theme/Default/Default-") +
-                           (dark ? "dark" : "light") + ".css\");\n" + rules + stronger(with_radii(kRules4));
+                           (dark ? "dark" : "light") + ".css\");\n" + rules + stronger(with_sizes(kRules4));
   const bool ok = write_file(folder / "index.theme", "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=" + name +
                                                          "\nComment=ReliefUI, made by the Nexo Desktop Environment\n" + kMark +
                                                          "\n\n[X-GNOME-Metatheme]\nGtkTheme=" + name + "\n") &&

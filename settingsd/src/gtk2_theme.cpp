@@ -11,6 +11,7 @@
 #include <system_error>
 #include <vector>
 
+#include "gtk_shape.hpp"
 #include "lines.hpp"
 
 namespace nde {
@@ -81,26 +82,19 @@ constexpr int kTrack = 8;       // how thick the ground of a slider is
 constexpr int kKnob = 18;
 constexpr int kBar = 12;        // a scroll bar
 
-unsigned mixed(unsigned a, unsigned b, double part) {
-  unsigned out = 0;
-  for (int shift : {16, 8, 0}) {
-    const double x = (a >> shift) & 0xFFU, y = (b >> shift) & 0xFFU;
-    out |= static_cast<unsigned>(std::lround(x + (y - x) * part)) << shift;
-  }
-  return out;
-}
-
 struct Colours {
-  unsigned ground, well, key, hover, edge, text, quiet, accent, on_accent;
+  unsigned ground, well, key, hover, pressed, edge, field_edge, text, quiet, accent, on_accent;
 };
 
 class Theme {
  public:
-  Theme(fs::path folder, const Roles &r) : folder_(std::move(folder)), key_(N_Relief::radius(RELIEF_RADIUS_KEY)),
-      small_(N_Relief::radius(RELIEF_RADIUS_SMALL)),
-      c_{r[RELIEF_GROUND], r[RELIEF_WELL], r[RELIEF_KEY], r[RELIEF_KEY_HOVER],
-         mixed(r[RELIEF_GROUND], r[RELIEF_TEXT], kEdge), r[RELIEF_TEXT], r[RELIEF_TEXT_SECONDARY], r[RELIEF_ACCENT],
-         r[RELIEF_ON_ACCENT]} {}
+  Theme(fs::path folder, const Roles &r, const GtkShape &key, const GtkShape &field)
+      : folder_(std::move(folder)), key_(std::min(key.radius, kRoundest)), field_(std::min(field.radius, kRoundest)),
+        small_(N_Relief::radius(RELIEF_RADIUS_SMALL)), check_(check_radius()), key_line_(key.width), field_line_(field.width),
+        bevel_(key.bevel),
+        c_{r[RELIEF_GROUND], field.face, key.face, key.hover, key.press, mixed(r[RELIEF_GROUND], r[RELIEF_TEXT], kEdge), field.edge,
+           r[RELIEF_TEXT], r[RELIEF_TEXT_SECONDARY], r[RELIEF_ACCENT], r[RELIEF_ON_ACCENT]},
+        key_edge_(key.edge), light_(r[RELIEF_KEY_HIGHLIGHT]), shade_(r[RELIEF_KEY_LIP]), dark_(r[RELIEF_KEY_EDGE]) {}
 
   bool write(const std::string &colours) {
     std::error_code error;
@@ -115,7 +109,7 @@ class Theme {
 
  private:
   static constexpr double kEdge = 0.2;  // of the way from the ground to the text
-  static constexpr int kRoundestCheck = 4;  // more would make a circle of it, which means "one of these"
+  static constexpr int kRoundest = 12;  // two of these corners have to fit into a key
 
   void save(const Picture &picture, const char *name) { ok_ = picture.save(folder_ / (std::string(name) + ".png")) && ok_; }
 
@@ -127,6 +121,22 @@ class Theme {
   void plate(const char *name, int radius, unsigned colour, unsigned edge) {
     Picture picture(kSide, kSide);
     plate(picture, {0, 0, kSide, kSide}, radius, colour, edge);
+    save(picture, name);
+  }
+
+  // Two lines of light and shade on the edges, as in the 1990s.
+  void bevel(Picture &picture, unsigned colour, bool sunk) const {
+    constexpr double kEnd = kSide;
+    picture.round({0, 0, kEnd, kEnd}, 0, sunk ? light_ : dark_);
+    picture.round({0, 0, kEnd - 1, kEnd - 1}, 0, sunk ? shade_ : light_);
+    picture.round({1, 1, kEnd - 1, kEnd - 1}, 0, sunk ? colour : shade_);
+    picture.round({1, 1, kEnd - 2, kEnd - 2}, 0, sunk ? dark_ : colour);
+    picture.round({2, 2, kEnd - 2, kEnd - 2}, 0, colour);
+  }
+  void key_face(const char *name, unsigned colour, bool pressed) {
+    Picture picture(kSide, kSide);
+    if (bevel_) bevel(picture, colour, pressed);
+    else plate(picture, {0, 0, kSide, kSide}, key_, colour, key_edge_, key_line_);
     save(picture, name);
   }
 
@@ -144,14 +154,14 @@ class Theme {
   }
 
   void keys() {
-    plate("key", key_, c_.key, c_.edge);
-    plate("key-hover", key_, c_.hover, c_.edge);
-    plate("key-pressed", key_, mixed(c_.key, c_.text, kEdge), c_.edge);
+    key_face("key", c_.key, false);
+    key_face("key-hover", c_.hover, false);
+    key_face("key-pressed", c_.pressed, true);
     plate("key-off", key_, c_.ground, mixed(c_.ground, c_.edge, 0.6));
     plate("chosen", small_, c_.accent, c_.accent);
     Picture nothing(1, 1);
     save(nothing, "nothing");
-    const int b = key_ + 1;
+    const int b = key_ + 2;
     const std::string key = "function = BOX\n      state = ";
     const std::string images = image(key + "INSENSITIVE", "key-off", b) + image(key + "PRELIGHT\n      shadow = OUT", "key-hover", b) +
                                image(key + "PRELIGHT\n      shadow = IN", "key-pressed", b) + image(key + "ACTIVE", "key-pressed", b) +
@@ -182,13 +192,14 @@ class Theme {
     const auto field = [this](const char *name, unsigned colour, unsigned edge, double thick) {
       Picture picture(kSide, kSide);
       picture.fill(c_.ground);
-      plate(picture, {0, 0, kSide, kSide}, key_, colour, edge, thick);
+      if (bevel_) bevel(picture, colour, true);
+      else plate(picture, {0, 0, kSide, kSide}, field_, colour, edge, thick);
       save(picture, name);
     };
-    field("field", c_.well, c_.edge, 1);
+    field("field", c_.well, c_.field_edge, field_line_);
     field("field-focus", c_.well, c_.accent, 2);
     field("field-off", c_.ground, mixed(c_.ground, c_.edge, 0.6), 1);
-    const int b = key_ + 1;
+    const int b = field_ + 2;
     const std::string shadow = "function = SHADOW\n      detail = \"entry\"\n      state = ";
     // With interior-focus off GTK draws the focus over the whole field.
     style("nde-round-field", "  xthickness = 6\n  ythickness = 5\n  GtkWidget::interior-focus = 0\n  GtkWidget::focus-line-width = 0\n",
@@ -198,7 +209,8 @@ class Theme {
     // The two keys of a number field are only their arrows.
     Picture end(kSide, kSide);  // the field goes on below them
     end.fill(c_.ground);
-    plate(end, {-kSide, 0, kSide, kSide}, key_, c_.well, c_.edge);
+    if (bevel_) bevel(end, c_.well, true);
+    else plate(end, {-kSide, 0, kSide, kSide}, field_, c_.well, c_.field_edge, field_line_);
     save(end, "field-end");
     std::string images = image("function = BOX\n      detail = \"spinbutton\"", "field-end", b);
     for (const char *part : {"spinbutton_up", "spinbutton_down"})
@@ -210,7 +222,7 @@ class Theme {
     constexpr double kThick = 2;
     const auto draw = [this](const char *name, bool round, int state, bool off) {  // 0: out, 1: on, 2: neither
       Picture p(kIndicator, kIndicator);
-      const double radius = round ? kIndicator / 2.0 : std::min(small_, kRoundestCheck);
+      const double radius = round ? kIndicator / 2.0 : check_;
       const unsigned on = off ? c_.quiet : c_.accent;
       plate(p, {1, 1, kIndicator - 1, kIndicator - 1}, radius, state != 0 ? on : off ? c_.ground : c_.well, state != 0 ? on : c_.quiet);
       const unsigned mark = off ? c_.ground : c_.on_accent;
@@ -335,8 +347,11 @@ class Theme {
   }
 
   const fs::path folder_;
-  const int key_, small_;
+  const int key_, field_, small_, check_;  // corners
+  const int key_line_, field_line_;
+  const bool bevel_;
   const Colours c_;
+  const unsigned key_edge_, light_, shade_, dark_;
   std::string rules_;
   bool ok_ = true;
 };
@@ -386,6 +401,8 @@ std::string colours(const Roles &r) {
 
 }  // namespace
 
-bool write_gtk2_theme(const fs::path &folder, const Roles &roles) { return Theme(folder, roles).write(colours(roles)); }
+bool write_gtk2_theme(const fs::path &folder, const Roles &roles) {
+  return Theme(folder, roles, gtk_shape(N_PART_KEY), gtk_shape(N_PART_WELL)).write(colours(roles));
+}
 
 }  // namespace nde
