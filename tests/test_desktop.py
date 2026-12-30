@@ -380,6 +380,29 @@ def test_encrypted_disk(desk):
     wait_for(lambda: pictures(desk, 3)[2] != DISK, "pale")
 
 
+def test_disks_change_during_the_question(desk):
+    """The second question is asked while the answer to the first is handled: news from the bus then hung the desktop."""
+    places = show_disks(desk, "stick", "music", "vault")
+    window = desk.prop(desk.root, "_NET_CLIENT_LIST")[0]
+
+    def question():
+        wait_for(lambda: desk.active() not in (window, None, 0), "the question")
+        desk.settled_pixels(0, 0, *SCREEN)
+
+    open_twice(desk, *slot(0, 2))
+    question()
+    desk.type("wrong")
+    desk.type_key("Return")
+    wait_for(lambda: len(desk.disks.called("Unlock")) == 1, "a try")
+    time.sleep(0.3)
+    question()
+    desk.disks.change(VAULT, "org.freedesktop.UDisks2.Block", IdLabel=("s", "Renamed"))
+    time.sleep(0.3)
+    desk.type(PASSPHRASE)
+    desk.type_key("Return")
+    wait_for(lambda: started(desk) == [f"files {places[VAULT_OPEN]}"], "opened")
+
+
 def test_which_icons(desk):
     show_disks(desk, "stick", "music", "vault")
     (desk.folder / "note.txt").write_text("x", encoding="utf-8")

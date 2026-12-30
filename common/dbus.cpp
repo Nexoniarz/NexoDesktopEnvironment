@@ -9,9 +9,6 @@
 
 namespace nde {
 
-namespace {
-}
-
 std::string read_string(DBusMessageIter *it) {
   const int type = dbus_message_iter_get_arg_type(it);
   if (type != DBUS_TYPE_STRING && type != DBUS_TYPE_OBJECT_PATH) return {};
@@ -99,17 +96,18 @@ void DBus::call(Message message, std::function<void(DBusMessage *)> done, int mi
   if (!dbus_connection_send_with_reply(conn_, message.get(), &pending, milliseconds) || !pending)
     return done(nullptr);
   struct Waiting {
+    DBus *bus;
     std::weak_ptr<bool> alive;
     std::function<void(DBusMessage *)> done;
   };
   const auto on_answer = [](DBusPendingCall *call, void *data) {
-    const auto *waiting = static_cast<Waiting *>(data);
-    const Message answer(dbus_pending_call_steal_reply(call));
+    auto *waiting = static_cast<Waiting *>(data);
+    Message answer(dbus_pending_call_steal_reply(call));
     if (waiting->alive.expired()) return;
     const bool ok = answer && dbus_message_get_type(answer.get()) != DBUS_MESSAGE_TYPE_ERROR;
-    waiting->done(ok ? answer.get() : nullptr);
+    waiting->bus->answers_.push_back({ok ? std::move(answer) : nullptr, std::move(waiting->done)});
   };
-  auto *waiting = new Waiting{alive_, std::move(done)};  // freed with the pending call
+  auto *waiting = new Waiting{this, alive_, std::move(done)};  // freed with the pending call
   if (!dbus_pending_call_set_notify(pending, on_answer, waiting,
                                     [](void *data) { delete static_cast<Waiting *>(data); }))
     delete waiting;
@@ -117,8 +115,25 @@ void DBus::call(Message message, std::function<void(DBusMessage *)> done, int mi
   dbus_connection_flush(conn_);
 }
 
+// A question to the user has an event loop of its own, which comes here again.
+// libdbus would then wait for itself forever, so answers are handled outside of
+// it, each before the next message: they stay in order with the signals.
 void DBus::dispatch() {
-  while (dbus_connection_dispatch(conn_) == DBUS_DISPATCH_DATA_REMAINS) {}
+  if (dispatching_) return;  // in the event loop of a handler; what is there waits for its end
+  const std::weak_ptr<bool> alive = alive_;
+  bool more = true;
+  while (more) {
+    dispatching_ = true;
+    more = dbus_connection_dispatch(conn_) == DBUS_DISPATCH_DATA_REMAINS;
+    if (alive.expired()) return;
+    dispatching_ = false;
+    while (!answers_.empty()) {
+      const Answer answer = std::move(answers_.front());
+      answers_.pop_front();
+      answer.done(answer.message.get());
+      if (alive.expired()) return;
+    }
+  }
 }
 
 void DBus::on_readable(int, void *data) {

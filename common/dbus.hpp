@@ -6,6 +6,7 @@
 
 #include <dbus/dbus.h>
 
+#include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -64,9 +65,16 @@ class DBus {
   static dbus_bool_t add_timeout(DBusTimeout *timeout, void *);
   static void remove_timeout(DBusTimeout *timeout, void *);
 
+  struct Answer {
+    Message message;  // nullptr for an error
+    std::function<void(DBusMessage *)> done;
+  };
+
   DBusConnection *conn_ = nullptr;
   int fd_ = -1;
   Handler handler_;
+  std::deque<Answer> answers_;  // that have come and are not handled yet
+  bool dispatching_ = false;    // libdbus is at it
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };
 
