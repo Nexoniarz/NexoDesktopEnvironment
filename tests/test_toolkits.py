@@ -70,6 +70,7 @@ def test_follow_the_look(desk):
         start = (themes / "NDE-dark-blue-round-dark/gtk-2.0" / picture).read_bytes()[:8]
         assert start == b"\x89PNG\r\n\x1a\n", picture
     assert "gtk-contained-dark.css" in css and "KEYpx" not in css
+    assert re.search(r"decoration\S*, decoration:backdrop\S* \{ transition: none; \}", css), "windows would change their size"
     for version in "56":
         conf = read(desk.tmp_path / f"qt{version}ct/qt{version}ct.conf")
         palette = desk.tmp_path / "nexo/qt-NDE-dark-blue.conf"

@@ -137,7 +137,10 @@ tooltip, tooltip.background { background-color: @nde_tip; color: @nde_tip_text; 
 tooltip * { color: @nde_tip_text; background-color: transparent; }
 )";
 
+// The shadow never fades into another one: a window with its own frame, such as
+// Firefox's, gets another size with each step of that.
 constexpr const char *kRules3 = R"(
+decoration, decoration:backdrop { transition: none; }
 popover.background { background-color: @popover_bg_color; color: @popover_fg_color; border: 1px solid @borders;
   border-radius: POPUPpx; }
 .csd menu, .csd .menu { border-radius: SMALLpx; }
