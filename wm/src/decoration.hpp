@@ -23,7 +23,7 @@ enum class Button { None, Minimize, Maximize, Close };
 struct Style {
   struct Palette {
     std::uint32_t plane, line, line_active, hover;
-    std::uint32_t key, key_edge, key_lip;
+    std::uint32_t key, key_edge, key_lip, key_highlight;
     std::uint32_t text, text_muted, accent, accent_on, led_off, warning, danger, danger_lip;
   };
 
@@ -33,6 +33,8 @@ struct Style {
   int title_height = 0;
   int button = 0;      // side of a title bar button
   int radius = 0;
+  int key_radius = 0;
+  KeyDrawing key_drawing = KeyDrawing::Relief;
   int border = 0;
   int grab_width = 0;  // how far outside the frame its edges can be grabbed
   int icon = 0;        // side of a program's picture

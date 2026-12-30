@@ -26,6 +26,7 @@ constexpr double kGlyph = 9;
 constexpr double kGlyphStroke = 1.5;
 constexpr double kIcon = 18;
 constexpr double kNoticeWidth = 420;
+constexpr std::uint32_t kPressedShade = 0x30000000;  // over a flat key
 
 struct GObjectDeleter {
   void operator()(PangoLayout *p) const noexcept { g_object_unref(p); }
@@ -131,24 +132,61 @@ void draw_glyph(cairo_t *cr, const Style &s, Button button, bool maximized, doub
   cairo_stroke(cr);
 }
 
+// Light and shade on the edges of a key, two pixels wide, as in the 1990s.
+void draw_bevel(cairo_t *cr, const Style &s, const Rect &r, bool sunk) {
+  const Style::Palette &c = s.colors;
+  const double line = std::max(1.0, s.scale);
+  // The left and top edges in one colour, the right and bottom ones in another.
+  const auto edges = [&](double in, std::uint32_t above, std::uint32_t below) {
+    const double x = r.x + in, y = r.y + in, w = r.w - 2 * in, h = r.h - 2 * in;
+    set_color(cr, above);
+    cairo_rectangle(cr, x, y, w - line, line);
+    cairo_rectangle(cr, x, y + line, line, h - 2 * line);
+    cairo_fill(cr);
+    set_color(cr, below);
+    cairo_rectangle(cr, x, y + h - line, w, line);
+    cairo_rectangle(cr, x + w - line, y, line, h - line);
+    cairo_fill(cr);
+  };
+  set_color(cr, c.key);
+  cairo_rectangle(cr, r.x, r.y, r.w, r.h);
+  cairo_fill(cr);
+  if (sunk) {
+    edges(0, c.key_lip, c.key_highlight);
+    edges(line, c.key_edge, c.key);
+  } else {
+    edges(0, c.key_highlight, c.key_edge);
+    edges(line, c.key, c.key_lip);
+  }
+}
+
 // A quiet key: flat at rest, up under the pointer, sunk into its lip when
-// pressed.
+// pressed. The desktop's style may have flat keys, which only get a ground, or
+// ones with light and shade, which are always up.
 void draw_button(cairo_t *cr, const Style &s, const FrameLook &look, const ButtonPlace &place) {
   const bool pressed = look.pressed == place.button && look.hover == place.button;
   const bool raised = look.hover == place.button &&
                       (look.pressed == Button::None || look.pressed == place.button);
   const bool danger = place.button == Button::Close;
-  const double lip = s.px(RF_COMPACT_LIP);
+  if (s.key_drawing == KeyDrawing::Bevel) {
+    draw_bevel(cr, s, place.rect, pressed);
+    set_color(cr, look.active ? s.colors.text : s.colors.text_muted);
+    const double sunk = pressed ? s.scale : 0;
+    return draw_glyph(cr, s, place.button, look.maximized, place.rect.x + place.rect.w / 2.0 + sunk,
+                      place.rect.y + place.rect.h / 2.0 + sunk);
+  }
+  const bool flat = s.key_drawing == KeyDrawing::Flat;
+  const double lip = flat ? 0 : s.px(RF_COMPACT_LIP);
   const Rect &r = place.rect;
   const double face_height = r.h - lip;
   double top = r.y;
   std::uint32_t glyph = look.active ? s.colors.text : s.colors.text_muted;
 
   if (raised) {
-    const double radius = s.px(RF_COMPACT_RADIUS);
+    const double radius = s.key_radius;
     if (pressed) {
       top += lip;
-    } else {
+    } else if (!flat) {
       set_color(cr, danger ? s.colors.danger_lip : s.colors.key_lip);
       round_rect(cr, r.x, r.y + lip, r.w, face_height, radius);
       cairo_fill(cr);
@@ -156,7 +194,12 @@ void draw_button(cairo_t *cr, const Style &s, const FrameLook &look, const Butto
     set_color(cr, danger ? s.colors.danger : s.colors.key);
     round_rect(cr, r.x, top, r.w, face_height, radius);
     cairo_fill(cr);
-    if (!danger) {
+    if (flat && pressed) {  // no lip to sink into
+      set_color(cr, kPressedShade);
+      round_rect(cr, r.x, top, r.w, face_height, radius);
+      cairo_fill(cr);
+    }
+    if (!danger && !flat) {
       const double line = std::max(1.0, s.scale);
       set_color(cr, s.colors.key_edge);
       cairo_set_line_width(cr, line);
@@ -212,8 +255,10 @@ Style make_style(const Config &config, double scale) {
   s.font = config.font;
   s.title_height = s.px(kTitleHeight);
   s.button = s.px(RF_COMPACT_CONTROL_SM);
-  constexpr double kWindowRadius = 12;  // that of a plane: a key's and 4 more
-  s.radius = s.px(kWindowRadius);
+  // px() gives no less than 1, but corners can be square.
+  s.radius = config.window_radius > 0 ? s.px(config.window_radius) : 0;
+  s.key_radius = config.key_radius > 0 ? s.px(config.key_radius) : 0;
+  s.key_drawing = config.key_drawing;
   s.border = s.px(1);
   s.grab_width = s.px(kGrabWidth);
   s.icon = s.px(kIcon);
@@ -234,6 +279,7 @@ Style make_style(const Config &config, double scale) {
   c.key = RF_##T##_KEY_HOVER;                                                              \
   c.key_edge = RF_##T##_KEY_EDGE;                                                          \
   c.key_lip = RF_##T##_KEY_LIP;                                                            \
+  c.key_highlight = RF_##T##_KEY_HIGHLIGHT;                                                \
   c.text = RF_##T##_TEXT_PRIMARY;                                                          \
   c.text_muted = RF_##T##_TEXT_MUTED;                                                      \
   c.led_off = RF_##T##_LED_OFF;                                                            \
@@ -251,9 +297,9 @@ Style make_style(const Config &config, double scale) {
     case ThemeName::Light: NEXOWM_PALETTE(LIGHT) break;
   }
 #undef NEXOWM_PALETTE
-  const std::array<std::pair<std::string_view, std::uint32_t *>, 13> parts{
+  const std::array<std::pair<std::string_view, std::uint32_t *>, 14> parts{
       {{"plane", &c.plane}, {"line", &c.line}, {"hover", &c.hover}, {"key", &c.key}, {"key-edge", &c.key_edge},
-       {"key-lip", &c.key_lip}, {"text", &c.text}, {"text-muted", &c.text_muted}, {"text-muted", &c.line_active},
+       {"key-lip", &c.key_lip}, {"key-highlight", &c.key_highlight}, {"text", &c.text}, {"text-muted", &c.text_muted}, {"text-muted", &c.line_active},
        {"led-off", &c.led_off}, {"accent", &c.accent}, {"on-accent", &c.accent_on}, {"danger", &c.danger}}};
   for (const auto &[name, color] : parts)
     if (const auto it = config.colors.find(name); it != config.colors.end()) *color = it->second;
@@ -447,7 +493,7 @@ void draw_menu(cairo_t *cr, const Style &s, Size size, const std::vector<MenuEnt
     const bool current = selected == i;
     if (current) {
       set_color(cr, s.colors.accent);
-      round_rect(cr, pad, top, size.w - 2 * pad, row, s.px(RF_COMPACT_RADIUS));
+      round_rect(cr, pad, top, size.w - 2 * pad, row, s.key_radius);
       cairo_fill(cr);
     }
     const std::uint32_t text = current ? s.colors.accent_on : entry.enabled ? s.colors.text : s.colors.text_muted;

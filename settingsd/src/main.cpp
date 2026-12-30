@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Nexoniarz
 #include <NTK/N_Relief.H>
+#include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/platform.H>
 
+#include <algorithm>
 #include <array>
 #include <clocale>
 #include <cstdio>
@@ -35,9 +37,9 @@ namespace {
 
 // What window frames need of the style in use, for nexowm: " plane=RRGGBB line=RRGGBB ..."
 std::string title_bar_colours() {
-  constexpr std::array<std::pair<const char *, Relief_Role>, 12> kParts{
+  constexpr std::array<std::pair<const char *, Relief_Role>, 13> kParts{
       {{"plane", RELIEF_PLANE}, {"line", RELIEF_LINE}, {"hover", RELIEF_HOVER}, {"key", RELIEF_KEY_HOVER},
-       {"key-edge", RELIEF_KEY_EDGE}, {"key-lip", RELIEF_KEY_LIP}, {"text", RELIEF_TEXT}, {"text-muted", RELIEF_TEXT_MUTED},
+       {"key-edge", RELIEF_KEY_EDGE}, {"key-lip", RELIEF_KEY_LIP}, {"key-highlight", RELIEF_KEY_HIGHLIGHT}, {"text", RELIEF_TEXT}, {"text-muted", RELIEF_TEXT_MUTED},
        {"led-off", RELIEF_LED_OFF}, {"accent", RELIEF_ACCENT}, {"on-accent", RELIEF_ON_ACCENT}, {"danger", RELIEF_DANGER}}};
   std::string out;
   for (const auto &[name, role] : kParts) {
@@ -47,6 +49,16 @@ std::string title_bar_colours() {
     out += std::string(" ") + name + "=" + digits.data();
   }
   return out;
+}
+
+// And the shape of the style: " window-radius=8 key-radius=4 key-drawing=flat"
+std::string title_bar_shape() {
+  constexpr int kMostWindow = 16, kMostKey = 12;  // more would cut into a title bar; a pill is 10000
+  const N_Part_Style &key = N_Theme::current().style(N_PART_KEY);
+  const int radius = key.radius >= 0 ? key.radius : N_Relief::radius(RELIEF_RADIUS_KEY);
+  const char *drawing = key.drawing == N_Part_Style::FLAT ? "flat" : key.drawing == N_Part_Style::BEVEL ? "bevel" : "relief";
+  return " window-radius=" + std::to_string(std::clamp(N_Relief::radius(RELIEF_RADIUS_PLANE), 0, kMostWindow)) +
+         " key-radius=" + std::to_string(std::clamp(radius, 0, kMostKey)) + " key-drawing=" + drawing;
 }
 
 }  // namespace
@@ -109,7 +121,7 @@ int main(int argc, char **argv) {
     std::string told;
     const auto tell_look = [&] {
       std::string look = store.text(nde::kTheme) + " " + store.text(nde::kAccent) + " " + store.text(nde::kCorners);
-      if (store.text(nde::kStyle) != nde::kOwnStyle) look += title_bar_colours();
+      if (store.text(nde::kStyle) != nde::kOwnStyle) look += title_bar_colours() + title_bar_shape();
       if (look == told) return;
       told = look;
       XChangeProperty(n_display, RootWindow(n_display, n_screen),

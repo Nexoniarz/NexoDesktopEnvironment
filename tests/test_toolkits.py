@@ -197,6 +197,7 @@ def test_styles(desk):
     wait_for(lambda: words() == ["light", "blue", "round"], "our own style")
     desk.setting("Style", ("s", "windows-classic"))
     wait_for(lambda: "plane=C0C0C0" in words(), "the grey of its windows")
+    assert {"window-radius=0", "key-radius=0", "key-drawing=bevel"} <= set(words())
     wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-windows-classic", "the theme for GTK")
     desk.setting("Style", ("s", "no-such-style"))
     wait_for(lambda: "plane=FFFFFF" in words(), "our own again")

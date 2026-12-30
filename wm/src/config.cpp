@@ -133,13 +133,42 @@ bool set_color(Config &config, std::string_view word) {
   return true;
 }
 
+// The corners of our own style: "square", "soft" or "round".
+bool set_corners(Config &config, std::string_view word) {
+  struct Corners {
+    std::string_view name;
+    int window, key;
+  };
+  constexpr std::array<Corners, 3> kCorners{{{"square", 4, 3}, {"soft", 8, 5}, {"round", 12, 6}}};
+  for (const Corners &corners : kCorners)
+    if (corners.name == word) {
+      config.window_radius = corners.window;
+      config.key_radius = corners.key;
+      return true;
+    }
+  return false;
+}
+
+// "window-radius=8", and how buttons are drawn: "key-drawing=flat"
+bool set_shape(Config &config, std::string_view word) {
+  constexpr int kLargest = 24;  // a title bar isn't much higher
+  constexpr std::array<std::pair<std::string_view, KeyDrawing>, 3> kDrawings{
+      {{"relief", KeyDrawing::Relief}, {"flat", KeyDrawing::Flat}, {"bevel", KeyDrawing::Bevel}}};
+  const std::size_t equals = word.find('=');
+  if (equals == std::string_view::npos) return false;
+  const std::string_view name = word.substr(0, equals), value = word.substr(equals + 1);
+  if (name == "window-radius") return assign_int(config.window_radius, value, 0, kLargest);
+  if (name == "key-radius") return assign_int(config.key_radius, value, 0, kLargest);
+  return name == "key-drawing" && assign_choice(config.key_drawing, value, kDrawings);
+}
+
 }  // namespace
 
 void apply_theme(Config &config, std::string_view text) {
   while (!text.empty()) {
     const std::size_t end = std::min(text.find(' '), text.size());
     const std::string_view word = text.substr(0, end);
-    if (!set_color(config, word) && set_general(config, "theme", word) != Outcome::Ok) set_general(config, "accent", word);
+    if (!set_shape(config, word) && !set_corners(config, word) && !set_color(config, word) && set_general(config, "theme", word) != Outcome::Ok) set_general(config, "accent", word);
     text.remove_prefix(std::min(end + 1, text.size()));
   }
 }

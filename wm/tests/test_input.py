@@ -8,6 +8,7 @@ import subprocess
 import pytest
 from conftest import SCREEN
 from Xlib import X, Xatom, Xutil
+from Xlib.ext import shape
 from Xlib.error import BadDrawable, BadWindow
 
 TITLE_Y = 17  # the middle of the title bar at scale 1
@@ -248,6 +249,34 @@ def test_corners_are_round(wm):
     for corner in ((x, y), (x + width - 1, y), (x, y + height - 1), (x + width - 1, y + height - 1)):
         wm.move_pointer(*corner)
         assert wm.root.query_pointer().child != wm.frame(w), f"square at {corner}"
+
+
+def test_frames_follow_the_style(wm):
+    """The corners, and buttons that have light and shade also when nobody points at them."""
+    w = wm.window(at=(100, 100))
+    x, y, width, _height = wm.frame_rect(w)
+
+    def use(words):
+        wm.root.change_property(wm.atom("_NEXO_THEME"), wm.atom("UTF8_STRING"), 8, words.encode())
+        wm.dpy.sync()
+
+    def cut():
+        """How many pixels of the frame's first row are missing on the left."""
+        rects = wm.frame(w).shape_get_rectangles(shape.SK.Bounding).rectangles
+        return min((r.x for r in rects if r.y == 0), default=0)
+
+    def button():
+        """The colours of the close button at rest."""
+        data = wm.root.get_image(x + width - 32, y + 4, 28, 28, X.ZPixmap, 0xFFFFFFFF).data
+        return {data[i:i + 3][::-1].hex() for i in range(0, len(data), 4)}
+    use("light blue round")
+    wm.eventually(lambda: cut() > 5, "round")
+    use("light blue square")
+    wm.eventually(lambda: 0 < cut() < 5, "nearly square")
+    assert "123456" not in button()
+    use("light blue window-radius=0 key-radius=0 key-drawing=bevel key-lip=123456")
+    wm.eventually(lambda: cut() == 0, "square")
+    wm.eventually(lambda: "123456" in button(), "the shade")
 
 
 def test_super_alone_opens_start(wm):

@@ -20,6 +20,9 @@ enum class ThemeName { Oled, Dark, Light };
 enum class Accent { Mono, Blue, Signal, Green, Violet, Rose };
 enum class FocusMode { Click, Sloppy };
 
+// How the buttons of a title bar are drawn, as NTK's themes draw keys.
+enum class KeyDrawing { Relief, Flat, Bevel };
+
 struct Config {
   ThemeName theme = ThemeName::Oled;
   Accent accent = Accent::Mono;
@@ -33,6 +36,10 @@ struct Config {
   std::map<std::string, std::string> keys;
   // Of a style that isn't our own, by the names in decoration.cpp: 0xAARRGGBB.
   std::map<std::string, std::uint32_t, std::less<>> colors;
+  // Of the desktop's style, in pixels at scale 1. 12 is that of a plane in ReliefUI, and 6 of a small key.
+  int window_radius = 12;
+  int key_radius = 6;
+  KeyDrawing key_drawing = KeyDrawing::Relief;
 
   Config();
 };
@@ -47,7 +54,7 @@ ConfigResult parse_config(std::istream &in);
 // Reads `path`; a missing file gives the defaults without a warning.
 ConfigResult load_config(const std::string &path);
 
-// Sets what a text like "light blue text=RRGGBB" names; other words are left alone.
+// Sets what a text like "light blue square text=RRGGBB window-radius=4" names; other words are left alone.
 void apply_theme(Config &config, std::string_view text);
 
 // $XDG_CONFIG_HOME/nexo/nexowm.conf, or "" when there is no home directory.

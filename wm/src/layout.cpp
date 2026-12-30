@@ -255,7 +255,7 @@ void Wm::update_shape(Client &c) {
 // put over it.
 void Wm::update_corner_lines(Client &c, bool wanted) {
   const int r = style_.radius;
-  wanted = wanted && has_shape_ && c.frame_rect.w >= 2 * r && c.frame_rect.h >= 2 * r;
+  wanted = wanted && has_shape_ && r > 0 && c.frame_rect.w >= 2 * r && c.frame_rect.h >= 2 * r;
   if (!wanted) {
     for (xcb_window_t &w : c.corner_lines)
       if (w != XCB_WINDOW_NONE) xcb_destroy_window(x_, std::exchange(w, XCB_WINDOW_NONE));

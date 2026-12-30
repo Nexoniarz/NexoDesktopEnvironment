@@ -157,6 +157,13 @@ void test_theme() {
   apply_theme(c, "light mono square plane=102030 text=GG0000 text=12345 line=1234567 other=000000");
   CHECK(c.theme == ThemeName::Light && c.colors.size() == 2);  // and one that no part has
   CHECK(c.colors.at("plane") == 0xFF102030U);
+  CHECK(c.window_radius == 4 && c.key_radius == 3 && c.key_drawing == KeyDrawing::Relief);
+  apply_theme(c, "window-radius=0 key-radius=9 key-drawing=bevel");
+  CHECK(c.window_radius == 0 && c.key_radius == 9 && c.key_drawing == KeyDrawing::Bevel);
+  apply_theme(c, "window-radius=-1 key-radius=99999 key-drawing=other window-radius=");
+  CHECK(c.window_radius == 0 && c.key_radius == 9 && c.key_drawing == KeyDrawing::Bevel);
+  apply_theme(c, "soft key-drawing=flat");
+  CHECK(c.window_radius == 8 && c.key_drawing == KeyDrawing::Flat);
 }
 
 void test_soft_edges() {
