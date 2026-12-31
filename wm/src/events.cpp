@@ -440,6 +440,8 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
   } else if (e.atom == a._NEXO_LOOK) {
     read_look(*c);
     write_look(*c);
+  } else if (e.atom == a._NET_WM_WINDOW_OPACITY) {
+    pass_opacity(*c);
   } else if (e.atom == a._GTK_FRAME_EXTENTS) {
     read_csd(*c);
     if (!c->is_floating()) layout(*c);

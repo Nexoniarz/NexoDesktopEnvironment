@@ -141,6 +141,22 @@ def test_see_through(screen):
     shows(screen, 350, 350, (0xFF, 0, 0))
 
 
+def test_see_through_in_a_frame(screen):
+    """What a program says about its window counts for the frame that the window manager puts it in."""
+    w = screen.root.create_window(300, 300, 200, 200, 0, X.CopyFromParent, background_pixel=0xFF0000)
+    w.change_property(screen.atom("_NET_WM_WINDOW_OPACITY"), Xatom.CARDINAL, 32, [0])
+    w.map()
+
+    def middle():
+        place = w.translate_coords(screen.root, 0, 0)
+        return pixel(screen, 100 - place.x, 100 - place.y)
+    screen.eventually(lambda: w.get_attributes().map_state == X.IsViewable, "the window")
+    time.sleep(0.1)
+    assert middle() == GROUND
+    w.change_property(screen.atom("_NET_WM_WINDOW_OPACITY"), Xatom.CARDINAL, 32, [0xFFFFFFFF])
+    screen.eventually(lambda: middle() == (0xFF, 0, 0), "it is solid")
+
+
 def test_alpha_channel(screen):
     visual = next(v for d in screen.dpy.screen().allowed_depths if d.depth == 32 for v in d.visuals)
     colours = screen.root.create_colormap(visual.visual_id, X.AllocNone)

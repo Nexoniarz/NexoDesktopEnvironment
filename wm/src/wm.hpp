@@ -88,6 +88,7 @@ class Wm {
   void read_motif_hints(Client &c);
   void read_csd(Client &c);
   void read_look(Client &c);
+  void pass_opacity(const Client &c);  // from the window to its frame, where the compositor looks
   void read_strut(Client &c);
   void read_initial_state(Client &c);
   std::optional<std::uint32_t> user_time(const Client &c) const;

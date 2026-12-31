@@ -330,6 +330,7 @@ void Wm::manage(xcb_window_t w, bool existing) {
 
   initial_position(c, {geometry->x, geometry->y, geometry->width, geometry->height}, existing);
   create_frame(c, *attributes);
+  pass_opacity(c);
   by_window_[w] = &c;
   stack_.push_back(&c);
   layout(c);

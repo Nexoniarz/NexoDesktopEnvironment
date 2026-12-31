@@ -142,6 +142,13 @@ void Wm::read_look(Client &c) {
   c.own_look = x_.cardinals(c.window, x_.atoms()._NEXO_LOOK, XCB_ATOM_CARDINAL, 2);
 }
 
+void Wm::pass_opacity(const Client &c) {
+  const xcb_atom_t name = x_.atoms()._NET_WM_WINDOW_OPACITY;
+  const auto opacity = x_.cardinals(c.window, name, XCB_ATOM_CARDINAL, 1);
+  if (opacity.empty()) xcb_delete_property(x_, c.frame, name);
+  else x_.set_cardinals(c.frame, name, XCB_ATOM_CARDINAL, opacity);
+}
+
 void Wm::read_strut(Client &c) {
   constexpr std::uint32_t kPartialFields = 12, kSimpleFields = 4;
   const Atoms &a = x_.atoms();
