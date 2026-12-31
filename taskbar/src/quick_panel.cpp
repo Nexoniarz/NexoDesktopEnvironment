@@ -34,6 +34,7 @@ constexpr int kToggleWidth = (kInner - kGap) / 2, kToggleHeight = 84;
 constexpr int kMoreWidth = 36;           // the part of a toggle that opens its page
 constexpr int kIcon = 22;
 constexpr int kProgramName = 20;  // above its level
+constexpr int kFold = 32, kArrow = 16;  // the line that unfolds the programs
 constexpr int kSliderEdge = 6;    // from a slider to what is seen of it
 constexpr double kFrame = 1.0 / 60;
 constexpr int kMargin = 8;               // to the screen's edge and the bar
@@ -118,6 +119,7 @@ void QuickPanel::toggle(N_Widget &anchor, const Rect &area, Side edge) {
   at_top_ = edge == Side::Top;
   from_left_ = edge == Side::Left;
   page_ = Page::Main;
+  programs_open_ = false;
   stop_asking();
   scrolled_ = 0;
   sources_.brightness.refresh();
@@ -318,8 +320,19 @@ int QuickPanel::add_slider(int y, const std::string &name, N_Image *icon, int va
 }
 
 int QuickPanel::add_programs(int y) {
-  constexpr std::size_t kMost = 3;  // the panel has to fit on the screen; all are in the settings
+  constexpr std::size_t kMost = 5;  // the panel has to fit on the screen; all are in the settings
   const std::vector<Sound::Program> programs = sources_.sound.state().programs;
+  if (programs.empty()) return y;
+  N_Button *fold = quiet_key(kEdge, y, kInner, kFold, _("Programs"), nullptr);
+  fold->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
+  auto *arrow = new N_Box(kWidth - kEdge - kKey, y, kKey, kFold);
+  arrow->image(first_icon({programs_open_ ? "pan-up-symbolic" : "pan-down-symbolic", programs_open_ ? "go-up-symbolic" : "go-down-symbolic"}, kArrow));
+  fold->on([this] {
+    programs_open_ = !programs_open_;
+    show_page(Page::Main);
+  });
+  y += kFold + kGap;
+  if (!programs_open_) return y;
   for (std::size_t i = 0; i < std::min(programs.size(), kMost); ++i) {
     const Sound::Program &p = programs[i];
     std::string name = printable(p.name);

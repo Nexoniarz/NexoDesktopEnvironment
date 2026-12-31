@@ -334,7 +334,12 @@ def test_sound_of_programs(sound):
     sound.start_taskbar()
     open_panel(sound)
     sound.settled_pixels(LEFT, 200, 340, 540)
-    line = top(sound) + 116 + GAP + 20 + 40 + GAP + 20
+    folded = top(sound)
+    assert folded > SCREEN[1] - 48 - 420, "not as high as with the levels"
+    sound.click(LEFT + 100, folded + 116 + 40 + GAP + 16)
+    wait_for(lambda: top(sound) < folded, "unfolded")
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    line = top(sound) + 116 + 40 + GAP + 32 + GAP + 20 + 20
 
     def state():
         return pactl(sound, "list", "sink-inputs")

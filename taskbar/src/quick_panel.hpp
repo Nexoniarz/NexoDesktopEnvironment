@@ -65,7 +65,7 @@ class QuickPanel : public N_Popover {
   int add_sliders(int y);  // returns what is below
   // One line: a key with the icon, how much of it, and its number.
   int add_slider(int y, const std::string &name, N_Image *icon, int value, std::function<void()> press, std::function<void(int)> moved);
-  int add_programs(int y);  // how loud each one is that plays
+  int add_programs(int y);  // a line that unfolds how loud each one is that plays
   int add_batteries(int y);
   void fit(int height);    // as high as that, if there is room
   void add_footer();
@@ -76,6 +76,7 @@ class QuickPanel : public N_Popover {
   Sources &sources_;
   Host host_;
   Page page_ = Page::Main;
+  bool programs_open_ = false;  // their levels are unfolded
   NetworkRows networks_;
   VpnRows vpns_;
   bool asking() const;  // for a password that is being typed
