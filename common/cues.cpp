@@ -20,11 +20,11 @@ std::vector<Note> notes_of(Cue cue) {
   // Notes of one chord (C major), so that they fit together.
   constexpr double kC5 = 523.25, kE5 = 659.26, kG5 = 783.99, kC6 = 1046.5, kG6 = 1567.98;
   switch (cue) {
-    case Cue::Click: return {{0, 2 * kG6, 0.22, 0.004}, {0, kC6, 0.30, 0.014}};
-    case Cue::Notice: return {{0, kE5, 0.34, 0.10}, {0.09, kC6, 0.34, 0.16}};
-    case Cue::Connected: return {{0, kC5, 0.34, 0.07}, {0.10, kG5, 0.36, 0.13}};
-    case Cue::Disconnected: return {{0, kG5, 0.34, 0.07}, {0.10, kC5, 0.36, 0.13}};
-    case Cue::Level: return {{0, kC6, 0.32, 0.03}};
+    case Cue::Click: return {{0, 2 * kG6, 0.25, 0.008}, {0, kC6, 0.60, 0.030}};
+    case Cue::Notice: return {{0, kE5, 0.55, 0.14}, {0.09, kC6, 0.55, 0.22}};
+    case Cue::Connected: return {{0, kC5, 0.55, 0.12}, {0.10, kG5, 0.55, 0.20}};
+    case Cue::Disconnected: return {{0, kG5, 0.55, 0.12}, {0.10, kC5, 0.55, 0.20}};
+    case Cue::Level: return {{0, kC6, 0.60, 0.06}};
   }
   return {};
 }

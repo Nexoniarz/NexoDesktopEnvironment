@@ -721,13 +721,13 @@ void test_colours_of_ones_own() {
 
 // Too loud, cut off or without an end, they would hurt or crackle.
 void test_cues() {
-  constexpr int kLoudest = 16000, kSilent = 100;  // of 32767
+  constexpr int kLoudest = 30000, kQuietest = 14000, kSilent = 100;  // of 32767
   for (const Cue cue : kCues) {
     const std::vector<std::int16_t> samples = cue_samples(cue);
     CHECK(!samples.empty() && samples.size() < 2 * kCueRate && *cue_name(cue));
     int most = 0;
     for (const std::int16_t sample : samples) most = std::max(most, std::abs(int{sample}));
-    CHECK(most > kSilent && most < kLoudest);
+    CHECK(most > kQuietest && most < kLoudest);  // also heard when the volume is at a half
     CHECK(!samples.empty() && std::abs(int{samples.front()}) < kSilent && std::abs(int{samples.back()}) < kSilent);
   }
 }
