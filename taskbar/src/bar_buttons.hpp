@@ -108,6 +108,7 @@ class TaskButton : public N_Button {
   std::vector<Task> windows;
   bool is_active = false, attention = false;
   bool pinned = false;
+  std::function<void(bool)> hovered;       // the pointer comes, or goes
   std::function<void()> dragged, dropped;  // the pointer moves it; it is let go
 
  protected:

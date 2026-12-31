@@ -25,6 +25,7 @@
 #include "media_keys.hpp"
 #include "missed.hpp"
 #include "place.hpp"
+#include "previews.hpp"
 #include "power.hpp"
 #include "settings.hpp"
 #include "start_screen.hpp"
@@ -98,6 +99,14 @@ class Bar : public N_Shell_Window {
   void open_settings();
   void press(TaskButton &button);
   void open_windows(TaskButton &button);
+  // Pictures of a program's windows: see bar_previews.cpp.
+  TaskButton *button_of(const std::string &key) const;
+  void hovered(TaskButton &button, bool on);
+  bool show_previews(TaskButton &button);  // false if there are too many
+  void hide_previews();
+  void refresh_previews();
+  static void on_hover(void *self);
+  static void on_preview(void *self);
   void open_context(TaskButton &button);
   void add_actions(const App &app, Menu &menu);
   void show_menu(Menu &menu, const N_Widget &at);
@@ -118,6 +127,9 @@ class Bar : public N_Shell_Window {
   std::unique_ptr<QuickPanel> quick_;
   WeatherSource weather_;
   std::unique_ptr<WeatherView> weather_view_;
+  std::unique_ptr<Previews> previews_;
+  std::string hovered_, previews_of_;  // the keys of buttons, or nothing
+  int preview_lingers_ = 0;
   N_Button *start_ = nullptr, *desktop_ = nullptr;
   ClockButton *clock_ = nullptr;
   StatusButton *status_ = nullptr;

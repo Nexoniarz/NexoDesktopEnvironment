@@ -145,6 +145,8 @@ Bar::~Bar() {
   Ntk::remove_timeout(on_slide, this);
   Ntk::remove_timeout(on_watch, this);
   Ntk::remove_timeout(on_settled, this);
+  Ntk::remove_timeout(on_hover, this);
+  Ntk::remove_timeout(on_preview, this);
 }
 
 void Bar::open() {
@@ -220,7 +222,11 @@ void Bar::update() {
       button = new TaskButton(entry.key);
       end();
       button->on([this, button] { press(*button); });
-      button->dragged = [this, button] { drag(*button); };
+      button->hovered = [this, button](bool on) { hovered(*button, on); };
+      button->dragged = [this, button] {
+        hide_previews();
+        drag(*button);
+      };
       button->dropped = [this] { save_settings(); };
     }
     button->set(entry.app, std::move(entry.tasks), tasks_.active(), tasks_,
@@ -235,6 +241,7 @@ void Bar::update() {
   arrange();
   redraw();
   windows_moved();
+  refresh_previews();
 }
 
 void Bar::arrange() {
@@ -370,11 +377,16 @@ void Bar::press(TaskButton &button) {
   const int mouse = Ntk::event_button();
   const App *app = apps_.get(button.app_id);
   if (mouse == NTK_RIGHT_MOUSE) return open_context(button);
+  if (mouse == NTK_MIDDLE_MOUSE) hide_previews();
   if (button.windows.empty() || mouse == NTK_MIDDLE_MOUSE) {
     if (app) start(*app, app->command);
     return;
   }
-  if (button.windows.size() > 1) return open_windows(button);
+  if (button.windows.size() > 1) {
+    if (!show_previews(button)) open_windows(button);
+    return;
+  }
+  hide_previews();
   const xcb_window_t w = button.windows[0].window;
   if (button.is_active) tasks_.minimize(w);
   else tasks_.activate(w);
@@ -651,6 +663,7 @@ void Bar::add_place_settings(Menu &menu) {
 void Bar::show_menu(Menu &menu, const N_Widget &at) { show_menu_at(menu, place_.vertical() ? at.y() : at.x()); }
 
 void Bar::show_menu_at(Menu &menu, int along) {
+  hide_previews();
   menu_open_ = true;
   if (place_.vertical()) menu.show_at(place_.edge == Side::Left ? w() : 0, along, 1, 1);
   else menu.show(along, h());

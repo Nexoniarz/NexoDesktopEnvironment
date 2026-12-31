@@ -179,8 +179,7 @@ void TaskButton::set(const App *app, std::vector<Task> tasks, xcb_window_t activ
   windows = std::move(tasks);
   app_id = app ? app->id : std::string();
   title = app ? app->name : windows.empty() ? key : windows.front().title;
-  if (windows.size() == 1 && !windows[0].title.empty()) copy_tooltip(windows[0].title.c_str());
-  else copy_tooltip(title.c_str());
+  copy_tooltip(windows.empty() ? title.c_str() : nullptr);  // the previews tell more
   is_active = std::ranges::find(windows, active, &Task::window) != windows.end();
   attention = !is_active && std::ranges::any_of(windows, &Task::attention);
   // What runs is a key that stands up; the one in use is pressed.
@@ -197,6 +196,8 @@ void TaskButton::set(const App *app, std::vector<Task> tasks, xcb_window_t activ
 int TaskButton::handle(int event) {
   constexpr int kDragStart = 8;  // pixels until a press is a drag
   switch (event) {
+    case NTK_ENTER:
+    case NTK_LEAVE: hovered(event == NTK_ENTER); break;
     case NTK_PUSH:
       pushed_x_ = Ntk::event_x();
       pushed_y_ = Ntk::event_y();

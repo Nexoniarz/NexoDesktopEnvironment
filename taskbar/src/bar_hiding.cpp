@@ -72,7 +72,7 @@ bool Bar::pointer_is_here() const {
 bool Bar::has_to_stay() const {
   if (hiding_ == Hiding::Off || (hiding_ == Hiding::Smart && !covered_)) return true;
   if (menu_open_ || tray_->menu_open() || Ntk::pushed()) return true;
-  if ((quick_ && quick_->shown()) || (calendar_ && calendar_->shown()) || (weather_view_ && weather_view_->shown()))
+  if ((previews_ && previews_->shown()) || (quick_ && quick_->shown()) || (calendar_ && calendar_->shown()) || (weather_view_ && weather_view_->shown()))
     return true;
   if (std::ranges::any_of(buttons_, &TaskButton::attention)) return true;
   return !place_.is_hidden() && pointer_is_here();

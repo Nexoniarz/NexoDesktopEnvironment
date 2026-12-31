@@ -12,6 +12,7 @@ import pytest
 from conftest import SCREEN, Desktop, png, wait_for
 from tray_programs import BusItem, FakeLogin, embed, pixmap
 from Xlib import X, Xatom, error
+from Xlib.ext import xtest
 from Xlib.protocol import event
 
 HEIGHT = 48
@@ -161,8 +162,43 @@ def test_windows_of_one_program_share_a_button(bar):
     assert bar.active() == second.id
     time.sleep(0.1)
     bar.click(*button(0))
-    choose(bar, 0, 2)
+    x, y, w, h = still_menus(bar, 1)[0]
+    bar.click(x + w // 4, y + h // 2)
     wait_for(lambda: bar.active() == first.id, "the first window")
+    wait_for(lambda: not menus(bar), "the pictures are gone")
+
+
+def test_previews_of_windows(bar):
+    """They come when the pointer rests on a button. The cross closes a window."""
+    bar.start([os.environ["NEXO_COMPOSITOR"]])
+    windows = [bar.window(name, "One") for name in ("first", "second")]
+    windows[0].change_attributes(background_pixel=0xFF0000)
+    windows[0].configure(stack_mode=X.Above)
+    windows[0].clear_area()
+    protocols, delete = (bar.dpy.intern_atom(name) for name in ("WM_PROTOCOLS", "WM_DELETE_WINDOW"))
+    for window in windows:
+        window.change_property(protocols, Xatom.ATOM, 32, [delete])
+    bar.dpy.sync()
+    time.sleep(0.5)
+    assert not menus(bar)
+    xtest.fake_input(bar.dpy, X.MotionNotify, x=button(0)[0], y=button(0)[1])
+    bar.dpy.sync()
+    x, y, w, h = still_menus(bar, 1)[0]
+    wait_for(lambda: "ff0000" in bar.pixels(x + w // 4 - 4, y + h // 2, 8, 8), "a picture of the first")
+    bar.click(x + w // 2 - 2 - 8 - 12, y + 8 + 8 + 12)
+
+    def asked():
+        while bar.dpy.pending_events():
+            e = bar.dpy.next_event()
+            if e.type == X.ClientMessage and e.window == windows[0] and e.data[1][0] == delete:
+                return True
+        return False
+    wait_for(asked, "asked to close")
+    windows[0].destroy()
+    wait_for(lambda: menus(bar) and menus(bar)[0][2] < w, "only the other one")
+    xtest.fake_input(bar.dpy, X.MotionNotify, x=SCREEN[0] // 2, y=100)
+    bar.dpy.sync()
+    wait_for(lambda: not menus(bar), "it goes with the pointer")
 
 
 def test_skip_taskbar(bar):

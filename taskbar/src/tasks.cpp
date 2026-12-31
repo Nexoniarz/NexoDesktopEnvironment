@@ -2,6 +2,8 @@
 // Copyright 2026 Nexoniarz
 #include "tasks.hpp"
 
+#include "window_pictures.hpp"
+
 #include <NTK/Ntk.H>
 
 #include <algorithm>
@@ -210,6 +212,13 @@ void Tasks::on_changed(void *data) {
 void Tasks::on_start(void *self) { static_cast<Tasks *>(self)->start_(); }
 
 void Tasks::on_quick(void *self) { static_cast<Tasks *>(self)->quick_(); }
+
+IconPixels Tasks::picture(xcb_window_t w, int most_width, int most_height) {
+  if (!pictures_) pictures_ = std::make_unique<WindowPictures>(x_);
+  IconPixels out = pictures_->take(w, most_width, most_height);
+  drain();
+  return out;
+}
 
 IconPixels Tasks::icon(xcb_window_t w, int size) {
   // Several pictures: width, height, then the pixels as 0xAARRGGBB.

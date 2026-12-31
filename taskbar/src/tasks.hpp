@@ -5,6 +5,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,8 @@ struct IconPixels {
   std::vector<unsigned char> pixels;
 };
 
+class WindowPictures;
+
 class Tasks {
  public:
   // `changed` comes from the event loop, once for many changes; `lost` when
@@ -42,6 +45,7 @@ class Tasks {
   const std::vector<Task> &all() const { return tasks_; }  // the oldest first
   xcb_window_t active() const { return active_; }
   IconPixels icon(xcb_window_t w, int size);
+  IconPixels picture(xcb_window_t w, int most_width, int most_height);  // of what it shows now
 
   void activate(xcb_window_t w) const { x_.activate(w); }
   void minimize(xcb_window_t w) const;
@@ -76,6 +80,7 @@ class Tasks {
   void announce();
 
   X11 x_;
+  std::unique_ptr<WindowPictures> pictures_;
   struct {
     xcb_atom_t client_list, active, state, type, name, utf8, desktop_file, gtk_id, icon,
         change_state, close, showing, skip, attention, hidden, dock, desktop, notification,
