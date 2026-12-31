@@ -46,6 +46,8 @@ class Keys {
   void refresh(xcb_mapping_notify_event_t *event);  // the keyboard layout changed
 
   const Binding *find(xcb_keycode_t code, std::uint16_t state) const;
+  // Whether the key does something that begins like that, together with any others.
+  bool has_action(xcb_keycode_t code, std::string_view start) const;
   xcb_keysym_t keysym(xcb_keycode_t code) const;
 
   // `state` without the locks, mouse buttons and layout group.

@@ -149,6 +149,9 @@ class Wm {
   void tell_owner(xcb_window_t owner, xcb_atom_t selection, std::uint32_t what, std::uint32_t time);
   void watch_super();
   void on_raw_input(const xcb_ge_generic_event_t &event);
+  void expect_key(xcb_keycode_t code);  // one that may go to an open menu and not to us
+  void take_missed_key();
+  bool only_a_menu_has_the_keys();
 
   // --- patience.cpp: programs that hang or draw slowly ----------------------------
   using Clock = std::chrono::steady_clock;
@@ -250,6 +253,7 @@ class Wm {
 
   xcb_window_t support_ = XCB_WINDOW_NONE;  // _NET_SUPPORTING_WM_CHECK; holds the focus if none
   xcb_atom_t selection_ = XCB_ATOM_NONE;    // WM_Sn
+  xcb_atom_t lock_ = XCB_ATOM_NONE;  // the selection that nexo-lock has while the screen is locked
   bool has_shape_ = false;
   bool composited_ = false;           // a compositor rounds the corners
   xcb_atom_t compositor_selection_ = XCB_ATOM_NONE;
@@ -332,6 +336,7 @@ class Wm {
   bool workareas_dirty_ = false;
   bool monitors_dirty_ = false;
   std::uint8_t input_opcode_ = 0;     // of XInput; 0: not there
+  xcb_keycode_t expected_key_ = 0;  // pressed, and neither come to us nor given up yet
   xcb_keycode_t released_key_ = 0;    // the last one, and when
   xcb_timestamp_t released_at_ = 0;
   std::uint32_t super_down_ = 0;      // its key code, while nothing else was pressed

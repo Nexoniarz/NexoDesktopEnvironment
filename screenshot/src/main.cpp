@@ -21,6 +21,7 @@
 
 #include "clipboard.hpp"
 #include "editor.hpp"
+#include "grab.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "notice.hpp"
@@ -67,6 +68,7 @@ int edit(const Options &options) {
     if (!options.old.empty()) std::fprintf(stderr, _("nexo-screenshot: cannot read %s\n"), options.old.c_str());
     return 1;
   }
+  nde::close_menus();  // the window couldn't be clicked
   nde::Editor editor(std::move(*picture), !options.old.empty() ? options.old : options.file);
   editor.show();
   constexpr double kForever = 1e20;

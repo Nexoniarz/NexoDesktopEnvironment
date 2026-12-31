@@ -58,6 +58,7 @@ std::optional<Shot> shoot(What what) {
     const auto pixels = [scale](int units) { return static_cast<int>(std::lround(static_cast<float>(units) * scale)); };
     area = Area{pixels(x), pixels(y), pixels(w), pixels(h)};
   } else if (what == What::Part) {
+    close_menus();  // they are in the picture already
     area = AreaWindow(*shot).choose();
   }
   if (!area) return std::nullopt;

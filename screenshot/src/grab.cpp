@@ -5,9 +5,14 @@
 #include <NTK/platform.H>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/keysym.h>
+#include <xcb/xtest.h>
 
 #include <bit>
+#include <chrono>
+#include <cstdint>
 #include <memory>
+#include <thread>
 
 #include "x11.hpp"
 
@@ -52,6 +57,43 @@ std::optional<Shot> grab_screen() {
       for (const Channel &channel : {red, green, blue}) out.rgb.push_back(channel.of(pixel));
     }
   return out;
+}
+
+namespace {
+
+enum class Pointer { Free, Held, Taken };  // Held: the user has a button down
+
+Pointer pointer_now() {
+  const Window root = RootWindow(n_display, n_screen);
+  Window any_root = None, child = None;
+  int x = 0, y = 0, inside_x = 0, inside_y = 0;
+  unsigned mask = 0;
+  XQueryPointer(n_display, root, &any_root, &child, &x, &y, &inside_x, &inside_y, &mask);
+  if (mask & (Button1Mask | Button2Mask | Button3Mask)) return Pointer::Held;
+  if (XGrabPointer(n_display, root, False, 0, GrabModeAsync, GrabModeAsync, None, None, CurrentTime) == AlreadyGrabbed)
+    return Pointer::Taken;
+  XUngrabPointer(n_display, CurrentTime);
+  return Pointer::Free;
+}
+
+}  // namespace
+
+void close_menus() {
+  constexpr int kTries = 12;  // a menu in a menu in a menu, and the keys that started us are still down at first
+  constexpr auto kPause = std::chrono::milliseconds(60);
+  const std::unique_ptr<xcb_connection_t, decltype(&xcb_disconnect)> x(xcb_connect(nullptr, nullptr), xcb_disconnect);
+  const xcb_query_extension_reply_t *const test = xcb_connection_has_error(x.get()) ? nullptr : xcb_get_extension_data(x.get(), &xcb_test_id);
+  const KeyCode escape = XKeysymToKeycode(n_display, XK_Escape);
+  if (!test || !test->present || escape == 0) return;
+  for (int i = 0; i < kTries; ++i) {
+    const Pointer now = pointer_now();
+    if (now == Pointer::Free) return;
+    if (now == Pointer::Taken) {
+      for (const std::uint8_t kind : {XCB_KEY_PRESS, XCB_KEY_RELEASE}) xcb_test_fake_input(x.get(), kind, escape, XCB_CURRENT_TIME, XCB_NONE, 0, 0, 0);
+      xcb_flush(x.get());
+    }
+    std::this_thread::sleep_for(kPause);
+  }
 }
 
 std::optional<Area> active_window() {

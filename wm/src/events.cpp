@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <span>
+#include <string_view>
 #include <utility>
 
 #include "log.hpp"
@@ -277,6 +279,7 @@ void Wm::on_motion(const xcb_motion_notify_event_t &e) {
 }
 
 void Wm::on_key_press(const xcb_key_press_event_t &e) {
+  expected_key_ = 0;
   if (menu_) return key_in_menu(e);
   if (drag_ && drag_->keys) return key_in_drag(e);
   const Binding *binding = keys_.find(e.detail, e.state);
@@ -337,7 +340,61 @@ void Wm::on_raw_input(const xcb_ge_generic_event_t &event) {
   const xcb_keysym_t key = event.event_type == XCB_INPUT_RAW_KEY_PRESS
                                ? keys_.keysym(static_cast<xcb_keycode_t>(code))
                                : XCB_NO_SYMBOL;
+  if (event.event_type == XCB_INPUT_RAW_KEY_PRESS && !menu_ && !drag_ && !switch_) expect_key(static_cast<xcb_keycode_t>(code));
   super_down_ = key == XKB_KEY_Super_L || key == XKB_KEY_Super_R ? code : 0;
+}
+
+namespace {
+// Pictures of a menu are wanted while it is open. Other actions would come in its way.
+constexpr std::string_view kPictures = "exec:nexo-screenshot";
+}  // namespace
+
+// While a program has a menu open, all keys are its own, and our grabs don't work. The press
+// itself is in the queue already if we get it; what we send to ourselves comes after it.
+void Wm::expect_key(xcb_keycode_t code) {
+  if (!keys_.has_action(code, kPictures)) return;
+  expected_key_ = code;
+  xcb_client_message_event_t e{};
+  e.response_type = XCB_CLIENT_MESSAGE;
+  e.format = 32;
+  e.window = support_;
+  e.type = x_.atoms()._NEXOWM_KEY_PASSED;
+  xcb_send_event(x_, 0, support_, XCB_EVENT_MASK_NO_EVENT, reinterpret_cast<const char *>(&e));
+}
+
+void Wm::take_missed_key() {
+  const xcb_keycode_t code = std::exchange(expected_key_, 0);
+  if (code == 0 || !only_a_menu_has_the_keys()) return;
+  const Reply<xcb_query_pointer_reply_t> pointer(xcb_query_pointer_reply(x_, xcb_query_pointer(x_, x_.root()), nullptr));
+  const Binding *binding = pointer ? keys_.find(code, pointer->mask) : nullptr;
+  if (binding && binding->action.starts_with(kPictures)) run_action(std::string(binding->action));
+}
+
+// Not a locked screen, which would be a way around the lock, and not a game or a virtual
+// machine, where the key is meant for what is in there. When in doubt, no.
+bool Wm::only_a_menu_has_the_keys() {
+  const Reply<xcb_get_selection_owner_reply_t> lock(
+      xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, lock_), nullptr));
+  if (!lock || lock->owner != XCB_WINDOW_NONE) return false;
+  const Reply<xcb_query_tree_reply_t> tree(xcb_query_tree_reply(x_, xcb_query_tree(x_, x_.root()), nullptr));
+  if (!tree) return false;
+  constexpr int kLeast = 16;  // smaller ones are helpers that nobody sees
+  bool menu = false;
+  const std::span all(xcb_query_tree_children(tree.get()), static_cast<std::size_t>(xcb_query_tree_children_length(tree.get())));
+  for (const xcb_window_t w : all) {
+    if (find(w) || (notice_ && notice_->window == w)) continue;  // ours
+    const auto how = xcb_get_window_attributes(x_, w);
+    const auto where = xcb_get_geometry(x_, w);
+    const Reply<xcb_get_window_attributes_reply_t> attributes(xcb_get_window_attributes_reply(x_, how, nullptr));
+    const Reply<xcb_get_geometry_reply_t> place(xcb_get_geometry_reply(x_, where, nullptr));
+    if (!attributes || !place || !attributes->override_redirect || attributes->map_state != XCB_MAP_STATE_VIEWABLE ||
+        attributes->_class != XCB_WINDOW_CLASS_INPUT_OUTPUT)
+      continue;
+    const Rect r{place->x, place->y, place->width, place->height};
+    if (std::ranges::any_of(monitors_, [&r](const Rect &m) { return overlap_area(r, m) == m.w * m.h; })) return false;
+    menu = menu || (r.w >= kLeast && r.h >= kLeast);
+  }
+  return menu;
 }
 
 void Wm::on_key_release(const xcb_key_release_event_t &e) {
@@ -455,6 +512,7 @@ void Wm::on_client_message(const xcb_client_message_event_t &e) {
 
   if (e.type == a._NET_CURRENT_DESKTOP) return switch_workspace(data[0]);
   if (e.type == a._NET_NUMBER_OF_DESKTOPS) return set_workspace_count(data[0]);
+  if (e.type == a._NEXOWM_KEY_PASSED) return take_missed_key();
   if (e.type == a._NEXO_RELOAD) return reload();  // the settings program has changed the file
   if (e.type == a._NET_SHOWING_DESKTOP) return set_showing_desktop(data[0] != 0);
   if (e.type == a._NET_REQUEST_FRAME_EXTENTS) {

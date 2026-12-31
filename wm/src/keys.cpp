@@ -5,6 +5,7 @@
 #include <xkbcommon/xkbcommon-keysyms.h>
 #include <xkbcommon/xkbcommon.h>
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace nexowm {
@@ -128,6 +129,10 @@ void Keys::refresh(xcb_mapping_notify_event_t *event) {
 const Binding *Keys::find(xcb_keycode_t code, std::uint16_t state) const {
   const auto it = bindings_.find({code, clean(state)});
   return it == bindings_.end() ? nullptr : &it->second;
+}
+
+bool Keys::has_action(xcb_keycode_t code, std::string_view start) const {
+  return std::ranges::any_of(bindings_, [&](const auto &b) { return b.first.first == code && b.second.action.starts_with(start); });
 }
 
 xcb_keysym_t Keys::keysym(xcb_keycode_t code) const {

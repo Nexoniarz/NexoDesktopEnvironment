@@ -125,6 +125,7 @@ Wm::~Wm() {
 
 void Wm::acquire_selection(bool replace) {
   selection_ = x_.intern("WM_S" + std::to_string(x_.screen_number()));
+  lock_ = x_.intern("_NEXO_LOCK_S" + std::to_string(x_.screen_number()));
   const auto owner = [&]() -> xcb_window_t {
     const Reply<xcb_get_selection_owner_reply_t> reply(
         xcb_get_selection_owner_reply(x_, xcb_get_selection_owner(x_, selection_), nullptr));

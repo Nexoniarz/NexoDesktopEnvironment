@@ -5,11 +5,14 @@
 import os
 import struct
 import subprocess
+import time
 import zlib
+from pathlib import Path
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
-from Xlib import X, Xatom
+from Xlib import XK, X, Xatom
+from Xlib.ext import xtest
 
 PROGRAM = os.environ["NEXO_SCREENSHOT"]
 WORK = "336699"  # the window of the tests
@@ -17,7 +20,8 @@ WORK = "336699"  # the window of the tests
 
 @pytest.fixture
 def desk(tmp_path):
-    d = Desktop(tmp_path)
+    # For the key of the window manager.
+    d = Desktop(tmp_path, env={"PATH": f"{Path(PROGRAM).parent}:{os.environ['PATH']}"})
     yield d
     d.close()
 
@@ -118,6 +122,37 @@ def test_area(desk):
     width, height, colour = read_png(file)
     assert (width, height) == (30, 40)
     assert colour(0, 0) == colour(29, 39) == WORK, "as bright as it was"
+
+
+def test_area_with_an_open_menu(desk):
+    """A menu of a program has the pointer. It is in the picture, and closes for the choice."""
+    desk.start_taskbar()
+    time.sleep(0.5)
+    desk.click(SCREEN[0] // 2, SCREEN[1] - 24, number=3)
+    menu = lambda: [w for w in desk.root.query_tree().children  # noqa: E731
+                    if (a := w.get_attributes()).override_redirect and a.map_state == X.IsViewable
+                    and a.win_class == X.InputOutput and w.get_geometry().height > 60]
+    wait_for(lambda: len(menu()) == 1, "the menu")
+    place = menu()[0].get_geometry()
+    before = desk.pixels(place.x + 5, place.y + 60, 1, 1)
+    file = desk.tmp_path / "menu.png"
+    codes = [desk.dpy.keysym_to_keycode(XK.string_to_keysym(name)) for name in ("Shift_L", "Print")]
+    for code in codes:
+        xtest.fake_input(desk.dpy, X.KeyPress, code)
+    desk.dpy.sync()
+    time.sleep(0.05)  # as fingers do
+    for code in codes:
+        xtest.fake_input(desk.dpy, X.KeyRelease, code)
+    desk.dpy.sync()
+    darker = {"".join(f"{int(c[i:i + 2], 16) * 2 // 5:02x}" for i in (0, 2, 4)) for c in before}
+    wait_for(lambda: desk.pixels(place.x + 5, place.y + 60, 1, 1) == darker, f"the darker menu, {darker}")
+    assert not [w for w in menu() if w.get_geometry().height < SCREEN[1]], "the menu itself is gone"
+    time.sleep(0.2)
+    desk.type_key("Return")
+    wait_for(lambda: has_clipboard(desk), "the picture")
+    file = next(desk.tmp_path.rglob("*.png"))
+    _, _, colour = read_png(file)
+    assert colour(place.x + 5, place.y + 60) in before, "the menu is in it"
 
 
 def test_no_area(desk):

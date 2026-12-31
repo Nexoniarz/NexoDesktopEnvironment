@@ -214,6 +214,40 @@ def test_a_held_key_starts_a_program_once(wm):
     wm.key("Super_L", False)
 
 
+@pytest.fixture
+def pictures(tmp_path, monkeypatch):
+    """A nexo-screenshot that only leaves a file."""
+    folder = tmp_path / "fake"
+    folder.mkdir()
+    program = folder / "nexo-screenshot"
+    program.write_text(f"#!/bin/sh\necho x >> '{tmp_path}/taken'\n", encoding="ascii")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{folder}:{os.environ['PATH']}")
+    return lambda: (tmp_path / "taken").read_text().count("x") if (tmp_path / "taken").exists() else 0
+
+
+@pytest.mark.parametrize("case", ["menu", "nothing", "lock", "whole screen"])
+def test_pictures_while_keys_are_grabbed(pictures, wm, case):
+    """With an open menu of a program, but not of a locked screen or behind a game."""
+    wm.keys("Print")
+    wm.eventually(lambda: pictures() == 1, "a picture, without any grab")
+    size = wm.dpy.screen()
+    whole = (0, 0, size.width_in_pixels, size.height_in_pixels)
+    popup = wm.root.create_window(*(whole if case == "whole screen" else (50, 50, 200, 300)), 0,
+                                  X.CopyFromParent, override_redirect=1)
+    if case != "nothing":
+        popup.map()
+    if case == "lock":
+        popup.set_selection_owner(wm.atom("_NEXO_LOCK_S0"), X.CurrentTime)
+    assert wm.root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime) == X.GrabSuccess
+    wm.keys("Print")
+    wm.keys("a")
+    if case == "menu":
+        wm.eventually(lambda: pictures() == 2, "a picture of the menu")
+    time.sleep(0.3)
+    assert pictures() == (2 if case == "menu" else 1)
+
+
 @pytest.fixture(params=["nexo-terminal", "xterm"])
 def terminal(request, tmp_path, monkeypatch):
     """The only terminal there is; it leaves a file."""

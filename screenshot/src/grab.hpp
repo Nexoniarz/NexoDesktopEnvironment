@@ -11,6 +11,9 @@
 namespace nde {
 
 std::optional<Shot> grab_screen();
+// Menus of programs keep the pointer and the keyboard for themselves. After this they are free,
+// unless a program doesn't give them up.
+void close_menus();
 // The active window with its frame; nullopt if there is none.
 std::optional<Area> active_window();
 
