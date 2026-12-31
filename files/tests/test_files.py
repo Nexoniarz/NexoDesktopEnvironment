@@ -842,6 +842,24 @@ def test_computer(desk):
     assert stick.exists()
 
 
+def test_a_disk_comes(desk):
+    """Its line takes the place of others, of which nothing stays."""
+    stick = desk.tmp_path / "stick"
+    stick.mkdir()
+    desk.service = Disks(desk.env["DBUS_SYSTEM_BUS_ADDRESS"], {STICK: stick})
+    start(desk, desk.docs)
+    rest(desk)
+    x, y = corner(desk)
+    first = PLACE + 2 * 35 + 26  # the file system, below the trash and a heading
+    heading = first + 35 + 17 + 5, 16  # of the network, below the stick
+    wait_for(lambda: len(desk.pixels(x + 38, y + first + 35 - 8, 20, 16)) > 1, "the stick")
+    rest(desk)
+    assert len(desk.pixels(x + 33, y + heading[0], 3, heading[1])) == 1, "no symbol before the heading"
+    click(desk, 90, first, 3)
+    choose(desk, 4, 5)  # open, tab, window, terminal, information
+    wait_for(lambda: len(clients(desk)) == 2, "what is known about the file system")
+
+
 def test_finds_in_folders_below(desk):
     (desk.docs / "one" / "two").mkdir(parents=True)
     make(desk.docs / "one" / "two", "deep.txt")

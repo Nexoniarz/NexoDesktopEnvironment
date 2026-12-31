@@ -153,6 +153,7 @@ void SideList::clear_places() {
   }
   places_.clear();
   headings_.clear();
+  list_->redraw();  // or what they have drawn stays between the new ones
   below_ = 0;
 }
 

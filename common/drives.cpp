@@ -93,7 +93,7 @@ std::vector<Drive> Drives::all(bool with_system) const {
     drive.locked = !files && !unreadable;
     drive.encrypted = drive.locked || !container.empty();
     drive.type = get<std::string>(*block, "IdType");
-    drive.device = get<std::string>(*block, "PreferredDevice");
+    drive.device = get<std::string>(*block, "PreferredDevice").c_str();  // up to the NUL that UDisks adds
     if (files) drive.places = get<std::vector<std::string>>(*files, "MountPoints");
     if (!drive.places.empty()) drive.place = drive.places.front();
     if (const Properties *hardware = tree_.find(get<std::string>(*outer, "Drive"), kDrive)) {

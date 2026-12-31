@@ -317,7 +317,7 @@ class Disks(Service):
     def block(label, drive="/", system=False, mounted=None, files=True, container="/"):
         out = {f"{UDISKS}.Block": {
             "IdLabel": ("s", label), "IdUUID": ("s", f"uuid-{label}"), "Size": ("t", 16 * 10**9), "Drive": ("o", drive),
-            "HintSystem": ("b", system), "CryptoBackingDevice": ("o", container)}}
+            "PreferredDevice": ("ay", b"/dev/sdz1\0"), "HintSystem": ("b", system), "CryptoBackingDevice": ("o", container)}}
         if files:
             out[f"{UDISKS}.Filesystem"] = {"MountPoints": ("aay", [mounted.encode() + b"\0"] if mounted else [])}
         return out

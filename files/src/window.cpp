@@ -513,7 +513,7 @@ void FilesWindow::side_menu(int index, int x, int y) {
     menu.add(_("Remove from this list"), "list-remove-symbolic", [this, folder] { set_bookmark(folder, false); });
   if (chosen.kind == SidePlace::Kind::Drive && there && folder != "/")
     menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id = chosen.drive, folder] { unmount(id, folder); });
-  if (chosen.kind == SidePlace::Kind::Drive)
+  if (chosen.kind == SidePlace::Kind::Drive || folder == "/")
     menu.add(_("Information"), "dialog-information-symbolic", [this, id = chosen.drive, folder] {
       nde::show_drive_info(shared_.drives, id, folder.string(), "nexo-files");
     });
