@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "window.hpp"
 
+#include <NTK/N_Box.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scroll.H>
 #include <NTK/Ntk.H>
@@ -117,7 +118,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       network_([this] { refresh(); }),
       bluetooth_([this] { refresh(); }),
       pairing_([this] { refresh(); }),
-      sound_([this] { refresh(); }),
+      sound_([this] { if (page_ == Page::Sound || page_ == Page::Devices) refresh(); }),
       batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
@@ -265,6 +266,9 @@ void SettingsWindow::fill() {
   }
   N_Group *before = N_Group::current();
   page_group_->begin();
+  // The margin is a part of the page: N_Scroll counts from the first member, and the page would
+  // go up by the margin each time it is filled.
+  new N_Box(page_group_->x(), page_group_->y(), 1, 2 * kGap);
   y_ = page_group_->y() + 2 * kGap;
   list_scrolled_ = list;
   switch (page_) {
@@ -295,9 +299,10 @@ void SettingsWindow::fill() {
   }
   page_group_->end();
   N_Group::current(before);
-  page_group_->scroll_to(0, std::clamp(scrolled, 0, std::max(y_ - page_group_->y() - page_group_->h(), 0)));
   if (!asking() && focus >= 0 && focus < page_group_->children())
     page_group_->child(focus)->take_focus();
+  // Last: what gets the keyboard is scrolled to, and the user may be somewhere else.
+  page_group_->scroll_to(0, std::clamp(scrolled, 0, std::max(y_ - page_group_->y() - page_group_->h(), 0)));
   redraw();
 }
 

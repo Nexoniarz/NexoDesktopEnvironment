@@ -3,6 +3,7 @@
 """What the taskbar says at the bottom of the screen when something changes, and the sounds."""
 
 import contextlib
+import os
 import time
 
 import pytest
@@ -169,3 +170,56 @@ def test_wrong_requests_are_ignored(heard):
     time.sleep(0.5)
     assert 1 <= played.count() <= 3, "many at once are one"
     assert d.program.poll() is None
+
+
+def middle_of(d, title):
+    """Where the middle of the window with this title is, from the left."""
+    for number in d.prop(d.root, "_NET_CLIENT_LIST") or []:
+        window = d.dpy.create_resource_object("window", number)
+        with contextlib.suppress(error.XError):
+            name = window.get_full_property(d.dpy.intern_atom("_NET_WM_NAME"), X.AnyPropertyType)
+            if name and name.value.decode() == title:
+                width = window.get_geometry().width
+                return window.translate_coords(d.root, 0, 0).x * -1 + width / 2, width
+    return None
+
+
+def test_messages_are_in_the_middle(sound):  # noqa: F811
+    """Also a level after a text, which is wider."""
+    sound.start_taskbar()
+    text = "Sound: Headphones_with_quite_a_long_name"
+    pactl(sound, "load-module", "module-null-sink", "sink_name=other",
+          "sink_properties=device.description=" + text.removeprefix("Sound: "))
+    is_quiet(sound)
+    pactl(sound, "set-default-sink", "other")
+    says(sound, text)
+    pactl(sound, "set-sink-volume", "other", "30%")
+    says(sound, "Level")
+    wait_for(lambda: middle_of(sound, "Level") == (SCREEN[0] / 2, 300), "it is in the middle")
+
+
+def test_changes_do_not_scroll_the_settings(sound):  # noqa: F811
+    """The keyboard belongs to the first thing on the page, which is above what is seen."""
+    d = sound
+    d.start_settings()
+    d.start_taskbar()
+    d.start([os.environ["NEXO_SETTINGS"], "--page=appearance"])
+    says(d, "Settings")
+    left = int(middle_of(d, "Settings")[0])
+    area = left - 180, 80, 500, 300
+
+    def picture():
+        d.settled_pixels(*area)
+        return d.root.get_image(*area, X.ZPixmap, 0xFFFFFFFF).data
+    top = picture()
+    for _ in range(4):
+        d.click(left + 100, 400, 5)
+    wait_for(lambda: picture() != top, "it is scrolled")
+    before = picture()
+    pactl(d, "set-sink-volume", "test", "35%")
+    says(d, "Level")
+    time.sleep(0.3)
+    assert picture() == before, "the volume"
+    d.setting("SoundClicks", ("b", False))
+    time.sleep(0.3)
+    assert picture() == before, "a setting"
