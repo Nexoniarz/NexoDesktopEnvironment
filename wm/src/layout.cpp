@@ -299,10 +299,11 @@ Client *Wm::top_parent(Client *c) const {
 }
 
 int Wm::layer(const Client &c) const {
-  enum { kDesktopLayer, kBelowLayer, kNormalLayer, kAboveLayer, kFullscreenLayer, kNotifyLayer };
+  enum { kDesktopLayer, kBelowLayer, kNormalLayer, kAboveLayer, kFullscreenLayer, kPanelLayer, kNotifyLayer };
   const auto own = [&](const Client &w) -> int {
     if (w.type == WindowType::Desktop) return kDesktopLayer;
     if (w.type == WindowType::Notification) return kNotifyLayer;
+    if (w.type == WindowType::Dock && w.in_front) return kPanelLayer;
     // Only while it is used: other windows can be put over a fullscreen one.
     if (w.fullscreen && active_ && top_parent(active_) == top_parent(const_cast<Client *>(&w)))
       return kFullscreenLayer;

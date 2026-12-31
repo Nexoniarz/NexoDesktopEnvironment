@@ -159,6 +159,11 @@ void test_settings(const fs::path &dir) {
   StartSettings start_again(tiles);
   CHECK(start_again.load() && start_again.tiles == start.tiles && start.tiles.size() == 2);
   CHECK(start_again.pattern == Pattern::Rings && start_again.background == Hue::Green);
+  StartSettings desk(tiles);  // from before there was a tile for the desktop
+  CHECK(desk.load() && desk.offer_desktop() && !desk.offer_desktop());
+  CHECK(desk.tiles.size() == 3 && desk.tiles[0] == (Tile{StartSettings::kDesktop, TileSize::Wide}));
+  desk.toggle(StartSettings::kDesktop);
+  CHECK(desk.save() && desk.load() && !desk.offer_desktop() && desk.tiles.size() == 2);  // removed for good
   write(tiles, "pattern=none such\nbackground=\ntile=my app.desktop red small\ntile=\n");
   StartSettings odd(tiles);
   CHECK(odd.load() && odd.pattern == Pattern::Ribbons && odd.background == Hue::Violet);

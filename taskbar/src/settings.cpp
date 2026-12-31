@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <sstream>
+#include <utility>
 #include <string_view>
 
 #include "lines.hpp"
@@ -54,6 +55,7 @@ bool StartSettings::load() {
     if (name == "pattern") {
       pattern = pattern_by_name(value).value_or(pattern);
     }
+    if (name == "desktop-offered") desktop_offered_ = value == "yes";
     if (name == "background") background = hue_by_name(value).value_or(background);
     if (name != "tile" || tiles.size() >= kMaxEntries) return;
     const auto end = value.find(kIdEnd);
@@ -75,6 +77,7 @@ bool StartSettings::save() const {
   for (const auto &[value, name] : kPatterns)
     if (value == pattern) text.append("pattern=").append(name).append("\n");
   text.append("background=").append(info(background).name).append("\n");
+  if (desktop_offered_) text += "desktop-offered=yes\n";
   for (const Tile &tile : tiles) {
     text += "tile=" + tile.id;
     for (const auto &[word, size] : kSizes)
@@ -83,6 +86,12 @@ bool StartSettings::save() const {
     text += "\n";
   }
   return write_file(file_, text);
+}
+
+bool StartSettings::offer_desktop() {
+  if (std::exchange(desktop_offered_, true)) return false;
+  if (!contains(kDesktop)) tiles.insert(tiles.begin(), {.id = kDesktop, .size = TileSize::Wide});
+  return true;
 }
 
 bool StartSettings::contains(const std::string &id) const {

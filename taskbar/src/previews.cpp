@@ -18,6 +18,7 @@
 #include "icons.hpp"
 #include "look.hpp"
 #include "text.hpp"
+#include "window_pictures.hpp"
 
 namespace nde {
 
@@ -29,22 +30,6 @@ constexpr int kCardWidth = kPictureWidth + 2 * kInside, kCardHeight = kTitle + k
 constexpr int kCardRadius = 10, kPictureRadius = 6;
 constexpr int kIcon = 18, kLargeIcon = 48, kCross = 24, kCrossIcon = 14;
 constexpr double kEvery = 1.0;  // seconds between two pictures
-
-// Makes the corners of the pixels see-through, softly.
-void round_corners(IconPixels &picture, double radius) {
-  const double r = std::min({radius, picture.width / 2.0, picture.height / 2.0});
-  const int side = static_cast<int>(std::ceil(r));
-  for (int y = 0; y < side; ++y)
-    for (int x = 0; x < side; ++x) {
-      const double covered = std::clamp(r + 0.5 - std::hypot(r - x - 0.5, r - y - 0.5), 0.0, 1.0);
-      for (const int column : {x, picture.width - 1 - x})
-        for (const int row : {y, picture.height - 1 - y}) {
-          unsigned char &alpha = picture.pixels[4 * (static_cast<std::size_t>(row) * static_cast<std::size_t>(picture.width) +
-                                                     static_cast<std::size_t>(column)) + 3];
-          alpha = static_cast<unsigned char>(std::lround(alpha * covered));
-        }
-    }
-}
 
 class Card : public N_Widget {
  public:

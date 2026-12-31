@@ -50,6 +50,7 @@ Tasks::Tasks(std::function<void()> changed, std::function<void()> lost,
         .notification = x_.atom("_NET_WM_WINDOW_TYPE_NOTIFICATION"),
         .start = x_.atom("_NEXO_START"),
         .fullscreen = x_.atom("_NET_WM_STATE_FULLSCREEN"),
+        .in_front = x_.atom("_NEXO_IN_FRONT"),
         .maximized_x = x_.atom("_NET_WM_STATE_MAXIMIZED_HORZ"),
         .maximized_y = x_.atom("_NET_WM_STATE_MAXIMIZED_VERT"),
         .workspace = x_.atom("_NET_WM_DESKTOP"),
@@ -220,6 +221,13 @@ IconPixels Tasks::picture(xcb_window_t w, int most_width, int most_height) {
   return out;
 }
 
+IconPixels Tasks::screen_picture(const Area &area, int most_width, int most_height) {
+  if (!pictures_) pictures_ = std::make_unique<WindowPictures>(x_);
+  IconPixels out = pictures_->screen(area, most_width, most_height);
+  drain();
+  return out;
+}
+
 IconPixels Tasks::icon(xcb_window_t w, int size) {
   // Several pictures: width, height, then the pixels as 0xAARRGGBB.
   const auto data = x_.values(w, a_.icon, XCB_ATOM_CARDINAL, kMaxIcon);
@@ -258,6 +266,13 @@ void Tasks::minimize(xcb_window_t w) const {
 void Tasks::close(xcb_window_t w) const {
   constexpr std::uint32_t kFromUser = 2;
   x_.ask(w, a_.close, {0, kFromUser, 0, 0, 0});
+}
+
+void Tasks::in_front(xcb_window_t w, bool on) const {
+  constexpr std::uint32_t kYes = 1;
+  if (on) xcb_change_property(x_.conn(), XCB_PROP_MODE_REPLACE, w, a_.in_front, XCB_ATOM_CARDINAL, 32, 1, &kYes);
+  else xcb_delete_property(x_.conn(), w, a_.in_front);
+  xcb_flush(x_.conn());
 }
 
 void Tasks::fullscreen(xcb_window_t w) const {

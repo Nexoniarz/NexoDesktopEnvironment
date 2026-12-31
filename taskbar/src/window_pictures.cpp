@@ -5,7 +5,7 @@
 #include <xcb/composite.h>
 
 #include <algorithm>
-#include <cstring>
+#include <cmath>
 #include <string_view>
 
 namespace nde {
@@ -49,20 +49,20 @@ class Picture {
   Picture(const Picture &) = delete;
   Picture &operator=(const Picture &) = delete;
 
-  // What is drawn from it is this many times smaller, and smooth.
-  void shrink(double across, double down) const {
-    const auto fixed = [](double v) { return static_cast<xcb_render_fixed_t>(v * kOne); };
-    xcb_render_set_picture_transform(c_, id, {fixed(across), 0, 0, 0, fixed(down), 0, 0, 0, kOne});
-    constexpr std::string_view kFilter = "bilinear";
-    xcb_render_set_picture_filter(c_, id, kFilter.size(), kFilter.data(), 0, nullptr);
-  }
-
  private:
   xcb_connection_t *c_;
 
  public:
   const xcb_render_picture_t id;
 };
+
+// What is drawn from the picture is this many times smaller, and smooth.
+void shrink(xcb_connection_t *c, xcb_render_picture_t picture, double across, double down) {
+  const auto fixed = [](double v) { return static_cast<xcb_render_fixed_t>(v * kOne); };
+  xcb_render_set_picture_transform(c, picture, {fixed(across), 0, 0, 0, fixed(down), 0, 0, 0, kOne});
+  constexpr std::string_view kFilter = "bilinear";
+  xcb_render_set_picture_filter(c, picture, kFilter.size(), kFilter.data(), 0, nullptr);
+}
 
 }  // namespace
 
@@ -122,23 +122,40 @@ IconPixels WindowPictures::take(xcb_window_t w, int most_width, int most_height)
 
   const Pixmap shown(c, frame);
   if (!shown.ok) return {};  // no compositor
-  const double times = std::max({1.0, static_cast<double>(size->width) / most_width, static_cast<double>(size->height) / most_height});
-  const int width = std::max(1, static_cast<int>(size->width / times)), height = std::max(1, static_cast<int>(size->height / times));
+  const Picture source(c, shown.id, format->second);
+  const int border = outer->border_width;
+  return shrunk(source.id, {place->dst_x + border, place->dst_y + border, size->width, size->height}, most_width, most_height);
+}
+
+IconPixels WindowPictures::screen(const Tasks::Area &area, int most_width, int most_height) const {
+  if (!usable_ || most_width <= 0 || most_height <= 0 || area.w <= 0 || area.h <= 0 || area.w > kMostSide || area.h > kMostSide) return {};
+  const xcb_screen_t *screen = xcb_setup_roots_iterator(xcb_get_setup(x_.conn())).data;
+  const auto format = formats_.find(screen->root_visual);
+  if (format == formats_.end()) return {};
+  const Picture source(x_.conn(), x_.root(), format->second);
+  const std::uint32_t with_windows = XCB_SUBWINDOW_MODE_INCLUDE_INFERIORS;
+  xcb_render_change_picture(x_.conn(), source.id, XCB_RENDER_CP_SUBWINDOW_MODE, &with_windows);
+  return shrunk(source.id, area, most_width, most_height);
+}
+
+IconPixels WindowPictures::shrunk(xcb_render_picture_t source, const Tasks::Area &part, int most_width, int most_height) const {
+  xcb_connection_t *c = x_.conn();
+  const double times = std::max({1.0, static_cast<double>(part.w) / most_width, static_cast<double>(part.h) / most_height});
+  const int width = std::max(1, static_cast<int>(part.w / times)), height = std::max(1, static_cast<int>(part.h / times));
   // The filter looks at four pixels, so never more than by half at once.
   int steps = 0;
   while (times / (1 << steps) > 2) ++steps;
-  const int first_width = std::min(width << steps, int{size->width}), first_height = std::min(height << steps, int{size->height});
+  const int first_width = std::min(width << steps, part.w), first_height = std::min(height << steps, part.h);
   const Pixmap a(c, x_.root(), first_width, first_height), b(c, x_.root(), first_width, first_height);
-  const Picture source(c, shown.id, format->second), in_a(c, a.id, argb_), in_b(c, b.id, argb_);
-  const double across = static_cast<double>(size->width) / first_width, down = static_cast<double>(size->height) / first_height;
-  const std::int16_t border = static_cast<std::int16_t>(outer->border_width);
+  const Picture in_a(c, a.id, argb_), in_b(c, b.id, argb_);
+  const double across = static_cast<double>(part.w) / first_width, down = static_cast<double>(part.h) / first_height;
   // Its place in the source is counted after the transformation.
-  source.shrink(across, down);
-  xcb_render_composite(c, XCB_RENDER_PICT_OP_SRC, source.id, XCB_RENDER_PICTURE_NONE, in_a.id,
-                       static_cast<std::int16_t>((place->dst_x + border) / across), static_cast<std::int16_t>((place->dst_y + border) / down),
-                       0, 0, 0, 0, static_cast<std::uint16_t>(first_width), static_cast<std::uint16_t>(first_height));
-  in_a.shrink(2, 2);
-  in_b.shrink(2, 2);
+  shrink(c, source, across, down);
+  xcb_render_composite(c, XCB_RENDER_PICT_OP_SRC, source, XCB_RENDER_PICTURE_NONE, in_a.id, static_cast<std::int16_t>(part.x / across),
+                       static_cast<std::int16_t>(part.y / down), 0, 0, 0, 0, static_cast<std::uint16_t>(first_width),
+                       static_cast<std::uint16_t>(first_height));
+  shrink(c, in_a.id, 2, 2);
+  shrink(c, in_b.id, 2, 2);
   bool now_in_a = true;
   for (int i = steps - 1; i >= 0; --i, now_in_a = !now_in_a)
     xcb_render_composite(c, XCB_RENDER_PICT_OP_SRC, now_in_a ? in_a.id : in_b.id, XCB_RENDER_PICTURE_NONE, now_in_a ? in_b.id : in_a.id, 0,
@@ -166,6 +183,21 @@ IconPixels WindowPictures::read(xcb_drawable_t from, int width, int height) cons
     out.pixels[i + 3] = static_cast<unsigned char>(alpha);
   }
   return out;
+}
+
+void round_corners(IconPixels &picture, double radius) {
+  const double r = std::min({radius, picture.width / 2.0, picture.height / 2.0});
+  const int side = static_cast<int>(std::ceil(r));
+  for (int y = 0; y < side; ++y)
+    for (int x = 0; x < side; ++x) {
+      const double covered = std::clamp(r + 0.5 - std::hypot(r - x - 0.5, r - y - 0.5), 0.0, 1.0);
+      for (const int column : {x, picture.width - 1 - x})
+        for (const int row : {y, picture.height - 1 - y}) {
+          unsigned char &alpha = picture.pixels[4 * (static_cast<std::size_t>(row) * static_cast<std::size_t>(picture.width) +
+                                                     static_cast<std::size_t>(column)) + 3];
+          alpha = static_cast<unsigned char>(std::lround(alpha * covered));
+        }
+    }
 }
 
 }  // namespace nde

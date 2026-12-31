@@ -15,6 +15,7 @@
 #include "apps.hpp"
 #include "backdrop.hpp"
 #include "settings.hpp"
+#include "tasks.hpp"
 
 class N_Box;
 class N_Button;
@@ -35,6 +36,7 @@ class StartScreen : public N_Shell_Window {
     std::function<void(const App &, Menu &)> add_actions;  // the program's own, and pinning
     std::function<void(Menu &)> add_power;
     std::function<void(Menu &)> add_user;                  // the settings of the account, and the session
+    std::function<IconPixels(int width, int height)> picture;  // of the screen as it is now
     std::function<void()> shown;                           // it is on the screen now
   };
 
@@ -67,6 +69,7 @@ class StartScreen : public N_Shell_Window {
   void fill_list(const std::vector<std::pair<std::string, std::vector<const App *>>> &groups);
   void add_heading(const std::string &text, int x, int y, int w);
   AppTile &add_app(const App &app);
+  const App *app_of(const std::string &id) const;  // or what stands for the desktop
   void arrange();
   void scroll_to(int offset);
   void show_view(View view);
@@ -80,6 +83,8 @@ class StartScreen : public N_Shell_Window {
 
   const Apps &apps_;
   StartSettings settings_;
+  App desktop_;            // for its tile
+  IconPixels screen_;      // what was seen before this came
   Host host_;
   View view_ = View::Tiles;
   N_Box *title_ = nullptr;

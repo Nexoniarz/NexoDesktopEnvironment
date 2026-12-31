@@ -75,6 +75,11 @@ class Bar : public N_Shell_Window {
   void set_hiding(Hiding hiding);
   bool pointer_is_here() const;
   bool has_to_stay() const;
+  bool is_open_beside() const;  // something that belongs to it
+  bool is_used() const;  // or the pointer is on it
+  // Over the start screen while it is used, after a click on it has opened that.
+  void stay_over_start();
+  static void on_over_start(void *self);
   void watch();
   void come();
   void slide_to(int goal);

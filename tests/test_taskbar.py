@@ -51,7 +51,7 @@ def bar(tmp_path):
     (tmp_path / "nexo" / "taskbar.conf").write_text("pinned=one.desktop\npinned=two.desktop\n",
                                                    encoding="utf-8")
     (tmp_path / "nexo" / "start.conf").write_text(
-        "pattern=plain\ntile=one.desktop wide\ntile=gone.desktop\ntile=two.desktop\n", encoding="utf-8")
+        "pattern=plain\ndesktop-offered=yes\ntile=one.desktop wide\ntile=gone.desktop\ntile=two.desktop\n", encoding="utf-8")
     d = Desktop(tmp_path, env={"XDG_DATA_HOME": str(share), "XDG_DATA_DIRS": "/nonexistent",
                                "XDG_CONFIG_DIRS": "/nonexistent", "XDG_CURRENT_DESKTOP": "NDE",
                                "NTK_ICON_THEME": "Test", "NTK_RELIEF_THEME": "dark"})
@@ -503,12 +503,54 @@ def start_open(d):
         d.pixels(3, 3, 1, 1) != {"000000"}
 
 
+def leave_the_bar(d):
+    """It stays over the start screen while the pointer is on it."""
+    xtest.fake_input(d.dpy, X.MotionNotify, x=SCREEN[0] // 2, y=20)
+    d.dpy.sync()
+
+
 @pytest.fixture
 def start(bar):
     bar.click(*START)
+    leave_the_bar(bar)
     wait_for(lambda: start_open(bar), "the start screen")
     wait_for(lambda: "ff0000" in bar.pixels(64, 128, 304, 148), "its tiles")
     return bar
+
+
+def test_bar_over_the_start_screen(bar):
+    """After a click on it, until the pointer goes."""
+    bar.click(*START)
+    wait_for(lambda: bar.pixels(3, 3, 1, 1) != {"000000"}, "the start screen")
+    time.sleep(0.5)
+    assert icon_at(bar, 0) == "ff0000", "the bar is still there"
+    leave_the_bar(bar)
+    wait_for(lambda: start_open(bar), "all of the start screen")
+    xtest.fake_input(bar.dpy, X.MotionNotify, x=button(1)[0], y=MIDDLE)
+    bar.dpy.sync()
+    time.sleep(0.3)
+    assert start_open(bar), "it doesn't come back by itself"
+    bar.type_key("Escape")
+    wait_for(lambda: icon_at(bar, 0) == "ff0000", "and is there without it")
+
+
+def test_tile_of_the_desktop(bar):
+    """It shows what was on the screen, and goes back there."""
+    conf = bar.tmp_path / "nexo/start.conf"
+    bar.program.terminate()
+    bar.stop(bar.program)
+    conf.write_text("pattern=plain\ntile=one.desktop wide\n", encoding="utf-8")  # as before there was one
+    window = bar.window()
+    window.configure(x=0, y=0, width=SCREEN[0], height=TOP)
+    bar.start_taskbar()
+    wait_for(lambda: icon_at(bar, 0) == "ff0000", "the taskbar drawn")
+    bar.click(*START)
+    leave_the_bar(bar)
+    wait_for(lambda: "336699" in bar.pixels(64 + 100, 128 + 40, 100, 40), "the window in its picture")
+    assert "desktop-offered=yes" in conf.read_text(encoding="utf-8")
+    bar.click(64 + 150, 128 + 60)
+    wait_for(lambda: bar.pixels(640, 400, 1, 1) == {"336699"}, "the window again")
+    assert not started(bar, "one")
 
 
 def test_tiles(start):
@@ -581,6 +623,7 @@ def test_the_user_with_picture_and_menu(start):
     (Path(start.env["XDG_DATA_HOME"]) / "applications/org.nexodesktop.Settings.desktop").write_text(
         f"[Desktop Entry]\nType=Application\nName=Settings\nExec={program}\n", encoding="utf-8")
     start.click(*START)
+    leave_the_bar(start)
     wait_for(lambda: start_open(start), "the start screen")
     top = (500, 40, 500, 44)
     wait_for(lambda: "12ab34" in start.pixels(*top), "the picture that is there now")
@@ -671,6 +714,7 @@ def test_start_appears_from_below(bar):
     wait_for(lambda: bar.dpy.get_selection_owner(owner) != X.NONE, "the compositor")
     time.sleep(0.3)
     bar.click(*START)
+    leave_the_bar(bar)
     seen, end = [], time.monotonic() + 1
     while time.monotonic() < end:
         colour = next(iter(bar.pixels(3, 400, 1, 1)))

@@ -5,6 +5,7 @@
 // when a window needs the room or always.
 #include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
+#include <NTK/platform.H>
 
 #include <algorithm>
 #include <array>
@@ -69,11 +70,30 @@ bool Bar::pointer_is_here() const {
   return place_.whole(screen_rect()).contains(px, py);
 }
 
-bool Bar::has_to_stay() const {
-  if (hiding_ == Hiding::Off || (hiding_ == Hiding::Smart && !covered_)) return true;
+bool Bar::is_open_beside() const {
   if (menu_open_ || tray_->menu_open() || Ntk::pushed()) return true;
   if ((previews_ && previews_->shown()) || (quick_ && quick_->shown()) || (calendar_ && calendar_->shown()) || (weather_view_ && weather_view_->shown()))
     return true;
+  return false;
+}
+
+bool Bar::is_used() const { return is_open_beside() || pointer_is_here(); }
+
+void Bar::stay_over_start() {
+  tasks_.in_front(static_cast<xcb_window_t>(n_xid(this)), true);
+  Ntk::remove_timeout(on_over_start, this);
+  Ntk::add_timeout(kWatch, on_over_start, this);
+}
+
+void Bar::on_over_start(void *data) {
+  auto *self = static_cast<Bar *>(data);
+  if (self->start_screen_->shown() && self->is_used()) Ntk::repeat_timeout(kWatch, on_over_start, data);
+  else self->tasks_.in_front(static_cast<xcb_window_t>(n_xid(self)), false);
+}
+
+bool Bar::has_to_stay() const {
+  if (hiding_ == Hiding::Off || (hiding_ == Hiding::Smart && !covered_)) return true;
+  if (is_open_beside()) return true;
   if (std::ranges::any_of(buttons_, &TaskButton::attention)) return true;
   return !place_.is_hidden() && pointer_is_here();
 }

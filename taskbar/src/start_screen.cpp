@@ -4,6 +4,7 @@
 
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scrollbar.H>
 #include <NTK/N_Search_Input.H>
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <utility>
 
 #include "i18n.hpp"
@@ -22,6 +24,7 @@
 #include "portrait.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
+#include "window_pictures.hpp"
 
 namespace nde {
 
@@ -157,6 +160,28 @@ class AppTile : public N_Button {
     if (!icon_) icon_ = generic_icon(size);
   }
 
+  // Shows this instead of its icon, as much of the middle as fits.
+  void picture(const IconPixels &whole, double scale) {
+    const int width = w() - 2 * kInside, height = h() - 2 * kInside - text_height();
+    if (whole.pixels.empty() || width <= 0 || height <= 0) return;
+    const double part = std::min(static_cast<double>(whole.width) / width, static_cast<double>(whole.height) / height);
+    const int wide = std::clamp(static_cast<int>(width * part), 1, whole.width), high = std::clamp(static_cast<int>(height * part), 1, whole.height);
+    const auto line = static_cast<std::size_t>(whole.width) * 4;
+    const std::size_t from = static_cast<std::size_t>((whole.height - high) / 2) * line + static_cast<std::size_t>((whole.width - wide) / 2) * 4;
+    const N_RGB_Image cut(whole.pixels.data() + from, wide, high, 4, static_cast<int>(line));
+    const std::unique_ptr<N_Image> small(cut.copy(static_cast<int>(width * scale), static_cast<int>(height * scale)));
+    const auto *drawn = dynamic_cast<const N_RGB_Image *>(small.get());
+    if (!drawn || drawn->d() != 4) return;
+    IconPixels now{drawn->data_w(), drawn->data_h(), {}};
+    const int step = drawn->ld() != 0 ? drawn->ld() : drawn->data_w() * 4;
+    for (int row = 0; row < now.height; ++row)
+      now.pixels.insert(now.pixels.end(), drawn->array + row * step, drawn->array + row * step + now.width * 4);
+    round_corners(now, kInside * scale);
+    const N_RGB_Image borrowed(now.pixels.data(), now.width, now.height, 4);
+    picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
+    picture_->scale(width, height, 0, 1);
+  }
+
   const std::string id;
   std::function<void(AppTile &)> focused;
 
@@ -182,8 +207,9 @@ class AppTile : public N_Button {
       n_draw(shortened(name_, room).c_str(), left, y() + sink, room, h(), kText, nullptr, 0);
       return;
     }
-    const int text = small ? 0 : n_height() + 6;
-    if (icon_)
+    const int text = text_height();
+    if (picture_) picture_->draw(x() + kInside, y() + kInside + sink);
+    else if (icon_)
       icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
     if (!small)
       n_draw(shortened(name_, w() - 24).c_str(), x() + 12, y() + h() - text - 8 + sink, w() - 24,
@@ -191,7 +217,15 @@ class AppTile : public N_Button {
   }
 
  private:
+  static constexpr int kInside = 10;  // around the picture
+  int text_height() const {
+    if (line_ || w() < kUnit) return 0;
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
+    return n_height() + 6;
+  }
+
   const std::string name_, icon_name_;
+  std::unique_ptr<N_RGB_Image> picture_;
   const bool line_;
   const Backdrop &behind_;
   N_Color text_ = N_Relief::color(RELIEF_TEXT);
@@ -255,7 +289,11 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   bar_->on([this] { scroll_to(static_cast<int>(bar_->value())); });
   end();
   resizable(nullptr);
+  desktop_.id = StartSettings::kDesktop;
+  desktop_.name = _("Desktop");
+  desktop_.icon = "user-desktop";
   if (!settings_.load()) choose_first_tiles();
+  if (settings_.offer_desktop()) settings_.save();  // when it can't be written, it is there all the same
   color(ground_colour(settings_.background));
 }
 
@@ -284,6 +322,11 @@ void StartScreen::open() {
   view_ = View::Tiles;
   offset_ = 0;
   was_active_ = false;
+  screen_ = {};
+  if (settings_.contains(StartSettings::kDesktop)) {
+    const int most = static_cast<int>(kGroupColumns * kUnit * Ntk::screen_scale(screen_num()));
+    screen_ = host_.picture(most, most);
+  }
   fill();
   const bool still = N_Relief::reduced_motion() || !composited();
   opacity(still ? 1 : 0);
@@ -425,6 +468,8 @@ void StartScreen::fill() {
   redraw();
 }
 
+const App *StartScreen::app_of(const std::string &id) const { return id == StartSettings::kDesktop ? &desktop_ : apps_.get(id); }
+
 AppTile &StartScreen::add_app(const App &app) {
   auto *tile = new AppTile(app, view_ != View::Tiles, backdrop_);
   tile->on([this, tile] { press(std::string(tile->id), *tile); });
@@ -439,15 +484,17 @@ AppTile &StartScreen::add_app(const App &app) {
 void StartScreen::fill_tiles() {
   std::vector<Tile> tiles;  // those whose program is there
   std::ranges::copy_if(settings_.tiles, std::back_inserter(tiles),
-                       [this](const Tile &t) { return apps_.get(t.id) != nullptr; });
+                       [this](const Tile &t) { return app_of(t.id) != nullptr; });
   const std::vector<Place> places = place_tiles(tiles, board_->h() / kUnit);
   for (std::size_t i = 0; i < tiles.size(); ++i) {
     const Place &p = places[i];
-    AppTile &tile = add_app(*apps_.get(tiles[i].id));
+    const bool desktop = tiles[i].id == StartSettings::kDesktop;
+    AppTile &tile = add_app(*app_of(tiles[i].id));
     const int left = kMargin + p.column * kUnit + p.column / kGroupColumns * kGroupGap;
     tile.resize(left, board_->y() + p.row * kUnit, p.width * kUnit - kGap, p.height * kUnit - kGap);
-    tile.hue(tiles[i].hue.value_or(icon_hue(apps_.get(tiles[i].id)->icon, tiles[i].id)));
+    tile.hue(tiles[i].hue.value_or(desktop ? Hue::Plain : icon_hue(app_of(tiles[i].id)->icon, tiles[i].id)));
     tile.icon_size(p.height == 1 ? 32 : p.height == 2 ? 56 : 128);
+    if (desktop) tile.picture(screen_, Ntk::screen_scale(screen_num()));
     left_.push_back(left);
     board_width_ = std::max(board_width_, left + tile.w() + kMargin);
   }
@@ -560,7 +607,7 @@ void StartScreen::press(const std::string &id, AppTile &tile) {
 }
 
 void StartScreen::open_context(const std::string &id, AppTile &tile) {
-  const App *app = apps_.get(id);
+  const App *app = app_of(id);
   if (!app) return;
   bool changed = false;
   const auto store = [&] {
@@ -596,8 +643,10 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
       });
     menu.end();
   }
-  menu.divider();
-  host_.add_actions(*app, menu);
+  if (app != &desktop_) {
+    menu.divider();
+    host_.add_actions(*app, menu);
+  }
   menu_open_ = true;
   menu.show_at(tile);
   menu_open_ = false;
@@ -633,6 +682,12 @@ void StartScreen::open_own_menu() {
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
   menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
+  if (!settings_.contains(StartSettings::kDesktop))
+    menu.add(_("Keep the desktop on Start"), "user-desktop-symbolic", [this] {
+      settings_.toggle(StartSettings::kDesktop);
+      if (!settings_.save()) Ntk::warning("cannot write the start screen's configuration");
+      fill();
+    });
   menu.divider();
   host_.add_power(menu);
   menu_open_ = true;

@@ -86,6 +86,7 @@ struct Client {
   bool max_horz = false;
   bool max_vert = false;
   bool above = false;
+  bool in_front = false;  // a panel that is over a window in full screen, by its _NEXO_IN_FRONT
   bool below = false;
   bool modal = false;
   bool skip_taskbar = false;

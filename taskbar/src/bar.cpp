@@ -81,8 +81,9 @@ Bar::Bar(std::function<void()> quit)
   prepare(start_);
   start_->copy_tooltip(_("Start"));
   start_->on([this] {
-    if (Ntk::event_button() == NTK_RIGHT_MOUSE) open_start_menu();
-    else open_start();
+    if (Ntk::event_button() == NTK_RIGHT_MOUSE) return open_start_menu();
+    if (!start_screen_->shown()) stay_over_start();
+    open_start();
   });
   tray_ = new Tray([this] {
     arrange();
@@ -118,6 +119,12 @@ Bar::Bar(std::function<void()> quit)
             if (apps_.get(kSettingsProgram)) menu.add(_("Account settings…"), [this] { open_settings_program("accounts"); }, first_icon({"preferences-system-symbolic"}, kMenuIcon));
             power_.add_session(menu);
           },
+          .picture = [this](int width, int height) {
+            const Rect r = screen_rect();
+            const double scale = Ntk::screen_scale(screen_num());
+            const auto pixels = [scale](int v) { return static_cast<int>(std::lround(v * scale)); };
+            return tasks_.screen_picture({pixels(r.x), pixels(r.y), pixels(r.w), pixels(r.h)}, width, height);
+          },
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           }});
@@ -147,6 +154,7 @@ Bar::~Bar() {
   Ntk::remove_timeout(on_settled, this);
   Ntk::remove_timeout(on_hover, this);
   Ntk::remove_timeout(on_preview, this);
+  Ntk::remove_timeout(on_over_start, this);
 }
 
 void Bar::open() {

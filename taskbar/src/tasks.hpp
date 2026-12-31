@@ -49,6 +49,7 @@ class Tasks {
 
   void activate(xcb_window_t w) const { x_.activate(w); }
   void minimize(xcb_window_t w) const;
+  void in_front(xcb_window_t w, bool on) const;  // a panel: over a window in full screen too
   void close(xcb_window_t w) const;
   void toggle_desktop() const;
   void fullscreen(xcb_window_t w) const;
@@ -58,6 +59,8 @@ class Tasks {
     int x, y, w, h;
   };
   void arrange(Arrangement arrangement, const Area &area) const;
+
+  IconPixels screen_picture(const Area &area, int most_width, int most_height);  // of what is seen there
 
   // Whether windows that are seen reach into `area`, in pixels too. `changed`
   // also comes when they move or are shown, if that has been asked for.
@@ -84,7 +87,7 @@ class Tasks {
   struct {
     xcb_atom_t client_list, active, state, type, name, utf8, desktop_file, gtk_id, icon,
         change_state, close, showing, skip, attention, hidden, dock, desktop, notification,
-        start, fullscreen, maximized_x, maximized_y, workspace, current_workspace, extents,
+        start, fullscreen, in_front, maximized_x, maximized_y, workspace, current_workspace, extents,
         move_resize;
   } a_{};
   std::vector<Task> tasks_;

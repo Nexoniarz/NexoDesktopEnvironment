@@ -497,6 +497,9 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
   } else if (e.atom == a._NEXO_LOOK) {
     read_look(*c);
     write_look(*c);
+  } else if (e.atom == a._NEXO_IN_FRONT) {
+    c->in_front = !x_.cardinals(c->window, a._NEXO_IN_FRONT, XCB_ATOM_CARDINAL, 1).empty();
+    stack_dirty_ = true;
   } else if (e.atom == a._NET_WM_WINDOW_OPACITY) {
     pass_opacity(*c);
   } else if (e.atom == a._GTK_FRAME_EXTENTS) {

@@ -49,11 +49,16 @@ class StartSettings {
   void toggle(const std::string &id);
   Tile *find(const std::string &id);  // nullptr if there is none
 
+  // Not a program: it goes back to the desktop. Written like the others.
+  static constexpr const char *kDesktop = "nexo:show.desktop";
+  bool offer_desktop();  // puts it first, once; true if that has changed something
+
   std::vector<Tile> tiles;
   Pattern pattern = Pattern::Ribbons;
   Hue background = Hue::Violet;
 
  private:
+  bool desktop_offered_ = false;  // whoever has removed it doesn't get it again
   std::filesystem::path file_;
 };
 
