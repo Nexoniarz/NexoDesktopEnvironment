@@ -59,6 +59,7 @@ class Screen : public N_Shell_Window {
   };
   struct Grid {
     int x, y, columns, rows;
+    int step_x, step_y;  // from one cell to the next: they fill the screen to its edges
     Cell cell(Slot slot) const;
   };
   Grid grid() const;

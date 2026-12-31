@@ -17,9 +17,13 @@ NEXT_FROM_BELOW = 14 + 2 * 28  # its line in the menu: below are the fit, and pa
 FAR = SCREEN[0] - 1, SCREEN[1] - 1
 
 
+# Cells are at least 104 pixels wide and high, and fill the screen.
+STEP_X, STEP_Y = ((size - 24) // ((size - 24) // 104) for size in SCREEN)
+
+
 def cell(i):
     """The middle of the picture of the i-th file."""
-    return 12 + 52, 12 + i * 104 + 8 + 24
+    return slot(0, i)
 
 
 @pytest.fixture
@@ -173,7 +177,7 @@ def test_keys(desk):
 
 def slot(column, row):
     """The middle of the picture in this cell."""
-    return 12 + column * 104 + 52, 12 + row * 104 + 32
+    return 12 + column * STEP_X + 52, 12 + row * STEP_Y + 32
 
 
 def pick(d, *place):

@@ -117,14 +117,16 @@ void Screen::set_entries(std::vector<Entry> entries) {
 }
 
 Screen::Cell Screen::Grid::cell(Slot slot) const {
-  return {x + slot.column * kCellWidth, y + slot.row * kCellHeight};
+  return {x + slot.column * step_x, y + slot.row * step_y};
 }
 
 Screen::Grid Screen::grid() const {
   int left = 0, top = 0, width = 0, height = 0;
   Ntk::screen_work_area(left, top, width, height, screen());  // not below the taskbar
-  return {left - x() + kEdge, top - y() + kEdge, std::max((width - 2 * kEdge) / kCellWidth, 1),
-          std::max((height - 2 * kEdge) / kCellHeight, 1)};
+  width -= 2 * kEdge;
+  height -= 2 * kEdge;
+  const int columns = std::max(width / kCellWidth, 1), rows = std::max(height / kCellHeight, 1);
+  return {left - x() + kEdge, top - y() + kEdge, columns, rows, std::max(width / columns, kCellWidth), std::max(height / rows, kCellHeight)};
 }
 
 namespace {
@@ -329,10 +331,10 @@ void Screen::drop() {
   if (!std::exchange(dragging_, false) || selected_ < 0) return;
   const auto dropped = static_cast<std::size_t>(selected_);
   // The cell under the middle of what is dragged.
-  const int x = Ntk::event_x() - grabbed_.x + kCellWidth / 2 - arranged_.x;
-  const int y = Ntk::event_y() - grabbed_.y + kCellHeight / 2 - arranged_.y;
-  const Slot to{std::clamp(x / kCellWidth, 0, arranged_.columns - 1),
-                std::clamp(y / kCellHeight, 0, arranged_.rows - 1)};
+  const int x = Ntk::event_x() - grabbed_.x + arranged_.step_x / 2 - arranged_.x;
+  const int y = Ntk::event_y() - grabbed_.y + arranged_.step_y / 2 - arranged_.y;
+  const Slot to{std::clamp(x / arranged_.step_x, 0, arranged_.columns - 1),
+                std::clamp(y / arranged_.step_y, 0, arranged_.rows - 1)};
   // What is there already changes places with it.
   if (const auto there = std::ranges::find(slots_, std::optional(to)); there != slots_.end())
     *there = slots_[dropped];
