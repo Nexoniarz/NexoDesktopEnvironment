@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tarfile
 import time
+from pathlib import Path
 
 import pytest
 from Xlib import X, Xatom
@@ -799,6 +800,28 @@ def test_gallery(desk):
     rest(desk)
     click(desk, LEFT + 70, first + 45)
     wait_for(lambda: desk.setting("Wallpaper") == green, "the other one")
+
+
+def test_remove_from_the_gallery(desk):
+    """Only what was added there; it goes to the trash."""
+    folder = desk.tmp_path / "data/backgrounds"
+    folder.mkdir(parents=True)
+    red = png(folder / "red.png", [["ff0000"] * 4] * 4)
+    desk.start_settings()
+    desk.setting("Wallpaper", ("s", red))
+    open_page(desk, "background")
+    rest(desk)
+    x, y = corner(desk)
+    first = TOP + 225 + 12 + 60 + 48 + 48
+    wait_for(lambda: "ff0000" in desk.pixels(x + LEFT, y + first, 144, 90), "a small picture")
+    desk.click(x + LEFT + 70, y + first + 45, number=3)
+    time.sleep(0.4)
+    desk.type_key("Down")
+    desk.type_key("Down")
+    desk.type_key("Return")
+    wait_for(lambda: desk.setting("Wallpaper") == "", "no longer the background")
+    assert not Path(red).exists()
+    assert (desk.tmp_path / "data/Trash/files/red.png").exists()
 
 
 def test_themes_of_programs(desk):

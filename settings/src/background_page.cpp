@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <system_error>
 #include <utility>
 
@@ -21,6 +22,7 @@
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "look.hpp"
+#include "menus.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 #include "wallpaper_list.hpp"
@@ -53,6 +55,11 @@ class Preview : public N_Box {
  private:
   const nde::Wallpaper &wallpaper_;
 };
+
+// One that "Add to the gallery…" has copied.
+bool is_own_picture(const std::string &file) {
+  return !file.empty() && fs::path(file).parent_path() == nde::own_backgrounds();
+}
 
 nde::PictureFile as_file(const fs::path &path) {
   std::error_code error;
@@ -123,6 +130,7 @@ void SettingsWindow::fill_background() {
     key(_("Without a picture"), [this] { settings_.set(nde::kWallpaper, std::string()); });
   // TRANSLATORS: copies a picture to the backgrounds of the user
   key(_("Add to the gallery…"), [this] { ask_for_file(nde::background_question({}), [this](const std::string &file) { add_to_gallery(file); }); });
+  if (is_own_picture(style_.picture)) key(_("Remove from the gallery"), [this] { remove_from_gallery(style_.picture); });
   y_ = std::max(y_, below);
   if (!style_.picture.empty()) add_fit();
   add_monitor_choice();
@@ -224,6 +232,29 @@ void SettingsWindow::add_to_gallery(const std::string &file) {
   refresh();
 }
 
+void SettingsWindow::show_picture_menu(const std::string &file) {
+  nde::Menu menu;
+  menu.add(_("Use as background"), "preferences-desktop-wallpaper-symbolic", [this, file] { use_picture(file, gallery_folder_.string()); });
+  if (is_own_picture(file)) menu.add(_("Remove from the gallery"), "user-trash-symbolic", [this, file] { remove_from_gallery(file); });
+  menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
+}
+
+// Into the trash, from where it can come back. Those of the system and the user's own
+// folders aren't ours to clean.
+void SettingsWindow::remove_from_gallery(const std::string &file) {
+  if (!is_own_picture(file)) return;
+  const int error = nde::move_to_trash(file, nde::data_folders().front());
+  gallery_trouble_ = error != 0 ? nde::format(_("The picture can't be removed: %s"), std::strerror(error)) : std::string();
+  if (error == 0) {
+    if (settings_.text(nde::kWallpaper) == file) settings_.set(nde::kWallpaper, std::string());
+    auto own = nde::read_monitor_files(settings_.text(nde::kWallpaperOf));
+    if (std::erase_if(own, [&file](const auto &one) { return one.second == file; }) > 0)
+      settings_.set(nde::kWallpaperOf, nde::monitor_files_text(own));
+  }
+  gallery_read_ = false;
+  refresh();
+}
+
 void SettingsWindow::read_gallery() {
   if (gallery_read_) return;
   gallery_read_ = true;
@@ -274,7 +305,10 @@ void SettingsWindow::add_gallery() {
     nde::add_choice(left() + column * (width + kGap), y_, width, kPictureHeight,
                     nde::printable(gallery_[i].path.filename().string()), [this, file] { return style_.picture == file; },
                     [this, i](int x, int y, int w, int h) { draw_thumbnail(i, x, y, w, h); })
-        ->on([this, file] { use_picture(file, gallery_folder_.string()); });
+        ->on([this, file] {
+          if (Ntk::event_button() == NTK_RIGHT_MOUSE) return show_picture_menu(file);
+          use_picture(file, gallery_folder_.string());
+        });
     if (column == columns - 1 || i + 1 == count) y_ += kPictureHeight + kGap;
   }
   if (count == gallery_.size()) return;

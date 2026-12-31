@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 01:19+0100\n"
+"POT-Creation-Date: 2026-12-31 01:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,7 +57,7 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:82 src/background_page.cpp:97
+#: src/window.cpp:82 src/background_page.cpp:104
 msgid "Background"
 msgstr ""
 
@@ -193,7 +193,7 @@ msgid ""
 "even what is critical."
 msgstr ""
 
-#: src/pages.cpp:223 src/background_page.cpp:298
+#: src/pages.cpp:223 src/background_page.cpp:332
 msgid "Never"
 msgstr ""
 
@@ -439,158 +439,171 @@ msgstr ""
 msgid "Added: %s"
 msgstr ""
 
-#: src/background_page.cpp:70
+#: src/background_page.cpp:77
 msgid "My gallery"
 msgstr ""
 
-#: src/background_page.cpp:71
+#: src/background_page.cpp:78
 msgid "My pictures"
 msgstr ""
 
 #. TRANSLATORS: the pictures that came with the system; %s is their folder
-#: src/background_page.cpp:73
+#: src/background_page.cpp:80
 #, c-format
 msgid "Of the system: %s"
 msgstr ""
 
-#: src/background_page.cpp:119 src/accounts_page.cpp:149
+#: src/background_page.cpp:126 src/accounts_page.cpp:149
 msgid "Choose a picture…"
 msgstr ""
 
-#: src/background_page.cpp:123 src/accounts_page.cpp:150
+#: src/background_page.cpp:130 src/accounts_page.cpp:150
 msgid "Without a picture"
 msgstr ""
 
 #. TRANSLATORS: copies a picture to the backgrounds of the user
-#: src/background_page.cpp:125
+#: src/background_page.cpp:132
 msgid "Add to the gallery…"
 msgstr ""
 
-#: src/background_page.cpp:131 src/system_pages.cpp:54
+#: src/background_page.cpp:133 src/background_page.cpp:238
+msgid "Remove from the gallery"
+msgstr ""
+
+#: src/background_page.cpp:139 src/system_pages.cpp:54
 msgid "Pictures"
 msgstr ""
 
-#: src/background_page.cpp:131
+#: src/background_page.cpp:139
 msgid "Patterns"
 msgstr ""
 
-#: src/background_page.cpp:144
+#: src/background_page.cpp:152
 msgid "Icons on the desktop"
 msgstr ""
 
-#: src/background_page.cpp:145
+#: src/background_page.cpp:153
 msgid "Files of the desktop folder"
 msgstr ""
 
-#: src/background_page.cpp:146
+#: src/background_page.cpp:154
 msgid "Disks of this computer"
 msgstr ""
 
-#: src/background_page.cpp:147
+#: src/background_page.cpp:155
 msgid "Sticks and memory cards"
 msgstr ""
 
-#: src/background_page.cpp:148
+#: src/background_page.cpp:156
 msgid "Home folder"
 msgstr ""
 
-#: src/background_page.cpp:149
+#: src/background_page.cpp:157
 msgid "Trash"
 msgstr ""
 
 #. TRANSLATORS: how a picture fits the screen; short, as the five are side by side
-#: src/background_page.cpp:165
+#: src/background_page.cpp:173
 msgid "Fill"
 msgstr ""
 
-#: src/background_page.cpp:165
+#: src/background_page.cpp:173
 msgid "Show all"
 msgstr ""
 
-#: src/background_page.cpp:165
+#: src/background_page.cpp:173
 msgid "Middle"
 msgstr ""
 
-#: src/background_page.cpp:165
+#: src/background_page.cpp:173
 msgid "Stretch"
 msgstr ""
 
-#: src/background_page.cpp:165
+#: src/background_page.cpp:173
 msgid "Tiles"
 msgstr ""
 
-#: src/background_page.cpp:182
+#: src/background_page.cpp:190
 msgid "All that have none of their own"
 msgstr ""
 
-#: src/background_page.cpp:185
+#: src/background_page.cpp:193
 msgid "Monitor"
 msgstr ""
 
-#: src/background_page.cpp:191
+#: src/background_page.cpp:199
 msgid "Same as the others"
 msgstr ""
 
-#: src/background_page.cpp:217
+#: src/background_page.cpp:225
 #, c-format
 msgid "The picture can't be copied: %s"
 msgstr ""
 
-#: src/background_page.cpp:253
+#: src/background_page.cpp:237
+msgid "Use as background"
+msgstr ""
+
+#: src/background_page.cpp:247
+#, c-format
+msgid "The picture can't be removed: %s"
+msgstr ""
+
+#: src/background_page.cpp:284
 msgid "Another folder…"
 msgstr ""
 
-#: src/background_page.cpp:255
+#: src/background_page.cpp:286
 msgid "Pictures from"
 msgstr ""
 
-#: src/background_page.cpp:261
+#: src/background_page.cpp:292
 msgid "Folder with pictures"
 msgstr ""
 
-#: src/background_page.cpp:266
+#: src/background_page.cpp:297
 msgid ""
 "There are no pictures here. “Add to the gallery…” brings some in, or choose "
 "another folder."
 msgstr ""
 
-#: src/background_page.cpp:281
+#: src/background_page.cpp:315
 msgid "Show more"
 msgstr ""
 
-#: src/background_page.cpp:298
+#: src/background_page.cpp:332
 msgid "Every minute"
 msgstr ""
 
-#: src/background_page.cpp:298
+#: src/background_page.cpp:332
 msgid "Every 5 minutes"
 msgstr ""
 
-#: src/background_page.cpp:298
+#: src/background_page.cpp:332
 msgid "Every 15 minutes"
 msgstr ""
 
-#: src/background_page.cpp:299
+#: src/background_page.cpp:333
 msgid "Every half hour"
 msgstr ""
 
-#: src/background_page.cpp:299
+#: src/background_page.cpp:333
 msgid "Every hour"
 msgstr ""
 
-#: src/background_page.cpp:299
+#: src/background_page.cpp:333
 msgid "Every 3 hours"
 msgstr ""
 
-#: src/background_page.cpp:299
+#: src/background_page.cpp:333
 msgid "Every day"
 msgstr ""
 
-#: src/background_page.cpp:301
+#: src/background_page.cpp:335
 msgid "Another picture of this folder"
 msgstr ""
 
-#: src/background_page.cpp:305
+#: src/background_page.cpp:339
 msgid "In no order"
 msgstr ""
 

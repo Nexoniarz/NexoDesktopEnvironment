@@ -177,6 +177,8 @@ class SettingsWindow : public N_Double_Window {
   void show_gallery(const std::filesystem::path &folder);
   void add_slideshow();
   void read_gallery();
+  void show_picture_menu(const std::string &file);
+  void remove_from_gallery(const std::string &file);
   void draw_thumbnail(std::size_t index, int x, int y, int w, int h);
   void use_picture(const std::string &file, const std::string &folder);
   void add_to_gallery(const std::string &file);
