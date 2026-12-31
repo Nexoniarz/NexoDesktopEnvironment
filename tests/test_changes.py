@@ -223,3 +223,8 @@ def test_changes_do_not_scroll_the_settings(sound):  # noqa: F811
     d.setting("SoundClicks", ("b", False))
     time.sleep(0.3)
     assert picture() == before, "a setting"
+    for name, other, own in (("Theme", "dark", "light"), ("Style", "flat", "reliefui")):
+        for value in (other, own):
+            d.setting(name, ("s", value))
+            time.sleep(0.4)
+        assert picture() == before, f"{name}, there and back"
