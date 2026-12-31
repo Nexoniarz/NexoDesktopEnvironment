@@ -17,6 +17,7 @@
 
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "look.hpp"
 #include "menus.hpp"
 #include "portrait.hpp"
 #include "style_picker.hpp"
@@ -35,6 +36,9 @@ constexpr int kRow = 48, kListWidth = 264, kHeading = 40;
 constexpr int kListIcon = 28;
 constexpr int kSearchWidth = 280;
 constexpr int kKey = 44;
+// It appears from a little below. Short: whoever opens it wants something else.
+constexpr double kAppear = 0.18, kFrame = 1.0 / 120;  // seconds
+constexpr int kRise = 40;
 
 // Quiet things don't paint what is behind them; with a pattern there, they have to.
 class QuietButton : public N_Button {
@@ -255,7 +259,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   color(ground_colour(settings_.background));
 }
 
-StartScreen::~StartScreen() = default;
+StartScreen::~StartScreen() { Ntk::remove_timeout(on_appear, this); }
 
 // On the first start: the user's own programs for what people do.
 void StartScreen::choose_first_tiles() {
@@ -281,14 +285,39 @@ void StartScreen::open() {
   offset_ = 0;
   was_active_ = false;
   fill();
+  const bool still = N_Relief::reduced_motion() || !composited();
+  opacity(still ? 1 : 0);
   show();
+  if (!still) {
+    place_y_ = y();
+    rise_ = kRise;
+    for (int i = 0; i < Ntk::screen_count(); ++i) {  // on a monitor below it would be seen there
+      int other_x = 0, other_y = 0, other_w = 0, other_h = 0;
+      Ntk::screen_xywh(other_x, other_y, other_w, other_h, i);
+      if (other_y >= y() + h()) rise_ = 0;
+    }
+    opened_ = std::chrono::steady_clock::now();
+    Ntk::add_timeout(kFrame, on_appear, this);
+  }
   search_->take_focus();
   host_.shown();
 }
 
 void StartScreen::close() {
   if (picker_) picker_->close();
-  if (shown()) hide();
+  if (!shown()) return;
+  Ntk::remove_timeout(on_appear, this);
+  hide();
+}
+
+void StartScreen::on_appear(void *self) { static_cast<StartScreen *>(self)->appear(); }
+
+void StartScreen::appear() {
+  const std::chrono::duration<double> since = std::chrono::steady_clock::now() - opened_;
+  const double left = 1 - std::min(since.count() / kAppear, 1.0), rest = left * left * left;  // fast, then slower
+  opacity(1 - rest);
+  position(x(), place_y_ + static_cast<int>(rest * rise_));
+  if (left > 0) Ntk::repeat_timeout(kFrame, on_appear, this);
 }
 
 void StartScreen::toggle() {

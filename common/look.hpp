@@ -28,6 +28,8 @@ void use_icons(const std::string &theme);
 // How high a window without a title bar stands above what is behind it.
 enum class Height { Flat = 0, Panel = 1, Window = 2 };
 
+bool composited();  // whether windows can be see-through now
+
 // Round corners for a window at the edges of the screen, by the compositor or
 // else in whole pixels. After it is shown, and whenever its size changes.
 void round_window(N_Window &window, int radius, Height height);

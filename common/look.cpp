@@ -43,11 +43,6 @@ struct Corners {
 };
 constexpr std::array<Corners, 3> kCorners{{{"square", 2, 3, 4}, {"soft", 5, 8, 12}, {"round", 8, 12, 18}}};
 
-bool composited() {
-  const std::string name = "_NET_WM_CM_S" + std::to_string(n_screen);
-  return XGetSelectionOwner(n_display, XInternAtom(n_display, name.c_str(), False)) != None;
-}
-
 // Rows of whole pixels.
 std::vector<XRectangle> rounded(int width, int height, int radius) {
   std::vector<XRectangle> out;
@@ -66,6 +61,11 @@ std::vector<XRectangle> rounded(int width, int height, int radius) {
 }
 
 }  // namespace
+
+bool composited() {
+  const std::string name = "_NET_WM_CM_S" + std::to_string(n_screen);
+  return XGetSelectionOwner(n_display, XInternAtom(n_display, name.c_str(), False)) != None;
+}
 
 namespace {
 

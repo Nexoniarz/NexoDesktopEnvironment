@@ -6,6 +6,7 @@
 
 #include <NTK/N_Shell_Window.H>
 
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <string>
@@ -56,6 +57,8 @@ class StartScreen : public N_Shell_Window {
   void draw() override;
 
  private:
+  static void on_appear(void *self);
+  void appear();
   enum class View { Tiles, All, Found };
 
   void choose_first_tiles();
@@ -90,6 +93,8 @@ class StartScreen : public N_Shell_Window {
   std::vector<int> left_;       // of each child of the board, when not scrolled
   std::vector<AppTile *> tiles_;
   int board_width_ = 0, offset_ = 0;
+  int place_y_ = 0, rise_ = 0;  // where it is in the end, and from how far below it comes
+  std::chrono::steady_clock::time_point opened_;
   unsigned long active_before_ = 0;
   bool was_active_ = false;
   bool menu_open_ = false;

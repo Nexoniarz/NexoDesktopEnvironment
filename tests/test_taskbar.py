@@ -2,6 +2,7 @@
 # Copyright 2026 Nexoniarz
 """The taskbar as the user and other programs see it."""
 
+import os
 import random
 import subprocess
 import time
@@ -625,3 +626,21 @@ def test_missed_notifications_above_the_calendar(bar):
     assert h2 < h, "one less"
     bar.click(x + w - 50, y + 12 + 16)  # remove all
     wait_for(lambda: still_menus(bar, 1)[0][3] == calendar[3], "only the calendar")
+
+
+def test_start_appears_from_below(bar):
+    """It is see-through and a little lower at first, and in its place and solid in the end."""
+    bar.start([os.environ["NEXO_COMPOSITOR"]])
+    owner = bar.dpy.intern_atom("_NET_WM_CM_S0")
+    wait_for(lambda: bar.dpy.get_selection_owner(owner) != X.NONE, "the compositor")
+    time.sleep(0.3)
+    bar.click(*START)
+    seen, end = [], time.monotonic() + 1
+    while time.monotonic() < end:
+        colour = next(iter(bar.pixels(3, 400, 1, 1)))
+        if not seen or seen[-1] != colour:
+            seen.append(colour)
+    assert len(seen) > 2, f"it was there at once: {seen}"
+    assert start_open(bar), "it covers the screen"
+    bar.type_key("Escape")
+    wait_for(lambda: not start_open(bar), "the start screen gone")
