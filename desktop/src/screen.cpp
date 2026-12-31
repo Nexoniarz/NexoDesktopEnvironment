@@ -387,6 +387,7 @@ void Screen::show_entry_menu(const Entry &entry) {
     menu.divider();
     menu.add(_("Unmount this disk"), "media-eject-symbolic", [&] { host_.unmount(entry); });
   }
+  if (entry.kind == Entry::Kind::Drive) menu.add(_("Information"), "dialog-information-symbolic", [&] { host_.tell(entry); });
   in_menu_ = true;
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
   in_menu_ = false;

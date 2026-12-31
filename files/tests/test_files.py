@@ -837,7 +837,7 @@ def test_computer(desk):
     wait_for(lambda: title(desk) == "Computer", "from the list at the left")
     rest(desk)
     click(desk, *cell(1), 3)
-    choose(desk, 3, 4)
+    choose(desk, 3, 5)  # open, tab, terminal, unmount, information
     wait_for(lambda: desk.service.called("Unmount"), "it can be taken out")
     assert stick.exists()
 

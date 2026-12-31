@@ -28,6 +28,7 @@
 #include "ask_for_files.hpp"
 #include "places.hpp"
 #include "launch.hpp"
+#include "drive_info.hpp"
 #include "open_drive.hpp"
 #include "quit_signals.hpp"
 #include "run_app.hpp"
@@ -106,6 +107,7 @@ class Desktop {
       Screen::Host host{.open = [this](const Entry &entry) { open(entry); },
                         .trash = [this](const Entry &entry) { trash(entry); },
                         .unmount = [this](const Entry &entry) { unmount(entry); },
+                        .tell = [this](const Entry &entry) { show_drive_info(drives_, entry.drive, entry.path.string(), "nexo-desktop"); },
                         .rename = [this](const Entry &entry, const std::string &name) {
                           rename(entry, name);
                         },

@@ -31,6 +31,7 @@
 #include "lines.hpp"
 #include "menus.hpp"
 #include "network_dialogs.hpp"
+#include "drive_info.hpp"
 #include "open_drive.hpp"
 #include "path_bar.hpp"
 #include "places.hpp"
@@ -512,6 +513,10 @@ void FilesWindow::side_menu(int index, int x, int y) {
     menu.add(_("Remove from this list"), "list-remove-symbolic", [this, folder] { set_bookmark(folder, false); });
   if (chosen.kind == SidePlace::Kind::Drive && there && folder != "/")
     menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id = chosen.drive, folder] { unmount(id, folder); });
+  if (chosen.kind == SidePlace::Kind::Drive)
+    menu.add(_("Information"), "dialog-information-symbolic", [this, id = chosen.drive, folder] {
+      nde::show_drive_info(shared_.drives, id, folder.string(), "nexo-files");
+    });
   if (chosen.kind == SidePlace::Kind::Network && there)
     menu.add(_("Disconnect"), "network-offline-symbolic", [this, folder] { disconnect_drive(folder); });
   if (!chosen.address.empty())

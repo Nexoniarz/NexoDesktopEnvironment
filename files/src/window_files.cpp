@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #include "file_work.hpp"
+#include "drive_info.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
@@ -235,10 +236,14 @@ void FilesWindow::add_folder_choices(nde::Menu &menu) {
 void FilesWindow::add_disk_choices(nde::Menu &menu, const Item &item) {
   menu.add(_("Open"), "document-open-symbolic", [this] { open_selected(); });
   const std::string id = item.address.substr(kDisk.size());
-  if (item.original.empty()) return;
-  menu.add(_("Open in a new tab"), "tab-new-symbolic", [this, place = item.original] { open_tab({place}); });
-  menu.add(_("Open a terminal here"), "utilities-terminal-symbolic", [this, place = item.original] { open_terminal(place); });
-  if (!id.empty()) menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id, place = item.original] { unmount(id, place); });
+  if (!item.original.empty()) {
+    menu.add(_("Open in a new tab"), "tab-new-symbolic", [this, place = item.original] { open_tab({place}); });
+    menu.add(_("Open a terminal here"), "utilities-terminal-symbolic", [this, place = item.original] { open_terminal(place); });
+    if (!id.empty()) menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id, place = item.original] { unmount(id, place); });
+  }
+  menu.add(_("Information"), "dialog-information-symbolic", [this, id, place = item.original] {
+    nde::show_drive_info(shared_.drives, id, place.string(), "nexo-files");
+  });
 }
 
 void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &items) {

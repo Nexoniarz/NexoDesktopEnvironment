@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 01:33+0100\n"
+"POT-Creation-Date: 2026-12-31 01:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -189,51 +189,52 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:224 viewer/src/gallery.cpp:156
+#: desktop/src/main.cpp:226 viewer/src/gallery.cpp:156
 msgid "Home"
 msgstr ""
 
-#: desktop/src/main.cpp:225 viewer/src/gallery.cpp:161
+#: desktop/src/main.cpp:227 common/drive_info.cpp:60 common/drive_info.cpp:91
+#: viewer/src/gallery.cpp:161
 msgid "File system"
 msgstr ""
 
-#: desktop/src/main.cpp:227 desktop/src/screen.cpp:415
+#: desktop/src/main.cpp:229 desktop/src/screen.cpp:416
 msgid "Trash"
 msgstr ""
 
-#: desktop/src/main.cpp:299
+#: desktop/src/main.cpp:301
 msgid "The disk can't be unmounted. Is a program still using it?"
-msgstr ""
-
-#: desktop/src/main.cpp:308
-#, c-format
-msgid "%s is on another disk, so it can't be moved to the trash."
-msgstr ""
-
-#: desktop/src/main.cpp:309
-#, c-format
-msgid "%s can't be the name of a file."
 msgstr ""
 
 #: desktop/src/main.cpp:310
 #, c-format
-msgid "There is a file named %s already."
+msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
 #: desktop/src/main.cpp:311
 #, c-format
+msgid "%s can't be the name of a file."
+msgstr ""
+
+#: desktop/src/main.cpp:312
+#, c-format
+msgid "There is a file named %s already."
+msgstr ""
+
+#: desktop/src/main.cpp:313
+#, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:323 desktop/src/screen.cpp:402
+#: desktop/src/main.cpp:325 desktop/src/screen.cpp:403
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:333
+#: desktop/src/main.cpp:335
 msgid "There is no terminal."
 msgstr ""
 
-#: desktop/src/main.cpp:422
+#: desktop/src/main.cpp:424
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper, and the files and disks on the desktop.\n"
@@ -242,7 +243,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:429
+#: desktop/src/main.cpp:431
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -268,75 +269,79 @@ msgstr ""
 msgid "Unmount this disk"
 msgstr ""
 
-#: desktop/src/screen.cpp:401
+#: desktop/src/screen.cpp:390
+msgid "Information"
+msgstr ""
+
+#: desktop/src/screen.cpp:402
 msgid "Open the desktop folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:403
+#: desktop/src/screen.cpp:404
 msgid "Open a terminal here"
 msgstr ""
 
-#: desktop/src/screen.cpp:405
+#: desktop/src/screen.cpp:406
 msgid "Arrange the icons"
 msgstr ""
 
-#: desktop/src/screen.cpp:410
+#: desktop/src/screen.cpp:411
 msgid "Icons on the desktop"
 msgstr ""
 
-#: desktop/src/screen.cpp:411
+#: desktop/src/screen.cpp:412
 msgid "Files of the desktop folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:412
+#: desktop/src/screen.cpp:413
 msgid "Disks of this computer"
 msgstr ""
 
-#: desktop/src/screen.cpp:413
+#: desktop/src/screen.cpp:414
 msgid "Sticks and memory cards"
 msgstr ""
 
-#: desktop/src/screen.cpp:414
+#: desktop/src/screen.cpp:415
 msgid "Home folder"
 msgstr ""
 
-#: desktop/src/screen.cpp:420
+#: desktop/src/screen.cpp:421
 msgid "Picture as the background…"
 msgstr ""
 
-#: desktop/src/screen.cpp:421
+#: desktop/src/screen.cpp:422
 msgid "Next background"
 msgstr ""
 
-#: desktop/src/screen.cpp:423
+#: desktop/src/screen.cpp:424
 msgid "Fit of the picture"
 msgstr ""
 
-#: desktop/src/screen.cpp:424
+#: desktop/src/screen.cpp:425
 msgid "Fill the screen"
 msgstr ""
 
-#: desktop/src/screen.cpp:425
+#: desktop/src/screen.cpp:426
 msgid "Show all of it"
 msgstr ""
 
-#: desktop/src/screen.cpp:426
+#: desktop/src/screen.cpp:427
 msgid "In the middle"
 msgstr ""
 
-#: desktop/src/screen.cpp:427
+#: desktop/src/screen.cpp:428
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:428 taskbar/src/start_screen.cpp:631
+#: desktop/src/screen.cpp:429 taskbar/src/start_screen.cpp:631
 msgid "Tiles"
 msgstr ""
 
-#: desktop/src/screen.cpp:434
+#: desktop/src/screen.cpp:435
 msgid "Pattern and colour…"
 msgstr ""
 
-#: desktop/src/screen.cpp:439 taskbar/src/quick_panel.cpp:388
+#: desktop/src/screen.cpp:440 taskbar/src/quick_panel.cpp:401
 msgid "All settings"
 msgstr ""
 
@@ -385,7 +390,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:104 taskbar/src/bar.cpp:446 taskbar/src/bar.cpp:612
+#: taskbar/src/bar.cpp:104 taskbar/src/bar.cpp:458 taskbar/src/bar.cpp:624
 msgid "Show the desktop"
 msgstr ""
 
@@ -393,108 +398,108 @@ msgstr ""
 msgid "Account settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:399
+#: taskbar/src/bar.cpp:411
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:399
+#: taskbar/src/bar.cpp:411
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:414
+#: taskbar/src/bar.cpp:426
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:414
+#: taskbar/src/bar.cpp:426
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:607
+#: taskbar/src/bar.cpp:619
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:609
+#: taskbar/src/bar.cpp:621
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:610
+#: taskbar/src/bar.cpp:622
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:623
+#: taskbar/src/bar.cpp:635
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:639
+#: taskbar/src/bar.cpp:651
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:640
+#: taskbar/src/bar.cpp:652
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:640
+#: taskbar/src/bar.cpp:652
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:640
+#: taskbar/src/bar.cpp:652
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:640
+#: taskbar/src/bar.cpp:652
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:641
+#: taskbar/src/bar.cpp:653
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:642
+#: taskbar/src/bar.cpp:654
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:642
+#: taskbar/src/bar.cpp:654
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:643
+#: taskbar/src/bar.cpp:655
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:644
+#: taskbar/src/bar.cpp:656
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:646
+#: taskbar/src/bar.cpp:658
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:648
+#: taskbar/src/bar.cpp:660
 msgid "Seconds on the clock"
 msgstr ""
 
-#: taskbar/src/bar.cpp:669 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:682 common/run_app.cpp:19
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:676 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:689 common/run_app.cpp:25
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:699 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:712 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:718
+#: taskbar/src/bar.cpp:731
 msgid "%A, %B %e, %Y"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:101 taskbar/src/quick_panel.cpp:108
+#: taskbar/src/bar_buttons.cpp:101 taskbar/src/quick_panel.cpp:109
 msgid "Quick settings"
 msgstr ""
 
@@ -508,7 +513,7 @@ msgstr ""
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:138 taskbar/src/quick_panel.cpp:344
+#: taskbar/src/bar_buttons.cpp:138 taskbar/src/quick_panel.cpp:357
 msgid "Sound (muted)"
 msgstr ""
 
@@ -682,7 +687,7 @@ msgstr ""
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:230 taskbar/src/quick_panel.cpp:395
+#: taskbar/src/start_screen.cpp:230 taskbar/src/quick_panel.cpp:408
 #: monitor/src/performance.cpp:383
 msgid "Power"
 msgstr ""
@@ -699,7 +704,7 @@ msgstr ""
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:399
+#: taskbar/src/start_screen.cpp:399 taskbar/src/quick_panel.cpp:326
 msgid "Programs"
 msgstr ""
 
@@ -1290,75 +1295,134 @@ msgid ""
 "deletes everything on it."
 msgstr ""
 
+#. TRANSLATORS: how much of a disk; it stands behind a size, as "12 GiB (34%)"
+#: common/drive_info.cpp:50
+#, c-format
+msgid "(%d%%)"
+msgstr ""
+
+#: common/drive_info.cpp:58 monitor/src/window.cpp:327
+#: monitor/src/window.cpp:388
+msgid "Name"
+msgstr ""
+
+#: common/drive_info.cpp:59
+msgid "Model"
+msgstr ""
+
+#: common/drive_info.cpp:60
+msgid "None was found"
+msgstr ""
+
+#: common/drive_info.cpp:60
+msgid "Encrypted, locked"
+msgstr ""
+
+#: common/drive_info.cpp:61
+msgid "Encryption"
+msgstr ""
+
+#: common/drive_info.cpp:61
+msgid "Yes, unlocked now"
+msgstr ""
+
+#: common/drive_info.cpp:62
+msgid "Capacity"
+msgstr ""
+
+#: common/drive_info.cpp:66
+msgid "Used"
+msgstr ""
+
+#: common/drive_info.cpp:67
+msgid "Free"
+msgstr ""
+
+#: common/drive_info.cpp:69
+msgid "Folder"
+msgstr ""
+
+#: common/drive_info.cpp:69
+msgid "Not mounted"
+msgstr ""
+
+#: common/drive_info.cpp:70 common/batteries.cpp:211
+msgid "Device"
+msgstr ""
+
+#: taskbar/src/previews.cpp:135
+msgid "Windows"
+msgstr ""
+
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:230
+#: taskbar/src/quick_panel.cpp:232
 msgid "%A, %B %e"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:242
+#: taskbar/src/quick_panel.cpp:244
 msgid "On"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:242
+#: taskbar/src/quick_panel.cpp:244
 msgid "Off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:248 taskbar/src/quick_panel.cpp:423
+#: taskbar/src/quick_panel.cpp:250 taskbar/src/quick_panel.cpp:436
 msgid "Wi-Fi"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:248 monitor/src/performance.cpp:355
+#: taskbar/src/quick_panel.cpp:250 monitor/src/performance.cpp:355
 msgid "Network"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:267 taskbar/src/quick_panel.cpp:433
+#: taskbar/src/quick_panel.cpp:269 taskbar/src/quick_panel.cpp:446
 msgid "Bluetooth"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:283
+#: taskbar/src/quick_panel.cpp:285
 msgid "Night light"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:285
+#: taskbar/src/quick_panel.cpp:287
 msgid "Do not disturb"
 msgstr ""
 
 #. TRANSLATORS: %s is a program, and what it plays
-#: taskbar/src/quick_panel.cpp:328
+#: taskbar/src/quick_panel.cpp:341
 #, c-format
 msgid "%s (muted)"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:344
+#: taskbar/src/quick_panel.cpp:357
 msgid "Sound"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:349
+#: taskbar/src/quick_panel.cpp:362
 msgid "Microphone (muted)"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:349
+#: taskbar/src/quick_panel.cpp:362
 msgid "Microphone"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:358
+#: taskbar/src/quick_panel.cpp:371
 msgid "Brightness"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:405 taskbar/src/quick_panel.cpp:407
+#: taskbar/src/quick_panel.cpp:418 taskbar/src/quick_panel.cpp:420
 #: viewer/src/gallery.cpp:80
 msgid "Back"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:428
+#: taskbar/src/quick_panel.cpp:441
 msgid "Looking for networks…"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:428
+#: taskbar/src/quick_panel.cpp:441
 msgid "Wi-Fi is off"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:436
+#: taskbar/src/quick_panel.cpp:449
 msgid "No paired devices"
 msgstr ""
 
@@ -1498,10 +1562,6 @@ msgstr ""
 
 #: common/batteries.cpp:208
 msgid "Speaker"
-msgstr ""
-
-#: common/batteries.cpp:211
-msgid "Device"
 msgstr ""
 
 #: common/batteries.cpp:215
@@ -1736,10 +1796,6 @@ msgstr ""
 
 #: monitor/src/window.cpp:159
 msgid "Leave it"
-msgstr ""
-
-#: monitor/src/window.cpp:327 monitor/src/window.cpp:388
-msgid "Name"
 msgstr ""
 
 #: monitor/src/window.cpp:328 monitor/src/window.cpp:388

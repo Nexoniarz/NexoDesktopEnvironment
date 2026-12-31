@@ -70,11 +70,11 @@ bool Drives::is_puzzling(const std::string &path, const Properties &block) const
   return get<std::string>(block, "IdUsage").empty() && get<std::int64_t>(block, "Size") > 0;  // 0: a reader without a card
 }
 
-std::vector<Drive> Drives::all() const {
+std::vector<Drive> Drives::all(bool with_system) const {
   std::vector<Drive> out;
   for (const auto &[path, interfaces] : tree_.all()) {
     const Properties *block = tree_.find(path, kBlock), *files = tree_.find(path, kFiles), *encrypted = tree_.find(path, kEncrypted);
-    if (!block || get<bool>(*block, "HintIgnore")) continue;
+    if (!block || (!with_system && get<bool>(*block, "HintIgnore"))) continue;
     const bool unreadable = !files && !encrypted;
     if (unreadable && !is_puzzling(path, *block)) continue;
     // An open one is there as the file system inside.
@@ -92,8 +92,10 @@ std::vector<Drive> Drives::all() const {
     drive.unreadable = unreadable;
     drive.locked = !files && !unreadable;
     drive.encrypted = drive.locked || !container.empty();
-    const auto places = files ? get<std::vector<std::string>>(*files, "MountPoints") : std::vector<std::string>();
-    if (!places.empty()) drive.place = places.front();
+    drive.type = get<std::string>(*block, "IdType");
+    drive.device = get<std::string>(*block, "PreferredDevice");
+    if (files) drive.places = get<std::vector<std::string>>(*files, "MountPoints");
+    if (!drive.places.empty()) drive.place = drive.places.front();
     if (const Properties *hardware = tree_.find(get<std::string>(*outer, "Drive"), kDrive)) {
       drive.removable = get<bool>(*hardware, "Removable") || get<bool>(*hardware, "Ejectable");
       drive.model = get<std::string>(*hardware, "Model");
@@ -101,7 +103,7 @@ std::vector<Drive> Drives::all() const {
     drive.external = drive.removable || !get<bool>(*outer, "HintSystem");
     // The system's own parts, such as its root and the one for starting it. Another disk
     // in the computer has the same hint, but nothing of the system is mounted from there.
-    if (get<bool>(*outer, "HintSystem") && !drive.removable && !drive.place.empty() && !is_for_users(drive.place)) continue;
+    if (!with_system && get<bool>(*outer, "HintSystem") && !drive.removable && !drive.place.empty() && !is_for_users(drive.place)) continue;
     out.push_back(std::move(drive));
   }
   std::ranges::sort(out, {}, [](const Drive &d) { return std::pair(d.name, d.id); });

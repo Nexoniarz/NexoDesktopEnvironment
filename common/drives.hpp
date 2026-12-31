@@ -20,6 +20,9 @@ struct Drive {
   std::string model;  // of the hardware, such as "WDC WD10EALS"; may be empty
   std::uint64_t size = 0;
   std::string place;  // where it is mounted, or empty
+  std::vector<std::string> places;  // all of them
+  std::string type;    // of its file system, such as "btrfs"
+  std::string device;  // such as "/dev/sda1"
   bool removable = false;
   bool external = false;  // it can be plugged in and out, as large ones in a case too
   bool encrypted = false;
@@ -34,7 +37,7 @@ class Drives {
   explicit Drives(std::function<void()> changed);
 
   bool available() const { return tree_.available(); }
-  std::vector<Drive> all() const;  // by name
+  std::vector<Drive> all(bool with_system = false) const;  // by name; those of the system aren't for opening
   // `done` gets where it is now, or nothing if it didn't work.
   void mount(const std::string &id, std::function<void(const std::string &place)> done);
   // `done` gets the object of the file system that is in there, or nothing.

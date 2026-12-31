@@ -31,7 +31,7 @@ class StylePicker;
 class Screen : public N_Shell_Window {
  public:
   struct Host {
-    std::function<void(const Entry &)> open, trash, unmount;
+    std::function<void(const Entry &)> open, trash, unmount, tell;  // tell: about a disk
     std::function<void(const Entry &, const std::string &)> rename;
     std::function<void()> make_folder, open_terminal;
     std::function<void()> open_folder, open_settings;  // empty when there is nothing for it

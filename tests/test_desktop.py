@@ -352,11 +352,25 @@ def test_disks(desk):
         desk.type_key(key)
     desk.click(*slot(0, 1), number=3)
     x, y, w, h = still_menus(desk, 1)[0]
-    desk.click(x + 40, y + h - 22)  # the last line
+    desk.click(x + 40, y + h - 22 - 32)  # the last line but one
     desk.click(*FAR)
     wait_for(lambda: at(desk, *slot(0, 1)) == inside, "pale again")
     assert [path for path, _ in desk.disks.called("Unmount")] == [INSIDE]
     assert not desk.disks.called("Lock"), "that one isn't encrypted"
+
+
+def test_information_about_a_disk(desk):
+    show_disks(desk, "stick", "music", "vault")
+    window = desk.active()
+    for row in (0, 1):  # the file system, and a disk that isn't mounted
+        desk.click(*slot(0, row), number=3)
+        x, y, w, h = still_menus(desk, 1)[0]
+        desk.click(x + 40, y + h - 22)  # the last line
+        wait_for(lambda: desk.active() not in (window, None, 0), "a window about it")
+        desk.settled_pixels(0, 0, *SCREEN)
+        desk.type_key("Escape")
+        wait_for(lambda: desk.active() in (window, None, 0), "closed")
+    assert not desk.disks.called("Mount")
 
 
 def test_stick_without_a_file_system(desk):
@@ -399,7 +413,7 @@ def test_encrypted_disk(desk):
     wait_for(lambda: pictures(desk, 3)[2] == DISK, "at its place")
     desk.click(*slot(0, 2), number=3)
     x, y, w, h = still_menus(desk, 1)[0]
-    desk.click(x + 40, y + h - 22)
+    desk.click(x + 40, y + h - 22 - 32)
     wait_for(lambda: desk.disks.called("Lock") == [(VAULT, ({},))], "locked again")
     wait_for(lambda: pictures(desk, 3)[2] != DISK, "pale")
 
