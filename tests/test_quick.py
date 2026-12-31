@@ -13,8 +13,9 @@ from system_services import (ADAPTER, DEVICE, EAP, NM_PATH, PSK, WIFI, BlueZ, Ne
                              UPower, mouse)
 from test_taskbar import MIDDLE, TOP, still_menus
 from tray_programs import FakeLogin
-from Xlib import X
+from Xlib import X, XK
 from Xlib.error import XError
+from Xlib.ext import xtest
 
 MARGIN = 8
 LEFT, BOTTOM = SCREEN[0] - 360 - MARGIN, TOP - MARGIN
@@ -448,6 +449,26 @@ def test_player_keys(desk):
     desk.type_key("XF86_AudioPlay")
     wait_for(lambda: playing.called("PlayPause"), "a pause")
     assert not quiet.called("Next") and not quiet.called("PlayPause")
+
+
+def test_button_of_headphones(desk):
+    """One button that sends "play" or "pause", each by a key of its own: one press is enough."""
+    players = service(desk, Player, "a", "Paused"), service(desk, Player, "b", "Playing")
+    codes = {}
+    for name in ("XF86_AudioPlay", "XF86_AudioPause"):
+        symbol = XK.string_to_keysym(name)
+        codes[name] = [code for code, index in desk.dpy.keysym_to_keycodes(symbol) if index == 0]
+    assert len(codes["XF86_AudioPlay"]) > 1 and codes["XF86_AudioPause"], codes
+    desk.start_taskbar()
+    count = 0
+    for code in codes["XF86_AudioPause"] + codes["XF86_AudioPlay"]:
+        for kind in (X.KeyPress, X.KeyRelease):
+            xtest.fake_input(desk.dpy, kind, code)
+        desk.dpy.sync()
+        count += 1
+        wait_for(lambda n=count: len(players[1].called("PlayPause")) == n, f"key {code}")
+        players[1].status = "Paused" if players[1].status == "Playing" else "Playing"
+    assert not players[0].called("PlayPause"), "the one that was paused before stays so"
 
 
 def test_battery_of_the_mouse(desk):

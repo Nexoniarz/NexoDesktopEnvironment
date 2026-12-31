@@ -27,7 +27,7 @@ class MediaKeys {
   MediaKeys &operator=(const MediaKeys &) = delete;
 
  private:
-  enum class Key { Louder, Quieter, Mute, Brighter, Darker, Play, Pause, Stop, Next, Previous };
+  enum class Key { Louder, Quieter, Mute, Brighter, Darker, Play, Stop, Next, Previous };
 
   void grab();
   bool handle(XEvent &event);
@@ -41,6 +41,7 @@ class MediaKeys {
   Osd &osd_;
   std::function<void()> level_shown_;
   std::map<KeyCode, Key> keys_;
+  std::string last_player_;  // the one that got the last key: it goes on, not another that is paused too
   std::unique_ptr<DBus> bus_;  // last: its answers use the others
 };
 

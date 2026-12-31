@@ -24,6 +24,10 @@ constexpr const char *kPlayer = "org.mpris.MediaPlayer2.Player";
 constexpr int kStep = 5;  // percent
 constexpr int kFull = 100;
 
+struct FreeX {
+  void operator()(KeySym *data) const noexcept { XFree(data); }
+};
+
 }  // namespace
 
 MediaKeys::MediaKeys(Sources &sources, Osd &osd, std::function<void()> level_shown)
@@ -43,20 +47,29 @@ MediaKeys::~MediaKeys() {
 }
 
 void MediaKeys::grab() {
+  // Headphones have one button, and send "play" or "pause" by what they believe is going on.
+  // They are often wrong, so both do what is meant: the other of the two.
   static constexpr std::pair<KeySym, Key> kKeys[] = {
       {XF86XK_AudioRaiseVolume, Key::Louder}, {XF86XK_AudioLowerVolume, Key::Quieter},
       {XF86XK_AudioMute, Key::Mute}, {XF86XK_MonBrightnessUp, Key::Brighter},
       {XF86XK_MonBrightnessDown, Key::Darker}, {XF86XK_AudioPlay, Key::Play},
-      {XF86XK_AudioPause, Key::Pause}, {XF86XK_AudioStop, Key::Stop},
+      {XF86XK_AudioPause, Key::Play}, {XF86XK_AudioStop, Key::Stop},
       {XF86XK_AudioNext, Key::Next}, {XF86XK_AudioPrev, Key::Previous}};
   const Window root = RootWindow(n_display, n_screen);
   XUngrabKey(n_display, AnyKey, AnyModifier, root);
   keys_.clear();
   // Another program may have some of them; then those are its.
   const XErrorHandler before = XSetErrorHandler([](Display *, XErrorEvent *) { return 0; });
-  for (const auto &[symbol, key] : kKeys) {
-    const KeyCode code = XKeysymToKeycode(n_display, symbol);
-    if (code == 0 || !keys_.emplace(code, key).second) continue;
+  // Several keys can have the same symbol: that of a keyboard and that of headphones, for one.
+  int first = 0, last = 0, each = 0;
+  XDisplayKeycodes(n_display, &first, &last);
+  const std::unique_ptr<KeySym, FreeX> symbols(
+      XGetKeyboardMapping(n_display, static_cast<KeyCode>(first), last - first + 1, &each));
+  for (int code = first; symbols && each > 0 && code <= last; ++code) {
+    const KeySym symbol = symbols.get()[(code - first) * each];
+    const auto it = std::ranges::find(kKeys, symbol, &std::pair<KeySym, Key>::first);
+    if (symbol == NoSymbol || it == std::end(kKeys)) continue;
+    keys_.emplace(static_cast<KeyCode>(code), it->second);
     XGrabKey(n_display, code, AnyModifier, root, False, GrabModeAsync, GrabModeAsync);
   }
   XSync(n_display, False);
@@ -95,7 +108,6 @@ void MediaKeys::press(Key key) {
     case Key::Brighter: return change_brightness(kStep);
     case Key::Darker: return change_brightness(-kStep);
     case Key::Play: return tell_player("PlayPause");
-    case Key::Pause: return tell_player("Pause");
     case Key::Stop: return tell_player("Stop");
     case Key::Next: return tell_player("Next");
     case Key::Previous: return tell_player("Previous");
@@ -128,7 +140,7 @@ void MediaKeys::change_brightness(int step) {
                     percent, false);
 }
 
-// The player that plays, or else the first there is.
+// The player that plays, or else the last that was told something, or the first there is.
 void MediaKeys::tell_player(const std::string &method) {
   if (!bus_) return;
   Message names = method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ListNames");
@@ -164,12 +176,14 @@ void MediaKeys::tell_player(const std::string &method) {
           state = read_string(&inner);
         }
         const bool playing = state == "Playing";
-        if (!state.empty() && (search->player.empty() || (playing && !search->playing))) {
+        const bool better = playing ? !search->playing : !search->playing && player == last_player_;
+        if (!state.empty() && (search->player.empty() || better)) {
           search->player = player;
           search->playing = playing;
         }
-        if (--search->waiting == 0 && !search->player.empty())
-          bus_->send(method_call(search->player, kPlayerPath, kPlayer, method.c_str()));
+        if (--search->waiting != 0 || search->player.empty()) return;
+        last_player_ = search->player;
+        bus_->send(method_call(search->player, kPlayerPath, kPlayer, method.c_str()));
       });
     }
   });
