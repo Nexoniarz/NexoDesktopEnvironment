@@ -4,7 +4,6 @@
 
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
-#include <NTK/N_RGB_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scrollbar.H>
 #include <NTK/N_Search_Input.H>
@@ -24,16 +23,15 @@
 #include "portrait.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
-#include "window_pictures.hpp"
 
 namespace nde {
 
 namespace {
 
-constexpr int kMargin = 64;
+constexpr int kMargin = kStartMargin;
 constexpr int kHead = 128;           // the title's part at the top
 constexpr int kFoot = 80;
-constexpr int kUnit = 78, kGap = 8;  // a small tile with the gap after it
+constexpr int kUnit = kTileUnit, kGap = kTileGap;
 constexpr int kGroupGap = 32;
 constexpr int kRow = 48, kListWidth = 264, kHeading = 40;
 constexpr int kListIcon = 28;
@@ -138,101 +136,6 @@ class UserKey : public QuietButton {
   std::unique_ptr<Portrait> portrait_;
 };
 
-// A program, as a tile or as a line in a list.
-class AppTile : public N_Button {
- public:
-  AppTile(const App &app, bool line, const Backdrop &behind)
-      : N_Button(0, 0, 10, 10), id(app.id), name_(app.name), icon_name_(app.icon), line_(line),
-        behind_(behind) {
-    N_Relief::style(this, line ? RELIEF_STYLE_QUIET : RELIEF_STYLE_KEY);
-    copy_tooltip(name_.c_str());
-  }
-
-  void hue(Hue hue) {
-    if (hue == Hue::Plain) return;  // a plain key
-    color(static_cast<N_Color>(info(hue).rgb << 8));
-    text_ = info(hue).dark_text ? NTK_BLACK : NTK_WHITE;
-  }
-
-  void icon_size(int size) {
-    size_ = size;
-    icon_ = find_icon(icon_name_, size);
-    if (!icon_) icon_ = generic_icon(size);
-  }
-
-  // Shows this instead of its icon, as much of the middle as fits.
-  void picture(const IconPixels &whole, double scale) {
-    const int width = w() - 2 * kInside, height = h() - 2 * kInside - text_height();
-    if (whole.pixels.empty() || width <= 0 || height <= 0) return;
-    const double part = std::min(static_cast<double>(whole.width) / width, static_cast<double>(whole.height) / height);
-    const int wide = std::clamp(static_cast<int>(width * part), 1, whole.width), high = std::clamp(static_cast<int>(height * part), 1, whole.height);
-    const auto line = static_cast<std::size_t>(whole.width) * 4;
-    const std::size_t from = static_cast<std::size_t>((whole.height - high) / 2) * line + static_cast<std::size_t>((whole.width - wide) / 2) * 4;
-    const N_RGB_Image cut(whole.pixels.data() + from, wide, high, 4, static_cast<int>(line));
-    const std::unique_ptr<N_Image> small(cut.copy(static_cast<int>(width * scale), static_cast<int>(height * scale)));
-    const auto *drawn = dynamic_cast<const N_RGB_Image *>(small.get());
-    if (!drawn || drawn->d() != 4) return;
-    IconPixels now{drawn->data_w(), drawn->data_h(), {}};
-    const int step = drawn->ld() != 0 ? drawn->ld() : drawn->data_w() * 4;
-    for (int row = 0; row < now.height; ++row)
-      now.pixels.insert(now.pixels.end(), drawn->array + row * step, drawn->array + row * step + now.width * 4);
-    round_corners(now, kInside * scale);
-    const N_RGB_Image borrowed(now.pixels.data(), now.width, now.height, 4);
-    picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
-    picture_->scale(width, height, 0, 1);
-  }
-
-  const std::string id;
-  std::function<void(AppTile &)> focused;
-
-  int handle(int event) override {
-    const int used = N_Button::handle(event);
-    if (event == NTK_FOCUS && used && focused) focused(*this);
-    return used;
-  }
-
- protected:
-  void draw() override {
-    behind_.draw(x(), y(), w(), h());
-    N_Button::draw();
-    const int sink = value() ? 2 : 0;  // a pressed key goes down with what is on it
-    const bool small = !line_ && w() < kUnit;
-    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
-    n_color(text_);
-    constexpr N_Align kText = NTK_ALIGN_LEFT | NTK_ALIGN_CLIP | NTK_ALIGN_INSIDE;
-    if (line_) {
-      if (icon_) icon_->draw(x() + 10, y() + (h() - icon_->h()) / 2 + sink);
-      const int left = x() + 10 + size_ + 12;
-      const int room = x() + w() - left - 8;
-      n_draw(shortened(name_, room).c_str(), left, y() + sink, room, h(), kText, nullptr, 0);
-      return;
-    }
-    const int text = text_height();
-    if (picture_) picture_->draw(x() + kInside, y() + kInside + sink);
-    else if (icon_)
-      icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
-    if (!small)
-      n_draw(shortened(name_, w() - 24).c_str(), x() + 12, y() + h() - text - 8 + sink, w() - 24,
-             text, kText, nullptr, 0);
-  }
-
- private:
-  static constexpr int kInside = 10;  // around the picture
-  int text_height() const {
-    if (line_ || w() < kUnit) return 0;
-    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
-    return n_height() + 6;
-  }
-
-  const std::string name_, icon_name_;
-  std::unique_ptr<N_RGB_Image> picture_;
-  const bool line_;
-  const Backdrop &behind_;
-  N_Color text_ = N_Relief::color(RELIEF_TEXT);
-  N_Image *icon_ = nullptr;  // kept by find_icon()
-  int size_ = 0;
-};
-
 StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host)
     : N_Shell_Window(800, 600), apps_(apps), settings_(std::move(file)), host_(std::move(host)) {
   copy_label(_("Start"));
@@ -242,7 +145,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   keyboard(KEYBOARD_ALWAYS);
   screen(0);
   color(N_Relief::color(RELIEF_GROUND));
-  callback([](N_Widget *w, void *) { static_cast<StartScreen *>(w)->close(); });  // Escape
+  callback([](N_Widget *w, void *) { static_cast<StartScreen *>(w)->leave(); });  // Escape
 
   title_ = new N_Box(0, 0, 10, 10);
   title_->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
@@ -257,6 +160,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
       if (view_ == View::Found && !tiles_.empty()) press(std::string(tiles_[0]->id), *tiles_[0]);
       return;
     }
+    editing_ = false;
     show_view(search_->size() > 0 ? View::Found : View::Tiles);
   });
   user_ = new UserKey(backdrop_);
@@ -277,6 +181,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   });
   power_->on([this] { open_power(); });
   more_->on([this] {
+    if (editing_) return edit(false);
     search_->value("");
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
@@ -297,7 +202,10 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   color(ground_colour(settings_.background));
 }
 
-StartScreen::~StartScreen() { Ntk::remove_timeout(on_appear, this); }
+StartScreen::~StartScreen() {
+  Ntk::remove_timeout(on_appear, this);
+  let_go();
+}
 
 // On the first start: the user's own programs for what people do.
 void StartScreen::choose_first_tiles() {
@@ -320,11 +228,13 @@ void StartScreen::open() {
   search_->value("");
   user_->look();
   view_ = View::Tiles;
+  editing_ = false;
   offset_ = 0;
   was_active_ = false;
   screen_ = {};
   if (settings_.contains(StartSettings::kDesktop)) {
-    const int most = static_cast<int>(kGroupColumns * kUnit * Ntk::screen_scale(screen_num()));
+    // Twice: a large tile is square, and the screen is not.
+    const int most = static_cast<int>(2 * kGroupColumns * kUnit * Ntk::screen_scale(screen_num()));
     screen_ = host_.picture(most, most);
   }
   fill();
@@ -350,6 +260,7 @@ void StartScreen::close() {
   if (picker_) picker_->close();
   if (!shown()) return;
   Ntk::remove_timeout(on_appear, this);
+  let_go();
   hide();
 }
 
@@ -399,7 +310,7 @@ void StartScreen::arrange() {
   const int width = user_->wanted_width();
   user_->resize(search_->x() - kGap - width, 40, width, kKey);
   title_->resize(kMargin, 32, std::max(user_->x() - kMargin - kGap, 10), 60);
-  more_->copy_label(view_ == View::Tiles ? _("All programs  ↓") : _("Tiles  ↑"));
+  more_->copy_label(editing_ ? _("Done") : view_ == View::Tiles ? _("All programs  ↓") : _("Tiles  ↑"));
   n_font(more_->labelfont(), more_->labelsize());
   int more = 0, height = 0;
   n_measure(more_->label(), more, height, 0);
@@ -418,6 +329,7 @@ void StartScreen::show_view(View view) {
 void StartScreen::fill() {
   color(ground_colour(settings_.background));  // another one in another theme
   arrange();
+  let_go();
   // Later: one of them may have called us.
   while (board_->children() > 0) {
     N_Widget *old = board_->child(board_->children() - 1);
@@ -435,7 +347,7 @@ void StartScreen::fill() {
   };
   switch (view_) {
     case View::Tiles:
-      title_->copy_label(_("Start"));
+      title_->copy_label(editing_ ? _("Move the tiles") : _("Start"));
       fill_tiles();
       break;
     case View::All:
@@ -490,14 +402,21 @@ void StartScreen::fill_tiles() {
     const Place &p = places[i];
     const bool desktop = tiles[i].id == StartSettings::kDesktop;
     AppTile &tile = add_app(*app_of(tiles[i].id));
-    const int left = kMargin + p.column * kUnit + p.column / kGroupColumns * kGroupGap;
-    tile.resize(left, board_->y() + p.row * kUnit, p.width * kUnit - kGap, p.height * kUnit - kGap);
+    set_goal(tile, p);
+    tile.resize(tile.goal_x, tile.goal_y, p.width * kUnit - kGap, p.height * kUnit - kGap);
+    tile.editing(editing_);
+    tile.edited = [this](AppTile &t, int event) { return edit_event(t, event); };
     tile.hue(tiles[i].hue.value_or(desktop ? Hue::Plain : icon_hue(app_of(tiles[i].id)->icon, tiles[i].id)));
     tile.icon_size(p.height == 1 ? 32 : p.height == 2 ? 56 : 128);
     if (desktop) tile.picture(screen_, Ntk::screen_scale(screen_num()));
-    left_.push_back(left);
-    board_width_ = std::max(board_width_, left + tile.w() + kMargin);
+    left_[&tile] = tile.goal_x;
+    board_width_ = std::max(board_width_, tile.goal_x + tile.w() + kMargin);
   }
+}
+
+void StartScreen::set_goal(AppTile &tile, const Place &place) const {
+  tile.goal_x = kMargin + place.column * kUnit + place.column / kGroupColumns * kGroupGap;
+  tile.goal_y = board_->y() + place.row * kUnit;
 }
 
 void StartScreen::add_heading(const std::string &text, int x, int y, int width) {
@@ -506,7 +425,7 @@ void StartScreen::add_heading(const std::string &text, int x, int y, int width) 
   heading->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE);
   heading->labelfont(NTK_HELVETICA_BOLD);
   heading->labelcolor(N_Relief::color(RELIEF_TEXT));
-  left_.push_back(x);
+  left_[heading] = x;
 }
 
 void StartScreen::fill_list(
@@ -529,7 +448,7 @@ void StartScreen::fill_list(
       AppTile &tile = add_app(*app);
       tile.resize(x, y, kListWidth, kRow - 4);
       tile.icon_size(kListIcon);
-      left_.push_back(x);
+      left_[&tile] = x;
       y += kRow;
     }
     y += kGap;
@@ -542,7 +461,7 @@ void StartScreen::scroll_to(int offset) {
   offset_ = std::clamp(offset, 0, most);
   for (int i = 0; i < board_->children(); ++i) {
     N_Widget *child = board_->child(i);
-    child->position(left_[static_cast<std::size_t>(i)] - offset_, child->y());
+    child->position(left_[child] - offset_, child->y());
   }
   backdrop_.shift(most > 0 ? Backdrop::kSpare * offset_ / most : 0);
   if (most > 0) {
@@ -592,8 +511,8 @@ int StartScreen::handle(int event) {
     // The press may have been for a menu or the picker, which it closed.
     if (!std::exchange(pushed_beside_, false)) return 1;
     if (Ntk::event_button() == NTK_RIGHT_MOUSE) open_own_menu();
-    else close();
-    return 1;
+    else if (editing_) edit(false);
+    return 1;  // one leaves by the tile of the desktop, a key, or the taskbar
   }
   return 0;
 }
@@ -610,15 +529,15 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
   const App *app = app_of(id);
   if (!app) return;
   bool changed = false;
-  const auto store = [&] {
-    if (!settings_.save()) Ntk::warning("cannot write the start screen's configuration");
+  const auto keep = [&] {
+    store();
     changed = true;
   };
   Menu menu;
   const bool pinned = settings_.contains(id);
   menu.add(pinned ? _("Remove from Start") : _("Keep on Start"), pinned ? "list-remove-symbolic" : "list-add-symbolic", [&] {
     settings_.toggle(id);
-    store();
+    keep();
   });
   if (pinned && view_ == View::Tiles) {
     menu.begin(_("Size"), first_icon({"zoom-in-symbolic"}, kMenuIcon));
@@ -628,18 +547,18 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
           std::pair{TileSize::Wide, _("Wide")}, std::pair{TileSize::Large, _("Large")}})
       menu.add_check(name, size == now.size, [&, size] {
         settings_.find(id)->size = size;
-        store();
+        keep();
       });
     menu.end();
     menu.begin(_("Colour"), first_icon({"preferences-color-symbolic"}, kMenuIcon));
     menu.add_check(_("Like its icon"), !now.hue, [&] {
       settings_.find(id)->hue.reset();
-      store();
+      keep();
     });
     for (const HueInfo &hue : kHues)
       menu.add_check(hue_label(hue.hue), now.hue == hue.hue, [&] {
         settings_.find(id)->hue = hue.hue;
-        store();
+        keep();
       });
     menu.end();
   }
@@ -663,7 +582,7 @@ void StartScreen::open_style() {
 }
 
 void StartScreen::restyle() {
-  if (!settings_.save()) Ntk::warning("cannot write the start screen's configuration");
+  store();
   color(ground_colour(settings_.background));
   redraw();
 }
@@ -681,11 +600,12 @@ void StartScreen::open_own_menu() {
     search_->value("");
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
+  if (view_ == View::Tiles && !editing_) menu.add(_("Move the tiles"), "document-edit-symbolic", [this] { edit(true); });
   menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
   if (!settings_.contains(StartSettings::kDesktop))
     menu.add(_("Keep the desktop on Start"), "user-desktop-symbolic", [this] {
       settings_.toggle(StartSettings::kDesktop);
-      if (!settings_.save()) Ntk::warning("cannot write the start screen's configuration");
+      store();
       fill();
     });
   menu.divider();

@@ -47,6 +47,7 @@ class StartSettings {
   bool save() const;
   bool contains(const std::string &id) const;
   void toggle(const std::string &id);
+  void move(const std::string &id, const std::string &to);  // to the place of that one; if empty, to the end
   Tile *find(const std::string &id);  // nullptr if there is none
 
   // Not a program: it goes back to the desktop. Written like the others.

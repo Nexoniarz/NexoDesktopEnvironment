@@ -164,6 +164,22 @@ void test_settings(const fs::path &dir) {
   CHECK(desk.tiles.size() == 3 && desk.tiles[0] == (Tile{StartSettings::kDesktop, TileSize::Wide}));
   desk.toggle(StartSettings::kDesktop);
   CHECK(desk.save() && desk.load() && !desk.offer_desktop() && desk.tiles.size() == 2);  // removed for good
+  desk.toggle("c.desktop");
+  const auto order = [&desk] {
+    std::string ids;
+    for (const Tile &tile : desk.tiles) ids += tile.id[0];
+    return ids;
+  };
+  const std::string first = desk.tiles[0].id, second = desk.tiles[1].id, last = desk.tiles[2].id, before = order();
+  desk.move(first, last);
+  CHECK(order() == before.substr(1) + before[0]);
+  desk.move(first, second);
+  CHECK(order() == before);
+  desk.move(first, "");
+  CHECK(order() == before.substr(1) + before[0]);
+  desk.move("missing.desktop", first);
+  desk.move(first, "missing.desktop");
+  CHECK(desk.tiles.size() == 3 && desk.tiles[2].id == first);
   write(tiles, "pattern=none such\nbackground=\ntile=my app.desktop red small\ntile=\n");
   StartSettings odd(tiles);
   CHECK(odd.load() && odd.pattern == Pattern::Ribbons && odd.background == Hue::Violet);

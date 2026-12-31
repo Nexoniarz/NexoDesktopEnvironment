@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:25+0100\n"
+"POT-Creation-Date: 2026-12-31 14:53+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -283,7 +283,7 @@ msgstr ""
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
 
-#: desktop/src/screen.cpp:85 taskbar/src/start_screen.cpp:293
+#: desktop/src/screen.cpp:85 taskbar/src/start_screen.cpp:198
 msgid "Desktop"
 msgstr "Pulpit"
 
@@ -368,7 +368,7 @@ msgstr "Na środku"
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:429 taskbar/src/start_screen.cpp:680
+#: desktop/src/screen.cpp:429 taskbar/src/start_screen.cpp:599
 msgid "Tiles"
 msgstr "Kafelki"
 
@@ -430,8 +430,8 @@ msgstr "nexo-taskbar: nieznana opcja \"%s\"\n"
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:238
-#: taskbar/src/start_screen.cpp:438
+#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:141
+#: taskbar/src/start_screen.cpp:350
 msgid "Start"
 msgstr "Start"
 
@@ -728,80 +728,89 @@ msgstr "%d mil/h"
 msgid "%d km/h"
 msgstr "%d km/h"
 
-#: taskbar/src/start_screen.cpp:253
+#: taskbar/src/start_screen.cpp:156
 msgid "Search programs"
 msgstr "Szukaj programów"
 
-#: taskbar/src/start_screen.cpp:264 taskbar/src/quick_panel.cpp:408
+#: taskbar/src/start_screen.cpp:168 taskbar/src/quick_panel.cpp:408
 #: monitor/src/performance.cpp:383
 msgid "Power"
 msgstr "Zasilanie"
 
-#: taskbar/src/start_screen.cpp:268 taskbar/src/start_screen.cpp:684
+#: taskbar/src/start_screen.cpp:172 taskbar/src/start_screen.cpp:604
 msgid "Pattern and colour"
 msgstr "Wzór i kolor"
 
-#: taskbar/src/start_screen.cpp:402
+#: taskbar/src/start_screen.cpp:313
+msgid "Done"
+msgstr "Gotowe"
+
+#: taskbar/src/start_screen.cpp:313
 msgid "All programs  ↓"
 msgstr "Wszystkie programy  ↓"
 
-#: taskbar/src/start_screen.cpp:402
+#: taskbar/src/start_screen.cpp:313
 msgid "Tiles  ↑"
 msgstr "Kafelki  ↑"
 
-#: taskbar/src/start_screen.cpp:442 taskbar/src/quick_panel.cpp:326
+#: taskbar/src/start_screen.cpp:350 taskbar/src/start_screen.cpp:603
+#: taskbar/src/start_editing.cpp:42
+msgid "Move the tiles"
+msgstr "Przesuwanie kafelków"
+
+#: taskbar/src/start_screen.cpp:354 taskbar/src/quick_panel.cpp:326
 msgid "Programs"
 msgstr "Programy"
 
-#: taskbar/src/start_screen.cpp:446 monitor/src/window.cpp:109
+#: taskbar/src/start_screen.cpp:358 monitor/src/window.cpp:109
 msgid "Search"
 msgstr "Szukaj"
 
-#: taskbar/src/start_screen.cpp:460
+#: taskbar/src/start_screen.cpp:372
 msgid "Nothing found"
 msgstr "Nic nie znaleziono"
 
-#: taskbar/src/start_screen.cpp:619
+#: taskbar/src/start_screen.cpp:538
 msgid "Remove from Start"
 msgstr "Usuń ze Startu"
 
-#: taskbar/src/start_screen.cpp:619
+#: taskbar/src/start_screen.cpp:538
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:624 monitor/src/performance.cpp:351
+#: taskbar/src/start_screen.cpp:543 monitor/src/performance.cpp:351
 msgid "Size"
 msgstr "Rozmiar"
 
-#: taskbar/src/start_screen.cpp:627
+#: taskbar/src/start_screen.cpp:546
 msgid "Small"
 msgstr "Mały"
 
-#: taskbar/src/start_screen.cpp:627
+#: taskbar/src/start_screen.cpp:546
 msgid "Medium"
 msgstr "Średni"
 
-#: taskbar/src/start_screen.cpp:628
+#: taskbar/src/start_screen.cpp:547
 msgid "Wide"
 msgstr "Szeroki"
 
-#: taskbar/src/start_screen.cpp:628
+#: taskbar/src/start_screen.cpp:547
 msgid "Large"
 msgstr "Duży"
 
-#: taskbar/src/start_screen.cpp:634 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:553 common/style_picker.cpp:132
 msgid "Colour"
 msgstr "Kolor"
 
-#: taskbar/src/start_screen.cpp:635
+#: taskbar/src/start_screen.cpp:554
 msgid "Like its icon"
 msgstr "Jak ikona"
 
-#: taskbar/src/start_screen.cpp:680
+#: taskbar/src/start_screen.cpp:599
 msgid "All programs"
 msgstr "Wszystkie programy"
 
-#: taskbar/src/start_screen.cpp:686
+#: taskbar/src/start_screen.cpp:606
 msgid "Keep the desktop on Start"
 msgstr "Zatrzymaj pulpit w menu Start"
 

@@ -267,7 +267,8 @@ def test_right_click_inside_the_start_screen(bar):
     wait_for(lambda: len(menus(bar)) == before, "the menu is gone")
     assert covered(), "the start screen stays"
     bar.click(SCREEN[0] - 300, 560)
-    wait_for(lambda: not covered(), "another click beside the programs closes it")
+    time.sleep(0.4)
+    assert covered(), "a click beside the programs doesn't close it"
 
 
 def test_ends_with_a_menu_open(bar):
@@ -557,6 +558,49 @@ def test_tiles(start):
     assert "00ff00" in start.pixels(64, 128 + 156, 148, 148), "below the wide one"
     start.click(64 + 70, 128 + 156 + 70)
     wait_for(lambda: started(start, "two") == 1, "the program")
+    wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def order(d):
+    lines = (d.tmp_path / "nexo/start.conf").read_text(encoding="utf-8").splitlines()
+    return [line.split("=")[1] for line in lines if line.startswith("tile=")]
+
+
+def mouse(d, kind, x=0, y=0):
+    if kind == X.MotionNotify:
+        xtest.fake_input(d.dpy, kind, x=x, y=y)
+    else:
+        xtest.fake_input(d.dpy, kind, 1)
+    d.dpy.sync()
+
+
+def test_hold_a_tile_to_move_it(start):
+    """The wide one is first, the other below; then signs change and remove them."""
+    def ids():
+        return [tile.split(".")[0] for tile in order(start)]
+    assert ids() == ["one", "gone", "two"]  # the program of the second isn't there
+    mouse(start, X.MotionNotify, 64 + 40, 128 + 156 + 70)
+    mouse(start, X.ButtonPress)
+    time.sleep(0.8)  # longer than it has to be held
+    for y in range(128 + 156 + 60, 128 + 60, -10):
+        mouse(start, X.MotionNotify, 64 + 40, y)
+    mouse(start, X.ButtonRelease)
+    wait_for(lambda: ids() == ["two", "one", "gone"], "the other order saved")
+    wait_for(lambda: "00ff00" in start.pixels(64, 128, 148, 148), "it is first now")
+    assert not started(start, "two"), "not started by that"
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(64 + 40, 128 + 60)
+    time.sleep(0.3)
+    assert start_open(start) and not started(start, "two"), "nor by a click meanwhile"
+    start.click(64 + 148 - 18, 128 + 148 - 20)  # medium to wide
+    wait_for(lambda: order(start)[0] == "two.desktop wide", "the size")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(64 + 304 - 18, 128 + 18)
+    wait_for(lambda: ids() == ["one", "gone"], "removed")
+    start.type_key("Escape")
+    start.settled_pixels(0, 0, *SCREEN)
+    assert start_open(start), "that only ends the changes"
+    start.type_key("Escape")
     wait_for(lambda: not start_open(start), "the start screen gone")
 
 

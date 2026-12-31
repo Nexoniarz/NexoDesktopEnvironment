@@ -102,6 +102,15 @@ void StartSettings::toggle(const std::string &id) {
   if (std::erase_if(tiles, [&](const Tile &t) { return t.id == id; }) == 0) tiles.push_back({.id = id});
 }
 
+void StartSettings::move(const std::string &id, const std::string &to) {
+  const auto from = std::ranges::find(tiles, id, &Tile::id);
+  if (from == tiles.end()) return;
+  const auto goal = to.empty() ? tiles.end() - 1 : std::ranges::find(tiles, to, &Tile::id);
+  if (goal == tiles.end()) return;
+  if (from < goal) std::rotate(from, from + 1, goal + 1);
+  else std::rotate(goal, from, from + 1);
+}
+
 Tile *StartSettings::find(const std::string &id) {
   const auto it = std::ranges::find(tiles, id, &Tile::id);
   return it == tiles.end() ? nullptr : &*it;

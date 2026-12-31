@@ -8,10 +8,12 @@
 
 #include <chrono>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "app_tile.hpp"
 #include "apps.hpp"
 #include "backdrop.hpp"
 #include "settings.hpp"
@@ -24,10 +26,11 @@ class N_Search_Input;
 
 namespace nde {
 
-class AppTile;
 class Menu;
 class StylePicker;
 class UserKey;
+
+constexpr int kStartMargin = 64;  // at the left and the right
 
 class StartScreen : public N_Shell_Window {
  public:
@@ -74,6 +77,25 @@ class StartScreen : public N_Shell_Window {
   void scroll_to(int offset);
   void show_view(View view);
   void press(const std::string &id, AppTile &tile);
+  void set_goal(AppTile &tile, const Place &place) const;
+
+  // Changing the tiles with the mouse: see start_editing.cpp.
+  void edit(bool on);
+  void leave();  // that, or the start screen
+  void store();
+  bool edit_event(AppTile &tile, int event);
+  void use_sign(const std::string &id, AppTile::Sign sign);
+  void pick();
+  void drag();
+  void move_picked(const std::string &to);  // to the place of another tile, or to the end
+  void drop();
+  void let_go();  // of everything that is held, before the tiles go
+  void place_again();
+  void move_tile(AppTile &tile, int x, int y);  // x as if not scrolled
+  void start_gliding();
+  bool glide();  // a step to where they belong; false when there is nothing more to do
+  static void on_hold(void *self);
+  static void on_glide(void *self);
   void open_context(const std::string &id, AppTile &tile);
   void open_power();
   void open_own_menu();
@@ -95,8 +117,14 @@ class StartScreen : public N_Shell_Window {
   N_Scrollbar *bar_ = nullptr;
   Backdrop backdrop_;
   std::unique_ptr<StylePicker> picker_;
-  std::vector<int> left_;       // of each child of the board, when not scrolled
+  std::map<const N_Widget *, int> left_;  // of each child of the board, when not scrolled
   std::vector<AppTile *> tiles_;
+  bool editing_ = false, gliding_ = false;
+  AppTile *held_ = nullptr;    // the button was pressed on it
+  AppTile *picked_ = nullptr;  // goes with the pointer
+  AppTile::Sign sign_ = AppTile::Sign::Nowhere;  // pressed
+  std::string over_;           // the tile under the pointer
+  int held_x_ = 0, held_y_ = 0;  // where it was pressed; when picked, inside the tile
   int board_width_ = 0, offset_ = 0;
   int place_y_ = 0, rise_ = 0;  // where it is in the end, and from how far below it comes
   std::chrono::steady_clock::time_point opened_;
