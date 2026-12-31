@@ -159,7 +159,7 @@ void FilesWindow::add_open_with(nde::Menu &menu, const std::vector<Item> &items)
     if (app.listed && app.for_us && std::ranges::find(app.types, type) != app.types.end()) able.push_back(&app);
   if (able.empty()) return;
   std::ranges::sort(able, [](const nde::App *a, const nde::App *b) { return compare_names(a->name, b->name) < 0; });
-  menu.begin(_("Open with"), nullptr);
+  menu.begin(_("Open with"), nde::first_icon({"system-run-symbolic"}, nde::kMenuIcon));
   for (const nde::App *app : able)
     menu.add(nde::printable(app->name), [this, items, id = app->id] { open_with(items, id); },
              nde::find_icon(app->icon, nde::kMenuIcon));
@@ -170,13 +170,13 @@ void FilesWindow::add_open_with(nde::Menu &menu, const std::vector<Item> &items)
 
 void FilesWindow::add_choice(nde::Menu &menu, Action action, const char *icon) {
   const auto info = std::ranges::find(actions(), action, &ActionInfo::action);
-  menu.add(_(info->title), [this, action] { run(action); }, icon ? nde::find_icon(icon, nde::kMenuIcon) : nullptr);
+  menu.add(_(info->title), [this, action] { run(action); }, icon ? nde::first_icon({icon}, nde::kMenuIcon) : nullptr);
   if (const int key = menu_key(shared_.options.shortcuts, action)) menu.show_key(key);
 }
 
 void FilesWindow::add_view_choices(nde::Menu &menu) {
   const Look look = shared_.look_of(here().place);
-  menu.begin(_("Order"), nullptr);
+  menu.begin(_("Order"), nde::first_icon({"view-sort-ascending-symbolic"}, nde::kMenuIcon));
   const std::array<std::pair<Sort, std::string>, 4> sorts{
       {{Sort::Name, _("Name")}, {Sort::Size, _("Size")}, {Sort::Type, _("Type")}, {Sort::Time, _("Time")}}};
   for (const auto &[sort, name] : sorts)
@@ -186,7 +186,7 @@ void FilesWindow::add_view_choices(nde::Menu &menu) {
   menu.divider();
   menu.add_check(_("Backwards"), look.backwards, [this, look] { sort_by(look.sort); });
   menu.end();
-  menu.begin(_("View"), nullptr);
+  menu.begin(_("View"), nde::first_icon({"view-list-symbolic"}, nde::kMenuIcon));
   const std::array<std::pair<Layout, Action>, 3> layouts{
       {{Layout::Icons, Action::Icons}, {Layout::List, Action::List}, {Layout::Beside, Action::Beside}}};
   for (const auto &[layout, action] : layouts) {
@@ -194,9 +194,9 @@ void FilesWindow::add_view_choices(nde::Menu &menu) {
     menu.check_last(look.layout == layout);
   }
   menu.divider();
-  add_choice(menu, Action::Larger);
-  add_choice(menu, Action::Smaller);
-  add_choice(menu, Action::UsualSize);
+  add_choice(menu, Action::Larger, "zoom-in-symbolic");
+  add_choice(menu, Action::Smaller, "zoom-out-symbolic");
+  add_choice(menu, Action::UsualSize, "zoom-original-symbolic");
   menu.divider();
   add_choice(menu, Action::SidePane);
   menu.check_last(shared_.options.side_pane);
@@ -210,75 +210,75 @@ void FilesWindow::add_view_choices(nde::Menu &menu) {
 void FilesWindow::add_folder_choices(nde::Menu &menu) {
   const Place &place = here().place;
   if (place.trash) {
-    menu.add(_("Empty the trash…"), [this] { empty_trash(); });
+    menu.add(_("Empty the trash…"), "user-trash-full-symbolic", [this] { empty_trash(); });
     if (here().all.empty()) menu.disable_last();
     menu.divider();
   }
   if (place.is_folder()) {
-    add_choice(menu, Action::NewFolder, "folder-new");
-    add_choice(menu, Action::NewFile, "document-new");
-    add_choice(menu, Action::Paste, "edit-paste");
-    add_choice(menu, Action::SelectAll);
+    add_choice(menu, Action::NewFolder, "folder-new-symbolic");
+    add_choice(menu, Action::NewFile, "document-new-symbolic");
+    add_choice(menu, Action::Paste, "edit-paste-symbolic");
+    add_choice(menu, Action::SelectAll, "edit-select-all-symbolic");
     menu.divider();
     if (std::ranges::any_of(here().all, [](const Item &item) { return item.type.starts_with("image/"); }) && nde::has_program(kViewer)) {
-      menu.add(_("Browse the pictures"), [this, folder = place.folder] { browse_pictures(folder); });
+      menu.add(_("Browse the pictures"), "image-x-generic-symbolic", [this, folder = place.folder] { browse_pictures(folder); });
       menu.divider();
     }
   }
-  add_choice(menu, Action::Undo, "edit-undo");
+  add_choice(menu, Action::Undo, "edit-undo-symbolic");
   if (!shared_.history.can_undo()) menu.disable_last();
-  add_choice(menu, Action::Redo, "edit-redo");
+  add_choice(menu, Action::Redo, "edit-redo-symbolic");
   if (!shared_.history.can_redo()) menu.disable_last();
   menu.divider();
 }
 
 void FilesWindow::add_disk_choices(nde::Menu &menu, const Item &item) {
-  menu.add(_("Open"), [this] { open_selected(); });
+  menu.add(_("Open"), "document-open-symbolic", [this] { open_selected(); });
   const std::string id = item.address.substr(kDisk.size());
   if (item.original.empty()) return;
-  menu.add(_("Open in a new tab"), [this, place = item.original] { open_tab({place}); });
-  menu.add(_("Open a terminal here"), [this, place = item.original] { open_terminal(place); });
-  if (!id.empty()) menu.add(_("Unmount this disk"), [this, id, place = item.original] { unmount(id, place); });
+  menu.add(_("Open in a new tab"), "tab-new-symbolic", [this, place = item.original] { open_tab({place}); });
+  menu.add(_("Open a terminal here"), "utilities-terminal-symbolic", [this, place = item.original] { open_terminal(place); });
+  if (!id.empty()) menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id, place = item.original] { unmount(id, place); });
 }
 
 void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &items) {
   if (here().place.trash) {
-    menu.add(_("Put back"), [this, items] { work_on(Work::Kind::Restore, items); });
-    menu.add(_("Delete forever…"), [this] { delete_selected(); });
+    menu.add(_("Put back"), "edit-undo-symbolic", [this, items] { work_on(Work::Kind::Restore, items); });
+    menu.add(_("Delete forever…"), "edit-delete-symbolic", [this] { delete_selected(); });
     menu.divider();
-    menu.add(_("Properties"), [this, items] { show_properties(items, shared_.types); });
+    menu.add(_("Properties"), "document-properties-symbolic", [this, items] { show_properties(items, shared_.types); });
     return;
   }
   if (items[0].address.starts_with(kDisk)) return add_disk_choices(menu, items[0]);
-  menu.add(_("Open"), [this] { open_selected(); });
+  menu.add(_("Open"), "document-open-symbolic", [this] { open_selected(); });
   if (!items[0].address.empty()) {
-    menu.add(_("Keep in the list at the left"), [this, item = items[0]] {
+    menu.add(_("Keep in the list at the left"), "bookmark-new-symbolic", [this, item = items[0]] {
       std::erase_if(shared_.network_drives, [&item](const NetworkDrive &d) { return d.address == item.address; });
       shared_.network_drives.push_back({item.address, item.name});
       if (!shared_.save_network_drives()) n_alert(_("The network drives can't be saved."));
     });
     return;
   }
-  if (std::ranges::all_of(items, &Item::folder)) add_choice(menu, Action::OpenInTab);
+  if (std::ranges::all_of(items, &Item::folder)) add_choice(menu, Action::OpenInTab, "tab-new-symbolic");
   if (items.size() == 1 && items[0].folder) {
     const fs::path path = items[0].path;
-    if (!shared_.question) menu.add(_("Open in a new window"), [this, path] { shared_.open_window({path}); });
-    if (nde::has_program(kViewer)) menu.add(_("Browse the pictures"), [this, path] { browse_pictures(path); });
-    menu.add(_("Open a terminal here"), [this, path] { open_terminal(path); });
+    if (!shared_.question) menu.add(_("Open in a new window"), "window-new-symbolic", [this, path] { shared_.open_window({path}); });
+    if (nde::has_program(kViewer)) menu.add(_("Browse the pictures"), "image-x-generic-symbolic", [this, path] { browse_pictures(path); });
+    menu.add(_("Open a terminal here"), "utilities-terminal-symbolic", [this, path] { open_terminal(path); });
     menu.add_check(_("In the list at the left"), is_bookmark(path), [this, path] { set_bookmark(path, !is_bookmark(path)); });
   }
   if (items.size() == 1 && !items[0].note.empty())
-    menu.add(_("Show it in its folder"), [this, path = items[0].path] { go_to(path); });
+    menu.add(_("Show it in its folder"), "folder-open-symbolic", [this, path = items[0].path] { go_to(path); });
   add_open_with(menu, items);
   menu.divider();
-  add_choice(menu, Action::Cut, "edit-cut");
-  add_choice(menu, Action::Copy, "edit-copy");
+  add_choice(menu, Action::Cut, "edit-cut-symbolic");
+  add_choice(menu, Action::Copy, "edit-copy-symbolic");
   menu.divider();
-  if (items.size() == 1) add_choice(menu, Action::Rename);
-  add_choice(menu, Action::Trash, "user-trash");
-  if (shared_.options.offer_delete) add_choice(menu, Action::Delete);
+  if (items.size() == 1) add_choice(menu, Action::Rename, "document-edit-symbolic");
+  add_choice(menu, Action::Trash, "user-trash-symbolic");
+  if (shared_.options.offer_delete) add_choice(menu, Action::Delete, "edit-delete-symbolic");
   menu.divider();
-  add_choice(menu, Action::Properties, "document-properties");
+  add_choice(menu, Action::Properties, "document-properties-symbolic");
 }
 
 void FilesWindow::show_menu(int x, int y) {
@@ -291,7 +291,7 @@ void FilesWindow::show_menu(int x, int y) {
     add_view_choices(menu);
     if (here().place.is_folder()) {
       menu.divider();
-      add_choice(menu, Action::Terminal, "utilities-terminal");
+      add_choice(menu, Action::Terminal, "utilities-terminal-symbolic");
     }
   }
   menu.show_at(x, y, 0, 0);
@@ -299,8 +299,8 @@ void FilesWindow::show_menu(int x, int y) {
 
 void FilesWindow::show_main_menu() {
   nde::Menu menu;
-  add_choice(menu, Action::NewTab, "tab-new");
-  add_choice(menu, Action::NewWindow, "window-new");
+  add_choice(menu, Action::NewTab, "tab-new-symbolic");
+  add_choice(menu, Action::NewWindow, "window-new-symbolic");
   menu.divider();
   add_folder_choices(menu);
   add_view_choices(menu);
@@ -309,17 +309,17 @@ void FilesWindow::show_main_menu() {
     const fs::path folder = here().place.folder;
     add_choice(menu, Action::Bookmark);
     menu.check_last(is_bookmark(folder));
-    add_choice(menu, Action::Terminal, "utilities-terminal");
+    add_choice(menu, Action::Terminal, "utilities-terminal-symbolic");
     for (const nde::Drive &drive : shared_.drives.all()) {
       const fs::path root = drive.place;
       if (root.empty() || root == "/" || std::ranges::mismatch(root, folder).in1 != root.end()) continue;
-      menu.add(_("Unmount this disk"), [this, id = drive.id, root] { unmount(id, root); });
+      menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id = drive.id, root] { unmount(id, root); });
       break;
     }
   }
-  if (has_network()) menu.add(_("Add a network drive…"), [this] { add_network_drive(); });
+  if (has_network()) menu.add(_("Add a network drive…"), "list-add-symbolic", [this] { add_network_drive(); });
   menu.divider();
-  add_choice(menu, Action::Preferences, "preferences-system");
+  add_choice(menu, Action::Preferences, "preferences-system-symbolic");
   menu.show_at(*menu_key_);
 }
 
@@ -389,10 +389,10 @@ void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &fo
   const fs::path to = folder.empty() ? here().place.folder : folder;
   if (std::ranges::all_of(files, [&to](const fs::path &f) { return f.parent_path() == to || f == to; })) return;
   nde::Menu menu;
-  menu.add(_("Move here"), [&] { transfer(Work::Kind::Move, files, to); });
-  menu.add(_("Copy here"), [&] { transfer(Work::Kind::Copy, files, to); });
+  menu.add(_("Move here"), "go-jump-symbolic", [&] { transfer(Work::Kind::Move, files, to); });
+  menu.add(_("Copy here"), "edit-copy-symbolic", [&] { transfer(Work::Kind::Copy, files, to); });
   menu.divider();
-  menu.add(_("Cancel"), [] {});
+  menu.add(_("Cancel"), "process-stop-symbolic", [] {});
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
 }
 

@@ -569,12 +569,12 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
   };
   Menu menu;
   const bool pinned = settings_.contains(id);
-  menu.add(pinned ? _("Remove from Start") : _("Keep on Start"), [&] {
+  menu.add(pinned ? _("Remove from Start") : _("Keep on Start"), pinned ? "list-remove-symbolic" : "list-add-symbolic", [&] {
     settings_.toggle(id);
     store();
   });
   if (pinned && view_ == View::Tiles) {
-    menu.begin(_("Size"), nullptr);
+    menu.begin(_("Size"), first_icon({"zoom-in-symbolic"}, kMenuIcon));
     const Tile now = *settings_.find(id);
     for (const auto &[size, name] :
          {std::pair{TileSize::Small, _("Small")}, std::pair{TileSize::Medium, _("Medium")},
@@ -584,7 +584,7 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
         store();
       });
     menu.end();
-    menu.begin(_("Colour"), nullptr);
+    menu.begin(_("Colour"), first_icon({"preferences-color-symbolic"}, kMenuIcon));
     menu.add_check(_("Like its icon"), !now.hue, [&] {
       settings_.find(id)->hue.reset();
       store();
@@ -628,11 +628,11 @@ void StartScreen::open_power() {
 // Of the start screen itself, for a right click beside the programs.
 void StartScreen::open_own_menu() {
   Menu menu;
-  menu.add(view_ == View::Tiles ? _("All programs") : _("Tiles"), [this] {
+  menu.add(view_ == View::Tiles ? _("All programs") : _("Tiles"), "view-app-grid-symbolic", [this] {
     search_->value("");
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
-  menu.add(_("Pattern and colour"), [this] { open_style(); });
+  menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
   menu.divider();
   host_.add_power(menu);
   menu_open_ = true;

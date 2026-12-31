@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-terminal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:34+0100\n"
+"POT-Creation-Date: 2026-12-31 01:32+0100\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: Nexoniarz\n"
 "Language-Team: Polish\n"
@@ -38,56 +38,56 @@ msgstr ""
 msgid "nexo-terminal: unknown option \"%s\"\n"
 msgstr "nexo-terminal: nieznana opcja „%s”\n"
 
-#: src/window.cpp:87 src/window.cpp:265 src/window.cpp:512
+#: src/window.cpp:88 src/window.cpp:266 src/window.cpp:542
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/window.cpp:144 src/window.cpp:578
+#: src/window.cpp:145 src/window.cpp:608
 msgid "Another terminal can't be opened."
 msgstr "Nie można otworzyć kolejnego terminala."
 
-#: src/window.cpp:185 src/window.cpp:232 src/window.cpp:257 src/window.cpp:559
+#: src/window.cpp:186 src/window.cpp:233 src/window.cpp:258 src/window.cpp:589
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/window.cpp:185 src/window.cpp:232 src/window.cpp:257
+#: src/window.cpp:186 src/window.cpp:233 src/window.cpp:258
 #: src/search_bar.cpp:37
 msgid "Close"
 msgstr "Zamknij"
 
-#: src/window.cpp:185 src/window.cpp:232
+#: src/window.cpp:186 src/window.cpp:233
 msgid "A program is still running in this terminal. Close it?"
 msgstr "W tym terminalu nadal działa program. Zamknąć go?"
 
-#: src/window.cpp:258
+#: src/window.cpp:259
 msgid "Programs are still running in this window. Close it?"
 msgstr "W tym oknie nadal działają programy. Zamknąć je?"
 
-#: src/window.cpp:490
+#: src/window.cpp:520
 msgid "File"
 msgstr "Plik"
 
-#: src/window.cpp:500
+#: src/window.cpp:530
 msgid "Edit"
 msgstr "Edycja"
 
-#: src/window.cpp:506 src/actions.cpp:12
+#: src/window.cpp:536 src/actions.cpp:12
 msgid "View"
 msgstr "Widok"
 
-#: src/window.cpp:521 src/preferences.cpp:212
+#: src/window.cpp:551 src/preferences.cpp:212
 msgid "Tabs"
 msgstr "Karty"
 
-#: src/window.cpp:531
+#: src/window.cpp:561
 msgid "Open the Link"
 msgstr "Otwórz odnośnik"
 
-#: src/window.cpp:532
+#: src/window.cpp:562
 msgid "Copy the Link"
 msgstr "Kopiuj odnośnik"
 
-#: src/window.cpp:556
+#: src/window.cpp:586
 #, c-format
 msgid "Paste %lu line? The program here may run it as a command at once."
 msgid_plural ""
@@ -102,15 +102,15 @@ msgstr[2] ""
 "Wkleić %lu wierszy? Program w tym terminalu może od razu wykonać każdy z "
 "nich jako polecenie."
 
-#: src/window.cpp:559 src/actions.cpp:47
+#: src/window.cpp:589 src/actions.cpp:47
 msgid "Paste"
 msgstr "Wklej"
 
-#: src/window.cpp:564
+#: src/window.cpp:594
 msgid "The link can't be opened."
 msgstr "Nie można otworzyć odnośnika."
 
-#: src/window.cpp:569
+#: src/window.cpp:599
 msgid "The folder can't be opened."
 msgstr "Nie można otworzyć katalogu."
 

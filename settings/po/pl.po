@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:12+0100\n"
+"POT-Creation-Date: 2026-12-31 01:19+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,119 +39,119 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr "nexo-settings: nieznana opcja \"%s\"\n"
 
-#: src/window.cpp:70
+#: src/window.cpp:71
 msgid "Personal"
 msgstr "Osobiste"
 
-#: src/window.cpp:71 src/about_page.cpp:193
+#: src/window.cpp:72 src/about_page.cpp:193
 msgid "Hardware"
 msgstr "Sprzęt"
 
-#: src/window.cpp:72 src/about_page.cpp:153
+#: src/window.cpp:73 src/about_page.cpp:153
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:79 src/accounts_page.cpp:114
+#: src/window.cpp:80 src/accounts_page.cpp:114
 msgid "Accounts"
 msgstr "Konta"
 
-#: src/window.cpp:80 src/appearance_page.cpp:163
+#: src/window.cpp:81 src/appearance_page.cpp:164
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: src/window.cpp:81 src/background_page.cpp:97
+#: src/window.cpp:82 src/background_page.cpp:97
 msgid "Background"
 msgstr "Tło"
 
-#: src/window.cpp:82 src/taskbar_pages.cpp:49
+#: src/window.cpp:83 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:83 src/taskbar_pages.cpp:109 src/about_page.cpp:208
+#: src/window.cpp:84 src/taskbar_pages.cpp:109 src/about_page.cpp:208
 msgid "Weather"
 msgstr "Pogoda"
 
-#: src/window.cpp:84 src/system_pages.cpp:94
+#: src/window.cpp:85 src/system_pages.cpp:94
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:85 src/pages.cpp:189
+#: src/window.cpp:86 src/pages.cpp:189
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:86 src/pages.cpp:245
+#: src/window.cpp:87 src/pages.cpp:245
 msgid "Lock screen"
 msgstr "Ekran blokady"
 
-#: src/window.cpp:87 src/pages.cpp:234
+#: src/window.cpp:88 src/pages.cpp:234
 msgid "Clipboard"
 msgstr "Schowek"
 
-#: src/window.cpp:88 src/hardware_pages.cpp:83
+#: src/window.cpp:89 src/hardware_pages.cpp:83
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:89 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:90 src/pages.cpp:174 src/pages.cpp:177
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:90 src/device_pages.cpp:99 src/about_page.cpp:207
+#: src/window.cpp:91 src/device_pages.cpp:99 src/about_page.cpp:207
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: src/window.cpp:91 src/hardware_pages.cpp:297
+#: src/window.cpp:92 src/hardware_pages.cpp:297
 msgid "Mouse and touchpad"
 msgstr "Mysz i touchpad"
 
-#: src/window.cpp:92 src/hardware_pages.cpp:312
+#: src/window.cpp:93 src/hardware_pages.cpp:312
 msgid "Keyboard"
 msgstr "Klawiatura"
 
-#: src/window.cpp:93 src/hardware_pages.cpp:339
+#: src/window.cpp:94 src/hardware_pages.cpp:339
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:94 src/network_page.cpp:65 src/network_dialogs.cpp:85
+#: src/window.cpp:95 src/network_page.cpp:65 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:95 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:96 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/window.cpp:96 src/shortcuts_page.cpp:174
+#: src/window.cpp:97 src/shortcuts_page.cpp:174
 msgid "Shortcuts"
 msgstr "Skróty"
 
-#: src/window.cpp:97 src/computer_pages.cpp:218
+#: src/window.cpp:98 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr "Drukarki"
 
-#: src/window.cpp:98 src/computer_pages.cpp:136
+#: src/window.cpp:99 src/computer_pages.cpp:136
 msgid "Power"
 msgstr "Zasilanie"
 
-#: src/window.cpp:99 src/computer_pages.cpp:162
+#: src/window.cpp:100 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr "Data i czas"
 
-#: src/window.cpp:100 src/system_pages.cpp:115
+#: src/window.cpp:101 src/system_pages.cpp:115
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:101 src/system_pages.cpp:161
+#: src/window.cpp:102 src/system_pages.cpp:161
 msgid "Startup"
 msgstr "Autostart"
 
-#: src/window.cpp:102
+#: src/window.cpp:103
 msgid "About"
 msgstr "O systemie"
 
-#: src/window.cpp:133
+#: src/window.cpp:134
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/window.cpp:161
+#: src/window.cpp:162
 msgid "The file manager can't be started."
 msgstr "Nie udało się uruchomić menedżera plików."
 
@@ -183,7 +183,7 @@ msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
 "baterii."
 
-#: src/pages.cpp:198 src/appearance_page.cpp:167 src/device_pages.cpp:177
+#: src/pages.cpp:198 src/appearance_page.cpp:168 src/device_pages.cpp:177
 msgid "Programs"
 msgstr "Programy"
 
@@ -258,112 +258,112 @@ msgstr "Zablokuj teraz"
 msgid "The screen can't be locked."
 msgstr "Nie udało się zablokować ekranu."
 
-#: src/appearance_page.cpp:156 src/appearance_page.cpp:230
+#: src/appearance_page.cpp:157 src/appearance_page.cpp:231
 msgid "Your own colour"
 msgstr "Własny kolor"
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
-#: src/appearance_page.cpp:167 src/hardware_pages.cpp:213
+#: src/appearance_page.cpp:168 src/hardware_pages.cpp:213
 msgid "Colours"
 msgstr "Kolory"
 
-#: src/appearance_page.cpp:167 src/appearance_page.cpp:352
+#: src/appearance_page.cpp:168 src/appearance_page.cpp:353
 msgid "Icons"
 msgstr "Ikony"
 
-#: src/appearance_page.cpp:167
+#: src/appearance_page.cpp:168
 msgid "Cursors"
 msgstr "Kursory"
 
-#: src/appearance_page.cpp:187
+#: src/appearance_page.cpp:188
 msgid "Theme"
 msgstr "Motyw"
 
-#: src/appearance_page.cpp:193
+#: src/appearance_page.cpp:194
 msgid "Light"
 msgstr "Jasny"
 
-#: src/appearance_page.cpp:194
+#: src/appearance_page.cpp:195
 msgid "Dark"
 msgstr "Ciemny"
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/appearance_page.cpp:196
+#: src/appearance_page.cpp:197
 msgid "Black"
 msgstr "Czarny"
 
-#: src/appearance_page.cpp:210
+#: src/appearance_page.cpp:211
 msgid "Accent colour"
 msgstr "Kolor akcentu"
 
-#: src/appearance_page.cpp:216
+#: src/appearance_page.cpp:217
 msgid "Plain"
 msgstr "Bez koloru"
 
-#: src/appearance_page.cpp:216
+#: src/appearance_page.cpp:217
 msgid "Blue"
 msgstr "Niebieski"
 
-#: src/appearance_page.cpp:217
+#: src/appearance_page.cpp:218
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: src/appearance_page.cpp:217
+#: src/appearance_page.cpp:218
 msgid "Green"
 msgstr "Zielony"
 
-#: src/appearance_page.cpp:218
+#: src/appearance_page.cpp:219
 msgid "Violet"
 msgstr "Fioletowy"
 
-#: src/appearance_page.cpp:218
+#: src/appearance_page.cpp:219
 msgid "Rose"
 msgstr "Różowy"
 
-#: src/appearance_page.cpp:239
+#: src/appearance_page.cpp:240
 msgid "Corners"
 msgstr "Rogi"
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/appearance_page.cpp:243
+#: src/appearance_page.cpp:244
 msgid "Square"
 msgstr "Proste"
 
-#: src/appearance_page.cpp:243
+#: src/appearance_page.cpp:244
 msgid "Soft"
 msgstr "Miękkie"
 
-#: src/appearance_page.cpp:243
+#: src/appearance_page.cpp:244
 msgid "Round"
 msgstr "Okrągłe"
 
 #. TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
-#: src/appearance_page.cpp:257
+#: src/appearance_page.cpp:258
 msgid "Style of the desktop"
 msgstr "Styl pulpitu"
 
-#: src/appearance_page.cpp:260 src/hardware_pages.cpp:227
+#: src/appearance_page.cpp:261 src/hardware_pages.cpp:227
 #: src/network_page.cpp:103
 msgid "Add from a file…"
 msgstr "Dodaj z pliku…"
 
-#: src/appearance_page.cpp:263
+#: src/appearance_page.cpp:264
 msgid "File with a style"
 msgstr "Plik ze stylem"
 
-#: src/appearance_page.cpp:264
+#: src/appearance_page.cpp:265
 msgid "Styles"
 msgstr "Style"
 
-#: src/appearance_page.cpp:269
+#: src/appearance_page.cpp:270
 msgid "Remove this style"
 msgstr "Usuń ten styl"
 
-#: src/appearance_page.cpp:270
+#: src/appearance_page.cpp:271
 msgid "The style can't be removed."
 msgstr "Nie udało się usunąć stylu."
 
-#: src/appearance_page.cpp:277
+#: src/appearance_page.cpp:278
 msgid ""
 "A style is a file of NTK in JSON: its colours, corners, letters, buttons and "
 "movements are used in the whole desktop."
@@ -371,23 +371,23 @@ msgstr ""
 "Styl to plik NTK w formacie JSON: jego kolory, rogi, krój pisma, przyciski i "
 "animacje obowiązują na całym pulpicie."
 
-#: src/appearance_page.cpp:343
+#: src/appearance_page.cpp:344
 msgid "GTK programs"
 msgstr "Programy GTK"
 
-#: src/appearance_page.cpp:343
+#: src/appearance_page.cpp:344
 msgid "Like the desktop (ReliefUI)"
 msgstr "Jak pulpit (ReliefUI)"
 
-#: src/appearance_page.cpp:343
+#: src/appearance_page.cpp:344
 msgid "Leave them alone"
 msgstr "Nie zmieniaj"
 
-#: src/appearance_page.cpp:345
+#: src/appearance_page.cpp:346
 msgid "Qt and KDE programs get the colours of the desktop"
 msgstr "Programy Qt i KDE dostają kolory pulpitu"
 
-#: src/appearance_page.cpp:346
+#: src/appearance_page.cpp:347
 msgid ""
 "Other desktops keep their own look: what is changed for these programs goes "
 "back when the session ends."
@@ -395,35 +395,35 @@ msgstr ""
 "Inne pulpity zachowują swój wygląd: zmiany dla tych programów są cofane, gdy "
 "sesja się kończy."
 
-#: src/appearance_page.cpp:347
+#: src/appearance_page.cpp:348
 msgid ""
 "Themes for GTK from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać motywy GTK z internetu, jako archiwum lub folder."
 
-#: src/appearance_page.cpp:352 src/appearance_page.cpp:371
-#: src/appearance_page.cpp:375
+#: src/appearance_page.cpp:353 src/appearance_page.cpp:372
+#: src/appearance_page.cpp:376
 msgid "As before"
 msgstr "Jak dotychczas"
 
-#: src/appearance_page.cpp:353
+#: src/appearance_page.cpp:354
 msgid "Icon themes from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać motywy ikon z internetu, jako archiwum lub folder."
 
-#: src/appearance_page.cpp:358
+#: src/appearance_page.cpp:359
 msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr "Tu można dodać kursory z internetu, jako archiwum lub folder."
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:377 src/system_pages.cpp:110
+#: src/appearance_page.cpp:378 src/system_pages.cpp:110
 #, c-format
 msgid "%d px"
 msgstr "%d px"
 
-#: src/appearance_page.cpp:379
+#: src/appearance_page.cpp:380
 msgid "Size"
 msgstr "Rozmiar"
 
-#: src/appearance_page.cpp:383
+#: src/appearance_page.cpp:384
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
@@ -431,27 +431,27 @@ msgstr ""
 "Uruchomione już programy mogą pokazać nowy kursor dopiero po ponownym "
 "uruchomieniu."
 
-#: src/appearance_page.cpp:387
+#: src/appearance_page.cpp:388
 msgid "Add more"
 msgstr "Dodaj więcej"
 
-#: src/appearance_page.cpp:389
+#: src/appearance_page.cpp:390
 msgid "Adding…"
 msgstr "Dodaję…"
 
-#: src/appearance_page.cpp:390
+#: src/appearance_page.cpp:391
 msgid "From an archive…"
 msgstr "Z archiwum…"
 
-#: src/appearance_page.cpp:392
+#: src/appearance_page.cpp:393
 msgid "From a folder…"
 msgstr "Z folderu…"
 
-#: src/appearance_page.cpp:395
+#: src/appearance_page.cpp:396
 msgid "Folder with a theme"
 msgstr "Folder z motywem"
 
-#: src/appearance_page.cpp:424
+#: src/appearance_page.cpp:425
 #, c-format
 msgid "Added: %s"
 msgstr "Dodano: %s"

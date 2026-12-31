@@ -500,22 +500,22 @@ void FilesWindow::side_menu(int index, int x, int y) {
   const SidePlace chosen = side_places_[static_cast<std::size_t>(index)];
   if (chosen.kind == SidePlace::Kind::AddNetwork) return;
   nde::Menu menu;
-  menu.add(_("Open"), [this, index] { go_side(index); });
+  menu.add(_("Open"), "document-open-symbolic", [this, index] { go_side(index); });
   const bool there = !chosen.place.is_folder() || !chosen.place.folder.empty();
-  if (there) menu.add(_("Open in a new tab"), [this, place = chosen.place] { open_tab(place); });
-  if (there && !shared_.question) menu.add(_("Open in a new window"), [this, place = chosen.place] { shared_.open_window(place); });
+  if (there) menu.add(_("Open in a new tab"), "tab-new-symbolic", [this, place = chosen.place] { open_tab(place); });
+  if (there && !shared_.question) menu.add(_("Open in a new window"), "window-new-symbolic", [this, place = chosen.place] { shared_.open_window(place); });
   const fs::path folder = chosen.place.folder;
-  if (!folder.empty()) menu.add(_("Open a terminal here"), [this, folder] { open_terminal(folder); });
+  if (!folder.empty()) menu.add(_("Open a terminal here"), "utilities-terminal-symbolic", [this, folder] { open_terminal(folder); });
   menu.divider();
-  if (chosen.place.trash) menu.add(_("Empty the trash…"), [this] { empty_trash(); });
+  if (chosen.place.trash) menu.add(_("Empty the trash…"), "user-trash-full-symbolic", [this] { empty_trash(); });
   if (chosen.kind == SidePlace::Kind::Bookmark)
-    menu.add(_("Remove from this list"), [this, folder] { set_bookmark(folder, false); });
+    menu.add(_("Remove from this list"), "list-remove-symbolic", [this, folder] { set_bookmark(folder, false); });
   if (chosen.kind == SidePlace::Kind::Drive && there && folder != "/")
-    menu.add(_("Unmount this disk"), [this, id = chosen.drive, folder] { unmount(id, folder); });
+    menu.add(_("Unmount this disk"), "media-eject-symbolic", [this, id = chosen.drive, folder] { unmount(id, folder); });
   if (chosen.kind == SidePlace::Kind::Network && there)
-    menu.add(_("Disconnect"), [this, folder] { disconnect_drive(folder); });
+    menu.add(_("Disconnect"), "network-offline-symbolic", [this, folder] { disconnect_drive(folder); });
   if (!chosen.address.empty())
-    menu.add(_("Remove from this list"), [this, address = chosen.address] {
+    menu.add(_("Remove from this list"), "list-remove-symbolic", [this, address = chosen.address] {
       std::erase_if(shared_.network_drives, [&address](const NetworkDrive &d) { return d.address == address; });
       if (!shared_.save_network_drives()) n_alert(_("The network drives can't be saved."));
     });

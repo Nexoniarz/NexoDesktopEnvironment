@@ -66,31 +66,31 @@ void Power::add_lock(Menu &menu) {
   if (has_program(kLock))
     menu.add(_("Lock"), [] {
       if (launch({kLock}, "") != 0) n_alert("%s", _("The screen can't be locked."));
-    }, find_icon("system-lock-screen", kMenuIcon));
+    }, first_icon({"system-lock-screen-symbolic"}, kMenuIcon));
   // Only nexo-login shows a login screen beside this session.
   if (has_program(kLock) && access(kLoginDoor, W_OK) == 0)
     menu.add(_("Switch user"), [] {
       if (launch({kLock, "--switch-user"}, "") != 0) n_alert("%s", _("The screen can't be locked."));
-    }, find_icon("system-switch-user", kMenuIcon));
+    }, first_icon({"system-switch-user-symbolic"}, kMenuIcon));
 }
 
 void Power::add_log_out(Menu &menu) {
   if (own_session() || (bus_ && std::getenv("XDG_SESSION_ID")))
     menu.add(_("Log out"), [this] {
       if (confirmed(_("Log out? Programs lose what isn't saved."), _("Log out"))) log_out();
-    }, find_icon("system-log-out", kMenuIcon));
+    }, first_icon({"system-log-out-symbolic"}, kMenuIcon));
 }
 
 void Power::add_computer(Menu &menu) {
-  menu.add(_("Sleep"), [this] { ask("Suspend", true); }, find_icon("system-suspend", kMenuIcon));
+  menu.add(_("Sleep"), [this] { ask("Suspend", true); }, first_icon({"system-suspend-symbolic", "weather-clear-night-symbolic"}, kMenuIcon));
   menu.add(_("Restart"), [this] {
     if (confirmed(_("Restart the computer? Programs lose what isn't saved."), _("Restart")))
       ask("Reboot", true);
-  }, find_icon("system-reboot", kMenuIcon));
+  }, first_icon({"system-reboot-symbolic"}, kMenuIcon));
   menu.add(_("Shut down"), [this] {
     if (confirmed(_("Shut down the computer? Programs lose what isn't saved."), _("Shut down")))
       ask("PowerOff", true);
-  }, find_icon("system-shutdown", kMenuIcon));
+  }, first_icon({"system-shutdown-symbolic"}, kMenuIcon));
 }
 
 void Power::ask(const char *method, bool interactive) {

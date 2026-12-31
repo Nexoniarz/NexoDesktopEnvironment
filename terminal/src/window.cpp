@@ -20,6 +20,7 @@
 #include "i18n.hpp"
 #include "launch.hpp"
 #include "look.hpp"
+#include "icons.hpp"
 #include "menus.hpp"
 #include "picture_file.hpp"
 
@@ -467,8 +468,37 @@ bool TerminalWindow::act(Action action) {
   }
 }
 
+namespace {
+
+const char *symbol_of(Action action) {
+  switch (action) {
+    case Action::Copy: return "edit-copy-symbolic";
+    case Action::Paste: return "edit-paste-symbolic";
+    case Action::SelectAll: return "edit-select-all-symbolic";
+    case Action::Find: return "edit-find-symbolic";
+    case Action::NewTab: return "tab-new-symbolic";
+    case Action::NewWindow: return "window-new-symbolic";
+    case Action::SplitRight: return "view-dual-symbolic";
+    case Action::SplitDown: return "view-list-symbolic";
+    case Action::CloseTerminal:
+    case Action::CloseTab:
+    case Action::CloseWindow: return "window-close-symbolic";
+    case Action::OpenFolder: return "folder-open-symbolic";
+    case Action::Larger: return "zoom-in-symbolic";
+    case Action::Smaller: return "zoom-out-symbolic";
+    case Action::UsualSize: return "zoom-original-symbolic";
+    case Action::ClearHistory: return "edit-clear-all-symbolic";
+    case Action::Reset: return "view-refresh-symbolic";
+    case Action::Preferences: return "preferences-system-symbolic";
+    default: return nullptr;  // the rest stays quiet
+  }
+}
+
+}  // namespace
+
 void TerminalWindow::add_action(nde::Menu &menu, Action action) {
-  menu.add(_(info_of(action).title), [this, action] { act(action); });
+  const char *const symbol = symbol_of(action);
+  menu.add(_(info_of(action).title), [this, action] { act(action); }, symbol ? nde::first_icon({symbol}, nde::kMenuIcon) : nullptr);
   const std::vector<Shortcut> &keys = options_.shortcuts[static_cast<std::size_t>(action)];
   if (keys.empty()) return;
   const Shortcut &key = keys.front();
@@ -528,8 +558,8 @@ void TerminalWindow::fill_menu_bar(nde::Menu &menu) {
 void TerminalWindow::show_menu(const std::string &link) {
   nde::Menu menu;
   if (!link.empty()) {
-    menu.add(_("Open the Link"), [this, link] { open_link(link); });
-    menu.add(_("Copy the Link"), [link] { Ntk::copy(link.c_str(), static_cast<int>(link.size()), 1); });
+    menu.add(_("Open the Link"), "web-browser-symbolic", [this, link] { open_link(link); });
+    menu.add(_("Copy the Link"), "edit-copy-symbolic", [link] { Ntk::copy(link.c_str(), static_cast<int>(link.size()), 1); });
     menu.divider();
   }
   add_action(menu, Action::Copy);

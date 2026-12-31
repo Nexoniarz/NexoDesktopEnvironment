@@ -547,30 +547,30 @@ void MonitorWindow::open_menu(int x, int y) {
   });
   const bool mine = process.user == getuid();
   nde::Menu menu;
-  menu.add(_("End task"), [this] { end_chosen(); });
+  menu.add(_("End task"), "process-stop-symbolic", [this] { end_chosen(); });
   menu.show_key(NTK_Delete);
-  menu.add(_("End by force…"), [&] {
+  menu.add(_("End by force…"), "edit-delete-symbolic", [&] {
     if (may(processes, name)) end_by_force(name, processes, true);
   });
   menu.divider();
   const bool paused = process.state == 'T';
-  menu.add(paused ? _("Continue") : _("Pause"), [&] { send(processes, paused ? SIGCONT : SIGSTOP); });
+  menu.add(paused ? _("Continue") : _("Pause"), paused ? "media-playback-start-symbolic" : "media-playback-pause-symbolic", [&] { send(processes, paused ? SIGCONT : SIGSTOP); });
   if (!mine || (desktop && !paused) || process.pid == getpid()) menu.disable_last();
-  menu.add(_("Lower its priority"), [&] { lower(processes); });
+  menu.add(_("Lower its priority"), "go-down-symbolic", [&] { lower(processes); });
   if (!mine || process.nice >= kLowPriority) menu.disable_last();
   menu.divider();
   std::error_code error;
   const std::filesystem::path file = std::filesystem::read_symlink("/proc/" + std::to_string(process.pid) + "/exe", error);
-  menu.add(_("Show its file"), [&file] {
+  menu.add(_("Show its file"), "folder-open-symbolic", [&file] {
     if (const int failed = nde::launch({"nexo-files", "--", file.string()}, {})) n_alert(_("\"%s\" can't be started: %s"), "nexo-files", std::strerror(failed));
   });
   if (error || !nde::has_program("nexo-files")) menu.disable_last();
-  menu.add(_("Copy its command"), [&process] {
+  menu.add(_("Copy its command"), "edit-copy-symbolic", [&process] {
     constexpr int kClipboard = 1;
     Ntk::copy(process.command.data(), static_cast<int>(process.command.size()), kClipboard);
   });
   if (page_ == Page::Processes)
-    menu.add(_("Show in the details"), [&] {
+    menu.add(_("Show in the details"), "view-list-symbolic", [&] {
       side_->choose(static_cast<int>(Page::Details));
       search_->value("");
       show_page(static_cast<int>(Page::Details));
@@ -582,7 +582,7 @@ void MonitorWindow::open_menu(int x, int y) {
 void MonitorWindow::more_menu() {
   nde::Menu menu;
   const std::array<const char *, kSpeeds.size()> names{_("Fast"), _("Normal"), _("Slow"), _("Stopped")};
-  menu.begin(_("New figures"), nullptr);
+  menu.begin(_("New figures"), nde::first_icon({"view-refresh-symbolic"}, nde::kMenuIcon));
   for (std::size_t i = 0; i < kSpeeds.size(); ++i)
     menu.add_check(names[i], every_ == kSpeeds[i], [this, i] {
       every_ = kSpeeds[i];

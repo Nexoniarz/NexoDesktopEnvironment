@@ -342,12 +342,12 @@ void ViewerWindow::ask_for_file() {
 
 void ViewerWindow::open_menu(int x, int y) {
   nde::Menu menu;
-  menu.add(_("All pictures in this folder"), [this] { show_gallery(); });
-  menu.add(_("Open…"), [this] { ask_for_file(); });
+  menu.add(_("All pictures in this folder"), "view-grid-symbolic", [this] { show_gallery(); });
+  menu.add(_("Open…"), "document-open-symbolic", [this] { ask_for_file(); });
   if (!file_.empty()) {
     apps_.load(nde::data_folders(), nde::AppContext::from_environment());
     const std::string type = types_.type_by_name(file_);
-    menu.begin(_("Open with"), nullptr);
+    menu.begin(_("Open with"), nde::first_icon({"system-run-symbolic"}, nde::kMenuIcon));
     int others = 0;
     for (const auto &[id, app] : apps_.all()) {
       if (!app.listed || app.command.empty() || id == "org.nexodesktop.Viewer.desktop" ||
@@ -365,15 +365,15 @@ void ViewerWindow::open_menu(int x, int y) {
     }
     menu.end();
     if (nde::has_program(kEditor)) {
-      menu.add(_("Draw on it, or cut it…"), [this] {
+      menu.add(_("Draw on it, or cut it…"), "document-edit-symbolic", [this] {
         if (const int error = nde::launch({kEditor, "--edit=" + file_.string()}, {}))
           n_alert(_("\"%s\" can't be started: %s"), kEditor, std::strerror(error));
       });
     }
-    menu.add(_("Show in its folder"), [this] { show_in_files(file_); });
-    if (picture_ && settings_.available()) menu.add(_("Use as background"), [this] { as_background(file_); });
+    menu.add(_("Show in its folder"), "folder-open-symbolic", [this] { show_in_files(file_); });
+    if (picture_ && settings_.available()) menu.add(_("Use as background"), "preferences-desktop-wallpaper-symbolic", [this] { as_background(file_); });
     menu.divider();
-    menu.add(_("Move to the trash"), [this] { to_trash(); });
+    menu.add(_("Move to the trash"), "user-trash-symbolic", [this] { to_trash(); });
     menu.divider();
   }
   menu.add_check(_("Full screen"), fullscreen_active() != 0, [this] { toggle_full(); });

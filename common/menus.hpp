@@ -27,6 +27,8 @@ class Menu {
   using Run = std::function<void()>;
 
   void add(const std::string &text, Run run, N_Image *icon = nullptr);
+  // With this symbol, in the colour of the text.
+  void add(const std::string &text, const char *symbol, Run run);
   void add_check(const std::string &text, bool on, Run run);
   void disable_last();
   void check_last(bool on);  // makes it one that is on or off

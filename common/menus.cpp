@@ -12,6 +12,7 @@
 
 #include "apps.hpp"
 #include "i18n.hpp"
+#include "icons.hpp"
 
 namespace nde {
 
@@ -52,6 +53,8 @@ void Menu::add(const std::string &text, Run run, N_Image *icon) {
   item(text, icon);
   runs_.back() = std::move(run);
 }
+
+void Menu::add(const std::string &text, const char *symbol, Run run) { add(text, std::move(run), first_icon({symbol}, kMenuIcon)); }
 
 void Menu::divider() {
   if (!items_.empty()) items_.back().flags |= NTK_MENU_DIVIDER;

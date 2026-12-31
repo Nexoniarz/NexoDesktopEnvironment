@@ -378,14 +378,14 @@ int Screen::handle(int event) {
 
 void Screen::show_entry_menu(const Entry &entry) {
   Menu menu;
-  menu.add(entry.lock == Entry::Lock::Closed ? _("Unlock and open…") : _("Open"), [&] { host_.open(entry); });
+  menu.add(entry.lock == Entry::Lock::Closed ? _("Unlock and open…") : _("Open"), "document-open-symbolic", [&] { host_.open(entry); });
   if (entry.is_file()) {
     menu.divider();
-    menu.add(_("Rename…"), [&] { ask_name(entry.path); });
-    menu.add(_("Move to the trash"), [&] { host_.trash(entry); });
+    menu.add(_("Rename…"), "document-edit-symbolic", [&] { ask_name(entry.path); });
+    menu.add(_("Move to the trash"), "user-trash-symbolic", [&] { host_.trash(entry); });
   } else if (!entry.drive.empty() && !entry.is_away()) {
     menu.divider();
-    menu.add(_("Unmount this disk"), [&] { host_.unmount(entry); });
+    menu.add(_("Unmount this disk"), "media-eject-symbolic", [&] { host_.unmount(entry); });
   }
   in_menu_ = true;
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
@@ -396,18 +396,18 @@ void Screen::show_menu() {
   const int x = Ntk::event_x(), y = Ntk::event_y();
   spot_->position(x, y);
   Menu menu;
-  const auto symbol = [](const char *name) { return N_Icon::get(name, kMenuIcon); };
+  const auto symbol = [](const char *name) { return first_icon({name}, kMenuIcon); };
   if (host_.open_folder)
-    menu.add(_("Open the desktop folder"), host_.open_folder, symbol("folder"));
-  if (host_.make_folder) menu.add(_("New folder"), host_.make_folder, symbol("folder-new"));
-  if (host_.open_terminal) menu.add(_("Open a terminal here"), host_.open_terminal, symbol("utilities-terminal"));
+    menu.add(_("Open the desktop folder"), host_.open_folder, symbol("folder-symbolic"));
+  if (host_.make_folder) menu.add(_("New folder"), host_.make_folder, symbol("folder-new-symbolic"));
+  if (host_.open_terminal) menu.add(_("Open a terminal here"), host_.open_terminal, symbol("utilities-terminal-symbolic"));
   if (!places_.empty())
-    menu.add(_("Arrange the icons"), [this] {
+    menu.add(_("Arrange the icons"), "view-sort-ascending-symbolic", [this] {
       places_.forget();
       arrange();
     });
   if (settings_.available()) {
-    menu.begin(_("Icons on the desktop"), nullptr);
+    menu.begin(_("Icons on the desktop"), first_icon({"user-desktop-symbolic"}, kMenuIcon));
     const std::array<std::pair<const char *, const char *>, 5> icons{{{kDesktopIcons, _("Files of the desktop folder")},
                                                                       {kDesktopDrives, _("Disks of this computer")},
                                                                       {kDesktopRemovable, _("Sticks and memory cards")},
@@ -417,10 +417,10 @@ void Screen::show_menu() {
       menu.add_check(name, settings_.on(setting), [this, setting = setting] { settings_.set(setting, !settings_.on(setting)); });
     menu.end();
     menu.divider();
-    menu.add(_("Picture as the background…"), host_.choose_picture, symbol("image-x-generic"));
-    if (!settings_.text(kWallpaper).empty()) menu.add(_("Next background"), host_.next_picture);
+    menu.add(_("Picture as the background…"), host_.choose_picture, symbol("image-x-generic-symbolic"));
+    if (!settings_.text(kWallpaper).empty()) menu.add(_("Next background"), "go-next-symbolic", host_.next_picture);
     if (!style_.picture.empty()) {
-      menu.begin(_("Fit of the picture"), nullptr);
+      menu.begin(_("Fit of the picture"), first_icon({"zoom-fit-best-symbolic"}, kMenuIcon));
       const std::array<std::pair<const char *, const char *>, 5> fits{{{"fill", _("Fill the screen")},
                                                                        {"fit", _("Show all of it")},
                                                                        {"center", _("In the middle")},
@@ -432,11 +432,11 @@ void Screen::show_menu() {
       menu.end();
     }
     menu.add(_("Pattern and colour…"), [this] { pick_style(); },
-             symbol("preferences-desktop-wallpaper"));
+             symbol("preferences-desktop-wallpaper-symbolic"));
   }
   if (host_.open_settings) {
     menu.divider();
-    menu.add(_("All settings"), host_.open_settings, symbol("preferences-system"));
+    menu.add(_("All settings"), host_.open_settings, symbol("preferences-system-symbolic"));
   }
   in_menu_ = true;
   menu.show_at(x, y, 0, 0);

@@ -298,10 +298,10 @@ void Editor::on_take(void *data) {
 
 void Editor::take_menu() {
   Menu menu;
-  menu.add(_("The whole screen"), [this] { take(What::Screen); });
-  if (Ntk::screen_count() > 1) menu.add(_("The monitor with the pointer"), [this] { take(What::Monitor); });
-  menu.add(_("The active window"), [this] { take(What::Window); });
-  menu.add(_("A part of the screen…"), [this] { take(What::Part); });
+  menu.add(_("The whole screen"), "video-display-symbolic", [this] { take(What::Screen); });
+  if (Ntk::screen_count() > 1) menu.add(_("The monitor with the pointer"), "video-display-symbolic", [this] { take(What::Monitor); });
+  menu.add(_("The active window"), "window-new-symbolic", [this] { take(What::Window); });
+  menu.add(_("A part of the screen…"), "edit-select-all-symbolic", [this] { take(What::Part); });
   menu.divider();
   for (const int seconds : {0, 3, 5, 10})
     menu.add_check(seconds == 0 ? std::string(_("At once")) : nde::format(ngettext("After %d second", "After %d seconds", static_cast<unsigned long>(seconds)), seconds),
@@ -311,23 +311,23 @@ void Editor::take_menu() {
 
 void Editor::more_menu() {
   Menu menu;
-  menu.add(_("Save as…"), [this] { save_as(); });
+  menu.add(_("Save as…"), "document-save-as-symbolic", [this] { save_as(); });
   menu.show_key(NTK_CTRL | NTK_SHIFT | 's');
-  menu.add(_("Show in the file manager"), [this] {
+  menu.add(_("Show in the file manager"), "folder-open-symbolic", [this] {
     if (const int error = launch({"nexo-files", "--", file_.string()}, {})) n_alert(_("\"%s\" can't be started: %s"), "nexo-files", std::strerror(error));
   });
   std::error_code error;
   if (!fs::exists(file_, error) || !has_program("nexo-files")) menu.disable_last();
   menu.divider();
-  menu.add(_("Choose all"), [this] { choose_tool(Tool::Select); canvas_->choose_all(); });
+  menu.add(_("Choose all"), "edit-select-all-symbolic", [this] { choose_tool(Tool::Select); canvas_->choose_all(); });
   menu.show_key(NTK_CTRL | 'a');
-  menu.add(_("Remove what is chosen"), [this] { canvas_->remove_chosen(); });
+  menu.add(_("Remove what is chosen"), "edit-delete-symbolic", [this] { canvas_->remove_chosen(); });
   menu.show_key(NTK_Delete);
   if (canvas_->part() || !canvas_->has_chosen()) menu.disable_last();
   menu.divider();
-  menu.add(_("All of the picture"), [this] { canvas_->fit(); });
+  menu.add(_("All of the picture"), "zoom-fit-best-symbolic", [this] { canvas_->fit(); });
   menu.show_key(NTK_CTRL | '0');
-  menu.add(_("Original size"), [this] { canvas_->own_size(); });
+  menu.add(_("Original size"), "zoom-original-symbolic", [this] { canvas_->own_size(); });
   menu.show_key(NTK_CTRL | '1');
   menu.show_at(*more_);
 }

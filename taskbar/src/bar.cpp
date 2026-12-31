@@ -115,7 +115,7 @@ Bar::Bar(std::function<void()> quit)
           .add_actions = [this](const App &app, Menu &menu) { add_actions(app, menu); },
           .add_power = [this](Menu &menu) { power_.add_to(menu); },
           .add_user = [this](Menu &menu) {
-            if (apps_.get(kSettingsProgram)) menu.add(_("Account settings…"), [this] { open_settings_program("accounts"); }, find_icon("preferences-system", kMenuIcon));
+            if (apps_.get(kSettingsProgram)) menu.add(_("Account settings…"), [this] { open_settings_program("accounts"); }, first_icon({"preferences-system-symbolic"}, kMenuIcon));
             power_.add_session(menu);
           },
           .shown = [this] {
@@ -396,7 +396,7 @@ void Bar::add_actions(const App &app, Menu &menu) {
     });
   if (!app.actions.empty()) menu.divider();
   menu.add(app.name, [this, id = app.id] { start_id(id); }, find_icon(app.icon, kMenuIcon));
-  menu.add(settings_.contains(app.id) ? _("Remove from the taskbar") : _("Keep on the taskbar"),
+  menu.add(settings_.contains(app.id) ? _("Remove from the taskbar") : _("Keep on the taskbar"), "view-pin-symbolic",
            [this, id = app.id] {
              settings_.toggle(id);
              save_settings();
@@ -411,7 +411,7 @@ void Bar::open_context(TaskButton &button) {
   if (!button.windows.empty()) {
     std::vector<xcb_window_t> windows;
     for (const Task &task : button.windows) windows.push_back(task.window);
-    menu.add(windows.size() == 1 ? _("Close the window") : _("Close all windows"),
+    menu.add(windows.size() == 1 ? _("Close the window") : _("Close all windows"), "window-close-symbolic",
              [this, windows] {
                for (const xcb_window_t w : windows) tasks_.close(w);
              });
@@ -443,7 +443,7 @@ void Bar::open_start_menu() {
     menu.end();
   }
   menu.divider();
-  menu.add(_("Show the desktop"), [this] { tasks_.toggle_desktop(); });
+  menu.add(_("Show the desktop"), "user-desktop-symbolic", [this] { tasks_.toggle_desktop(); });
   menu.divider();
   power_.add_to(menu);
   show_menu(menu, *start_);
@@ -604,30 +604,31 @@ void Bar::open_settings() {
   const double scale = Ntk::screen_scale(screen_num());
   const auto pixels = [scale](int v) { return static_cast<int>(std::lround(v * scale)); };
   const Tasks::Area area{pixels(x), pixels(y), pixels(width), pixels(height)};
-  menu.add(_("Cascade windows"),
+  menu.add(_("Cascade windows"), "view-dual-symbolic",
            [&] { tasks_.arrange(Tasks::Arrangement::Cascade, area); });
-  menu.add(_("Stack windows"), [&] { tasks_.arrange(Tasks::Arrangement::Stacked, area); });
-  menu.add(_("Windows side by side"),
+  menu.add(_("Stack windows"), "view-list-symbolic", [&] { tasks_.arrange(Tasks::Arrangement::Stacked, area); });
+  menu.add(_("Windows side by side"), "view-grid-symbolic",
            [&] { tasks_.arrange(Tasks::Arrangement::SideBySide, area); });
-  menu.add(_("Show the desktop"), [this] { tasks_.toggle_desktop(); });
+  menu.add(_("Show the desktop"), "user-desktop-symbolic", [this] { tasks_.toggle_desktop(); });
   menu.divider();
   if (const App *monitor = apps_.with_category("Monitor")) {
+    N_Image *const icon = find_icon(monitor->icon, kMenuIcon);
     menu.add(monitor->name, [this, id = monitor->id] { start_id(id); },
-             find_icon(monitor->icon, kMenuIcon));
+             icon ? icon : first_icon({"utilities-system-monitor-symbolic"}, kMenuIcon));
     menu.divider();
   }
   if (sources_->settings.available()) add_place_settings(menu);
   if (apps_.get(kSettingsProgram)) {
     menu.divider();
-    menu.add(_("Taskbar settings…"), [this] { open_settings_program("taskbar"); });
+    menu.add(_("Taskbar settings…"), "preferences-system-symbolic", [this] { open_settings_program("taskbar"); });
   }
   show_menu_at(menu, place_.vertical() ? Ntk::event_y() : Ntk::event_x());  // where the pointer is
 }
 
 void Bar::add_place_settings(Menu &menu) {
-  const auto choices = [&](const std::string &name, const char *setting, const std::string &now,
+  const auto choices = [&](const std::string &name, const char *symbol, const char *setting, const std::string &now,
                            std::initializer_list<std::pair<const char *, const char *>> list) {
-    menu.begin(name, nullptr);
+    menu.begin(name, first_icon({symbol}, kMenuIcon));
     for (const auto &[value, text] : list)
       menu.add_check(text, now == value, [this, setting, value = std::string(value)] {
         sources_->settings.set(setting, value);
@@ -635,9 +636,9 @@ void Bar::add_place_settings(Menu &menu) {
     menu.end();
   };
   const SettingsClient &settings = sources_->settings;
-  choices(_("Place on the screen"), kTaskbarEdge, settings.text(kTaskbarEdge),
+  choices(_("Place on the screen"), "video-display-symbolic", kTaskbarEdge, settings.text(kTaskbarEdge),
           {{"bottom", _("Bottom")}, {"top", _("Top")}, {"left", _("Left")}, {"right", _("Right")}});
-  choices(_("Hiding"), kTaskbarHiding, settings.text(kTaskbarHiding),
+  choices(_("Hiding"), "go-down-symbolic", kTaskbarHiding, settings.text(kTaskbarHiding),
           {{"never", _("Always shown")}, {"smart", _("Hide when a window needs the room")},
            {"always", _("Hide when not in use")}});
   menu.add_check(_("Small taskbar"), place_.small,
