@@ -23,6 +23,7 @@ class Cursors {
   void set(const std::string &theme, std::uint32_t size);  // "" and 0: as it was before
 
  private:
+  static void renew(const std::string &resources);
   struct Line {
     const char *name;
     std::optional<std::string> ours, before;

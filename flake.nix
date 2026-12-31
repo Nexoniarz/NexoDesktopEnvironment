@@ -35,7 +35,7 @@
           inputsFrom = [ pkgs.fltk_1_4 ];
           nativeBuildInputs = with pkgs; [ cmake ninja pkg-config gettext ccache mold ];
           buildInputs = with pkgs; [
-            dbus libxcb libxi udev libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
+            dbus libxcb libxi libxcursor libxfixes udev libpulseaudio xkeyboard-config curl nlohmann_json vulkan-loader vulkan-headers
             # the window manager and the compositor
             libxcb-util libxcb-keysyms libxcb-wm libxcb-cursor libxkbcommon cairo pango
             # the terminal

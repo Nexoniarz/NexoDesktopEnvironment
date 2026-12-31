@@ -6,8 +6,9 @@ import re
 import struct
 
 import pytest
-from conftest import Desktop, wait_for
+from conftest import SCREEN, Desktop, wait_for
 from Xlib import X, Xatom
+from Xlib.protocol import rq
 
 # Said besides our own theme.
 OURS = {"Gtk/DecorationLayout": "icon:minimize,maximize,close", "Gtk/DialogsUseHeader": 0,
@@ -250,3 +251,41 @@ def test_styles(desk):
     desk.setting("Style", ("s", "reliefui"))
     wait_for(lambda: words() == ["light", "blue", "round"], "nothing to add")
     assert desk.daemon.poll() is None
+
+
+def cursor_file(colour):
+    """One picture of 24 by 24 pixels, as Xcursor has it."""
+    head = b"Xcur" + struct.pack("<III", 16, 0x10000, 1) + struct.pack("<III", 0xFFFD0002, 24, 28)
+    return head + struct.pack("<IIIIIIIII", 36, 0xFFFD0002, 24, 1, 24, 24, 0, 0, 0) + struct.pack("<I", colour) * 24 * 24
+
+
+class SetCursorName(rq.Request):
+    """Of XFixes; python-xlib doesn't have it."""
+    _request = rq.Struct(rq.Card8("opcode"), rq.Opcode(23), rq.RequestLength(), rq.Card32("cursor"),
+                         rq.LengthOf("name", 2), rq.Pad(2), rq.String8("name"))
+
+
+def test_cursors_of_running_programs(tmp_path):
+    """The pointer over a window that is there already changes too."""
+    (tmp_path / "Blue/cursors").mkdir(parents=True)
+    (tmp_path / "Blue/cursors/left_ptr").write_bytes(cursor_file(0xFF0000FF))
+    d = Desktop(tmp_path, env={"XCURSOR_PATH": str(tmp_path)})
+    try:
+        d.start_settings()
+        d.dpy.xfixes_query_version()
+        # As a program that has loaded it from the theme before.
+        dot = d.root.create_pixmap(8, 8, 1)
+        dot.fill_rectangle(dot.create_gc(foreground=1), 0, 0, 8, 8)
+        red = dot.create_cursor(dot, (65535, 0, 0), (0, 0, 0), 0, 0)
+        SetCursorName(display=d.dpy.display, opcode=d.dpy.display.get_extension_major("XFIXES"), cursor=red.id, name="left_ptr")
+        window = d.root.create_window(0, 0, *SCREEN, 0, X.CopyFromParent, override_redirect=1, cursor=red)
+        window.map()
+
+        def shown():
+            image = d.dpy.xfixes_get_cursor_image(d.root)
+            return {pixel & 0xFFFFFF for pixel in image.cursor_image if pixel >> 24}
+        wait_for(lambda: shown() == {0xFF0000}, "red")
+        d.setting("CursorTheme", ("s", "Blue"))
+        wait_for(lambda: shown() == {0x0000FF}, "blue")
+    finally:
+        d.close()

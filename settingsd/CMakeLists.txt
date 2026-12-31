@@ -6,7 +6,7 @@ add_library(settings_logic STATIC src/store.cpp src/warmth.cpp src/borrowed.cpp 
 target_include_directories(settings_logic PUBLIC src)
 target_link_libraries(settings_logic PUBLIC nde_programs nde_x11)
 
-pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11)
+pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11 xcursor xfixes)
 pkg_check_modules(DPMS REQUIRED IMPORTED_TARGET xcb-dpms)
 add_executable(nexo-settingsd src/main.cpp src/service.cpp src/screen_colours.cpp src/input.cpp
   src/xsettings.cpp src/gtk_shape.cpp src/gtk_theme.cpp src/gtk2_theme.cpp src/other_toolkits.cpp src/cursors.cpp src/screen_power.cpp
