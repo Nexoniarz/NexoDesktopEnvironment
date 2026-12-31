@@ -19,6 +19,8 @@ constexpr const char *kBlock = "org.freedesktop.UDisks2.Block";
 constexpr const char *kFiles = "org.freedesktop.UDisks2.Filesystem";
 constexpr const char *kEncrypted = "org.freedesktop.UDisks2.Encrypted";
 constexpr const char *kDrive = "org.freedesktop.UDisks2.Drive";
+constexpr const char *kTable = "org.freedesktop.UDisks2.PartitionTable";
+constexpr const char *kPartition = "org.freedesktop.UDisks2.Partition";
 constexpr int kPatience = 60 * 1000;  // milliseconds: old disks start slowly, and are written to the end
 
 Message drive_call(const std::string &id, const char *interface, const char *method, const char *text = nullptr) {
@@ -59,13 +61,24 @@ std::string Drives::container_of(const std::string &id) const {
   return is_object(around) ? around : std::string();
 }
 
+// A stick with nothing on it that is known: new, damaged, or of another system. Without a word
+// about it the user would think that it isn't seen at all.
+bool Drives::is_puzzling(const std::string &path, const Properties &block) const {
+  const Properties *hardware = tree_.find(get<std::string>(block, "Drive"), kDrive), *partition = tree_.find(path, kPartition);
+  if (!hardware || !(get<bool>(*hardware, "Removable") || get<bool>(*hardware, "Ejectable"))) return false;
+  if (tree_.find(path, kTable) || (partition && get<bool>(*partition, "IsContainer"))) return false;  // its parts tell
+  return get<std::string>(block, "IdUsage").empty() && get<std::int64_t>(block, "Size") > 0;  // 0: a reader without a card
+}
+
 std::vector<Drive> Drives::all() const {
   std::vector<Drive> out;
   for (const auto &[path, interfaces] : tree_.all()) {
     const Properties *block = tree_.find(path, kBlock), *files = tree_.find(path, kFiles), *encrypted = tree_.find(path, kEncrypted);
-    if (!block || (!files && !encrypted) || get<bool>(*block, "HintIgnore")) continue;
+    if (!block || get<bool>(*block, "HintIgnore")) continue;
+    const bool unreadable = !files && !encrypted;
+    if (unreadable && !is_puzzling(path, *block)) continue;
     // An open one is there as the file system inside.
-    if (!files && is_object(get<std::string>(*encrypted, "CleartextDevice"))) continue;
+    if (encrypted && !files && is_object(get<std::string>(*encrypted, "CleartextDevice"))) continue;
     const std::string container = container_of(path);
     // The hardware and the hints are those of what is around it.
     const Properties *outer = container.empty() ? block : tree_.find(container, kBlock);
@@ -76,7 +89,8 @@ std::vector<Drive> Drives::all() const {
     drive.name = get<std::string>(*block, "IdLabel");
     if (drive.name.empty()) drive.name = get<std::string>(*outer, "IdLabel");
     drive.size = static_cast<std::uint64_t>(std::max<std::int64_t>(get<std::int64_t>(*block, "Size"), 0));
-    drive.locked = !files;
+    drive.unreadable = unreadable;
+    drive.locked = !files && !unreadable;
     drive.encrypted = drive.locked || !container.empty();
     const auto places = files ? get<std::vector<std::string>>(*files, "MountPoints") : std::vector<std::string>();
     if (!places.empty()) drive.place = places.front();

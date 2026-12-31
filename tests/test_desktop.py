@@ -8,7 +8,7 @@ import time
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, png, wait_for
-from system_services import INSIDE, PASSPHRASE, STICK, VAULT, VAULT_OPEN, Disks
+from system_services import BLOCKS, INSIDE, PASSPHRASE, STICK, VAULT, VAULT_OPEN, Disks
 from test_taskbar import still_menus
 
 RED, GREEN, BLUE = "ff0000", "00ff00", "0000ff"
@@ -357,6 +357,26 @@ def test_disks(desk):
     wait_for(lambda: at(desk, *slot(0, 1)) == inside, "pale again")
     assert [path for path, _ in desk.disks.called("Unmount")] == [INSIDE]
     assert not desk.disks.called("Lock"), "that one isn't encrypted"
+
+
+def test_stick_without_a_file_system(desk):
+    """It is there, and says what is wrong. The whole stick isn't shown beside its part."""
+    show_disks(desk, "stick", "music", "vault")
+    before = pictures(desk, 6)
+    drive = "/org/freedesktop/UDisks2/drives/Stick"
+    whole = desk.disks.block("", drive=drive, files=False)
+    whole["org.freedesktop.UDisks2.PartitionTable"] = {"Type": ("s", "dos")}
+    desk.disks.add(BLOCKS + "sdw", whole)
+    part = desk.disks.block("", drive=drive, files=False)
+    part["org.freedesktop.UDisks2.Partition"] = {"IsContainer": ("b", False)}
+    desk.disks.add(BLOCKS + "sdw1", part)
+    wait_for(lambda: pictures(desk, 5)[4] != before[4], "one more")
+    assert pictures(desk, 6)[5] == before[5], "and only one"
+    window = desk.active()
+    new = next(i for i in (3, 4) if pictures(desk, 5)[i])
+    open_twice(desk, *slot(0, new))
+    wait_for(lambda: desk.active() not in (window, None, 0), "a word about it")
+    assert not desk.disks.called("Mount")
 
 
 def test_encrypted_disk(desk):

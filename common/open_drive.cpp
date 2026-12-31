@@ -57,6 +57,10 @@ void unlock(Drives &drives, const Drive &drive, const char *program, Done done, 
 }  // namespace
 
 void open_drive(Drives &drives, const Drive &drive, const char *program, Done done) {
+  if (drive.unreadable) {
+    n_alert("%s", _("No file system was found on this disk. It may be empty, damaged, or from another system. A program for disks can look at it or format it, which deletes everything on it."));
+    return done({});
+  }
   if (!drive.place.empty()) return done(drive.place);
   if (drive.locked) return unlock(drives, drive, program, std::move(done), false);
   mount(drives, drive.id, std::move(done));

@@ -24,6 +24,7 @@ struct Drive {
   bool external = false;  // it can be plugged in and out, as large ones in a case too
   bool encrypted = false;
   bool locked = false;  // encrypted, and nobody has given its passphrase yet
+  bool unreadable = false;  // plugged in, but no file system was found there
 };
 
 std::string drive_name(const Drive &drive);  // to show: its own, or how large it is
@@ -42,6 +43,7 @@ class Drives {
   void unmount(const std::string &id, std::function<void(bool worked)> done);
 
  private:
+  bool is_puzzling(const std::string &path, const Properties &block) const;
   std::string container_of(const std::string &id) const;  // what is encrypted around it, or nothing
 
   std::function<void()> changed_;
