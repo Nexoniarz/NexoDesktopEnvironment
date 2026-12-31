@@ -295,20 +295,20 @@ void Gallery::open_selected() {
 
 void Gallery::open_menu(int x, int y) {
   const std::vector<Item> items = view_->selected();
-  const auto icon = [](const char *name) { return nde::find_icon(name, nde::kMenuIcon); };
+  const auto icon = [](const char *name) { return nde::first_icon({name}, nde::kMenuIcon); };
   nde::Menu menu;
   if (!items.empty()) {
-    menu.add(_("Open"), [this] { open_selected(); }, icon("document-open"));
+    menu.add(_("Open"), [this] { open_selected(); }, icon("document-open-symbolic"));
     menu.divider();
   }
   const bool one = items.size() == 1, picture = one && !items[0].folder;
-  menu.add(_("Show in the file manager"), [this, path = one ? items[0].path : folder_] { host_.show_in_files(path); }, icon("system-file-manager"));
+  menu.add(_("Show in the file manager"), [this, path = one ? items[0].path : folder_] { host_.show_in_files(path); }, icon("folder-open-symbolic"));
   if (picture && host_.as_background)
-    menu.add(_("Use as background"), [this, path = items[0].path] { host_.as_background(path); }, icon("preferences-desktop-wallpaper"));
-  if (one) menu.add(_("Rename…"), [this, path = items[0].path] { view_->ask_name(path); }, icon("edit-rename"));
+    menu.add(_("Use as background"), [this, path = items[0].path] { host_.as_background(path); }, icon("preferences-desktop-wallpaper-symbolic"));
+  if (one) menu.add(_("Rename…"), [this, path = items[0].path] { view_->ask_name(path); }, icon("document-edit-symbolic"));
   if (!items.empty()) {
     menu.divider();
-    menu.add(_("Move to the trash"), [this] { trash_selected(); }, icon("user-trash"));
+    menu.add(_("Move to the trash"), [this] { trash_selected(); }, icon("user-trash-symbolic"));
   }
   menu.show_at(x, y, 1, 1);
 }
