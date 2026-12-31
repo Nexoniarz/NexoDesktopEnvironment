@@ -28,7 +28,7 @@ namespace nde {
 namespace {
 
 constexpr double kPatience = 1;        // seconds for an answer; one that sleeps gives none
-constexpr double kSoon = 60;           // while nothing is known: it may wake up
+constexpr double kSoon = 15;           // while nothing is known: it may wake up
 constexpr double kSeldom = 10 * 60.0;  // batteries of these last for months
 
 // The interface of the receiver that speaks HID++. Its others are the keys themselves: not our business.
