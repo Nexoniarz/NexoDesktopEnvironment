@@ -33,6 +33,8 @@ constexpr int kKey = 40, kHeading = 32;
 constexpr int kToggleWidth = (kInner - kGap) / 2, kToggleHeight = 84;
 constexpr int kMoreWidth = 36;           // the part of a toggle that opens its page
 constexpr int kIcon = 22;
+constexpr int kProgramName = 20;  // above its level
+constexpr int kSliderEdge = 6;    // from a slider to what is seen of it
 constexpr double kFrame = 1.0 / 60;
 constexpr int kMargin = 8;               // to the screen's edge and the bar
 constexpr int kListHeight = 560;
@@ -289,39 +291,62 @@ void QuickPanel::fill_main() {
   add_footer();
 }
 
-int QuickPanel::add_sliders(int y) {
-  const auto add = [&](const std::string &name, N_Image *icon, int value,
-                       std::function<void()> press, std::function<void(int)> moved) {
-    N_Button *key = quiet_key(kEdge, y, kKey, kKey, name, icon);
-    if (press) key->on(std::move(press));
-    else key->deactivate();
-    auto *number = new N_Box(kWidth - kEdge - 44, y, 44, kKey);
-    number->align(NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE);
-    number->labelcolor(N_Relief::color(RELIEF_TEXT));
-    const auto show = [number](int percent) {
-      number->copy_label((std::to_string(percent) + "%").c_str());
-    };
-    show(value);
-    auto *slider = new N_Slider(kEdge + kKey + kGap, y + 6, kInner - kKey - kGap - 52, kKey - 12);
-    slider->type(NTK_HOR_FILL_SLIDER);
-    slider->bounds(0, 100);
-    slider->step(1);
-    slider->value(std::min(value, 100));
-    slider->copy_tooltip(name.c_str());
-    slider->on([this, slider, show, moved = std::move(moved)] {
-      show(static_cast<int>(slider->value()));
-      moved(static_cast<int>(slider->value()));
-      redraw();
-    });
-    y += kKey + kGap;
+int QuickPanel::add_slider(int y, const std::string &name, N_Image *icon, int value, std::function<void()> press,
+                           std::function<void(int)> moved) {
+  N_Button *key = quiet_key(kEdge, y, kKey, kKey, name, icon);
+  if (press) key->on(std::move(press));
+  else key->deactivate();
+  auto *number = new N_Box(kWidth - kEdge - 44, y, 44, kKey);
+  number->align(NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE);
+  number->labelcolor(N_Relief::color(RELIEF_TEXT));
+  const auto show = [number](int percent) {
+    number->copy_label((std::to_string(percent) + "%").c_str());
   };
+  show(value);
+  auto *slider = new N_Slider(kEdge + kKey + kGap, y + 6, kInner - kKey - kGap - 52, kKey - 12);
+  slider->type(NTK_HOR_FILL_SLIDER);
+  slider->bounds(0, 100);
+  slider->step(1);
+  slider->value(std::min(value, 100));
+  slider->copy_tooltip(name.c_str());
+  slider->on([this, slider, show, moved = std::move(moved)] {
+    show(static_cast<int>(slider->value()));
+    moved(static_cast<int>(slider->value()));
+    redraw();
+  });
+  return y + kKey + kGap;
+}
+
+int QuickPanel::add_programs(int y) {
+  constexpr std::size_t kMost = 3;  // the panel has to fit on the screen; all are in the settings
+  const std::vector<Sound::Program> programs = sources_.sound.state().programs;
+  for (std::size_t i = 0; i < std::min(programs.size(), kMost); ++i) {
+    const Sound::Program &p = programs[i];
+    std::string name = printable(p.name);
+    if (!p.title.empty()) name += " · " + printable(p.title);
+    // TRANSLATORS: %s is a program, and what it plays
+    if (p.muted) name = nde::format(_("%s (muted)"), name);
+    N_Image *const icon = p.muted ? first_icon({"audio-volume-muted-symbolic"}, kIcon) : find_icon(p.icon, kIcon);
+    auto *text = new N_Box(kEdge + kKey + kGap + kSliderEdge, y, kInner - kKey - kGap - kSliderEdge, kProgramName);
+    text->copy_label(name.c_str());
+    text->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    text->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
+    y = add_slider(y + kProgramName, name, icon ? icon : first_icon({"audio-volume-high-symbolic"}, kIcon), p.percent,
+                   [this, id = p.id, muted = p.muted] { sources_.sound.set_program_muted(id, !muted); },
+                   [this, id = p.id](int percent) { sources_.sound.set_program_percent(id, percent); });
+  }
+  return y;
+}
+
+int QuickPanel::add_sliders(int y) {
   const Sound::State sound = sources_.sound.state();
   if (sound.available)
-    add(sound.muted ? _("Sound (muted)") : _("Sound"), find_icon(sound_icon(sound), kIcon), sound.percent,
+    y = add_slider(y, sound.muted ? _("Sound (muted)") : _("Sound"), find_icon(sound_icon(sound), kIcon), sound.percent,
         [this] { sources_.sound.set_muted(!sources_.sound.state().muted); },
         [this](int percent) { sources_.sound.set_percent(percent); });
+  if (sound.available) y = add_programs(y);
   if (const Sound::Microphone mic = sound.microphone; mic.available)
-    add(mic.muted ? _("Microphone (muted)") : _("Microphone"),
+    y = add_slider(y, mic.muted ? _("Microphone (muted)") : _("Microphone"),
         first_icon({mic.muted ? "microphone-disabled-symbolic" : "audio-input-microphone-symbolic",
                     mic.muted ? "microphone-sensitivity-muted-symbolic" : "microphone-sensitivity-high-symbolic",
                     "audio-input-microphone-symbolic"}, kIcon,
@@ -330,7 +355,7 @@ int QuickPanel::add_sliders(int y) {
         [this] { sources_.sound.set_microphone_muted(!sources_.sound.state().microphone.muted); },
         [this](int percent) { sources_.sound.set_microphone_percent(percent); });
   if (sources_.brightness.available())
-    add(_("Brightness"), first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
+    y = add_slider(y, _("Brightness"), first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
         sources_.brightness.percent(), nullptr,
         [this](int percent) { sources_.brightness.set_percent(percent); });
   return y;

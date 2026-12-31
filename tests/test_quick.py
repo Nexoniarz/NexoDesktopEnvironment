@@ -326,6 +326,26 @@ def test_sound(sound):
     wait_for(lambda: volumes()[0] <= left - 19, "quieter by the wheel")
 
 
+def test_sound_of_programs(sound):
+    """Each one that plays has a level of its own, below that of all."""
+    pactl(sound, "set-sink-volume", "test", "50%")
+    sound.start(["pacat", "--playback", "--raw", "--client-name=Player", "--stream-name=A song", "/dev/zero"])
+    wait_for(lambda: pactl(sound, "list", "sink-inputs", "short"), "it plays")
+    sound.start_taskbar()
+    open_panel(sound)
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    line = top(sound) + 116 + GAP + 20 + 40 + GAP + 20
+
+    def state():
+        return pactl(sound, "list", "sink-inputs")
+    sound.click(LEFT + 16 + 20, line)
+    wait_for(lambda: "Mute: yes" in state(), "silence")
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    sound.click(LEFT + 16 + 48 + 110, line)  # in the middle
+    wait_for(lambda: any(f" {i}%" in state() for i in range(40, 62)), "quieter")
+    assert "50%" in pactl(sound, "get-sink-volume", "test"), "the others stay as they were"
+
+
 def test_sound_server_comes_back(sound):
     sound.start_taskbar()
     sound.pulse.terminate()
