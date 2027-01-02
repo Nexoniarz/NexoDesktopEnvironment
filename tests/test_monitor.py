@@ -11,6 +11,7 @@ import shutil
 import signal
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 from conftest import Desktop, wait_for
@@ -124,6 +125,34 @@ def test_sees_what_hangs(desk):
     ground = desk.pixels(*state)
     wait_for(lambda: desk.pixels(*state) != ground, "the state says something", 12)
     assert program.poll() is None
+
+
+def test_details_with_long_commands(desk):
+    """Browsers have commands of thousands of letters. The list is drawn for each line that the pointer comes to."""
+    program = desk.tmp_path / desk.name
+    shutil.copy(shutil.which("bash"), program)
+    lines = 25
+    sleepers = [desk.start([str(program), "-c", "while :; do sleep 0.5; done", *["0" * 99] * 35]) for _ in range(lines)]
+    start(desk)
+    desk.keys("Control_L", "3")
+    desk.keys("Control_L", "f")
+    desk.type(desk.name)
+    time.sleep(1)  # it is read again each second
+    where = desk.window.translate_coords(desk.root, 0, 0)
+    size = desk.window.get_geometry()
+
+    def used():
+        fields = Path(f"/proc/{desk.program.pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
+        return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+    before, rounds = used(), 4
+    for _ in range(rounds):
+        for y in range(150, size.height - 40, 32):
+            desk.move(-where.x + size.width // 2, -where.y + y)
+            time.sleep(0.02)
+    time.sleep(1)
+    taken = used() - before
+    assert all(s.poll() is None for s in sleepers)
+    assert taken < 1.2, "it is busy with the commands"
 
 
 def test_pages_and_options(desk):

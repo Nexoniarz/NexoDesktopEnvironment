@@ -18,13 +18,31 @@ namespace nde {
 
 namespace {
 
-// Where the letters begin, and the end. In UTF-8 the rest of a letter isn't a beginning.
+bool begins_letter(char byte) { return (static_cast<unsigned char>(byte) & 0xC0) != 0x80; }  // in UTF-8
+
+// Where the letters begin, and the end.
 std::vector<std::size_t> letters_of(const std::string &text) {
   std::vector<std::size_t> out;
   for (std::size_t i = 0; i < text.size(); ++i)
-    if ((static_cast<unsigned char>(text[i]) & 0xC0) != 0x80) out.push_back(i);
+    if (begins_letter(text[i])) out.push_back(i);
   out.push_back(text.size());
   return out;
+}
+
+// There is never room for more letters than pixels: of a text of megabytes only so much is looked at.
+std::size_t most_letters(int width) { return static_cast<std::size_t>(std::max(width, 0)) + 1; }
+
+std::string begin_of(const std::string &text, std::size_t letters) {
+  std::size_t end = 0;
+  while (end < text.size() && (!begins_letter(text[end]) || letters-- > 0)) ++end;
+  return text.substr(0, end);
+}
+
+std::string end_of(const std::string &text, std::size_t letters) {
+  std::size_t begin = text.size();
+  while (begin > 0 && letters > 0)
+    if (begins_letter(text[--begin])) --letters;
+  return text.substr(begin);
 }
 
 }  // namespace
@@ -33,20 +51,22 @@ std::vector<std::size_t> letters_of(const std::string &text) {
 // letters: a list of messages kept its program busy for seconds each time it was drawn.
 std::string shortened(const std::string &text, int width) {
   constexpr const char *kMore = "…";
-  if (n_width(text.c_str()) <= width) return text;
-  const std::vector<std::size_t> letters = letters_of(text);
+  const std::string part = begin_of(text, most_letters(width));
+  if (part.size() == text.size() && n_width(text.c_str()) <= width) return text;
+  const std::vector<std::size_t> letters = letters_of(part);
   const auto beyond = std::ranges::partition_point(
-      letters, [&](std::size_t end) { return n_width((text.substr(0, end) + kMore).c_str()) <= width; });
-  return text.substr(0, beyond == letters.begin() ? 0 : *std::prev(beyond)) + kMore;
+      letters, [&](std::size_t end) { return n_width((part.substr(0, end) + kMore).c_str()) <= width; });
+  return part.substr(0, beyond == letters.begin() ? 0 : *std::prev(beyond)) + kMore;
 }
 
 std::string shortened_in_front(const std::string &text, int width) {
   constexpr const char *kMore = "…";
-  if (n_width(text.c_str()) <= width) return text;
-  const std::vector<std::size_t> letters = letters_of(text);
+  const std::string part = end_of(text, most_letters(width));
+  if (part.size() == text.size() && n_width(text.c_str()) <= width) return text;
+  const std::vector<std::size_t> letters = letters_of(part);
   const auto from = std::ranges::partition_point(
-      letters, [&](std::size_t begin) { return n_width((kMore + text.substr(begin)).c_str()) > width; });
-  return kMore + text.substr(from == letters.end() ? text.size() : *from);
+      letters, [&](std::size_t begin) { return n_width((kMore + part.substr(begin)).c_str()) > width; });
+  return kMore + part.substr(from == letters.end() ? part.size() : *from);
 }
 
 std::string printable(const std::string &text) {
