@@ -31,7 +31,7 @@ class Wallpaper {
   // `scale` makes it as a screen would look that is shown smaller.
   void prepare(const WallpaperStyle &style, int w, int h, double scale = 1);
   void draw(int x, int y, int w, int h) const;
-  bool outdated() const;  // made for another theme than the one in use
+  bool outdated() const;  // made for other colours than those in use
   bool has_picture() const { return has_picture_; }  // and not the pattern in its place
 
  private:
@@ -39,7 +39,8 @@ class Wallpaper {
 
   N_Offscreen drawn_{};
   bool has_picture_ = false;
-  int theme_ = -1;
+  Hue hue_ = Hue::Blue;
+  unsigned ground_ = 0;  // in the colours that it was made with
 };
 
 }  // namespace nde

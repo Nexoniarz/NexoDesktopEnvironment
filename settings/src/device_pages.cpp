@@ -47,7 +47,7 @@ void SettingsWindow::fill_bluetooth() {
   for (const nde::BluetoothDevice &d : bluetooth_.strangers())
     rows.push_back({.name = nde::printable(d.name),
                     .state = pairing_.failed() == d.path ? _("Couldn't pair. Is it ready for that?") : _("Press to pair"),
-                    .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon,
+                    .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon + "-symbolic",
                     .press = [this, d] {
                       code_typed_ = {};
                       pairing_.pair(d.path);

@@ -215,8 +215,8 @@ std::vector<ListRow> device_rows(Bluetooth &bluetooth, bool can_forget) {
   std::vector<ListRow> out;
   for (const BluetoothDevice &d : bluetooth.devices()) {
     ListRow row{.name = printable(d.name), .state = d.connected ? _("Connected") : d.connecting ? _("Connecting… Is it on?") : _("Not connected"),
-                .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon, .lit = d.connected,
-                .press = [&bluetooth, d] { bluetooth.connect(d.path, !d.connected && !d.connecting); }, .password = {}};
+                .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon + "-symbolic", .lit = d.connected,
+                .press = [&bluetooth, d] { bluetooth.connect(d.path, !d.connected && !d.connecting); }, .password = {}, .spare_icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon};
     // TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
     if (d.battery >= 0) row.state += " · " + nde::format(_("Battery %d%%"), d.battery);
     if (d.weak && !d.connected) row.state += std::string(" · ") + _("Weak signal");
