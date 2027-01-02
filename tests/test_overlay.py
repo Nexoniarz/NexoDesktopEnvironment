@@ -12,7 +12,7 @@ import pytest
 from conftest import SCREEN, TIMEOUT, wait_for
 from test_music import Player, wound
 from test_pads import PAD, Pads
-from Xlib import X, Xatom
+from Xlib import X, Xatom, error
 
 GROUND = "010101"  # of the theme for OLED screens
 
@@ -41,8 +41,11 @@ def overlay(d):
     """Its window; None when it isn't there, or not at its place yet."""
     for i in d.prop(d.root, "_NET_CLIENT_LIST") or []:
         w = d.dpy.create_resource_object("window", i)
-        if "nexo-settings" in (w.get_wm_class() or ()) and w.get_geometry().width == SCREEN[0]:
-            return w if w.translate_coords(d.root, 0, 0).y == 0 else None
+        try:
+            if "nexo-settings" in (w.get_wm_class() or ()) and w.get_geometry().width == SCREEN[0]:
+                return w if w.translate_coords(d.root, 0, 0).y == 0 else None
+        except error.XError:
+            pass  # it has just gone
     return None
 
 
