@@ -101,6 +101,8 @@ Store::Store(std::filesystem::path file)
                 {"TaskbarSeconds", "taskbar-seconds", false},
                 {"StartMotion", "start-motion", std::string("below"), 0, 0, {"below", "side", "nowhere"}},
                 {"StartWorkspaces", "start-workspaces", true},
+                {"StartFiles", "start-files", true},
+                {"StartStore", "start-store", true},
                 {"TaskbarMusic", "taskbar-music", true},
                 {"TaskbarHiding", "taskbar-hiding", std::string("never"), 0, 0, {"never", "smart", "always"}},
                 {"WeatherPlace", "weather-place", std::string(), 0, kLongestPlace},

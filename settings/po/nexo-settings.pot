@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:31+0100\n"
+"POT-Creation-Date: 2027-01-02 06:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,11 +61,11 @@ msgstr ""
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:85 src/taskbar_pages.cpp:49
+#: src/window.cpp:85 src/taskbar_pages.cpp:50
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:86 src/taskbar_pages.cpp:111 src/about_page.cpp:192
+#: src/window.cpp:86 src/taskbar_pages.cpp:127 src/about_page.cpp:192
 msgid "Weather"
 msgstr ""
 
@@ -1432,7 +1432,7 @@ msgstr ""
 msgid "Wait before"
 msgstr ""
 
-#: src/system_pages.cpp:164
+#: src/system_pages.cpp:164 src/taskbar_pages.cpp:92
 msgid "At once"
 msgstr ""
 
@@ -1868,111 +1868,136 @@ msgstr ""
 msgid "One of the name servers is wrong."
 msgstr ""
 
-#: src/taskbar_pages.cpp:51
+#: src/taskbar_pages.cpp:52
 msgid "Place on the screen"
 msgstr ""
 
-#: src/taskbar_pages.cpp:53
+#: src/taskbar_pages.cpp:54
 msgid "Bottom"
 msgstr ""
 
-#: src/taskbar_pages.cpp:53
+#: src/taskbar_pages.cpp:54
 msgid "Top"
 msgstr ""
 
-#: src/taskbar_pages.cpp:53
+#: src/taskbar_pages.cpp:54
 msgid "Left"
 msgstr ""
 
-#: src/taskbar_pages.cpp:53
+#: src/taskbar_pages.cpp:54
 msgid "Right"
 msgstr ""
 
-#: src/taskbar_pages.cpp:68
+#: src/taskbar_pages.cpp:69
 msgid "Hiding"
 msgstr ""
 
 #. TRANSLATORS: when the taskbar hides; short, as the three are side by side
-#: src/taskbar_pages.cpp:72
+#: src/taskbar_pages.cpp:73
 msgid "Always shown"
 msgstr ""
 
-#: src/taskbar_pages.cpp:72
+#: src/taskbar_pages.cpp:73
 msgid "Smart"
 msgstr ""
 
-#: src/taskbar_pages.cpp:72
+#: src/taskbar_pages.cpp:73
 msgid "Always hidden"
 msgstr ""
 
-#: src/taskbar_pages.cpp:79
+#: src/taskbar_pages.cpp:80
 msgid ""
 "Smart: it hides only while a window needs its place. A hidden taskbar comes "
 "back when the pointer goes to its edge of the screen."
 msgstr ""
 
-#: src/taskbar_pages.cpp:81
+#: src/taskbar_pages.cpp:82
 msgid "Small taskbar"
 msgstr ""
 
-#: src/taskbar_pages.cpp:82
+#: src/taskbar_pages.cpp:83
 msgid "Floating taskbar"
 msgstr ""
 
-#: src/taskbar_pages.cpp:83
+#: src/taskbar_pages.cpp:84
 msgid "Seconds on the clock"
 msgstr ""
 
-#: src/taskbar_pages.cpp:84
+#: src/taskbar_pages.cpp:85
 msgid "Music and films that play"
 msgstr ""
 
-#: src/taskbar_pages.cpp:85
+#: src/taskbar_pages.cpp:86
 msgid ""
 "A click shows the cover and the keys. Drawing along the title, or the wheel "
 "over it, winds."
 msgstr ""
 
-#: src/taskbar_pages.cpp:116
+#: src/taskbar_pages.cpp:88
+msgid "All programs on Start come"
+msgstr ""
+
+#. TRANSLATORS: how the list of all programs comes on the start screen
+#: src/taskbar_pages.cpp:92
+msgid "From below"
+msgstr ""
+
+#: src/taskbar_pages.cpp:92
+msgid "From the side"
+msgstr ""
+
+#: src/taskbar_pages.cpp:99
+msgid "Workspaces on Start"
+msgstr ""
+
+#: src/taskbar_pages.cpp:100
+msgid "The search on Start also finds files"
+msgstr ""
+
+#: src/taskbar_pages.cpp:101
+msgid "The search on Start also finds programs to install (Flatpak)"
+msgstr ""
+
+#: src/taskbar_pages.cpp:132
 #, c-format
 msgid "The taskbar shows the weather in: %s"
 msgstr ""
 
-#: src/taskbar_pages.cpp:117
+#: src/taskbar_pages.cpp:133
 msgid "No weather"
 msgstr ""
 
-#: src/taskbar_pages.cpp:120
+#: src/taskbar_pages.cpp:136
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
 msgstr ""
 
-#: src/taskbar_pages.cpp:123
+#: src/taskbar_pages.cpp:139
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
 msgstr ""
 
-#: src/taskbar_pages.cpp:126
+#: src/taskbar_pages.cpp:142
 msgid "Search"
 msgstr ""
 
-#: src/taskbar_pages.cpp:129
+#: src/taskbar_pages.cpp:145
 msgid "Searching…"
 msgstr ""
 
-#: src/taskbar_pages.cpp:131
+#: src/taskbar_pages.cpp:147
 msgid "The search didn't work. Is there a connection to the internet?"
 msgstr ""
 
-#: src/taskbar_pages.cpp:141
+#: src/taskbar_pages.cpp:157
 msgid "There is no such place."
 msgstr ""
 
-#: src/taskbar_pages.cpp:145
+#: src/taskbar_pages.cpp:161
 msgid "Temperature"
 msgstr ""
 
-#: src/taskbar_pages.cpp:151
+#: src/taskbar_pages.cpp:167
 msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "

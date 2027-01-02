@@ -14,6 +14,7 @@
 #include <clocale>
 #include <utility>
 
+#include "flatpak.hpp"
 #include "i18n.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
@@ -96,6 +97,8 @@ void SettingsWindow::fill_taskbar() {
   });
   y_ += kKey + kGap;
   add_setting_switch(_("Workspaces on Start"), nde::kStartWorkspaces);
+  add_setting_switch(_("The search on Start also finds files"), nde::kStartFiles);
+  if (nde::has_flatpak()) add_setting_switch(_("The search on Start also finds programs to install (Flatpak)"), nde::kStartStore);
 }
 
 void SettingsWindow::use_place(const nde::WeatherPlace &place) {

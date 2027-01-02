@@ -19,7 +19,9 @@
 #include "backdrop.hpp"
 #include "command.hpp"
 #include "desks.hpp"
+#include "finder.hpp"
 #include "settings.hpp"
+#include "store_window.hpp"
 #include "tasks.hpp"
 
 class N_Box;
@@ -49,6 +51,7 @@ class StartScreen : public N_Shell_Window {
     std::function<void()> reload;                          // reads the programs again
     std::function<std::vector<Desk>()> desks;              // the workspaces; empty: they aren't shown
     std::function<void(std::size_t)> go_to_desk;
+    std::function<bool(const char *setting)> wants;        // a setting that is on or off
     std::function<std::string()> motion;                   // kStartMotion, as it is set
   };
 
@@ -112,6 +115,16 @@ class StartScreen : public N_Shell_Window {
   void keep_bookmark(const std::string &name, const std::string &address);
   void remove(const std::string &id);  // from the start screen
 
+  // What the search finds besides programs: see start_finding.cpp.
+  void look_for_more();
+  void fill_found();
+  void found_more();
+  const App *found(const std::string &id) const;  // nullptr if it isn't one of them
+  void open_found(const std::string &id);
+  bool found_menu(Menu &menu, const std::string &id);  // false if it isn't one of them
+  void open_store(const StoreProgram &program, const std::string &icon, bool installed);
+  void add_store_entry(Menu &menu, const App &app);
+
   // Changing the tiles with the mouse: see start_editing.cpp.
   void edit(bool on);
   void leave();  // that, or the start screen
@@ -174,6 +187,10 @@ class StartScreen : public N_Shell_Window {
   std::unique_ptr<StylePicker> picker_;
   std::map<const N_Widget *, int> left_;  // of each child of the board, when not scrolled
   std::vector<AppTile *> tiles_;
+  Finder finder_;
+  std::vector<App> found_;  // what it has found, as if they were programs
+  std::unique_ptr<StoreWindow> store_window_;
+  bool fill_later_ = false;  // a menu is open
   std::vector<N_Button *> heads_;       // of the groups, by number
   N_Input *name_ = nullptr;             // while the name of a group is written
   std::size_t named_ = 0;

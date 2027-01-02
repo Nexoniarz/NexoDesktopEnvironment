@@ -14,7 +14,6 @@
 
 #include <algorithm>
 #include <cstdio>
-#include <cstdlib>
 #include <stdexcept>
 
 #include "apps.hpp"
@@ -89,12 +88,7 @@ std::string place_of_files(const std::vector<std::filesystem::path> &files) {
   if (files.empty()) return {};
   const std::filesystem::path folder = files.front().parent_path();
   if (std::ranges::any_of(files, [&folder](const auto &file) { return file.parent_path() != folder; })) return _("In several folders");
-  std::string text = folder.string();
-  if (const char *home = std::getenv("HOME"); home && home[0] == '/' && home[1] != '\0') {
-    const std::string whole(home);
-    if (text == whole || text.starts_with(whole + '/')) text.replace(0, whole.size(), "~");
-  }
-  return printable(text);
+  return printable(short_place(folder));
 }
 
 // Says what it is, as a text with the name of a file looks like the file.

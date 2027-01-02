@@ -17,6 +17,7 @@
 
 #include <NTK/N_Theme.H>
 
+#include "flatpak.hpp"
 #include "colour_schemes.hpp"
 #include "appimage.hpp"
 #include "apps.hpp"
@@ -948,7 +949,27 @@ void test_colour_schemes(const fs::path &dir) {
 
 }  // namespace
 
+void test_flatpak() {
+  CHECK(is_flatpak_id("org.gnome.Calculator"));
+  CHECK(is_flatpak_id("io.github.yesser_studios.Yesser-Calculator"));
+  for (const char *wrong : {"", "calc", "a.b", "-a.b.c", "--user.b.c", "a.b.c ", "a/b.c.d", ".a.b.c", "a.b.c."}) CHECK(!is_flatpak_id(wrong));
+  const auto found = read_store(
+      "a.b.C\tC\tDoes things\t1.0\tstable\tflathub,other\n"
+      "a.b.C\tAgain\tx\t1\tbeta\tflathub\n"  // there once is enough
+      "a.b.D\t\tNo name\t\tstable\tflathub\r\n"
+      "a.b.E\tE\tx\t1\tstable\t--user\n"
+      "No matches found\n");
+  CHECK(found.size() == 2);
+  CHECK((found[0] == StoreProgram{"a.b.C", "C", "Does things", "1.0", "stable", "flathub"}));
+  CHECK(found[1].name == "a.b.D" && found[1].remote == "flathub");
+  const auto details = read_store_details("\nC - Does: things\n\n       Version: 51.1\n Download Size: 2.0 MB\n      Date: 2026-10-12 11:33:26 +0000\nEmpty: \n");
+  CHECK(details.at("Version") == "51.1" && details.at("Download Size") == "2.0 MB");
+  CHECK(details.at("Date") == "2026-10-12 11:33:26 +0000");
+  CHECK(!details.contains("Empty"));
+}
+
 int main() {
+  test_flatpak();
   // The user's own choices of programs must not matter here.
   std::string name = (fs::temp_directory_path() / "nde-test-XXXXXX").string();
   if (!mkdtemp(name.data())) return 1;

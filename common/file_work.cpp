@@ -73,6 +73,15 @@ std::string escape_path(const std::string &path) {
 
 std::string file_address(const fs::path &file) { return "file://" + escape_path(file.string()); }
 
+std::string short_place(const std::filesystem::path &folder) {
+  std::string text = folder.string();
+  if (const char *home = std::getenv("HOME"); home && home[0] == '/' && home[1] != '\0') {
+    const std::string whole(home);
+    if (text == whole || text.starts_with(whole + '/')) text.replace(0, whole.size(), "~");
+  }
+  return text;
+}
+
 std::string unescape_path(const std::string &escaped) {
   const auto digit = [](char c) {
     if (c >= '0' && c <= '9') return c - '0';

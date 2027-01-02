@@ -135,6 +135,7 @@ Bar::Bar(std::function<void()> quit)
           .reload = [this] { load_apps(); update(); },
           .desks = [this] { return desks(); },
           .go_to_desk = [this](std::size_t number) { tasks_.go_to_workspace(number); },
+          .wants = [this](const char *setting) { return !sources_ || !sources_->settings.available() || sources_->settings.on(setting); },
           .motion = [this] { return sources_ && sources_->settings.available() ? sources_->settings.text(kStartMotion) : std::string(); }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
     if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
@@ -457,8 +458,6 @@ void Bar::open_context(TaskButton &button) {
 }
 
 std::vector<Desk> Bar::desks() {
-  const bool wanted = !sources_ || !sources_->settings.available() || sources_->settings.on(kStartWorkspaces);
-  if (!wanted) return {};
   constexpr int kSmall = 16;
   std::vector<Desk> out;
   for (const Tasks::Workspace &workspace : tasks_.workspaces()) {

@@ -18,6 +18,8 @@ std::string escape_path(const std::string &path);
 // on this computer is left out.
 std::string file_address(const std::filesystem::path &file);
 std::string unescape_path(const std::string &escaped);
+// As people read it: with "~" for the user's own folder.
+std::string short_place(const std::filesystem::path &folder);
 std::vector<std::filesystem::path> files_from_addresses(const std::string &text);
 
 // Moves it to the trash of the user (FreeDesktop.org Trash Specification 1.0):

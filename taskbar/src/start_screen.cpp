@@ -26,6 +26,7 @@
 #include "menus.hpp"
 #include "portrait.hpp"
 #include "quit_signals.hpp"
+#include "settings_client.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 #include "times.hpp"
@@ -155,7 +156,9 @@ class TimeText : public N_Widget {
     std::tm local{};
     if (!localtime_r(&now, &local)) return false;
     // TRANSLATORS: a short date for strftime(3), such as "Sun, Dec 27"
-    std::string date = format_time(_("%a, %b %e"), local), time = format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local);
+    // xgettext:no-c-format
+    const char *format = _("%a, %b %e");
+    std::string date = format_time(format, local), time = format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local);
     if (date == date_ && time == time_) return false;
     date_ = std::move(date);
     time_ = std::move(time);
@@ -197,7 +200,7 @@ void StartScreen::Board::draw() {
 }
 
 StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host)
-    : N_Shell_Window(800, 600), apps_(apps), settings_(std::move(file)), host_(std::move(host)) {
+    : N_Shell_Window(800, 600), apps_(apps), settings_(std::move(file)), host_(std::move(host)), finder_([this] { found_more(); }) {
   copy_label(_("Start"));
   layer(OVERLAY);
   edges(EDGE_ALL);
@@ -213,7 +216,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   title_->labelcolor(N_Relief::color(RELIEF_TEXT));
 
   search_ = new SearchField(backdrop_);
-  search_->placeholder(_("Search programs"));
+  search_->placeholder(_("Search"));
   search_->when(NTK_WHEN_CHANGED | NTK_WHEN_ENTER_KEY_ALWAYS);
   search_->on([this] {
     if (Ntk::event_key() == NTK_Enter || Ntk::event_key() == NTK_KP_Enter) {
@@ -221,6 +224,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
       return;
     }
     editing_ = false;
+    look_for_more();
     show_view(search_->size() > 0 ? View::Found : View::Tiles);
   });
   time_ = new TimeText(backdrop_);
@@ -292,7 +296,7 @@ void StartScreen::open() {
   search_->value("");
   user_->look();
   time_->look();
-  desks_->set(host_.desks());
+  desks_->set(host_.wants(kStartWorkspaces) ? host_.desks() : std::vector<Desk>());
   view_ = View::Tiles;
   editing_ = false;
   offset_ = 0;
@@ -444,7 +448,7 @@ void StartScreen::end_slide() {
 }
 
 void StartScreen::look_at_desks() {
-  if (!shown() || !desks_->set(host_.desks())) return;
+  if (!shown() || !desks_->set(host_.wants(kStartWorkspaces) ? host_.desks() : std::vector<Desk>())) return;
   arrange();
   redraw();
 }
@@ -474,9 +478,6 @@ void StartScreen::fill() {
   N_Group *before = N_Group::current();
   board_->begin();
 
-  const auto by_name = [](const App *a, const App *b) {
-    return std::strcoll(a->name.c_str(), b->name.c_str()) < 0;
-  };
   switch (view_) {
     case View::Tiles:
       title_->copy_label(editing_ ? _("Move the tiles") : _("Start"));
@@ -486,25 +487,10 @@ void StartScreen::fill() {
       title_->copy_label(_("Programs"));
       fill_list(programs_by_category(apps_));
       break;
-    case View::Found: {
+    case View::Found:
       title_->copy_label(_("Search"));
-      const std::string wanted = plain(search_->value());
-      std::vector<const App *> first, others;  // names that begin with it come first
-      for (const auto &[id, app] : apps_.all()) {
-        if (!app.listed) continue;
-        const auto at = plain(app.name).find(wanted);
-        if (at == 0) first.push_back(&app);
-        else if (at != std::string::npos || plain(app.comment).find(wanted) != std::string::npos ||
-                 (!app.command.empty() && plain(app.command[0]).find(wanted) != std::string::npos))
-          others.push_back(&app);
-      }
-      std::ranges::sort(first, by_name);
-      std::ranges::sort(others, by_name);
-      first.insert(first.end(), others.begin(), others.end());
-      if (first.empty()) add_heading(_("Nothing found"), kMargin, board_->y(), kListWidth);
-      else fill_list({{"", first}});
+      fill_found();
       break;
-    }
   }
   board_->end();
   N_Group::current(before);
@@ -512,7 +498,11 @@ void StartScreen::fill() {
   redraw();
 }
 
-const App *StartScreen::app_of(const std::string &id) const { return id == StartSettings::kDesktop ? &desktop_ : apps_.get(id); }
+const App *StartScreen::app_of(const std::string &id) const {
+  if (id == StartSettings::kDesktop) return &desktop_;
+  const App *app = apps_.get(id);
+  return app ? app : found(id);
+}
 
 AppTile &StartScreen::add_app(const App &app) {
   auto *tile = new AppTile(app, view_ != View::Tiles, backdrop_);
@@ -719,6 +709,7 @@ int StartScreen::handle(int event) {
 void StartScreen::press(const std::string &id, AppTile &tile) {
   if (Ntk::event() == NTK_RELEASE && Ntk::event_button() == NTK_RIGHT_MOUSE)
     return open_context(id, tile);
+  if (found(id)) return open_found(id);
   const App *app = apps_.get(id);
   close();
   if (app) host_.start(*app);
@@ -727,6 +718,7 @@ void StartScreen::press(const std::string &id, AppTile &tile) {
 void StartScreen::open_context(const std::string &id, AppTile &tile) {
   const App *app = app_of(id);
   if (!app) return;
+  if (Menu of_found; found_menu(of_found, id)) return open_menu(of_found, tile);
   bool changed = false;
   const auto keep = [&] {
     store();
@@ -769,13 +761,14 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
     if (!is_bookmark(id)) {
       host_.add_actions(*app, menu);
       add_start_switch(menu, *app);
+      add_store_entry(menu, *app);
     }
     menu.add(_("Edit…"), "document-edit-symbolic", [&] { to_edit = id; });
   }
   menu_open_ = true;
   menu.show_at(tile);
   menu_open_ = false;
-  if (changed) fill();
+  if (std::exchange(fill_later_, false) || changed) fill();
   if (!to_edit.empty()) edit_app(to_edit);
 }
 
@@ -834,6 +827,7 @@ void StartScreen::open_menu(Menu &menu, const N_Widget &at) {
   menu_open_ = true;
   menu.show_at(at);
   menu_open_ = false;
+  if (std::exchange(fill_later_, false) && shown()) fill();
 }
 
 }  // namespace nde
