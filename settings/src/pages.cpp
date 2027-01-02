@@ -117,7 +117,14 @@ namespace {
 class PictureChoice : public N_Choice {
  public:
   PictureChoice(int x, int y, int w, int h, std::vector<std::string> icons)
-      : N_Choice(x, y, w, h), icons_(std::move(icons)), labels_(icons_.size()) {}
+      : N_Choice(x, y, w, h), icons_(std::move(icons)), labels_(icons_.size()), texts_(icons_.size()) {}
+  ~PictureChoice() override {
+    // The menu frees the texts that it has made, where the labels are now.
+    for (std::size_t i = 0; i < texts_.size(); ++i)
+      if (texts_[i]) own_item(i)->label(NTK_NORMAL_LABEL, texts_[i]);
+  }
+  PictureChoice(const PictureChoice &) = delete;
+  PictureChoice &operator=(const PictureChoice &) = delete;
 
   void show_current() {
     if (value() >= 0) add_picture(static_cast<std::size_t>(value()));
@@ -134,18 +141,21 @@ class PictureChoice : public N_Choice {
     constexpr int kSide = 20;
     N_Image *icon = nde::find_icon(icons_[i], kSide);
     if (!icon) icon = nde::generic_icon(kSide);
-    auto *item = const_cast<N_Menu_Item *>(menu()) + i;  // NTK has no other way to its own copy
+    N_Menu_Item *item = own_item(i);
     if (!icon || !item->label()) return;
     names_.emplace_back("  " + std::string(item->label()));
     labels_[i].labela = reinterpret_cast<const char *>(icon);
     labels_[i].typea = NTK_IMAGE_LABEL;
     labels_[i].labelb = names_.back().c_str();
     labels_[i].typeb = NTK_NORMAL_LABEL;
+    texts_[i] = item->label();
     item->multi_label(&labels_[i]);
   }
+  N_Menu_Item *own_item(std::size_t i) { return const_cast<N_Menu_Item *>(menu()) + i; }  // NTK has no other way to its own copy
 
   const std::vector<std::string> icons_;
   std::vector<N_Multi_Label> labels_;
+  std::vector<const char *> texts_;  // what the items had before their labels
   std::deque<std::string> names_;  // they stay where they are
 };
 
