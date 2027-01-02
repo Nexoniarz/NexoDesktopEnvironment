@@ -331,3 +331,19 @@ def test_asks_the_file_manager(desk):
     desk.type(str(desk.folder / "a.png"))
     desk.type_key("Return")
     wait_for(lambda: title(desk) == "a.png" and at(desk) == "ff0000", "the picture")
+
+
+def test_gallery_has_a_ground_of_its_own(desk):
+    """Where cards and windows have other colours, all of the gallery is a card, and not only its corners."""
+    desk.env.pop("NTK_RELIEF_THEME", None)
+    desk.start_settings()
+    desk.setting("Style", ("s", "cupertino"))
+    desk.setting("Theme", ("s", "light"))
+    png(desk.folder / "a.png", [BLUE])
+    start(desk, desk.folder)
+    wait_for(lambda: colour(desk, 0) == "0000ff", "the picture")
+    rest(desk)
+    x, y = cell(desk, 0)
+    left = -desk.window.translate_coords(desk.root, 0, 0).x
+    below, beside = desk.pixels(x, y + 3 * CELL[1] // 2, 1, 1), desk.pixels(left + 6, y, 1, 1)
+    assert below == {"ffffff"} != beside, "white on the grey of the window"

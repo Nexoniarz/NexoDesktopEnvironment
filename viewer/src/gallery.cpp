@@ -101,6 +101,7 @@ Gallery::Gallery(const nde::MimeTypes &types, Host host)
   status_->labelcolor(N_Relief::color(RELIEF_TEXT_SECONDARY));
   end();
   resizable(nullptr);
+  box(NTK_FLAT_BOX);  // or the cards lie on the window's ground, which can have their own colour
   color(N_Relief::color(RELIEF_GROUND));
   fill_places();
   Ntk::add_timeout(kLookAgain, on_look, this);
