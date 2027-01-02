@@ -7,34 +7,46 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdio>
+#include <iterator>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 namespace nde {
 
+namespace {
+
+// Where the letters begin, and the end. In UTF-8 the rest of a letter isn't a beginning.
+std::vector<std::size_t> letters_of(const std::string &text) {
+  std::vector<std::size_t> out;
+  for (std::size_t i = 0; i < text.size(); ++i)
+    if ((static_cast<unsigned char>(text[i]) & 0xC0) != 0x80) out.push_back(i);
+  out.push_back(text.size());
+  return out;
+}
+
+}  // namespace
+
+// Both look for the place by halves. Letter by letter a long text would be measured as often as it has
+// letters: a list of messages kept its program busy for seconds each time it was drawn.
 std::string shortened(const std::string &text, int width) {
   constexpr const char *kMore = "…";
   if (n_width(text.c_str()) <= width) return text;
-  std::string part = text;
-  while (!part.empty() && n_width((part + kMore).c_str()) > width) {
-    while (!part.empty() && (static_cast<unsigned char>(part.back()) & 0xC0) == 0x80)
-      part.pop_back();  // the rest of a letter in UTF-8
-    if (!part.empty()) part.pop_back();
-  }
-  return part + kMore;
+  const std::vector<std::size_t> letters = letters_of(text);
+  const auto beyond = std::ranges::partition_point(
+      letters, [&](std::size_t end) { return n_width((text.substr(0, end) + kMore).c_str()) <= width; });
+  return text.substr(0, beyond == letters.begin() ? 0 : *std::prev(beyond)) + kMore;
 }
 
 std::string shortened_in_front(const std::string &text, int width) {
   constexpr const char *kMore = "…";
   if (n_width(text.c_str()) <= width) return text;
-  std::size_t from = 0;
-  do {
-    ++from;
-    while (from < text.size() && (static_cast<unsigned char>(text[from]) & 0xC0) == 0x80) ++from;  // within a letter
-  } while (from < text.size() && n_width((kMore + text.substr(from)).c_str()) > width);
-  return kMore + text.substr(std::min(from, text.size()));
+  const std::vector<std::size_t> letters = letters_of(text);
+  const auto from = std::ranges::partition_point(
+      letters, [&](std::size_t begin) { return n_width((kMore + text.substr(begin)).c_str()) > width; });
+  return kMore + text.substr(from == letters.end() ? text.size() : *from);
 }
 
 std::string printable(const std::string &text) {

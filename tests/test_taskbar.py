@@ -918,6 +918,37 @@ def test_missed_notifications_above_the_calendar(bar):
     wait_for(lambda: still_menus(bar, 1)[0][3] == calendar[3], "only the calendar")
 
 
+def used_time(program):
+    """Seconds of the processor that it has taken."""
+    fields = Path(f"/proc/{program.pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
+    return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+
+
+def test_many_long_notifications(bar):
+    """While the panel is open it has the mouse of the whole screen: it must not be busy with long texts."""
+    taskbar = bar.program
+    bar.start_notify()
+    bar.program = taskbar
+    text = "zażółć gęślą jaźń " * 150  # about what nexo-notify keeps of one
+    for i in range(54):  # four are shown, the others wait
+        bar.notify(f"Title {i}", text, hints={"desktop-entry": ("s", "one")})
+    wait_for(lambda: lit(bar), "a light at the clock")
+    clock = (SCREEN[0] - 60, MIDDLE)
+    before = used_time(taskbar)
+    bar.click(*clock)
+    x, y, w, h = still_menus(bar, 1)[0]
+    bar.settled_pixels(x, y, w, h)
+    for i in range(20):  # others come meanwhile, and the list is scrolled
+        bar.notify(f"Later {i}", text, hints={"desktop-entry": ("s", "one")})
+        bar.click(x + 100, y + 120, 5)
+    bar.settled_pixels(x, y, w, h)
+    assert used_time(taskbar) - before < 3, "it was busy"
+    start = time.monotonic()
+    bar.click(200, 200)
+    still_menus(bar, 0)
+    assert time.monotonic() - start < 2, "it goes at once"
+
+
 def test_start_appears_from_below(bar):
     """It is see-through and a little lower at first, and in its place and solid in the end."""
     bar.start([os.environ["NEXO_COMPOSITOR"]])

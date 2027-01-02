@@ -47,9 +47,16 @@ bool MissedNotifications::handle(DBusMessage *message) {
 }
 
 void MissedNotifications::load() {
+  // Many may come at once: one question at a time, and another if something has changed since.
+  if (std::exchange(asking_, true)) {
+    ask_again_ = true;
+    return;
+  }
   bus_->call(question("List"), [this](DBusMessage *answer) {
+    asking_ = false;
     read(answer);
     changed_();
+    if (std::exchange(ask_again_, false)) load();
   });
 }
 

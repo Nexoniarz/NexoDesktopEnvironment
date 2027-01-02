@@ -42,6 +42,7 @@ class MissedNotifications {
   std::function<void()> changed_;
   std::vector<Missed> all_;
   std::vector<std::uint32_t> seen_;
+  bool asking_ = false, ask_again_ = false;  // for the list
   std::unique_ptr<DBus> bus_;
 };
 
