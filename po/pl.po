@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:53+0100\n"
+"POT-Creation-Date: 2027-01-02 04:28+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -35,8 +35,9 @@ msgstr "nexo-notify: nieznana opcja \"%s\"\n"
 msgid "Close"
 msgstr "Zamknij"
 
-#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:381
-#: screenshot/src/notice.cpp:51 viewer/src/gallery.cpp:301
+#: notifications/src/popup.cpp:129 desktop/src/screen.cpp:495
+#: desktop/src/screen.cpp:509 screenshot/src/notice.cpp:51
+#: common/open_with.cpp:103 viewer/src/gallery.cpp:301
 msgid "Open"
 msgstr "Otwórz"
 
@@ -219,52 +220,57 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr "nexo-portal: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:226 viewer/src/gallery.cpp:156
+#: desktop/src/main.cpp:238 viewer/src/gallery.cpp:156
 msgid "Home"
 msgstr "Folder domowy"
 
-#: desktop/src/main.cpp:227 common/drive_info.cpp:60 common/drive_info.cpp:91
+#: desktop/src/main.cpp:239 common/drive_info.cpp:176 common/drive_info.cpp:243
 #: viewer/src/gallery.cpp:161
 msgid "File system"
 msgstr "System plików"
 
-#: desktop/src/main.cpp:229 desktop/src/screen.cpp:416
+#: desktop/src/main.cpp:241 desktop/src/screen.cpp:546
 msgid "Trash"
 msgstr "Kosz"
 
-#: desktop/src/main.cpp:301
+#: desktop/src/main.cpp:314
 msgid "The disk can't be unmounted. Is a program still using it?"
 msgstr "Nie można odmontować dysku. Czy jakiś program go jeszcze używa?"
 
-#: desktop/src/main.cpp:310
+#: desktop/src/main.cpp:323
 #, c-format
 msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr "%s jest na innym dysku, więc nie można przenieść go do kosza."
 
-#: desktop/src/main.cpp:311
+#: desktop/src/main.cpp:324
 #, c-format
 msgid "%s can't be the name of a file."
 msgstr "%s nie może być nazwą pliku."
 
-#: desktop/src/main.cpp:312
+#: desktop/src/main.cpp:325
 #, c-format
 msgid "There is a file named %s already."
 msgstr "Plik o nazwie %s już istnieje."
 
-#: desktop/src/main.cpp:313
+#: desktop/src/main.cpp:326 common/keep_appimage.cpp:104
+#: common/keep_appimage.cpp:121
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr "Nie udało się z %s: %s"
 
-#: desktop/src/main.cpp:325 desktop/src/screen.cpp:403
+#: desktop/src/main.cpp:338 desktop/src/screen.cpp:533
 msgid "New folder"
 msgstr "Nowy folder"
 
-#: desktop/src/main.cpp:335
+#: desktop/src/main.cpp:348
 msgid "There is no terminal."
 msgstr "Nie ma terminala."
 
-#: desktop/src/main.cpp:424
+#: desktop/src/main.cpp:372
+msgid "Among the programs"
+msgstr "Wśród programów"
+
+#: desktop/src/main.cpp:458
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper, and the files and disks on the desktop.\n"
@@ -278,105 +284,110 @@ msgstr ""
 "  --version    pokaż wersję i zakończ\n"
 "  --help       pokaż tę pomoc i zakończ\n"
 
-#: desktop/src/main.cpp:431
+#: desktop/src/main.cpp:465
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
 
-#: desktop/src/screen.cpp:85 taskbar/src/start_screen.cpp:198
+#: desktop/src/screen.cpp:86 taskbar/src/start_screen.cpp:198
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: desktop/src/screen.cpp:381
-msgid "Unlock and open…"
-msgstr "Odblokuj i otwórz…"
-
-#: desktop/src/screen.cpp:384 viewer/src/gallery.cpp:308
-msgid "Rename…"
-msgstr "Zmień nazwę…"
-
-#: desktop/src/screen.cpp:385 viewer/src/window.cpp:140
-#: viewer/src/window.cpp:376 viewer/src/gallery.cpp:311
+#: desktop/src/screen.cpp:500 desktop/src/screen.cpp:514
+#: viewer/src/window.cpp:144 viewer/src/window.cpp:366
+#: viewer/src/gallery.cpp:315
 msgid "Move to the trash"
 msgstr "Przenieś do kosza"
 
-#: desktop/src/screen.cpp:388
+#: desktop/src/screen.cpp:501 desktop/src/screen.cpp:515
+msgid "Properties"
+msgstr "Właściwości"
+
+#: desktop/src/screen.cpp:509
+msgid "Unlock and open…"
+msgstr "Odblokuj i otwórz…"
+
+#: desktop/src/screen.cpp:513 viewer/src/gallery.cpp:312
+msgid "Rename…"
+msgstr "Zmień nazwę…"
+
+#: desktop/src/screen.cpp:518
 msgid "Unmount this disk"
 msgstr "Odmontuj ten dysk"
 
-#: desktop/src/screen.cpp:390
+#: desktop/src/screen.cpp:520
 msgid "Information"
 msgstr "Informacje"
 
-#: desktop/src/screen.cpp:402
+#: desktop/src/screen.cpp:532
 msgid "Open the desktop folder"
 msgstr "Otwórz folder pulpitu"
 
-#: desktop/src/screen.cpp:404
+#: desktop/src/screen.cpp:534
 msgid "Open a terminal here"
 msgstr "Otwórz tutaj terminal"
 
-#: desktop/src/screen.cpp:406
+#: desktop/src/screen.cpp:536
 msgid "Arrange the icons"
 msgstr "Uporządkuj ikony"
 
-#: desktop/src/screen.cpp:411
+#: desktop/src/screen.cpp:541
 msgid "Icons on the desktop"
 msgstr "Ikony na pulpicie"
 
-#: desktop/src/screen.cpp:412
+#: desktop/src/screen.cpp:542
 msgid "Files of the desktop folder"
 msgstr "Pliki z folderu pulpitu"
 
-#: desktop/src/screen.cpp:413
+#: desktop/src/screen.cpp:543
 msgid "Disks of this computer"
 msgstr "Dyski tego komputera"
 
-#: desktop/src/screen.cpp:414
+#: desktop/src/screen.cpp:544
 msgid "Sticks and memory cards"
 msgstr "Pendrive’y i karty pamięci"
 
-#: desktop/src/screen.cpp:415
+#: desktop/src/screen.cpp:545
 msgid "Home folder"
 msgstr "Folder domowy"
 
-#: desktop/src/screen.cpp:421
+#: desktop/src/screen.cpp:551
 msgid "Picture as the background…"
 msgstr "Obraz jako tło…"
 
-#: desktop/src/screen.cpp:422
+#: desktop/src/screen.cpp:552
 msgid "Next background"
 msgstr "Następne tło"
 
-#: desktop/src/screen.cpp:424
+#: desktop/src/screen.cpp:554
 msgid "Fit of the picture"
 msgstr "Dopasowanie obrazu"
 
-#: desktop/src/screen.cpp:425
+#: desktop/src/screen.cpp:555
 msgid "Fill the screen"
 msgstr "Wypełnij ekran"
 
-#: desktop/src/screen.cpp:426
+#: desktop/src/screen.cpp:556
 msgid "Show all of it"
 msgstr "Pokaż cały"
 
-#: desktop/src/screen.cpp:427
+#: desktop/src/screen.cpp:557
 msgid "In the middle"
 msgstr "Na środku"
 
-#: desktop/src/screen.cpp:428
+#: desktop/src/screen.cpp:558
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:429 taskbar/src/start_screen.cpp:599
+#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:599
 msgid "Tiles"
 msgstr "Kafelki"
 
-#: desktop/src/screen.cpp:435
+#: desktop/src/screen.cpp:565
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:440 taskbar/src/quick_panel.cpp:401
+#: desktop/src/screen.cpp:570 taskbar/src/quick_panel.cpp:401
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
@@ -523,12 +534,12 @@ msgstr "Pływający pasek zadań"
 msgid "Seconds on the clock"
 msgstr "Sekundy na zegarze"
 
-#: taskbar/src/bar.cpp:690 common/run_app.cpp:19
+#: taskbar/src/bar.cpp:690 common/run_app.cpp:20
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: taskbar/src/bar.cpp:697 common/run_app.cpp:25
+#: taskbar/src/bar.cpp:697 common/run_app.cpp:26 common/keep_appimage.cpp:107
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
@@ -728,7 +739,7 @@ msgstr "%d mil/h"
 msgid "%d km/h"
 msgstr "%d km/h"
 
-#: taskbar/src/start_screen.cpp:156
+#: taskbar/src/start_screen.cpp:156 common/open_with.cpp:83
 msgid "Search programs"
 msgstr "Szukaj programów"
 
@@ -766,7 +777,7 @@ msgstr "Programy"
 msgid "Search"
 msgstr "Szukaj"
 
-#: taskbar/src/start_screen.cpp:372
+#: taskbar/src/start_screen.cpp:372 common/open_with.cpp:89
 msgid "Nothing found"
 msgstr "Nic nie znaleziono"
 
@@ -886,8 +897,8 @@ msgstr "Wzór"
 msgid "Picture as the background"
 msgstr "Obraz jako tło"
 
-#: common/ask_for_files.cpp:31 viewer/src/window.cpp:331
-#: viewer/src/window.cpp:384 viewer/src/window.cpp:387
+#: common/ask_for_files.cpp:31 viewer/src/window.cpp:335
+#: viewer/src/window.cpp:374 viewer/src/window.cpp:377
 msgid "Pictures"
 msgstr "Obrazy"
 
@@ -1028,7 +1039,7 @@ msgstr "Cofnij"
 msgid "Do it again"
 msgstr "Ponów"
 
-#: screenshot/src/editor.cpp:93 viewer/src/window.cpp:139
+#: screenshot/src/editor.cpp:93 viewer/src/window.cpp:142
 msgid "Turn to the right"
 msgstr "Obróć w prawo"
 
@@ -1044,7 +1055,7 @@ msgstr "Kopiuj"
 msgid "Save"
 msgstr "Zapisz"
 
-#: screenshot/src/editor.cpp:97 viewer/src/window.cpp:142
+#: screenshot/src/editor.cpp:97 viewer/src/window.cpp:146
 #: monitor/src/window.cpp:128
 msgid "Menu"
 msgstr "Menu"
@@ -1084,11 +1095,12 @@ msgstr "Zapisz obraz"
 msgid "PNG pictures"
 msgstr "Obrazy PNG"
 
-#: screenshot/src/editor.cpp:256 viewer/src/window.cpp:337
+#: screenshot/src/editor.cpp:256 viewer/src/window.cpp:341
 msgid "The file manager can't be started."
 msgstr "Nie udało się uruchomić menedżera plików."
 
-#: screenshot/src/editor.cpp:267 taskbar/src/power.cpp:33 common/form.cpp:81
+#: screenshot/src/editor.cpp:267 taskbar/src/power.cpp:33
+#: common/open_with.cpp:100 common/keep_appimage.cpp:101 common/form.cpp:81
 #: monitor/src/window.cpp:467 monitor/src/window.cpp:490
 msgid "Cancel"
 msgstr "Anuluj"
@@ -1134,11 +1146,11 @@ msgid "Save as…"
 msgstr "Zapisz jako…"
 
 #: screenshot/src/editor.cpp:316 viewer/src/gallery.cpp:83
-#: viewer/src/gallery.cpp:305
+#: viewer/src/gallery.cpp:309
 msgid "Show in the file manager"
 msgstr "Pokaż w menedżerze plików"
 
-#: screenshot/src/editor.cpp:317 viewer/src/window.cpp:370
+#: screenshot/src/editor.cpp:317 viewer/src/window.cpp:353
 #: monitor/src/window.cpp:533 monitor/src/window.cpp:565
 #, c-format
 msgid "\"%s\" can't be started: %s"
@@ -1328,13 +1340,64 @@ msgstr "Wyłączyć komputer? Niezapisane dane w programach przepadną."
 msgid "The system refused to do that."
 msgstr "System odmówił wykonania tego."
 
-#: common/run_app.cpp:31
+#: common/run_app.cpp:33
 #, c-format
 msgid "There is no program that opens %s."
 msgstr "Nie ma programu, który otwiera %s."
 
+#: common/open_with.cpp:67
+msgid "Choose a program"
+msgstr "Wybierz program"
+
+#: common/open_with.cpp:81
+#, c-format
+msgid "For files of the type: %s"
+msgstr "Do plików typu: %s"
+
+#: common/open_with.cpp:94
+msgid "Always open files of this type with it"
+msgstr "Zawsze otwieraj nim pliki tego typu"
+
+#: common/open_with.cpp:103
+msgid "Use it"
+msgstr "Użyj"
+
+#: common/open_with.cpp:177
+msgid "Open with"
+msgstr "Otwórz za pomocą"
+
+#: common/open_with.cpp:181
+msgid "Another program…"
+msgstr "Inny program…"
+
+#: common/open_with.cpp:182
+msgid "Change the default program…"
+msgstr "Zmień domyślny program…"
+
+#: common/open_with.cpp:197
+msgid "The choice can't be saved."
+msgstr "Nie można zapisać wyboru."
+
+#: common/keep_appimage.cpp:63
+#, c-format
+msgid "%s can't be put among the programs."
+msgstr "Nie można dodać %s do programów."
+
+#: common/keep_appimage.cpp:100
+#, c-format
+msgid "%s is a program. Run it, now and from now on?"
+msgstr "%s to program. Uruchomić go teraz i pozwolić na to w przyszłości?"
+
+#: common/keep_appimage.cpp:101
+msgid "Run"
+msgstr "Uruchom"
+
+#: common/keep_appimage.cpp:102
+msgid "It can do all that you can do. Only run programs from places you trust."
+msgstr "Może zrobić wszystko to, co Ty. Uruchamiaj tylko programy z miejsc, którym ufasz."
+
 #. TRANSLATORS: a disk without a name, such as "Disk, 16.0 GiB"
-#: common/drives.cpp:55
+#: common/drives.cpp:100
 #, c-format
 msgid "Disk, %s"
 msgstr "Dysk, %s"
@@ -1373,60 +1436,196 @@ msgstr ""
 "z innego systemu. Program do dysków może go sprawdzić lub sformatować, co "
 "usuwa z niego wszystko."
 
-#. TRANSLATORS: how much of a disk; it stands behind a size, as "12 GiB (34%)"
-#: common/drive_info.cpp:50
-#, c-format
-msgid "(%d%%)"
-msgstr "(%d%%)"
+#: common/drive_info.cpp:101
+msgid "used"
+msgstr "zajęte"
 
-#: common/drive_info.cpp:58 monitor/src/window.cpp:327
-#: monitor/src/window.cpp:388
-msgid "Name"
-msgstr "Nazwa"
-
-#: common/drive_info.cpp:59
-msgid "Model"
-msgstr "Model"
-
-#: common/drive_info.cpp:60
-msgid "None was found"
-msgstr "Nie znaleziono"
-
-#: common/drive_info.cpp:60
-msgid "Encrypted, locked"
-msgstr "Zaszyfrowany, zablokowany"
-
-#: common/drive_info.cpp:61
-msgid "Encryption"
-msgstr "Szyfrowanie"
-
-#: common/drive_info.cpp:61
-msgid "Yes, unlocked now"
-msgstr "Tak, teraz odblokowany"
-
-#: common/drive_info.cpp:62
-msgid "Capacity"
-msgstr "Pojemność"
-
-#: common/drive_info.cpp:66
+#: common/drive_info.cpp:108 common/drive_info.cpp:214
 msgid "Used"
 msgstr "Zajęte"
 
-#: common/drive_info.cpp:67
+#: common/drive_info.cpp:109 common/drive_info.cpp:215
 msgid "Free"
 msgstr "Wolne"
 
-#: common/drive_info.cpp:69
+#: common/drive_info.cpp:110 common/drive_info.cpp:180
+#: common/drive_info.cpp:213
+msgid "Capacity"
+msgstr "Pojemność"
+
+#. TRANSLATORS: a part of a whole, as "34%"
+#: common/drive_info.cpp:131 common/batteries.cpp:215
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: common/drive_info.cpp:147
+msgid "memory card"
+msgstr "karta pamięci"
+
+#: common/drive_info.cpp:153
+msgid "Encrypted folder"
+msgstr "Zaszyfrowany folder"
+
+#: common/drive_info.cpp:153
+msgid "Folder of another computer"
+msgstr "Folder z innego komputera"
+
+#: common/drive_info.cpp:153
+msgid "Mounted folder"
+msgstr "Zamontowany folder"
+
+#: common/drive_info.cpp:154
+msgid "Hard disk"
+msgstr "Dysk twardy"
+
+#: common/drive_info.cpp:154
+msgid "Solid state disk"
+msgstr "Dysk SSD"
+
+#: common/drive_info.cpp:155
+msgid "Removable disk"
+msgstr "Dysk wymienny"
+
+#: common/drive_info.cpp:155
+msgid "Disk"
+msgstr "Dysk"
+
+#: common/drive_info.cpp:174
+msgid "Yes"
+msgstr "Tak"
+
+#: common/drive_info.cpp:174
+msgid "No"
+msgstr "Nie"
+
+#: common/drive_info.cpp:176
+msgid "None was found"
+msgstr "Nie znaleziono"
+
+#: common/drive_info.cpp:176
+msgid "Encrypted, locked"
+msgstr "Zaszyfrowany, zablokowany"
+
+#: common/drive_info.cpp:177
 msgid "Folder"
 msgstr "Folder"
 
-#: common/drive_info.cpp:69
+#: common/drive_info.cpp:177
 msgid "Not mounted"
 msgstr "Niezamontowany"
 
-#: common/drive_info.cpp:70 common/batteries.cpp:211
+#: common/drive_info.cpp:178
+msgid "Encrypted files"
+msgstr "Zaszyfrowane pliki"
+
+#: common/drive_info.cpp:178
+msgid "Source"
+msgstr "Źródło"
+
+#: common/drive_info.cpp:179 common/batteries.cpp:211
 msgid "Device"
 msgstr "Urządzenie"
+
+#: common/drive_info.cpp:182
+msgid "Encryption"
+msgstr "Szyfrowanie"
+
+#: common/drive_info.cpp:182
+msgid "Yes, unlocked now"
+msgstr "Tak, teraz odblokowany"
+
+#: common/drive_info.cpp:182
+#, c-format
+msgid "%s, unlocked now"
+msgstr "%s, teraz odblokowane"
+
+#: common/drive_info.cpp:186
+msgid "Partition"
+msgstr "Partycja"
+
+#: common/drive_info.cpp:188
+msgid "Read only"
+msgstr "Tylko do odczytu"
+
+#: common/drive_info.cpp:189
+msgid "Mounted with"
+msgstr "Opcje montowania"
+
+#: common/drive_info.cpp:192
+msgid "Manufacturer"
+msgstr "Producent"
+
+#: common/drive_info.cpp:193
+msgid "Model"
+msgstr "Model"
+
+#: common/drive_info.cpp:194
+msgid "Serial number"
+msgstr "Numer seryjny"
+
+#: common/drive_info.cpp:195
+msgid "Firmware"
+msgstr "Oprogramowanie układowe"
+
+#: common/drive_info.cpp:196
+msgid "Size of the whole disk"
+msgstr "Rozmiar całego dysku"
+
+#: common/drive_info.cpp:197 monitor/src/performance.cpp:308
+#: calculator/src/units.cpp:61
+msgid "Speed"
+msgstr "Szybkość"
+
+#: common/drive_info.cpp:197
+#, c-format
+msgid "%d rotations per minute"
+msgstr "%d obrotów na minutę"
+
+#: common/drive_info.cpp:198
+msgid "Health"
+msgstr "Stan"
+
+#: common/drive_info.cpp:198
+msgid "Good"
+msgstr "Dobry"
+
+#: common/drive_info.cpp:198
+msgid "Failing: save what is on it"
+msgstr "Psuje się: zapisz jego zawartość"
+
+#: common/drive_info.cpp:199 monitor/src/performance.cpp:309
+#: monitor/src/performance.cpp:382 calculator/src/units.cpp:60
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: common/drive_info.cpp:202
+msgid "In use for"
+msgstr "Czas pracy"
+
+#: common/drive_info.cpp:202
+#, c-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d godzina"
+msgstr[1] "%d godziny"
+msgstr[2] "%d godzin"
+
+#: common/drive_info.cpp:267
+msgid "Files"
+msgstr "Pliki"
+
+#: common/drive_info.cpp:268
+msgid "Hardware"
+msgstr "Sprzęt"
+
+#: common/drive_info.cpp:272
+msgid "Copy all of this"
+msgstr "Skopiuj to wszystko"
+
+#: common/drive_info.cpp:275
+msgid "Open the folder"
+msgstr "Otwórz folder"
 
 #: taskbar/src/previews.cpp:120
 msgid "Windows"
@@ -1649,11 +1848,6 @@ msgstr "Głośnik"
 msgid "%d%%, charging"
 msgstr "%d%%, ładuje się"
 
-#: common/batteries.cpp:215
-#, c-format
-msgid "%d%%"
-msgstr "%d%%"
-
 #: common/tabs.cpp:94
 msgid "New tab"
 msgstr "Nowa karta"
@@ -1702,76 +1896,69 @@ msgstr ""
 msgid "nexo-viewer: unknown option \"%s\"\n"
 msgstr "nexo-viewer: nieznana opcja \"%s\"\n"
 
-#: viewer/src/window.cpp:58
+#: viewer/src/window.cpp:59
 msgid "This picture can't be shown."
 msgstr "Nie można pokazać tego obrazu."
 
-#: viewer/src/window.cpp:124 viewer/src/window.cpp:345
+#: viewer/src/window.cpp:127 viewer/src/window.cpp:358
 msgid "All pictures in this folder"
 msgstr "Wszystkie obrazy w tym folderze"
 
-#: viewer/src/window.cpp:125
+#: viewer/src/window.cpp:128
 msgid "Previous picture"
 msgstr "Poprzedni obraz"
 
-#: viewer/src/window.cpp:126
+#: viewer/src/window.cpp:129
 msgid "Next picture"
 msgstr "Następny obraz"
 
-#: viewer/src/window.cpp:130
+#: viewer/src/window.cpp:133
 msgid "Smaller"
 msgstr "Pomniejsz"
 
-#: viewer/src/window.cpp:131
+#: viewer/src/window.cpp:134
 msgid "Original size, or all of it"
 msgstr "Oryginalny rozmiar albo całość"
 
-#: viewer/src/window.cpp:137
+#: viewer/src/window.cpp:140
 msgid "Larger"
 msgstr "Powiększ"
 
-#: viewer/src/window.cpp:138
+#: viewer/src/window.cpp:141
 msgid "Turn to the left"
 msgstr "Obróć w lewo"
 
-#: viewer/src/window.cpp:141 viewer/src/window.cpp:379
+#: viewer/src/window.cpp:143 viewer/src/window.cpp:362
+#: viewer/src/gallery.cpp:306
+msgid "Edit the picture…"
+msgstr "Edytuj obraz…"
+
+#: viewer/src/window.cpp:145 viewer/src/window.cpp:369
 msgid "Full screen"
 msgstr "Pełny ekran"
 
-#: viewer/src/window.cpp:307 viewer/src/gallery.cpp:326
+#: viewer/src/window.cpp:311 viewer/src/gallery.cpp:330
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
 
-#: viewer/src/window.cpp:329
+#: viewer/src/window.cpp:333
 msgid "Open pictures"
 msgstr "Otwórz obrazy"
 
-#: viewer/src/window.cpp:331
+#: viewer/src/window.cpp:335
 msgid "All files"
 msgstr "Wszystkie pliki"
 
-#: viewer/src/window.cpp:346
+#: viewer/src/window.cpp:359
 msgid "Open…"
 msgstr "Otwórz…"
 
-#: viewer/src/window.cpp:350
-msgid "Open with"
-msgstr "Otwórz za pomocą"
-
 #: viewer/src/window.cpp:363
-msgid "No other program"
-msgstr "Brak innych programów"
-
-#: viewer/src/window.cpp:368
-msgid "Draw on it, or cut it…"
-msgstr "Rysuj po nim albo przytnij…"
-
-#: viewer/src/window.cpp:373
 msgid "Show in its folder"
 msgstr "Pokaż w folderze"
 
-#: viewer/src/window.cpp:374 viewer/src/gallery.cpp:307
+#: viewer/src/window.cpp:364 viewer/src/gallery.cpp:311
 msgid "Use as background"
 msgstr "Ustaw jako tło"
 
@@ -1813,7 +2000,7 @@ msgstr "Nie można odczytać tego folderu: %s"
 msgid "There are no pictures in this folder."
 msgstr "W tym folderze nie ma obrazów."
 
-#: viewer/src/gallery.cpp:318
+#: viewer/src/gallery.cpp:322
 #, c-format
 msgid "\"%s\" can't be renamed: %s"
 msgstr "Nie można zmienić nazwy „%s”: %s"
@@ -1892,6 +2079,10 @@ msgstr "Wymuś koniec"
 #: monitor/src/window.cpp:159
 msgid "Leave it"
 msgstr "Zostaw"
+
+#: monitor/src/window.cpp:327 monitor/src/window.cpp:388
+msgid "Name"
+msgstr "Nazwa"
 
 #: monitor/src/window.cpp:328 monitor/src/window.cpp:388
 msgid "State"
@@ -2043,15 +2234,6 @@ msgstr "Każdy procesor"
 #: monitor/src/performance.cpp:374 monitor/src/performance.cpp:376
 msgid "Use"
 msgstr "Użycie"
-
-#: monitor/src/performance.cpp:308 calculator/src/units.cpp:61
-msgid "Speed"
-msgstr "Szybkość"
-
-#: monitor/src/performance.cpp:309 monitor/src/performance.cpp:382
-#: calculator/src/units.cpp:60
-msgid "Temperature"
-msgstr "Temperatura"
 
 #: monitor/src/performance.cpp:309 monitor/src/performance.cpp:372
 #: monitor/src/performance.cpp:382
@@ -2770,6 +2952,13 @@ msgstr "Ciśnienie"
 #: calculator/src/units.cpp:63
 msgid "Angle"
 msgstr "Kąt"
+
+#, c-format
+#~ msgid "(%d%%)"
+#~ msgstr "(%d%%)"
+
+#~ msgid "Draw on it, or cut it…"
+#~ msgstr "Rysuj po nim albo przytnij…"
 
 #~ msgid "Show icons"
 #~ msgstr "Pokazuj ikony"
