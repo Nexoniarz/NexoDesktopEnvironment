@@ -2,16 +2,19 @@
 # Copyright 2026-2027 Nexoniarz
 """The whole desktop, as a display manager starts it."""
 
+import contextlib
 import os
 import signal
 import socket
 import stat
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from test_taskbar import menus
+from Xlib import X, error
 
 PARTS = {"nexowm": "NEXOWM", "nexo-compositor": "NEXO_COMPOSITOR",
          "nexo-settingsd": "NEXO_SETTINGSD", "nexo-clipboard": "NEXO_CLIPBOARD", "nexo-desktop": "NEXO_DESKTOP",
@@ -110,6 +113,70 @@ def test_crashed_parts_come_back(desk):
     assert desk.program.poll() is None
 
 
+PATIENCE = 5  # seconds; the parts tell of themselves every two
+
+
+def take_mouse(d):
+    """Whether one could; it is let go at once."""
+    status = d.root.grab_pointer(False, 0, X.GrabModeAsync, X.GrabModeAsync, X.NONE, X.NONE, X.CurrentTime)
+    d.dpy.ungrab_pointer(X.CurrentTime)
+    d.dpy.sync()
+    return status
+
+
+def test_hung_parts_start_again(desk):
+    """Stopped they are alive but don't answer, and the taskbar has the mouse of the whole screen then."""
+    desk.env["NEXO_SESSION_PATIENCE"] = str(PATIENCE)
+    start(desk)
+    ready(desk)
+    window = desk.window()
+    desk.settled_pixels(0, SCREEN[1] - 48, SCREEN[0], 48)
+    desk.click(SCREEN[0] - 60, SCREEN[1] - 24)
+    time.sleep(2)  # so that it is open, and each has told of itself
+    assert take_mouse(desk) == X.AlreadyGrabbed, "the calendar has the mouse"
+    for name in ("nexo-taskbar", "nexowm"):
+        os.kill(pids(desk, name)[0], signal.SIGSTOP)
+    for name in ("nexo-taskbar", "nexowm"):
+        wait_for(lambda n=name: len(pids(desk, n)) == 2, f"{name} again", PATIENCE + 2 * TIMEOUT)
+        assert f"{name} doesn't answer" in desk.output()
+    ready(desk)
+    wait_for(lambda: desk.popups(), "a word about it")
+    assert take_mouse(desk) == X.GrabSuccess, "others can use the mouse again"
+    wait_for(lambda: window.id in (desk.prop(desk.root, "_NET_CLIENT_LIST") or []), "the programs are still there")
+    for name in PARTS:
+        if name not in ("nexo-taskbar", "nexowm"):
+            assert len(pids(desk, name)) == 1 and running(pids(desk, name)[0]), f"{name} went on"
+
+
+def test_one_that_always_hangs_stays_off(desk):
+    """It tells of itself once, then no more. The others go on."""
+    desk.env["NEXO_SESSION_PATIENCE"] = "3"
+    script(desk.programs / "nexo-pads", f"echo $$ >> {desk.tmp_path}/tries; printf a >&$NEXO_ALIVE_SOCKET; exec sleep 60")
+    start(desk)
+    ready(desk)
+    wait_for(lambda: "nexo-pads keeps crashing" in desk.output(), "giving up", timeout=45)
+    assert len((desk.tmp_path / "tries").read_text(encoding="ascii").split()) == 5
+    for name in PARTS:
+        assert len(pids(desk, name)) == 1 and running(pids(desk, name)[0]), f"{name} went on"
+
+
+def test_nobody_hangs_while_the_server_is_busy(desk):
+    """A program has the X server for itself: none of them can answer then."""
+    desk.env["NEXO_SESSION_PATIENCE"] = str(PATIENCE)
+    start(desk)
+    ready(desk)
+    time.sleep(2)
+    desk.dpy.grab_server()
+    desk.dpy.sync()
+    time.sleep(PATIENCE + 3)
+    desk.dpy.ungrab_server()
+    desk.dpy.sync()
+    time.sleep(3)
+    for name in PARTS:
+        assert len(pids(desk, name)) == 1 and running(pids(desk, name)[0]), f"{name} went on"
+    assert "doesn't answer" not in desk.output()
+
+
 def test_updated_parts_start_again(desk):
     """An update puts other programs in their places: they run without logging in again."""
     start(desk)
@@ -167,6 +234,41 @@ def test_hopeless_window_manager(desk):
     assert len((desk.tmp_path / "tries").read_text(encoding="ascii").split()) == 5
     assert "keeps crashing" in desk.output()
     desk.program = None
+
+
+@pytest.mark.parametrize("again", [True, False], ids=["try-again", "log-out"])
+def test_user_decides_without_a_window_manager(desk, again):
+    """The programs stay until then: the session doesn't end by itself."""
+    script(desk.programs / "nexo-rescue", f'exec "{os.environ["NEXO_RESCUE"]}"')
+    start(desk)
+    ready(desk)
+    window = desk.window()
+    works = (desk.programs / "nexowm").read_text(encoding="utf-8").split("\n", 1)[1]
+    script(desk.programs / "nexowm", "exit 3")
+    os.kill(pids(desk, "nexowm")[0], signal.SIGKILL)
+
+    def rescue():
+        found = []
+        for w in desk.root.query_tree().children:
+            with contextlib.suppress(error.BadWindow, error.BadDrawable):  # it has just gone
+                attributes, place = w.get_attributes(), w.get_geometry()  # no other one is all over the screen by itself
+                if attributes.override_redirect and attributes.map_state == X.IsViewable and (place.width, place.height) == SCREEN[:2]:
+                    found.append(w)
+        return found
+    wait_for(rescue, "the question", 2 * TIMEOUT)
+    desk.settled_pixels(0, 0, *SCREEN)
+    time.sleep(0.3)  # it has asked for the keyboard by then
+    assert window.get_attributes().map_state == X.IsViewable and desk.program.poll() is None
+    script(desk.programs / "nexowm", works)
+    if not again:
+        desk.type_key("Tab")
+    desk.type_key("Return")
+    if again:
+        wait_for(lambda: len(pids(desk, "nexowm")) == 2 and not rescue(), "the window manager")
+        ready(desk)
+        wait_for(lambda: window.id in (desk.prop(desk.root, "_NET_CLIENT_LIST") or []), "the program is still there")
+    else:
+        assert desk.program.wait(TIMEOUT) == 0
 
 
 def test_hopeless_or_missing_part(desk):

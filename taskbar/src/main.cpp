@@ -12,6 +12,7 @@
 #include "bar.hpp"
 #include "i18n.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 
 namespace {
 bool running = true;
@@ -65,6 +66,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   bar.open();
+  nde::be_a_part_of_the_session("nexo-taskbar");
   constexpr double kForever = 1e20;
   while (running) Ntk::wait(kForever);
   return 0;

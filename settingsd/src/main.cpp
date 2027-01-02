@@ -26,6 +26,7 @@
 #include "look.hpp"
 #include "other_toolkits.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "screen_colours.hpp"
 #include "screen_power.hpp"
 #include "service.hpp"
@@ -111,6 +112,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-settingsd: cannot set up signals\n", stderr);
     return 1;
   }
+  nde::be_a_part_of_the_session("nexo-settingsd");
   try {
     nde::Store store(nde::config_file("settings.conf"));
     store.load();

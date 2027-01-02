@@ -22,6 +22,7 @@
 #include "i18n.hpp"
 #include "keeper.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "settings_client.hpp"
 
 namespace {
@@ -169,5 +170,6 @@ int main(int argc, char **argv) {
     std::fputs("nexo-clipboard: cannot set up signals\n", stderr);
     return 1;
   }
+  if (!window) nde::be_a_part_of_the_session("nexo-clipboard");
   return window ? show_history() : keep();
 }

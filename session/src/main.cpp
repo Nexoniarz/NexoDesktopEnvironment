@@ -10,6 +10,7 @@
 
 #include <array>
 #include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <clocale>
 #include <cstdio>
@@ -21,6 +22,7 @@
 #include <system_error>
 #include <thread>
 
+#include "alive.hpp"
 #include "apps.hpp"
 #include "i18n.hpp"
 #include "launch.hpp"
@@ -114,20 +116,47 @@ void autostart() {
   }
 }
 
+// How long a part may be silent. NEXO_SESSION_PATIENCE has other seconds, for tests and debuggers; 0: forever.
+nde::Parts::Clock::duration patience() {
+  constexpr std::chrono::seconds kUsual{8};
+  constexpr unsigned kMost = 3600;
+  const char *const text = std::getenv("NEXO_SESSION_PATIENCE");
+  if (!text) return kUsual;
+  const std::string_view number(text);
+  unsigned seconds = 0;
+  const auto [end, error] = std::from_chars(number.data(), number.data() + number.size(), seconds);
+  if (error == std::errc() && end == number.data() + number.size() && seconds <= kMost) return std::chrono::seconds(seconds);
+  std::fprintf(stderr, "nexo-session: NEXO_SESSION_PATIENCE isn't a number of seconds up to %u\n", kMost);
+  return kUsual;
+}
+
+// Waits as long as the parts would have to, if a program has the X server for itself.
+void ask_server(const nde::X11 &x) {
+  const nde::Reply<xcb_get_input_focus_reply_t> answer(xcb_get_input_focus_reply(x.conn(), xcb_get_input_focus(x.conn()), nullptr));
+}
+
 // Until a signal says so, the X server is gone, or a vital part is.
 int run_until_end(nde::Parts &parts, const nde::X11 &x) {
   constexpr int kLookForUpdates = 5000;  // milliseconds
-  auto looked = nde::Parts::Clock::now();
+  auto looked = nde::Parts::Clock::now(), listened = looked;
   while (true) {
     std::array<pollfd, 2> fds{{{signal_pipe[0], POLLIN, 0},
                                {xcb_get_file_descriptor(x.conn()), POLLIN, 0}}};
-    if (poll(fds.data(), fds.size(), kLookForUpdates) < 0 && errno != EINTR) {
+    if (poll(fds.data(), fds.size(), static_cast<int>(nde::kAliveEvery.count())) < 0 && errno != EINTR) {
       std::perror("nexo-session: poll");
       return 1;
     }
     if (const auto now = nde::Parts::Clock::now(); now - looked >= std::chrono::milliseconds(kLookForUpdates)) {
       looked = now;
       parts.renew();
+    }
+    if (const auto begun = nde::Parts::Clock::now(); begun - listened >= nde::kAliveEvery) {
+      constexpr std::chrono::seconds kHeldUp{1};
+      ask_server(x);
+      const auto now = nde::Parts::Clock::now();
+      if (now - listened > nde::kAliveEvery + kHeldUp) parts.forgive(now);
+      else parts.end_hung(now);
+      listened = now;
     }
     while (const nde::Reply<xcb_generic_event_t> event{xcb_poll_for_event(x.conn())}) {}
     if (xcb_connection_has_error(x.conn())) return 0;  // the X server has ended
@@ -138,7 +167,9 @@ int run_until_end(nde::Parts &parts, const nde::X11 &x) {
       if (got.find('q') != std::string_view::npos) return 0;
       child = true;
     }
-    if (child && !parts.look_after(nde::Parts::Clock::now())) {
+    const auto outcome = child ? parts.look_after(nde::Parts::Clock::now()) : nde::Parts::Outcome::GoesOn;
+    if (outcome == nde::Parts::Outcome::LogOut) return 0;
+    if (outcome == nde::Parts::Outcome::Hopeless) {
       std::fputs("nexo-session: no session without a window manager\n", stderr);
       return 1;
     }
@@ -193,7 +224,7 @@ int main(int argc, char **argv) {
   set_environment();
   tell_bus();
 
-  nde::Parts parts;
+  nde::Parts parts(patience());
   parts.start("nexowm", true);
   // The others ask it for their places.
   constexpr auto kStep = std::chrono::milliseconds(20);

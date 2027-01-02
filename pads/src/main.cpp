@@ -28,6 +28,7 @@
 #include "pad_words.hpp"
 #include "apps.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "screen_keyboard.hpp"
 #include "settings_client.hpp"
 #include "text.hpp"
@@ -241,6 +242,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   nde::speak_for_session();
+  nde::be_a_part_of_the_session("nexo-pads");
   const nde::SettingsClient look([] {});  // the theme, and its changes
   nde::Pads pads;
   nde::the_pads = &pads;

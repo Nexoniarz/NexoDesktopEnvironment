@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 168">
+<!-- SPDX-License-Identifier: Apache-2.0  Copyright 2026-2027 Nexoniarz -->
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6678"/><stop offset="1" stop-color="#343c4a"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d8bea"/><stop offset="1" stop-color="#6c4bc9"/></linearGradient>
+    <linearGradient id="sign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd35c"/><stop offset="1" stop-color="#f5a31f"/></linearGradient>
+  </defs>
+  <ellipse cx="94" cy="157" rx="58" ry="7" fill="#000000" fill-opacity="0.28"/>
+  <path d="M80 122h28l5 26H75z" fill="#2b323e"/>
+  <rect x="58" y="145" width="72" height="10" rx="5" fill="url(#frame)"/>
+  <rect x="10" y="10" width="168" height="116" rx="14" fill="url(#frame)"/>
+  <rect x="19" y="19" width="150" height="98" rx="7" fill="url(#screen)"/>
+  <path d="M19 26a7 7 0 0 1 7-7h66L46 117H26a7 7 0 0 1-7-7z" fill="#ffffff" fill-opacity="0.09"/>
+  <g fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round">
+    <path d="M62 56v9M100 56v9"/><path d="M62 90q19-15 38 0"/>
+  </g>
+  <path d="M137 19l-9 17 12 9-16 17 9 9-7 12 3-13-11-8 15-17-12-10 10-16z" fill="#1d2230"/>
+  <g fill="none" stroke="#1d2230" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 45l14-3 15 8M128 36l-16-4-9-13M124 62l-13 3M133 71l15 3 8-6"/>
+  </g>
+  <path d="M153 81q5-8 10 0l29 51q4 8-5 9h-58q-9-1-5-9z" fill="#1d2230" fill-opacity="0.35" transform="translate(0 4)"/>
+  <path d="M153 80q5-8 10 0l29 51q4 8-5 9h-58q-9-1-5-9z" fill="url(#sign)" stroke="#fff3cf" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M158 96v20" stroke="#3a2a08" stroke-width="7" stroke-linecap="round"/><circle cx="158" cy="128" r="4.2" fill="#3a2a08"/>
+</svg>

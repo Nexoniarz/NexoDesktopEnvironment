@@ -34,6 +34,7 @@
 #include "open_with.hpp"
 #include "open_drive.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "run_app.hpp"
 #include "screen.hpp"
 #include "text.hpp"
@@ -473,6 +474,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   const nde::Desktop desktop;
+  nde::be_a_part_of_the_session("nexo-desktop");
   constexpr double kForever = 1e20;
   while (nde::running) Ntk::wait(kForever);
   return 0;

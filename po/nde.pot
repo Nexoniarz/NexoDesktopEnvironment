@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 10:57+0100\n"
+"POT-Creation-Date: 2027-01-02 11:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: notifications/src/main.cpp:43
+#: notifications/src/main.cpp:44
 msgid ""
 "Usage: nexo-notify [OPTION]...\n"
 "Shows the notifications of the Nexo Desktop Environment.\n"
@@ -28,7 +28,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: notifications/src/main.cpp:51
+#: notifications/src/main.cpp:52
 #, c-format
 msgid "nexo-notify: unknown option \"%s\"\n"
 msgstr ""
@@ -46,7 +46,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: settingsd/src/main.cpp:96
+#: settingsd/src/main.cpp:97
 msgid ""
 "Usage: nexo-settingsd [OPTION]\n"
 "Keeps the settings of the Nexo Desktop Environment and puts them into "
@@ -56,16 +56,16 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: settingsd/src/main.cpp:103
+#: settingsd/src/main.cpp:104
 #, c-format
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:81
+#: clipboard/src/main.cpp:82
 msgid "nexo-clipboard: there is no X server\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:153
+#: clipboard/src/main.cpp:154
 msgid ""
 "Usage: nexo-clipboard [OPTION]\n"
 "Keeps what was copied when the program it is from ends.\n"
@@ -75,7 +75,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:162
+#: clipboard/src/main.cpp:163
 #, c-format
 msgid "nexo-clipboard: unknown option \"%s\"\n"
 msgstr ""
@@ -157,7 +157,7 @@ msgstr ""
 msgid "What you copy will be here. Passwords from password managers never are."
 msgstr ""
 
-#: polkit/src/main.cpp:58
+#: polkit/src/main.cpp:59
 msgid ""
 "Usage: nexo-polkit-agent [OPTION]\n"
 "Asks for a password when a program needs more rights.\n"
@@ -168,7 +168,7 @@ msgid ""
 "  --help         show this help and exit\n"
 msgstr ""
 
-#: polkit/src/main.cpp:68
+#: polkit/src/main.cpp:69
 #, c-format
 msgid "nexo-polkit-agent: unknown option \"%s\"\n"
 msgstr ""
@@ -217,57 +217,57 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/main.cpp:238 viewer/src/gallery.cpp:157
+#: desktop/src/main.cpp:239 viewer/src/gallery.cpp:157
 msgid "Home"
 msgstr ""
 
-#: desktop/src/main.cpp:239 common/drive_info.cpp:176 common/drive_info.cpp:243
+#: desktop/src/main.cpp:240 common/drive_info.cpp:176 common/drive_info.cpp:243
 #: viewer/src/gallery.cpp:162
 msgid "File system"
 msgstr ""
 
-#: desktop/src/main.cpp:241 desktop/src/screen.cpp:546
+#: desktop/src/main.cpp:242 desktop/src/screen.cpp:546
 msgid "Trash"
 msgstr ""
 
-#: desktop/src/main.cpp:314
+#: desktop/src/main.cpp:315
 msgid "The disk can't be unmounted. Is a program still using it?"
-msgstr ""
-
-#: desktop/src/main.cpp:323
-#, c-format
-msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
 #: desktop/src/main.cpp:324
 #, c-format
-msgid "%s can't be the name of a file."
+msgid "%s is on another disk, so it can't be moved to the trash."
 msgstr ""
 
 #: desktop/src/main.cpp:325
 #, c-format
+msgid "%s can't be the name of a file."
+msgstr ""
+
+#: desktop/src/main.cpp:326
+#, c-format
 msgid "There is a file named %s already."
 msgstr ""
 
-#: desktop/src/main.cpp:326 common/keep_appimage.cpp:104
+#: desktop/src/main.cpp:327 common/keep_appimage.cpp:104
 #: common/keep_appimage.cpp:121
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr ""
 
-#: desktop/src/main.cpp:338 desktop/src/screen.cpp:533
+#: desktop/src/main.cpp:339 desktop/src/screen.cpp:533
 msgid "New folder"
 msgstr ""
 
-#: desktop/src/main.cpp:348
+#: desktop/src/main.cpp:349
 msgid "There is no terminal."
 msgstr ""
 
-#: desktop/src/main.cpp:372
+#: desktop/src/main.cpp:373
 msgid "Among the programs"
 msgstr ""
 
-#: desktop/src/main.cpp:458
+#: desktop/src/main.cpp:459
 msgid ""
 "Usage: nexo-desktop [OPTION]\n"
 "Shows the wallpaper, and the files and disks on the desktop.\n"
@@ -276,7 +276,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: desktop/src/main.cpp:465
+#: desktop/src/main.cpp:466
 #, c-format
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
@@ -384,7 +384,7 @@ msgstr ""
 msgid "All settings"
 msgstr ""
 
-#: session/src/main.cpp:164
+#: session/src/main.cpp:195
 msgid ""
 "Usage: nexo-session [OPTION]\n"
 "Starts the Nexo Desktop Environment and runs until it ends.\n"
@@ -393,20 +393,49 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: session/src/main.cpp:171
+#: session/src/main.cpp:202
 #, c-format
 msgid "nexo-session: unknown option \"%s\"\n"
 msgstr ""
 
-#: session/src/main.cpp:177
+#: session/src/main.cpp:208
 msgid "nexo-session: there is no X server to start the desktop on\n"
 msgstr ""
 
-#: session/src/main.cpp:181
+#: session/src/main.cpp:212
 msgid "nexo-session: another desktop is running on this display\n"
 msgstr ""
 
-#: taskbar/src/main.cpp:44
+#: session/src/rescue.cpp:36
+msgid "Nexo Desktop Environment"
+msgstr ""
+
+#: session/src/rescue.cpp:46
+msgid "The desktop needs a moment"
+msgstr ""
+
+#: session/src/rescue.cpp:47
+msgid ""
+"Your programs are still running, and nothing has been closed. Only the part "
+"that looks after the windows stopped several times, so it isn't started by "
+"itself any more."
+msgstr ""
+
+#: session/src/rescue.cpp:50
+msgid ""
+"Trying again is safe. If it doesn't help, log out and in again. Logging out "
+"closes all programs, and what isn't saved in them is lost."
+msgstr ""
+
+#: session/src/rescue.cpp:53
+msgid "Try again"
+msgstr ""
+
+#: session/src/rescue.cpp:54 common/power.cpp:99
+msgid "Log out"
+msgstr ""
+
+#: taskbar/src/main.cpp:45
 msgid ""
 "Usage: nexo-taskbar [OPTION]\n"
 "Shows the taskbar of the Nexo Desktop Environment.\n"
@@ -415,7 +444,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: taskbar/src/main.cpp:51
+#: taskbar/src/main.cpp:52
 #, c-format
 msgid "nexo-taskbar: unknown option \"%s\"\n"
 msgstr ""
@@ -1762,10 +1791,6 @@ msgid "Switch user"
 msgstr ""
 
 #: common/power.cpp:99
-msgid "Log out"
-msgstr ""
-
-#: common/power.cpp:99
 msgid "Log out? Programs lose what isn't saved."
 msgstr ""
 
@@ -2291,6 +2316,10 @@ msgstr ""
 msgid "%d%%, charging"
 msgstr ""
 
+#: common/session_part.cpp:25
+msgid "A part of the desktop hung and was started again"
+msgstr ""
+
 #: common/tabs.cpp:97
 msgid "New tab"
 msgstr ""
@@ -2312,21 +2341,21 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: pads/src/main.cpp:130
+#: pads/src/main.cpp:131
 #, c-format
 msgid "%s is a mouse now"
 msgstr ""
 
-#: pads/src/main.cpp:130
+#: pads/src/main.cpp:131
 #, c-format
 msgid "%s is for games again"
 msgstr ""
 
-#: pads/src/main.cpp:131
+#: pads/src/main.cpp:132
 msgid "Press Home twice to go back."
 msgstr ""
 
-#: pads/src/main.cpp:218
+#: pads/src/main.cpp:219
 msgid ""
 "Usage: nexo-pads [OPTION]\n"
 "Controllers for games in the desktop: as a mouse, and for the overlay with "
@@ -2340,7 +2369,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: pads/src/main.cpp:232
+#: pads/src/main.cpp:233
 #, c-format
 msgid "nexo-pads: unknown option \"%s\"\n"
 msgstr ""

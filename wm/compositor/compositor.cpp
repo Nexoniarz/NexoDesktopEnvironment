@@ -16,6 +16,7 @@
 #include <string>
 #include <utility>
 
+#include "alive.hpp"
 #include "soft.hpp"
 
 namespace nexowm {
@@ -350,9 +351,13 @@ bool Compositor::ready(Window &w) {
 // --- events -------------------------------------------------------------------------
 
 bool Compositor::run() {
+  nde::SignOfLife alive;  // for nexo-session
   while (running_) {
     Event event(xcb_poll_for_event(x_));
-    for (; event; event.reset(xcb_poll_for_event(x_))) handle(*event);
+    for (; event; event.reset(xcb_poll_for_event(x_))) {
+      alive.give();  // here, too: a flood of events is no reason to be taken for stuck
+      handle(*event);
+    }
     if (xcb_connection_has_error(x_)) return false;
     if (!running_) break;
     const bool waiting = !(idle_ && shown_);
@@ -367,7 +372,8 @@ bool Compositor::run() {
     }
     pollfd fd{xcb_get_file_descriptor(x_), POLLIN, 0};
     const int timeout = idle_ && shown_ ? -1 : static_cast<int>(kPatience.count());
-    if (poll(&fd, 1, timeout) < 0 && errno != EINTR) return false;
+    alive.give();
+    if (poll(&fd, 1, alive.wait_at_most(timeout)) < 0 && errno != EINTR) return false;
   }
   return true;
 }

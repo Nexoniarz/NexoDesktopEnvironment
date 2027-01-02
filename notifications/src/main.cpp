@@ -16,6 +16,7 @@
 #include "missed_bus.hpp"
 #include "i18n.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "settings_client.hpp"
 
 namespace {
@@ -61,6 +62,7 @@ int main(int argc, char **argv) {
     std::fputs("nexo-notify: cannot set up signals\n", stderr);
     return 1;
   }
+  nde::be_a_part_of_the_session("nexo-notify");
   try {
     nde::Center center;
     nde::Bus bus(

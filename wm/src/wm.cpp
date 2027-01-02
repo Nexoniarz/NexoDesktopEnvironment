@@ -18,6 +18,7 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "alive.hpp"
 #include "log.hpp"
 
 extern char **environ;
@@ -555,8 +556,10 @@ bool Wm::spawn(const std::string &command) {
 }
 
 bool Wm::run(int signal_fd) {
+  nde::SignOfLife alive;  // for nexo-session
   while (running_) {
     while (running_) {
+      alive.give();  // here, too: a flood of events is no reason to be taken for stuck
       const Event event = next_event();
       if (!event) break;
       dispatch(*event);
@@ -569,7 +572,8 @@ bool Wm::run(int signal_fd) {
     if (!running_ || !pending_.empty()) continue;
 
     pollfd fds[] = {{xcb_get_file_descriptor(x_), POLLIN, 0}, {signal_fd, POLLIN, 0}};
-    if (poll(fds, 2, time_to_wait()) < 0 && errno != EINTR) {
+    alive.give();
+    if (poll(fds, 2, alive.wait_at_most(time_to_wait())) < 0 && errno != EINTR) {
       log_line(std::string("poll: ") + std::strerror(errno));
       return false;
     }

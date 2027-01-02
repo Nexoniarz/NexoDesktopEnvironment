@@ -16,6 +16,7 @@
 #include "agent.hpp"
 #include "i18n.hpp"
 #include "quit_signals.hpp"
+#include "session_part.hpp"
 #include "settings_client.hpp"
 
 namespace {
@@ -80,6 +81,7 @@ int main(int argc, char **argv) {
     std::perror("nexo-polkit-agent: signals");
     return 1;
   }
+  nde::be_a_part_of_the_session("nexo-polkit-agent");
   try {
     const nde::SettingsClient settings([] {});  // it follows the look by itself
     nde::Agent ours(session, places, quit);

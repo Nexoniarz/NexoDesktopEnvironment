@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026-2027 Nexoniarz
+//
+// session/data/broken-monitor.svg
+#pragma once
+
+namespace nde {
+
+inline constexpr const char *kBrokenMonitor = R"svg(@NDE_BROKEN_MONITOR@)svg";
+
+}  // namespace nde

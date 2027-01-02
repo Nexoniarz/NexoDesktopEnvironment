@@ -193,8 +193,13 @@ with `exec nexo-session` in `~/.xinitrc`.
 
 - Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-clipboard, nexo-desktop, nexo-taskbar, nexo-notify, nexo-polkit-agent and nexo-pads, and what the system and
   the user want started with it (`autostart` folders).
-- What crashes is started again; what keeps crashing stays off. Without a window manager the
-  session ends. "Log out" ends everything in order.
+- What crashes is started again; what keeps crashing stays off. When that is the window
+  manager, the programs go on and a screen (`nexo-rescue`) offers to try again or to log out.
+- What hangs is started again, too: the parts tell the session every two seconds that their event loop goes on, and one
+  that is silent for eight is ended (with SIGABRT, so a core file shows where it was stuck). How much of the processor it takes
+  doesn't matter. While the whole computer or the X server stands still, nobody is ended. `NEXO_SESSION_PATIENCE` has
+  other seconds; with 0 it waits forever, as for a debugger. nexo-lock-watch is left alone, as it guards the locked screen.
+- "Log out" ends everything in order.
 - The logo is the icon `org.nexodesktop.NDE`, also as `org.nexodesktop.NDE-symbolic`. For a terminal:
   `fastfetch --logo /usr/share/nde/NDE.txt --logo-color-1 blue --logo-color-2 magenta --logo-color-3 red`.
 - It starts a session bus when there is none, and refuses to start on a display where another

@@ -6,6 +6,11 @@ add_library(nde_lines STATIC lines.cpp shortcuts.cpp sizes.cpp)
 target_include_directories(nde_lines PUBLIC .)
 target_link_libraries(nde_lines PUBLIC nde_options)
 
+# How a part of the desktop tells that it isn't stuck.
+add_library(nde_alive STATIC alive.cpp)
+target_include_directories(nde_alive PUBLIC .)
+target_link_libraries(nde_alive PUBLIC nde_options)
+
 # The windows of other programs; without the toolkit too.
 add_library(nde_x11 STATIC x11.cpp resources.cpp)
 target_include_directories(nde_x11 PUBLIC .)
@@ -40,8 +45,8 @@ add_library(nde_idle STATIC idle.cpp)
 target_link_libraries(nde_idle PUBLIC nde_x11 PkgConfig::XCB_SAVER)
 
 # What several programs of the desktop need.
-add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp notify.cpp)
-target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)
+add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp notify.cpp session_part.cpp)
+target_link_libraries(nde_common PUBLIC nde_alive nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)
 
 # The logos of the desktop and its programs: installed for others, and inside of the programs themselves.
 set(logos "")
