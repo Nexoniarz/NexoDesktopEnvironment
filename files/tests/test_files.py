@@ -820,8 +820,8 @@ def test_folder_in_the_list(desk):
     start(desk, desk.docs)
     click(desk, *cell(0), 3)
     x, y, w, h = still_menus(desk, 1)[0]
-    # Open, in a new tab, in a window, a terminal, the list, cut, copy, rename, trash, delete, properties
-    desk.click(x + w // 2, y + int(h * 4.5 / 11))
+    # Open, in a new tab, in a window, a terminal, the list, cut, copy, move to, copy to, rename, trash, delete, properties
+    desk.click(x + w // 2, y + int(h * 4.5 / 13))
     bookmarks = desk.tmp_path / "gtk-3.0" / "bookmarks"
     wait_for(lambda: bookmarks.exists() and "docs/inner" in bookmarks.read_text(encoding="utf-8"), "it is kept")
     rest(desk)
