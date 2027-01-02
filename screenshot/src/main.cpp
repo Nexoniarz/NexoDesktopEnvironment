@@ -27,6 +27,7 @@
 #include "notice.hpp"
 #include "output.hpp"
 #include "quit_signals.hpp"
+#include "settings_client.hpp"
 
 namespace {
 
@@ -44,6 +45,19 @@ struct Options {
   bool empty = false;    // a white picture, and not one of the screen
   fs::path old;          // a picture that there is already
 };
+
+// What the user has chosen for the keys that take pictures. The service may have to start first.
+void read_settings(Options &options, bool delay_given) {
+  constexpr double kPatience = 1;  // seconds
+  bool answered = false;
+  const nde::SettingsClient settings([&answered] { answered = true; });
+  const auto end = std::chrono::steady_clock::now() + std::chrono::duration<double>(kPatience);
+  while (running && settings.has_bus() && !answered && std::chrono::steady_clock::now() < end) Ntk::wait(kPatience / 20);
+  if (!settings.available()) return;
+  const std::string show = settings.text(nde::kScreenshotShow);
+  if (show != "usual") options.edit = show == "always";
+  if (!delay_given) options.delay = settings.number(nde::kScreenshotDelay);
+}
 
 int take(const Options &options) {
   const std::optional<nde::Shot> picture = nde::shoot(options.what);
@@ -108,6 +122,7 @@ int main(int argc, char **argv) {
   constexpr std::string_view kDelay = "--delay=", kOutput = "--output=", kEdit = "--edit=";
   Options options;
   options.edit = argc == 1;
+  bool told = false, delay_given = false;  // the command says what to do with the picture; how long to wait
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg = argv[i];
     bool good = true;
@@ -115,17 +130,19 @@ int main(int argc, char **argv) {
     else if (arg == "--monitor") options.what = What::Monitor;
     else if (arg == "--window") options.what = What::Window;
     else if (arg == "--area") options.what = What::Part;
-    else if (arg == "--edit") options.edit = true;
-    else if (arg == "--new") options.edit = options.empty = true;
+    else if (arg == "--edit") options.edit = told = true;
+    else if (arg == "--new") options.edit = options.empty = told = true;
     else if (arg.starts_with(kEdit) && arg.size() > kEdit.size()) {
-      options.edit = true;
+      options.edit = told = true;
       options.old = arg.substr(kEdit.size());
     } else if (arg.starts_with(kDelay)) {
+      delay_given = true;
       const std::string_view number = arg.substr(kDelay.size());
       const auto [end, error] = std::from_chars(number.data(), number.data() + number.size(), options.delay);
       good = error == std::errc() && end == number.data() + number.size() && options.delay >= 0 && options.delay <= kLongestDelay;
     } else if (arg.starts_with(kOutput) && arg.size() > kOutput.size()) {
       options.file = arg.substr(kOutput.size());
+      told = true;
     } else if (arg == "--version") {
       std::printf("nexo-screenshot %s\n", NDE_VERSION);
       return 0;
@@ -133,7 +150,7 @@ int main(int argc, char **argv) {
       print_help();
       return 0;
     } else if (!arg.empty() && !arg.starts_with('-') && options.old.empty()) {
-      options.edit = true;
+      options.edit = told = true;
       options.old = arg;
     } else {
       good = false;
@@ -156,6 +173,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   nde::set_program_icon("org.nexodesktop.Screenshot");
+  if (!told) read_settings(options, delay_given);
   if (options.delay > 0) std::this_thread::sleep_for(std::chrono::seconds(options.delay));
   return options.edit ? edit(options) : take(options);
 }

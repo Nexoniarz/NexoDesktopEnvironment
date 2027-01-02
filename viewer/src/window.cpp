@@ -37,6 +37,8 @@ namespace {
 constexpr int kWidth = 960, kHeight = 680, kLeastWidth = 560, kLeastHeight = 320;
 constexpr int kBar = 52, kKey = 40, kIcon = 20, kGap = 4, kEdge = 8, kSizeWidth = 72;
 constexpr const char *kEditor = "nexo-screenshot", *kOwnEntry = "org.nexodesktop.Viewer.desktop";
+constexpr uchar kDarkGround = 0x18, kLightCheck = 0xC8, kDarkCheck = 0x98;  // greys
+constexpr int kCheck = 12;          // pixels of a square
 constexpr double kStep = 1.25;      // of one step of the wheel or the keys
 
 }  // namespace
@@ -48,7 +50,7 @@ class ViewerWindow::Canvas : public N_Widget {
 
   void draw() override {
     n_push_clip(x(), y(), w(), h());
-    n_rectf(x(), y(), w(), h(), owner_.fullscreen_active() ? NTK_BLACK : N_Relief::color(RELIEF_GROUND));
+    draw_ground();
     if (owner_.picture_) {
       const View &v = owner_.view_;
       owner_.picture_->draw(x() + static_cast<int>(std::lround(v.left())), y() + static_cast<int>(std::lround(v.top())),
@@ -59,6 +61,18 @@ class ViewerWindow::Canvas : public N_Widget {
       n_draw(_("This picture can't be shown."), x(), y(), w(), h(), NTK_ALIGN_CENTER | NTK_ALIGN_WRAP, nullptr, 0);
     }
     n_pop_clip();
+  }
+
+  // What can be told from the picture is the user's choice: one with the colour of the theme can't be.
+  void draw_ground() const {
+    const std::string chosen = owner_.settings_.text(nde::kViewerGround);
+    if (chosen == "light") return n_rectf(x(), y(), w(), h(), NTK_WHITE);
+    if (chosen == "dark") return n_rectf(x(), y(), w(), h(), n_rgb_color(kDarkGround));
+    if (chosen != "checks") return n_rectf(x(), y(), w(), h(), owner_.fullscreen_active() ? NTK_BLACK : N_Relief::color(RELIEF_GROUND));
+    n_rectf(x(), y(), w(), h(), n_rgb_color(kLightCheck));
+    n_color(n_rgb_color(kDarkCheck));
+    for (int row = 0; row * kCheck < h(); ++row)
+      for (int column = row % 2; column * kCheck < w(); column += 2) n_rectf(x() + column * kCheck, y() + row * kCheck, kCheck, kCheck);
   }
 
   int handle(int event) override {
@@ -365,6 +379,13 @@ void ViewerWindow::open_menu(int x, int y) {
     menu.divider();
     menu.add(_("Move to the trash"), "user-trash-symbolic", [this] { to_trash(); });
     menu.divider();
+  }
+  if (settings_.available()) {
+    const std::string ground = settings_.text(nde::kViewerGround);
+    menu.begin(_("Behind the picture"), nullptr);
+    for (const auto &[value, name] : {std::pair{"theme", _("As the theme")}, {"light", _("White")}, {"dark", _("Dark")}, {"checks", _("Checkered")}})
+      menu.add_check(name, ground == value, [this, value] { settings_.set(nde::kViewerGround, std::string(value)); });
+    menu.end();
   }
   menu.add_check(_("Full screen"), fullscreen_active() != 0, [this] { toggle_full(); });
   menu.show_at(x, y, 1, 1);

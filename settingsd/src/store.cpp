@@ -19,6 +19,7 @@ namespace {
 constexpr std::uint32_t kWarmest = 2000, kDaylight = 6500, kEvening = 4000;
 
 constexpr std::uint32_t kLockAfter = 10, kLongestLockAfter = 240;  // minutes
+constexpr std::uint32_t kLongestDelay = 60;  // seconds, as nexo-screenshot takes it
 constexpr std::uint32_t kClipboardForget = 60;  // minutes
 constexpr std::uint32_t kLongestPlace = 400;  // bytes of a name, with its region
 constexpr std::uint32_t kLongestTheme = 255;  // it is the name of a folder
@@ -84,6 +85,7 @@ Store::Store(std::filesystem::path file)
                 {"Accent", "accent", std::string("blue"), 0, 0,
                  {"mono", "blue", "signal", "green", "violet", "rose"}, {}, true},
                 {"Corners", "corners", std::string("round"), 0, 0, {"square", "soft", "round"}},
+                {"StyleCorners", "style-corners", std::string(), 0, 0, {"", "square", "soft", "round"}},
                 {"Style", "style", std::string(kOwnStyle), 0, 0, {}, kNameLetters},
                 {"IconTheme", "icon-theme", std::string(), 0, kLongestTheme},
                 {"GtkTheme", "gtk-theme", std::string(), 0, kLongestTheme},
@@ -120,6 +122,9 @@ Store::Store(std::filesystem::path file)
                 {"Screensaver", "screensaver", std::string(kFirstScene), 0, kLongestTheme},
                 {"ScreensaverAfter", "screensaver-after", kSaverAfter, 0, kLongestLockAfter},
                 {"ScreensaverPictures", "screensaver-pictures", std::string()},
+                {"ViewerGround", "viewer-ground", std::string("theme"), 0, 0, {"theme", "light", "dark", "checks"}},
+                {"ScreenshotShow", "screenshot-show", std::string("usual"), 0, 0, {"usual", "always", "never"}},
+                {"ScreenshotDelay", "screenshot-delay", std::uint32_t{0}, 0, kLongestDelay},
                 {"LockAfter", "lock-after", kLockAfter, 0, kLongestLockAfter},
                 {"LockOnSleep", "lock-on-sleep", true},
                 {"ScreenOffAfter", "screen-off-after", kScreenOffAfter, 0, kLongestLockAfter},
@@ -139,7 +144,9 @@ void Store::load() {
       return;
     }
     if (std::holds_alternative<std::string>(it->value)) {
-      if (allowed(*it, text)) it->value = text;
+      // What the style was called until 27.01.
+      const std::string now = it->key == std::string_view("style") && text == "windows-classic" ? "retro" : text;
+      if (allowed(*it, now)) it->value = now;
       return;
     }
     std::uint32_t number = 0;

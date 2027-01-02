@@ -94,6 +94,30 @@ def test_screen(desk):
     assert program.wait(TIMEOUT) == 0, "not needed any more"
 
 
+@pytest.mark.parametrize("show, options, window", [("never", [], False), ("always", ["--screen"], True), ("usual", ["--screen"], False),
+                                                   ("never", ["--edit"], True)])
+def test_shown_or_not(desk, show, options, window):
+    """The user's choice for the keys; an option that says so wins."""
+    desk.start_settings()
+    desk.setting("ScreenshotShow", ("s", show))
+    shoot(desk, *options)
+    if window:
+        wait_for(lambda: desk.active() not in (None, 0), "the window")
+        assert desk.program.poll() is None
+    else:
+        wait_for(lambda: has_clipboard(desk), "the picture")
+        assert desk.active() in (None, 0)
+
+
+def test_waits_as_chosen(desk):
+    desk.start_settings()
+    desk.setting("ScreenshotDelay", ("u", 1))
+    before = time.monotonic()
+    shoot(desk, "--screen")
+    wait_for(lambda: has_clipboard(desk), "the picture")
+    assert time.monotonic() - before >= 1
+
+
 def test_window(desk):
     window = desk.window()
     wait_for(lambda: desk.active() == window.id, "it is active")

@@ -34,6 +34,7 @@ constexpr const char *kWallpaperOf = "WallpaperOf";  // of single monitors; see 
 constexpr const char *kTheme = "Theme";      // light, dark, oled
 constexpr const char *kAccent = "Accent";    // mono, blue, signal, green, violet, rose, or #rrggbb
 constexpr const char *kCorners = "Corners";  // square, soft, round
+constexpr const char *kStyleCorners = "StyleCorners";  // the same in other styles than ours; empty: their own
 constexpr const char *kStyle = "Style";      // the id of a theme of NTK's
 constexpr const char *kIconTheme = "IconTheme";  // empty: the one the user has elsewhere
 constexpr const char *kGtkTheme = "GtkTheme";    // empty: ours; or an installed one; or:
@@ -64,6 +65,9 @@ constexpr const char *kSleepAfter = "SleepAfter";          // likewise; nexo-loc
 constexpr const char *kScreensaver = "Screensaver";  // see saver_list.hpp; empty: none
 constexpr const char *kScreensaverAfter = "ScreensaverAfter";        // minutes; 0: never
 constexpr const char *kScreensaverPictures = "ScreensaverPictures";  // a folder; empty: the user's own pictures
+constexpr const char *kViewerGround = "ViewerGround";      // behind pictures: theme, light, dark, checks
+constexpr const char *kScreenshotShow = "ScreenshotShow";  // in a window: usual (Print alone), always, never
+constexpr const char *kScreenshotDelay = "ScreenshotDelay";  // seconds
 constexpr const char *kLockAfter = "LockAfter";      // minutes without anybody; 0: never
 constexpr const char *kLockOnSleep = "LockOnSleep";
 constexpr const char *kMutedPrograms = "MutedPrograms";  // see senders.hpp
@@ -77,6 +81,7 @@ class SettingsClient {
   explicit SettingsClient(std::function<void()> changed);
 
   bool available() const { return !values_.empty(); }
+  bool has_bus() const { return bus_ != nullptr; }  // without one no answer ever comes
   bool on(const char *name) const { return get<bool>(values_, name); }
   std::string text(const char *name) const { return get<std::string>(values_, name); }
   int number(const char *name) const { return static_cast<int>(get<std::int64_t>(values_, name)); }

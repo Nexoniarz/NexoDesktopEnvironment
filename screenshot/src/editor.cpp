@@ -457,6 +457,12 @@ void Editor::take_menu() {
   for (const int seconds : {0, 3, 5, 10})
     menu.add_check(seconds == 0 ? std::string(_("At once")) : nde::format(ngettext("After %d second", "After %d seconds", static_cast<unsigned long>(seconds)), seconds),
                    delay_ == seconds, [this, seconds] { delay_ = seconds; });
+  if (settings_.available()) {
+    menu.divider();
+    const bool always = settings_.text(kScreenshotShow) == "always";
+    menu.add_check(_("Every picture of the screen comes into this window"), always,
+                   [this, always] { settings_.set(kScreenshotShow, std::string(always ? "usual" : "always")); });
+  }
   menu.show_at(*take_);
 }
 

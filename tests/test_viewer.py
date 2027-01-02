@@ -89,6 +89,17 @@ def test_turns_and_zooms(desk):
     assert before[:4] == b"\x89PNG", "turning doesn't write"
 
 
+def test_ground_behind_the_picture(desk):
+    """A picture in the colour of the theme can be told from it."""
+    desk.start_settings()
+    png(desk.folder / "a.png", [RED])
+    start(desk, desk.folder / "a.png")
+    wait_for(lambda: at(desk) == "ff0000", "the picture")
+    for ground, colours in (("light", {"ffffff"}), ("dark", {"181818"}), ("checks", {"c8c8c8", "989898"})):
+        desk.setting("ViewerGround", ("s", ground))
+        wait_for(lambda: {at(desk, x, 100) for x in range(0, 48, 4)} == colours, ground)  # noqa: B023 - used at once
+
+
 def test_full_screen_and_back(desk):
     png(desk.folder / "a.png", [RED])
     start(desk, desk.folder / "a.png")
