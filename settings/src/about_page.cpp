@@ -32,23 +32,7 @@ namespace nexo {
 namespace {
 
 constexpr int kGap = 12;
-constexpr const char *kDesktop = "Nexo Desktop Environment";
-
-// Four tiles, as on the Start button, in the colours of the start screen.
-class Logo : public N_Widget {
- public:
-  explicit Logo(int size) : N_Widget(0, 0, size, size) {}
-
- protected:
-  void draw() override {
-    n_rectf(x(), y(), w(), h(), parent()->color());
-    const int gap = w() / 12, tile = (w() - gap) / 2;
-    constexpr std::array<nde::Hue, 4> kTiles{nde::Hue::Blue, nde::Hue::Green, nde::Hue::Amber, nde::Hue::Rose};
-    for (int i = 0; i < 4; ++i)
-      N_Theme::fill_rounded(x() + i % 2 * (tile + gap), y() + i / 2 * (tile + gap), tile, tile, tile / 4.0,
-                            static_cast<N_Color>(nde::info(kTiles[static_cast<std::size_t>(i)]).rgb << 8));
-  }
-};
+constexpr const char *kDesktop = "Nexo Desktop Environment", *kLogoName = "org.nexodesktop.NDE";
 
 std::string toolkit_version() {
   const int version = Ntk::api_version();  // 26120200 for 26.12.02
@@ -135,7 +119,7 @@ void SettingsWindow::fill_about() {
   constexpr int kLogo = 72;
   auto *head = new N_Row(2 * kGap);
   head->across(N_Flex::CENTER);
-  new Logo(kLogo);
+  (new N_Box(0, 0, kLogo, kLogo))->image(nde::find_icon(kLogoName, kLogo));
   auto *names = new N_Column(0);
   auto *title = new N_Text(kDesktop);
   title->labelsize(N_Relief::type(RELIEF_TYPE_2XL).size);

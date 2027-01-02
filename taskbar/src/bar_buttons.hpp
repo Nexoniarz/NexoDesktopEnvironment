@@ -21,7 +21,7 @@ namespace nde {
 
 class WeatherSource;
 
-// Four tiles, as on the start screen it is for.
+// With the logo of the desktop.
 class StartButton : public N_Button {
  public:
   using N_Button::N_Button;

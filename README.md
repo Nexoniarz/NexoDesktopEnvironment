@@ -1,3 +1,5 @@
+<img src="common/logos/org.nexodesktop.NDE.svg" width="96" align="right" alt="The logo: a ribbon folded into an N">
+
 # Nexo Desktop Environment
 
 All of NDE in one place. Made by Nexoniarz.
@@ -188,6 +190,8 @@ with `exec nexo-session` in `~/.xinitrc`.
   the user want started with it (`autostart` folders).
 - What crashes is started again; what keeps crashing stays off. Without a window manager the
   session ends. "Log out" ends everything in order.
+- The logo is the icon `org.nexodesktop.NDE`, also as `org.nexodesktop.NDE-symbolic`. For a terminal:
+  `fastfetch --logo /usr/share/nde/NDE.txt --logo-color-1 blue --logo-color-2 magenta --logo-color-3 red`.
 - It starts a session bus when there is none, and refuses to start on a display where another
   desktop runs.
 

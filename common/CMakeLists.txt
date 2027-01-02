@@ -38,10 +38,10 @@ target_link_libraries(nde_displays PUBLIC nde_x11 PkgConfig::RANDR)
 add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp)
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)
 
-# The logos of our programs: installed for others, and inside of the programs themselves.
+# The logos of the desktop and its programs: installed for others, and inside of the programs themselves.
 set(logos "")
 set(count 0)
-foreach(program IN ITEMS Calculator Files Monitor Screenshot Settings Terminal Viewer)
+foreach(program IN ITEMS Calculator Files Monitor NDE Screenshot Settings Terminal Viewer)
   set(file ${CMAKE_CURRENT_SOURCE_DIR}/logos/org.nexodesktop.${program}.svg)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
   file(READ ${file} drawing)
@@ -50,6 +50,8 @@ foreach(program IN ITEMS Calculator Files Monitor Screenshot Settings Terminal V
   install(FILES ${file} DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endforeach()
 configure_file(logos.hpp.in logos.hpp @ONLY)
+install(FILES logos/org.nexodesktop.NDE-symbolic.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
+install(FILES logos/NDE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/nde)  # for fastfetch
 
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp

@@ -20,12 +20,8 @@ namespace nde {
 
 void StartButton::draw() {
   N_Button::draw();
-  constexpr int kTile = 8, kGap = 3, kRound = 2, kAll = 2 * kTile + kGap;
-  const int left = x() + (w() - kAll) / 2, top = y() + (h() - kAll) / 2;
-  n_color(N_Relief::color(Ntk::belowmouse() == this ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
-  for (const int row : {0, 1})
-    for (const int column : {0, 1})
-      n_rounded_rectf(left + column * (kTile + kGap), top + row * (kTile + kGap), kTile, kTile, kRound);
+  constexpr int kLogo = 26;
+  if (N_Image *logo = find_icon("org.nexodesktop.NDE", kLogo)) logo->draw(x() + (w() - kLogo) / 2, y() + (h() - kLogo) / 2 + (value() ? 1 : 0));
 }
 
 bool ClockButton::light(bool on) {
