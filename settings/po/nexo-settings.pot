@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:36+0100\n"
+"POT-Creation-Date: 2027-01-02 05:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:82 src/accounts_page.cpp:139
+#: src/window.cpp:82 src/accounts_page.cpp:160
 msgid "Accounts"
 msgstr ""
 
@@ -360,7 +360,8 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-#: src/appearance_page.cpp:304 src/accounts_page.cpp:232
+#: src/appearance_page.cpp:304 src/accounts_page.cpp:238
+#: src/accounts_page.cpp:271
 msgid "Remove"
 msgstr ""
 
@@ -511,11 +512,11 @@ msgstr ""
 msgid "Of the system: %s"
 msgstr ""
 
-#: src/background_page.cpp:126 src/accounts_page.cpp:178
+#: src/background_page.cpp:126 src/accounts_page.cpp:199
 msgid "Choose a picture…"
 msgstr ""
 
-#: src/background_page.cpp:130 src/accounts_page.cpp:179
+#: src/background_page.cpp:130 src/accounts_page.cpp:200
 msgid "Without a picture"
 msgstr ""
 
@@ -777,7 +778,7 @@ msgstr ""
 msgid "Fast"
 msgstr ""
 
-#: src/computer_pages.cpp:98 src/accounts_page.cpp:149
+#: src/computer_pages.cpp:98 src/accounts_page.cpp:170
 msgid "The system refused to do that."
 msgstr ""
 
@@ -1509,7 +1510,8 @@ msgstr ""
 msgid "Pair"
 msgstr ""
 
-#: src/device_pages.cpp:132 src/accounts_page.cpp:232 src/accounts_page.cpp:323
+#: src/device_pages.cpp:132 src/accounts_page.cpp:238 src/accounts_page.cpp:271
+#: src/accounts_page.cpp:363
 msgid "Cancel"
 msgstr ""
 
@@ -2072,97 +2074,105 @@ msgid "Read the license"
 msgstr ""
 
 #. TRANSLATORS: %s is the name to log in with
-#: src/accounts_page.cpp:96
+#: src/accounts_page.cpp:112
 #, c-format
 msgid "%s, administrator"
 msgstr ""
 
-#: src/accounts_page.cpp:96
+#: src/accounts_page.cpp:112
 #, c-format
 msgid "%s, standard account"
 msgstr ""
 
-#: src/accounts_page.cpp:182
+#: src/accounts_page.cpp:203
 msgid "Change the name…"
 msgstr ""
 
-#: src/accounts_page.cpp:186
+#: src/accounts_page.cpp:207
 msgid "Change the password…"
 msgstr ""
 
-#: src/accounts_page.cpp:206
+#: src/accounts_page.cpp:233
+msgid "Pictures you had before"
+msgstr ""
+
+#: src/accounts_page.cpp:238
+msgid "Remove this picture from the list for good?"
+msgstr ""
+
+#: src/accounts_page.cpp:245
 msgid "From a file…"
 msgstr ""
 
-#: src/accounts_page.cpp:214
+#: src/accounts_page.cpp:253
 msgid "Your picture"
 msgstr ""
 
-#: src/accounts_page.cpp:221
+#: src/accounts_page.cpp:260
 msgid "This picture can't be used."
 msgstr ""
 
-#: src/accounts_page.cpp:232
+#: src/accounts_page.cpp:271
 msgid "Remove your picture?"
 msgstr ""
 
-#: src/accounts_page.cpp:253
+#: src/accounts_page.cpp:293
 msgid "The password has been changed."
 msgstr ""
 
-#: src/accounts_page.cpp:256
+#: src/accounts_page.cpp:296
 msgid "The password is still the old one."
 msgstr ""
 
-#: src/accounts_page.cpp:267
+#: src/accounts_page.cpp:307
 msgid "Other people"
 msgstr ""
 
-#: src/accounts_page.cpp:268
+#: src/accounts_page.cpp:308
 msgid ""
 "To add and change people, this needs AccountsService (accounts-daemon), "
 "which isn't there."
 msgstr ""
 
-#: src/accounts_page.cpp:278
+#: src/accounts_page.cpp:318
 msgid "Add somebody…"
 msgstr ""
 
-#: src/accounts_page.cpp:283
+#: src/accounts_page.cpp:323
 msgid ""
 "This is NixOS: accounts that are in its configuration become again what they "
 "are there when the system is rebuilt. Those that you add here stay, unless "
 "users.mutableUsers is off."
 msgstr ""
 
-#: src/accounts_page.cpp:287 src/account_dialogs.cpp:51
+#: src/accounts_page.cpp:327 src/account_dialogs.cpp:51
 msgid "Administrator"
 msgstr ""
 
-#: src/accounts_page.cpp:288
+#: src/accounts_page.cpp:328
 msgid "New password…"
 msgstr ""
 
-#: src/accounts_page.cpp:296
+#: src/accounts_page.cpp:336
 msgid "Remove…"
 msgstr ""
 
-#: src/accounts_page.cpp:314
+#: src/accounts_page.cpp:354
 msgid ""
 "The account has no password yet, so nobody can log in with it. Give it a new "
 "one."
 msgstr ""
 
-#: src/accounts_page.cpp:321
+#: src/accounts_page.cpp:361
 #, c-format
 msgid "Remove %s? Files that are deleted can't be brought back."
 msgstr ""
 
-#: src/accounts_page.cpp:323
+#: src/accounts_page.cpp:363
 msgid "Keep the files"
 msgstr ""
 
-#: src/accounts_page.cpp:323
+#: src/accounts_page.cpp:363
 msgid "Delete the files"
 msgstr ""
 

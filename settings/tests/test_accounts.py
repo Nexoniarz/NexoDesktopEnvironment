@@ -103,6 +103,35 @@ def test_choose_one_of_the_faces(desk, people):  # noqa: F811
     assert "ffd36b" not in desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE), "the others are gone"
 
 
+def test_former_pictures(desk, people):  # noqa: F811
+    """One that was there before can be had again, and removed for good."""
+    face, kept = desk.tmp_path / ".face", Path(desk.env.get("XDG_DATA_HOME", desk.tmp_path / ".local/share")) / "nexo/portraits"
+    png(face, [["0000ff"] * 40] * 40)
+    first = face.read_bytes()
+    click(desk, LEFT + 40, KEYS + 18)
+    rest(desk)
+    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the fox
+    wait_for(lambda: face.read_bytes() != first, "another picture")
+    assert [f.read_bytes() for f in kept.iterdir()] == [first], "the old one is kept"
+    rest(desk)
+    click(desk, LEFT + 40, KEYS + 18)
+    rest(desk)
+    former = KEYS + 48 + FACES // COLUMNS * FACE + 26
+    x, y = corner(desk)
+    assert "0000ff" in desk.pixels(x + LEFT, y + former, FACE, FACE), "it is shown"
+    click(desk, LEFT + 30, former + 42)
+    wait_for(lambda: len(list(kept.iterdir())) == 2, "the fox is a former one now")
+    wait_for(lambda: desk.pixels(x + LEFT + 40, y + TOP + 60, 1, 1) == {"0000ff"}, "the blue one is back")
+    rest(desk)
+    click(desk, LEFT + 40, KEYS + 18)
+    rest(desk)
+    click(desk, LEFT + 84 - 8, former + 8)  # the cross of the newest
+    dialog(desk)
+    desk.type_key("Return")
+    wait_for(lambda: len(list(kept.iterdir())) == 1, "removed")
+    assert face.exists()
+
+
 def test_no_picture_at_all(desk, people):  # noqa: F811
     file = desk.tmp_path / "broken.png"
     file.write_bytes(b"\x89PNG\r\n\x1a\nnothing")

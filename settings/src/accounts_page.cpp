@@ -7,6 +7,8 @@
 #include <NTK/N_PNG_Image.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_SVG_Image.H>
+#include <NTK/N_Theme.H>
+#include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 #include <NTK/n_draw.H>
 #include <unistd.h>
@@ -20,7 +22,10 @@
 #include "account_dialogs.hpp"
 #include "accounts.hpp"
 #include "faces.hpp"
+#include "former_pictures.hpp"
 #include "i18n.hpp"
+#include "icons.hpp"
+#include "look.hpp"
 #include "passwords.hpp"
 #include "picture.hpp"
 #include "portrait.hpp"
@@ -69,17 +74,28 @@ class PersonRow : public N_Button {
 // One of the pictures to choose from.
 class FaceKey : public N_Button {
  public:
-  FaceKey(int x, int y, int side, const nde::Portrait &portrait) : N_Button(x, y, side, side), portrait_(portrait) { N_Relief::style(this, RELIEF_STYLE_QUIET); }
+  // `can_go` shows a cross in its corner; on_cross() says whether that was pressed.
+  FaceKey(int x, int y, int side, const nde::Portrait &portrait, bool can_go = false)
+      : N_Button(x, y, side, side), portrait_(portrait), can_go_(can_go) {
+    N_Relief::style(this, RELIEF_STYLE_QUIET);
+  }
+
+  bool on_cross() const { return can_go_ && Ntk::event_inside(x() + w() - kCross, y(), kCross, kCross); }
 
  protected:
   void draw() override {
     N_Button::draw();
     portrait_.draw(x() + kInset, y() + kInset, w() - 2 * kInset);
+    if (!can_go_) return;
+    N_Theme::fill_rounded(x() + w() - kCross, y(), kCross, kCross, nde::corner_of(kCross), N_Relief::color(RELIEF_PLANE));
+    if (N_Image *cross = nde::first_icon({"window-close-symbolic", "edit-delete-symbolic"}, kCrossIcon))
+      cross->draw(x() + w() - (kCross + cross->w()) / 2, y() + (kCross - cross->h()) / 2);
   }
 
  private:
-  static constexpr int kInset = 6;
+  static constexpr int kInset = 6, kCross = 24, kCrossIcon = 14;
   const nde::Portrait &portrait_;
+  const bool can_go_;
 };
 
 // In the size in which it is saved.
@@ -120,6 +136,11 @@ bool save_picture(const std::unique_ptr<N_RGB_Image> &whole) {
   const fs::path to = own_picture(), part = to.string() + ".part";
   std::error_code error;
   if (n_write_png(part.c_str(), square.get()) != 0) {
+    fs::remove(part, error);
+    return false;
+  }
+  // The old one is kept, so that it can be had again. Without room for that it stays in use.
+  if (!keep_picture(to)) {
     fs::remove(part, error);
     return false;
   }
@@ -191,18 +212,36 @@ void SettingsWindow::add_faces() {
   constexpr int kSide = 84;
   const int columns = std::max((room() + kGap) / (kSide + kGap), 1);
   int column = 0;
-  for (const char *svg : kFaces) {
-    auto face = drawn_face(svg);
-    if (!face) continue;
-    portraits_.push_back(std::make_unique<nde::Portrait>(std::move(face)));
-    auto *key = new FaceKey(left() + column * (kSide + kGap), y_, kSide, *portraits_.back());
-    key->on([this, svg] { use_picture(save_picture(drawn_face(svg))); });
+  const auto add = [&](std::unique_ptr<nde::Portrait> portrait, bool can_go) {
+    portraits_.push_back(std::move(portrait));
+    auto *key = new FaceKey(left() + column * (kSide + kGap), y_, kSide, *portraits_.back(), can_go);
     if (++column == columns) {
       column = 0;
       y_ += kSide + kGap;
     }
+    return key;
+  };
+  const auto end_line = [&] {
+    if (column > 0) y_ += kSide + kGap;
+    column = 0;
+  };
+  for (const char *svg : kFaces)
+    if (auto face = drawn_face(svg))
+      add(std::make_unique<nde::Portrait>(std::move(face)), false)->on([this, svg] { use_picture(save_picture(drawn_face(svg))); });
+  end_line();
+  const std::vector<fs::path> former = former_pictures();
+  if (!former.empty()) add_heading(_("Pictures you had before"));
+  for (const fs::path &file : former) {
+    FaceKey *key = add(std::make_unique<nde::Portrait>("", file.string()), true);
+    key->on([this, key, file] {
+      if (!key->on_cross()) return use_picture(save_picture(Picture::first(file.string())));
+      if (n_choice("%s", _("Cancel"), _("Remove"), nullptr, _("Remove this picture from the list for good?")) != 1) return;
+      std::error_code error;
+      fs::remove(file, error);
+      refresh();
+    });
   }
-  if (column > 0) y_ += kSide + kGap;
+  end_line();
   N_Button *file = add_key(_("From a file…"), left());
   file->size(kWideKey, kKey);
   file->on([this] { choose_picture(); });
@@ -231,7 +270,8 @@ void SettingsWindow::use_picture(bool saved) {
 void SettingsWindow::remove_picture() {
   if (n_choice("%s", _("Cancel"), _("Remove"), nullptr, _("Remove your picture?")) != 1) return;
   const auto done = account_changed();
-  bool worked = true;
+  bool worked = keep_picture(own_picture());
+  if (!worked) return done(false);
   for (const char *ending : {"", ".icon"}) {
     std::error_code error;
     fs::remove(own_picture().string() + ending, error);

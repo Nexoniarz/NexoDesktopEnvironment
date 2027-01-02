@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:36+0100\n"
+"POT-Creation-Date: 2027-01-02 05:37+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -51,7 +51,7 @@ msgstr "Sprzęt"
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:82 src/accounts_page.cpp:139
+#: src/window.cpp:82 src/accounts_page.cpp:160
 msgid "Accounts"
 msgstr "Konta"
 
@@ -371,7 +371,8 @@ msgstr "Moje kolory"
 msgid "Change…"
 msgstr "Zmień…"
 
-#: src/appearance_page.cpp:304 src/accounts_page.cpp:232
+#: src/appearance_page.cpp:304 src/accounts_page.cpp:238
+#: src/accounts_page.cpp:271
 msgid "Remove"
 msgstr "Usuń"
 
@@ -528,11 +529,11 @@ msgstr "Moje obrazy"
 msgid "Of the system: %s"
 msgstr "Systemowe: %s"
 
-#: src/background_page.cpp:126 src/accounts_page.cpp:178
+#: src/background_page.cpp:126 src/accounts_page.cpp:199
 msgid "Choose a picture…"
 msgstr "Wybierz zdjęcie…"
 
-#: src/background_page.cpp:130 src/accounts_page.cpp:179
+#: src/background_page.cpp:130 src/accounts_page.cpp:200
 msgid "Without a picture"
 msgstr "Bez zdjęcia"
 
@@ -801,7 +802,7 @@ msgstr "Zrównoważony"
 msgid "Fast"
 msgstr "Szybko"
 
-#: src/computer_pages.cpp:98 src/accounts_page.cpp:149
+#: src/computer_pages.cpp:98 src/accounts_page.cpp:170
 msgid "The system refused to do that."
 msgstr "System na to nie pozwolił."
 
@@ -1547,7 +1548,8 @@ msgstr "Wpisz kod urządzenia. Stare mają często 0000 albo 1234."
 msgid "Pair"
 msgstr "Sparuj"
 
-#: src/device_pages.cpp:132 src/accounts_page.cpp:232 src/accounts_page.cpp:323
+#: src/device_pages.cpp:132 src/accounts_page.cpp:238 src/accounts_page.cpp:271
+#: src/accounts_page.cpp:363
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -2122,53 +2124,61 @@ msgid "Read the license"
 msgstr "Przeczytaj licencję"
 
 #. TRANSLATORS: %s is the name to log in with
-#: src/accounts_page.cpp:96
+#: src/accounts_page.cpp:112
 #, c-format
 msgid "%s, administrator"
 msgstr "%s, administrator"
 
-#: src/accounts_page.cpp:96
+#: src/accounts_page.cpp:112
 #, c-format
 msgid "%s, standard account"
 msgstr "%s, konto standardowe"
 
-#: src/accounts_page.cpp:182
+#: src/accounts_page.cpp:203
 msgid "Change the name…"
 msgstr "Zmień nazwę…"
 
-#: src/accounts_page.cpp:186
+#: src/accounts_page.cpp:207
 msgid "Change the password…"
 msgstr "Zmień hasło…"
 
-#: src/accounts_page.cpp:206
+#: src/accounts_page.cpp:233
+msgid "Pictures you had before"
+msgstr "Wcześniejsze zdjęcia"
+
+#: src/accounts_page.cpp:238
+msgid "Remove this picture from the list for good?"
+msgstr "Usunąć to zdjęcie z listy na zawsze?"
+
+#: src/accounts_page.cpp:245
 msgid "From a file…"
 msgstr "Z pliku…"
 
-#: src/accounts_page.cpp:214
+#: src/accounts_page.cpp:253
 msgid "Your picture"
 msgstr "Twoje zdjęcie"
 
-#: src/accounts_page.cpp:221
+#: src/accounts_page.cpp:260
 msgid "This picture can't be used."
 msgstr "Nie można użyć tego obrazu."
 
-#: src/accounts_page.cpp:232
+#: src/accounts_page.cpp:271
 msgid "Remove your picture?"
 msgstr "Usunąć zdjęcie?"
 
-#: src/accounts_page.cpp:253
+#: src/accounts_page.cpp:293
 msgid "The password has been changed."
 msgstr "Hasło zostało zmienione."
 
-#: src/accounts_page.cpp:256
+#: src/accounts_page.cpp:296
 msgid "The password is still the old one."
 msgstr "Hasło pozostało bez zmian."
 
-#: src/accounts_page.cpp:267
+#: src/accounts_page.cpp:307
 msgid "Other people"
 msgstr "Inne osoby"
 
-#: src/accounts_page.cpp:268
+#: src/accounts_page.cpp:308
 msgid ""
 "To add and change people, this needs AccountsService (accounts-daemon), "
 "which isn't there."
@@ -2176,11 +2186,11 @@ msgstr ""
 "Do dodawania i zmieniania kont potrzebna jest usługa AccountsService "
 "(accounts-daemon), a tutaj jej nie ma."
 
-#: src/accounts_page.cpp:278
+#: src/accounts_page.cpp:318
 msgid "Add somebody…"
 msgstr "Dodaj osobę…"
 
-#: src/accounts_page.cpp:283
+#: src/accounts_page.cpp:323
 msgid ""
 "This is NixOS: accounts that are in its configuration become again what they "
 "are there when the system is rebuilt. Those that you add here stay, unless "
@@ -2190,19 +2200,19 @@ msgstr ""
 "znów będą takie, jak w niej. Te dodane tutaj zostają, chyba że "
 "users.mutableUsers jest wyłączone."
 
-#: src/accounts_page.cpp:287 src/account_dialogs.cpp:51
+#: src/accounts_page.cpp:327 src/account_dialogs.cpp:51
 msgid "Administrator"
 msgstr "Administrator"
 
-#: src/accounts_page.cpp:288
+#: src/accounts_page.cpp:328
 msgid "New password…"
 msgstr "Nowe hasło…"
 
-#: src/accounts_page.cpp:296
+#: src/accounts_page.cpp:336
 msgid "Remove…"
 msgstr "Usuń…"
 
-#: src/accounts_page.cpp:314
+#: src/accounts_page.cpp:354
 msgid ""
 "The account has no password yet, so nobody can log in with it. Give it a new "
 "one."
@@ -2210,16 +2220,16 @@ msgstr ""
 "To konto nie ma jeszcze hasła, więc nikt się na nie nie zaloguje. Nadaj mu "
 "nowe."
 
-#: src/accounts_page.cpp:321
+#: src/accounts_page.cpp:361
 #, c-format
 msgid "Remove %s? Files that are deleted can't be brought back."
 msgstr "Usunąć konto %s? Usuniętych plików nie da się odzyskać."
 
-#: src/accounts_page.cpp:323
+#: src/accounts_page.cpp:363
 msgid "Keep the files"
 msgstr "Zachowaj pliki"
 
-#: src/accounts_page.cpp:323
+#: src/accounts_page.cpp:363
 msgid "Delete the files"
 msgstr "Usuń pliki"
 
