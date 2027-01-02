@@ -86,4 +86,29 @@ bool Places::save() const {
   return write_file(file_, text);
 }
 
+void move_slots(std::vector<std::optional<Slot>> &slots, const std::vector<bool> &chosen, std::size_t held, Slot to, int columns,
+                int rows) {
+  if (held >= slots.size() || chosen.size() != slots.size() || !chosen[held] || !slots[held]) return;
+  int right = to.column - slots[held]->column, down = to.row - slots[held]->row;
+  std::set<Slot> left;  // free once they are gone
+  for (std::size_t i = 0; i < slots.size(); ++i) {
+    if (!chosen[i] || !slots[i]) continue;
+    left.insert(*slots[i]);
+    right = std::clamp(right, -slots[i]->column, columns - 1 - slots[i]->column);
+    down = std::clamp(down, -slots[i]->row, rows - 1 - slots[i]->row);
+  }
+  std::set<Slot> taken;
+  for (std::size_t i = 0; i < slots.size(); ++i) {
+    if (!chosen[i] || !slots[i]) continue;
+    slots[i] = Slot{slots[i]->column + right, slots[i]->row + down};
+    taken.insert(*slots[i]);
+    left.erase(*slots[i]);
+  }
+  for (std::size_t i = 0; i < slots.size(); ++i) {
+    if (chosen[i] || !slots[i] || !taken.contains(*slots[i])) continue;
+    slots[i] = *left.begin();  // as many were left as were taken
+    left.erase(left.begin());
+  }
+}
+
 }  // namespace nde

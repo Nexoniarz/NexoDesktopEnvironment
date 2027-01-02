@@ -28,7 +28,10 @@
 #include "ask_for_files.hpp"
 #include "places.hpp"
 #include "launch.hpp"
+#include "appimage.hpp"
 #include "drive_info.hpp"
+#include "menus.hpp"
+#include "open_with.hpp"
 #include "open_drive.hpp"
 #include "quit_signals.hpp"
 #include "run_app.hpp"
@@ -42,6 +45,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
+constexpr const char *kFiles = "nexo-files";
 constexpr const char *kFilesProgram = "org.nexodesktop.Files.desktop";
 constexpr const char *kSettingsProgram = "org.nexodesktop.Settings.desktop";
 // Every system has another way to follow a folder; a look at its time costs nothing.
@@ -105,9 +109,11 @@ class Desktop {
     shown_on_ = nullptr;
     for (int i = 0; i < Ntk::screen_count(); ++i) {
       Screen::Host host{.open = [this](const Entry &entry) { open(entry); },
-                        .trash = [this](const Entry &entry) { trash(entry); },
                         .unmount = [this](const Entry &entry) { unmount(entry); },
                         .tell = [this](const Entry &entry) { show_drive_info(drives_, entry.drive, entry.path.string(), "nexo-desktop"); },
+                        .trash = [this](const std::vector<Entry> &files) { trash(files); },
+                        .show_properties = {},
+                        .add_programs = [this](Menu &menu, const std::vector<Entry> &files) { add_programs(menu, files); },
                         .rename = [this](const Entry &entry, const std::string &name) {
                           rename(entry, name);
                         },
@@ -121,6 +127,12 @@ class Desktop {
         host.open_terminal = [this] { open_terminal(); };
       }
       load_apps();
+      if (has_program(kFiles))
+        host.show_properties = [this](const std::vector<Entry> &files) {
+          std::vector<std::string> command{kFiles, "--properties", "--"};
+          for (const Entry &entry : files) command.push_back(entry.path.string());
+          if (const int error = launch(command, {})) report(error, kFiles);
+        };
       if (apps_.get(kSettingsProgram)) host.open_settings = [this] { open_settings(); };
       N_Group::current(nullptr);
       auto screen = std::make_unique<Screen>(i, settings_, places_, std::move(host));
@@ -249,7 +261,8 @@ class Desktop {
     for (const Drive &drive : drives_.all()) {
       if (drive.removable != removable) continue;
       Entry entry = place(Entry::Kind::Drive, "/drive/" + (drive.uuid.empty() ? drive.id : drive.uuid), drive.place,
-                          drive_name(drive), {removable ? "drive-removable-media" : "drive-harddisk", "drive-harddisk"});
+                          drive_name(drive), {drive.folder ? drive.encrypted ? "folder-locked" : "folder-remote" : removable ? "drive-removable-media" : "drive-harddisk",
+                           drive.folder ? "folder" : "drive-harddisk"});
       entry.drive = drive.id;
       if (drive.encrypted) entry.lock = drive.locked ? Entry::Lock::Closed : Entry::Lock::Open;
       entries.push_back(std::move(entry));
@@ -336,8 +349,29 @@ class Desktop {
     if (const int error = launch(terminal->command, folder_->string())) report(error, printable(terminal->name));
   }
 
-  void trash(const Entry &entry) {
-    report(move_to_trash(entry.path, data_folders().front()), printable(entry.path.filename().string()));
+  // Up to the first one that doesn't work.
+  void trash(const std::vector<Entry> &files) {
+    int error = 0;
+    std::string name;
+    for (auto it = files.begin(); it != files.end() && error == 0; ++it) {
+      error = move_to_trash(it->path, data_folders().front());
+      name = printable(it->path.filename().string());
+    }
+    report(error, name);
+  }
+
+  void add_programs(Menu &menu, const std::vector<Entry> &files) {
+    OpenWith what{.type = types_.type_of(files[0].path), .files = {}, .without = {}, .program = "nexo-desktop"};
+    for (const Entry &entry : files) {
+      if (entry.app || types_.type_of(entry.path) != what.type) return;  // a program's entry is started, and not opened
+      what.files.push_back(entry.path);
+    }
+    load_apps();
+    if (const fs::path file = files[0].path; files.size() == 1 && is_appimage(file)) {
+      const bool kept = is_kept_appimage(file);
+      menu.add_check(_("Among the programs"), kept, [file, kept] { keep_appimage(file, !kept); });
+    }
+    add_open_with(menu, apps_, types_, what);
   }
 
   void open_settings() {

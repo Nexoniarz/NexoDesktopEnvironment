@@ -99,6 +99,24 @@ void test_places(const fs::path &dir) {
   CHECK((again.arrange({"a", "/drive/1", "/drive/2"}, 5, 2) == Slots{Slot{4, 1}, Slot{3, 1}, Slot{0, 0}}));
 }
 
+void test_move_together() {
+  using Slots = std::vector<std::optional<Slot>>;
+  // a and b go one column to the right; c, which is there, gets a place they have left.
+  Slots slots{Slot{0, 0}, Slot{0, 1}, Slot{1, 0}, Slot{3, 3}, std::nullopt};
+  const std::vector<bool> both{true, true, false, false, false};
+  move_slots(slots, both, 0, {1, 0}, 4, 4);
+  CHECK((slots == Slots{Slot{1, 0}, Slot{1, 1}, Slot{0, 0}, Slot{3, 3}, std::nullopt}));
+  // Onto each other's places, and not beyond the edge.
+  slots = {Slot{0, 0}, Slot{0, 1}, Slot{0, 2}};
+  move_slots(slots, {true, true, false}, 0, {0, 1}, 1, 3);
+  CHECK((slots == Slots{Slot{0, 1}, Slot{0, 2}, Slot{0, 0}}));
+  move_slots(slots, {true, true, false}, 0, {5, 5}, 1, 3);
+  CHECK((slots == Slots{Slot{0, 1}, Slot{0, 2}, Slot{0, 0}}));
+  move_slots(slots, {true, true, false}, 2, {0, 0}, 1, 3);  // one that isn't chosen, and one that isn't there
+  move_slots(slots, {true, true, false}, 9, {0, 0}, 1, 3);
+  CHECK((slots == Slots{Slot{0, 1}, Slot{0, 2}, Slot{0, 0}}));
+}
+
 }  // namespace
 
 int main() {
@@ -107,6 +125,7 @@ int main() {
   test_folder(name);
   test_list(name);
   test_places(name);
+  test_move_together();
   fs::remove_all(name);
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;

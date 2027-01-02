@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <set>
 #include <utility>
 
 #include "i18n.hpp"
@@ -107,9 +108,20 @@ void Screen::set_style(const WallpaperStyle &style) {
 
 void Screen::set_entries(std::vector<Entry> entries) {
   const std::string selected = selected_ >= 0 ? entries_[static_cast<std::size_t>(selected_)].key : std::string();
+  std::set<std::string> chosen, before;
+  for (std::size_t i = 0; i < entries_.size(); ++i) {
+    if (is_chosen(i)) chosen.insert(entries_[i].key);
+    if (i < before_.size() && before_[i]) before.insert(entries_[i].key);
+  }
   entries_ = std::move(entries);
   const auto it = std::ranges::find(entries_, selected, &Entry::key);
   selected_ = it == entries_.end() ? -1 : static_cast<int>(it - entries_.begin());
+  chosen_.assign(entries_.size(), false);
+  before_.assign(entries_.size(), false);
+  for (std::size_t i = 0; i < entries_.size(); ++i) {
+    chosen_[i] = chosen.contains(entries_[i].key);
+    before_[i] = before.contains(entries_[i].key);
+  }
   if (selected_ < 0) dragging_ = false;
   if (name_ && std::ranges::find(entries_, named_, &Entry::path) == entries_.end()) end_naming(false);
   soft_text_.forget();
@@ -157,14 +169,29 @@ void Screen::draw() {
   if (name_ && (damage() & ~NTK_DAMAGE_CHILD) == 0) return update_child(*name_);
   wallpaper_.draw(0, 0, w(), h());
   for (std::size_t i = 0; i < slots_.size(); ++i) {
-    const bool selected = static_cast<int>(i) == selected_;
+    const bool selected = is_chosen(i);
     if (!slots_[i] || (selected && dragging_)) continue;
     const Cell cell = arranged_.cell(*slots_[i]);
     if (n_not_clipped(cell.x, cell.y, kCellWidth, kCellHeight)) draw_entry(entries_[i], cell, selected);
   }
-  if (dragging_)  // last, as it is above the others
-    draw_entry(entries_[static_cast<std::size_t>(selected_)],
-               {Ntk::event_x() - grabbed_.x, Ntk::event_y() - grabbed_.y}, true);
+  if (dragging_) {  // last, as they are above the others
+    const Cell from = arranged_.cell(*slots_[static_cast<std::size_t>(selected_)]);
+    const int right = Ntk::event_x() - grabbed_.x - from.x, down = Ntk::event_y() - grabbed_.y - from.y;
+    for (std::size_t i = 0; i < slots_.size(); ++i) {
+      if (!slots_[i] || !is_chosen(i)) continue;
+      const Cell cell = arranged_.cell(*slots_[i]);
+      draw_entry(entries_[i], {cell.x + right, cell.y + down}, true);
+    }
+  }
+  if (sweeping_) {
+    constexpr double kThrough = 0.2;  // what is below stays easy to see
+    const auto [x, y, w, h] = frame();
+    n_color(N_Relief::color(RELIEF_ACCENT));
+    n_alpha(kThrough);
+    n_rectf(x, y, w, h);
+    n_alpha(1);
+    n_rect(x, y, w, h);
+  }
   if (name_) draw_child(*name_);
 }
 
@@ -256,8 +283,54 @@ void Screen::draw_entry(const Entry &entry, Cell cell, bool selected) {
 }
 
 void Screen::select(int index) {
-  if (index == selected_) return;
   selected_ = index;
+  chosen_.assign(entries_.size(), false);
+  if (index >= 0) chosen_[static_cast<std::size_t>(index)] = true;
+  redraw();
+}
+
+void Screen::toggle(int index) {
+  const auto at = static_cast<std::size_t>(index);
+  chosen_.resize(entries_.size());
+  chosen_[at] = !chosen_[at];
+  const auto first = std::ranges::find(chosen_, true);
+  selected_ = chosen_[at] ? index : first == chosen_.end() ? -1 : static_cast<int>(first - chosen_.begin());
+  redraw();
+}
+
+void Screen::select_all() {
+  chosen_.assign(entries_.size(), true);
+  if (selected_ < 0) selected_ = 0;
+  redraw();
+}
+
+std::vector<Entry> Screen::chosen_files() const {
+  std::vector<Entry> out;
+  for (std::size_t i = 0; i < entries_.size(); ++i)
+    if (is_chosen(i) && entries_[i].is_file()) out.push_back(entries_[i]);
+  return out;
+}
+
+std::array<int, 4> Screen::frame() const {
+  const int x = std::clamp(Ntk::event_x(), 0, w() - 1), y = std::clamp(Ntk::event_y(), 0, h() - 1);
+  return {std::min(x, swept_from_.x), std::min(y, swept_from_.y), std::abs(x - swept_from_.x) + 1, std::abs(y - swept_from_.y) + 1};
+}
+
+void Screen::sweep() {
+  const auto [x, y, w, h] = frame();
+  chosen_ = before_;
+  chosen_.resize(entries_.size());
+  int first = -1;
+  for (std::size_t i = 0; i < slots_.size(); ++i) {
+    if (!slots_[i]) continue;
+    // The picture and the name, and not the empty corners of the cell.
+    constexpr int kAside = (kCellWidth - kIcon) / 2 - 8;
+    const Cell cell = arranged_.cell(*slots_[i]);
+    const int left = cell.x + kAside, top = cell.y + kIconTop, right = cell.x + kCellWidth - kAside, bottom = cell.y + kTextTop + kLine;
+    if (x < right && x + w > left && y < bottom && y + h > top) chosen_[i] = true;
+    if (chosen_[i] && first < 0) first = static_cast<int>(i);
+  }
+  if (selected_ < 0 || !is_chosen(static_cast<std::size_t>(selected_))) selected_ = first;
   redraw();
 }
 
@@ -297,6 +370,11 @@ bool Screen::press_key(int key) {
     return true;  // the others are the field's
   }
   if (entries_.empty()) return false;
+  // Ctrl alone, as Ctrl+Alt and the like are others' keys.
+  if (key == 'a' && (Ntk::event_state() & (NTK_CTRL | NTK_ALT | NTK_META)) == NTK_CTRL) {
+    select_all();
+    return true;
+  }
   // Copies: the list may be read anew while a question is open. Places have no name or trash.
   const bool is_file = selected_ >= 0 && entries_[static_cast<std::size_t>(selected_)].is_file();
   const auto with_selected = [this](const std::function<void(const Entry &)> &work) {
@@ -307,9 +385,15 @@ bool Screen::press_key(int key) {
       select(next_entry(key));
       return true;
     case NTK_Escape: select(-1); return true;
-    case NTK_Enter: case NTK_KP_Enter: with_selected(host_.open); return true;
+    case NTK_Enter: case NTK_KP_Enter: {
+      std::vector<Entry> chosen;
+      for (std::size_t i = 0; i < entries_.size(); ++i)
+        if (is_chosen(i)) chosen.push_back(entries_[i]);
+      for (const Entry &entry : chosen) host_.open(entry);
+      return true;
+    }
     case NTK_Delete:
-      if (is_file) with_selected(host_.trash);
+      if (const auto files = chosen_files(); !files.empty()) host_.trash(files);
       return true;
     case NTK_F + 2:
       if (is_file) with_selected([this](const Entry &entry) { ask_name(entry.path); });
@@ -318,9 +402,14 @@ bool Screen::press_key(int key) {
   }
 }
 
-// Moves the pressed entry with the pointer; a click that shakes a little stays a click.
+// Moves the chosen entries with the pointer; a click that shakes a little stays a click.
 bool Screen::drag() {
-  if (selected_ < 0 || !Ntk::event_button1()) return false;
+  if (!Ntk::event_button1()) return false;
+  if (sweeping_) {
+    sweep();
+    return true;
+  }
+  if (selected_ < 0 || !slots_[static_cast<std::size_t>(selected_)]) return false;
   if (!dragging_ && Ntk::event_is_click()) return true;
   dragging_ = true;
   redraw();
@@ -328,17 +417,19 @@ bool Screen::drag() {
 }
 
 void Screen::drop() {
-  if (!std::exchange(dragging_, false) || selected_ < 0) return;
+  if (std::exchange(sweeping_, false)) redraw();
+  const bool only_one = std::exchange(only_one_, false);
+  if (!std::exchange(dragging_, false) || selected_ < 0) {
+    if (only_one) select(selected_);
+    return;
+  }
   const auto dropped = static_cast<std::size_t>(selected_);
   // The cell under the middle of what is dragged.
   const int x = Ntk::event_x() - grabbed_.x + arranged_.step_x / 2 - arranged_.x;
   const int y = Ntk::event_y() - grabbed_.y + arranged_.step_y / 2 - arranged_.y;
   const Slot to{std::clamp(x / arranged_.step_x, 0, arranged_.columns - 1),
                 std::clamp(y / arranged_.step_y, 0, arranged_.rows - 1)};
-  // What is there already changes places with it.
-  if (const auto there = std::ranges::find(slots_, std::optional(to)); there != slots_.end())
-    *there = slots_[dropped];
-  slots_[dropped] = to;
+  move_slots(slots_, chosen_, dropped, to, arranged_.columns, arranged_.rows);
   if (!places_.keep(names_of(entries_), slots_))
     std::fputs("nexo-desktop: cannot save the places of the files\n", stderr);
   redraw();
@@ -358,31 +449,70 @@ int Screen::handle(int event) {
   }
   if (event != NTK_PUSH) return N_Shell_Window::handle(event);
   end_naming(true);
-  const int index = entry_at(Ntk::event_x(), Ntk::event_y());
-  const bool again = index >= 0 && index == selected_;
-  select(index);
-  if (index >= 0 && slots_[static_cast<std::size_t>(index)]) {
-    const Cell cell = arranged_.cell(*slots_[static_cast<std::size_t>(index)]);
+  press(entry_at(Ntk::event_x(), Ntk::event_y()));
+  return 1;
+}
+
+void Screen::press(int index) {
+  const bool control = Ntk::event_ctrl() != 0, left = Ntk::event_button() == NTK_LEFT_MOUSE;
+  const auto at = static_cast<std::size_t>(index);
+  only_one_ = false;
+  if (index < 0) {
+    if (!control) select(-1);
+    if (left) {
+      sweeping_ = true;
+      swept_from_ = {Ntk::event_x(), Ntk::event_y()};
+      before_ = chosen_;
+    } else if (Ntk::event_button() == NTK_RIGHT_MOUSE) {
+      show_menu();
+    }
+    return;
+  }
+  const bool again = index == selected_, several = std::ranges::count(chosen_, true) > 1;
+  if (control && left) return toggle(index);
+  if (several && is_chosen(at)) {
+    selected_ = index;  // all of them stay, as they may be dragged or have a menu
+    only_one_ = left;
+  } else {
+    select(index);
+  }
+  if (slots_[at]) {
+    const Cell cell = arranged_.cell(*slots_[at]);
     grabbed_ = {Ntk::event_x() - cell.x, Ntk::event_y() - cell.y};
   }
   // Copies: the list may be read anew while a menu is open.
   if (Ntk::event_button() == NTK_RIGHT_MOUSE) {
-    if (index >= 0) show_entry_menu(Entry(entries_[static_cast<std::size_t>(index)]));
-    else show_menu();
-  } else if (Ntk::event_button() == NTK_LEFT_MOUSE && again && Ntk::event_clicks() > 0) {
+    if (const auto files = chosen_files(); files.size() > 1) show_files_menu(files);
+    else show_entry_menu(Entry(entries_[at]));
+  } else if (left && again && Ntk::event_clicks() > 0) {
     Ntk::event_clicks(0);  // a third click isn't a second double click
-    host_.open(Entry(entries_[static_cast<std::size_t>(index)]));
+    host_.open(Entry(entries_[at]));
   }
-  return 1;
+}
+
+void Screen::show_files_menu(const std::vector<Entry> &files) {
+  Menu menu;
+  menu.add(_("Open"), "document-open-symbolic", [&] {
+    for (const Entry &entry : files) host_.open(entry);
+  });
+  host_.add_programs(menu, files);
+  menu.divider();
+  menu.add(_("Move to the trash"), "user-trash-symbolic", [&] { host_.trash(files); });
+  if (host_.show_properties) menu.add(_("Properties"), "document-properties-symbolic", [&] { host_.show_properties(files); });
+  in_menu_ = true;
+  menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
+  in_menu_ = false;
 }
 
 void Screen::show_entry_menu(const Entry &entry) {
   Menu menu;
   menu.add(entry.lock == Entry::Lock::Closed ? _("Unlock and open…") : _("Open"), "document-open-symbolic", [&] { host_.open(entry); });
   if (entry.is_file()) {
+    host_.add_programs(menu, {entry});
     menu.divider();
     menu.add(_("Rename…"), "document-edit-symbolic", [&] { ask_name(entry.path); });
-    menu.add(_("Move to the trash"), "user-trash-symbolic", [&] { host_.trash(entry); });
+    menu.add(_("Move to the trash"), "user-trash-symbolic", [&] { host_.trash({entry}); });
+    if (host_.show_properties) menu.add(_("Properties"), "document-properties-symbolic", [&] { host_.show_properties({entry}); });
   } else if (!entry.drive.empty() && !entry.is_away()) {
     menu.divider();
     menu.add(_("Unmount this disk"), "media-eject-symbolic", [&] { host_.unmount(entry); });

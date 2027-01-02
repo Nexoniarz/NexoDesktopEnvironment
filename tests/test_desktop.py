@@ -221,6 +221,29 @@ def test_moved_icons_stay(desk):
     assert at(desk, *slot(0, 2)) == ground
 
 
+def test_several_at_once(desk):
+    """A frame around files chooses them; they are moved, opened and thrown away together."""
+    for name in ("a.txt", "b.txt", "c.txt"):
+        (desk.folder / name).write_text("x", encoding="utf-8")
+    desk.start_desktop()
+    wait_for(lambda: at(desk, *slot(0, 2)) == GREEN, "the files")
+    right, below = 12 + STEP_X + 10, 12 + STEP_Y + 90
+    drag(desk, (right, below), (20, 14))  # from an empty place, around the first two
+    drag(desk, slot(0, 1), slot(4, 3))
+    wait_for(lambda: at(desk, *slot(4, 2)) == GREEN and at(desk, *slot(4, 3)) == GREEN, "both moved")
+    assert at(desk, *slot(0, 0)) != GREEN and at(desk, *slot(0, 1)) != GREEN
+    assert at(desk, *slot(0, 2)) == GREEN, "the third stays"
+    desk.click(*slot(4, 2), number=3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.click(x + 40, y + 16)
+    wait_for(lambda: sorted(started(desk)) == [f"edit {desk.folder}/{n}.txt" for n in "ab"], "both opened")
+    desk.type_key("Delete")
+    wait_for(lambda: [p.name for p in desk.folder.iterdir()] == ["c.txt"], "both in the trash")
+    desk.keys("Control_L", "a")
+    desk.type_key("Delete")
+    wait_for(lambda: not list(desk.folder.iterdir()), "all of them")
+
+
 def test_trash_rename_and_new_folder(desk):
     (desk.folder / "a.txt").write_text("x", encoding="utf-8")
     desk.start_desktop()

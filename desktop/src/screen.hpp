@@ -7,6 +7,7 @@
 #include <NTK/N_RGB_Image.H>
 #include <NTK/N_Shell_Window.H>
 
+#include <array>
 #include <functional>
 #include <map>
 #include <memory>
@@ -31,7 +32,9 @@ class StylePicker;
 class Screen : public N_Shell_Window {
  public:
   struct Host {
-    std::function<void(const Entry &)> open, trash, unmount, tell;  // tell: about a disk
+    std::function<void(const Entry &)> open, unmount, tell;  // tell: about a disk
+    std::function<void(const std::vector<Entry> &)> trash, show_properties;
+    std::function<void(Menu &, const std::vector<Entry> &)> add_programs;  // that open these files
     std::function<void(const Entry &, const std::string &)> rename;
     std::function<void()> make_folder, open_terminal;
     std::function<void()> open_folder, open_settings;  // empty when there is nothing for it
@@ -67,7 +70,14 @@ class Screen : public N_Shell_Window {
   int entry_at(int x, int y) const;  // -1 for none
   N_Image *picture_of(const Entry &entry);
   void draw_entry(const Entry &entry, Cell cell, bool selected);
-  void select(int index);
+  void select(int index);  // only this one, or none
+  void toggle(int index);  // it joins the chosen ones, or leaves them
+  void select_all();
+  bool is_chosen(std::size_t index) const { return index < chosen_.size() && chosen_[index]; }
+  std::vector<Entry> chosen_files() const;
+  void press(int index);  // a button of the mouse
+  void sweep();           // chooses what the frame touches
+  std::array<int, 4> frame() const;
   bool press_key(int key);
   int next_entry(int key) const;
   bool drag();
@@ -75,6 +85,7 @@ class Screen : public N_Shell_Window {
   void end_naming(bool take);
   void show_menu();
   void show_entry_menu(const Entry &entry);
+  void show_files_menu(const std::vector<Entry> &files);
   void pick_style();
 
   SettingsClient &settings_;
@@ -87,8 +98,12 @@ class Screen : public N_Shell_Window {
   std::vector<Entry> entries_;
   std::vector<std::optional<Slot>> slots_;  // of the entries; none: no room
   Grid arranged_{};
-  int selected_ = -1;
+  int selected_ = -1;  // what the keys start from; it is one of the chosen ones
+  std::vector<bool> chosen_, before_;  // of the entries; before_: when the frame was begun
   bool in_menu_ = false, dragging_ = false;
+  bool sweeping_ = false;     // a frame is being drawn
+  bool only_one_ = false;     // several are chosen, and one was pressed: without a move it will be the only one
+  Cell swept_from_{};
   Cell grabbed_{};  // where in its cell the selected entry was pressed
   N_Input *name_ = nullptr;  // while a name is edited
   std::filesystem::path named_;

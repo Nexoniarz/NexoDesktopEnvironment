@@ -41,4 +41,9 @@ class Places {
   std::map<std::string, Slot> slots_;
 };
 
+// Moves the chosen ones together, so that the one at `held` gets to `to`, or as near as all of
+// them stay on the screen. What is there goes to the slots that they leave.
+void move_slots(std::vector<std::optional<Slot>> &slots, const std::vector<bool> &chosen, std::size_t held, Slot to, int columns,
+                int rows);
+
 }  // namespace nde
