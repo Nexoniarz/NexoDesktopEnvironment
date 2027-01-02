@@ -64,6 +64,7 @@ class PadControl {
   void home(const std::string &id, Pad &pad, bool down, Clock::time_point now);
   void steer(const std::string &id, Pad &pad, double seconds);
   double part(const PadProfile &profile, double value) const;
+  bool steers(const Pad &pad) const;  // moves the pointer now
 
   const PadSettings &settings_;
   const Output out_;

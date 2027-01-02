@@ -200,6 +200,14 @@ void test_keyboard() {
   d.tap(PadKey::Right);
   d.tap(PadKey::South);
   CHECK(d.said() == "type:right type:south ");
+  // The stick goes from key to key, and the pointer stays where it is.
+  const auto stick = [&](PadAxis axis, double to) { d.control.hear("a", PadMove{axis, to}, d.now); };
+  stick(PadAxis::LeftX, 1);
+  stick(PadAxis::RightY, 1);
+  d.wait(300);
+  stick(PadAxis::LeftX, 0);
+  stick(PadAxis::RightY, 0);
+  CHECK(d.said() == "type:right " && d.x == 0 && d.y == 0 && !d.control.busy());
   d.tap(PadKey::North);
   CHECK(d.said() == "keyboard ");
 }

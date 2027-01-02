@@ -45,6 +45,8 @@ std::string overlay_keys(PadKey key) {
     case PadKey::East: return "Escape";
     case PadKey::LeftShoulder: return "Prior";
     case PadKey::RightShoulder: return "Next";
+    case PadKey::LeftTrigger: return "Ctrl+Prior";  // what is at the left: the kinds of pages
+    case PadKey::RightTrigger: return "Ctrl+Next";
     case PadKey::West: return "Tab";
     default: return {};
   }
@@ -120,6 +122,7 @@ void PadControl::hear(const std::string &id, const PadEvent &event, Clock::time_
   }
 }
 
+// Pressed once it does nothing here: that is for Steam (Big Picture, its overlay) and for games.
 void PadControl::home(const std::string &id, Pad &pad, bool down, Clock::time_point now) {
   if (down) {
     pad.home_since = now;
@@ -208,11 +211,14 @@ double PadControl::part(const PadProfile &profile, double value) const {
   return std::copysign(std::pow(std::min((size - dead) / (1 - dead), 1.0), kCurve), value);
 }
 
+// The sticks are for what is open: with the keyboard or the overlay the pointer would wander about.
+bool PadControl::steers(const Pad &pad) const { return pad.mouse && !overlay_ && !keyboard_; }
+
 bool PadControl::busy() const {
   return std::ranges::any_of(pads_, [this](const auto &one) {
     const auto &[id, pad] = one;
     if (pad.home_since || pad.repeated) return true;
-    if (!pad.mouse || overlay_) return false;
+    if (!steers(pad)) return false;
     const PadProfile &profile = settings_.profile_of(id);
     return std::ranges::any_of(pad.sticks, [&](double stick) { return part(profile, stick) != 0; });
   });
@@ -265,7 +271,7 @@ void PadControl::tick(Clock::time_point now) {
         tap(overlay_keys(pad.repeated->first));
       }
     }
-    if (pad.mouse && !overlay_) steer(id, pad, seconds);
+    if (steers(pad)) steer(id, pad, seconds);
   }
   if (!busy()) last_.reset();
   if (overlay) out_.toggle_overlay();
