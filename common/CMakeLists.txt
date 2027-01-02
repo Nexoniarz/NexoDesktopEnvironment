@@ -95,7 +95,7 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
-  batteries.cpp kernel_batteries.cpp hidpp.cpp receiver_batteries.cpp camera.cpp)
+  batteries.cpp kernel_batteries.cpp hidpp.cpp receiver_batteries.cpp camera.cpp players.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 # Optional: without it nothing is told about USB devices other than disks, nor
 # about devices that UPower forgets while they are charged.

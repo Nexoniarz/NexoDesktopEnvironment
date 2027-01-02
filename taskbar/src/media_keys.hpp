@@ -9,10 +9,7 @@
 
 #include <functional>
 #include <map>
-#include <memory>
-#include <string>
 
-#include "dbus.hpp"
 #include "osd.hpp"
 #include "quick_panel.hpp"
 
@@ -34,15 +31,12 @@ class MediaKeys {
   void press(Key key);
   void change_volume(int step);
   void change_brightness(int step);
-  void tell_player(const std::string &method);
   static int on_event(void *event, void *self);
 
   Sources &sources_;
   Osd &osd_;
   std::function<void()> level_shown_;
   std::map<KeyCode, Key> keys_;
-  std::string last_player_;  // the one that got the last key: it goes on, not another that is paused too
-  std::unique_ptr<DBus> bus_;  // last: its answers use the others
 };
 
 }  // namespace nde

@@ -24,6 +24,7 @@
 #include "cue_player.hpp"
 #include "media_keys.hpp"
 #include "missed.hpp"
+#include "music_view.hpp"
 #include "place.hpp"
 #include "previews.hpp"
 #include "power.hpp"
@@ -99,6 +100,8 @@ class Bar : public N_Shell_Window {
   void missed_changed();
   void open_quick();
   void open_weather();
+  void open_music();
+  void music_changed();
   void weather_changed();
   void open_settings_program(const std::string &page);
   void sources_changed();
@@ -133,6 +136,7 @@ class Bar : public N_Shell_Window {
   std::unique_ptr<QuickPanel> quick_;
   WeatherSource weather_;
   std::unique_ptr<WeatherView> weather_view_;
+  std::unique_ptr<MusicView> music_view_;
   std::unique_ptr<Previews> previews_;
   std::string hovered_, previews_of_;  // the keys of buttons, or nothing
   int preview_lingers_ = 0;
@@ -140,6 +144,7 @@ class Bar : public N_Shell_Window {
   ClockButton *clock_ = nullptr;
   StatusButton *status_ = nullptr;
   WeatherButton *weather_button_ = nullptr;
+  MusicButton *music_button_ = nullptr;
   Tray *tray_ = nullptr;
   std::vector<TaskButton *> buttons_;
   bool seconds_ = false;     // on the clock

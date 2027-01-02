@@ -59,7 +59,7 @@ endif()
 nde_translations(nde
   notifications/src/main.cpp notifications/src/popup.cpp settingsd/src/main.cpp clipboard/src/main.cpp clipboard/src/chooser.cpp polkit/src/main.cpp polkit/src/question.cpp portal/src/main.cpp desktop/src/main.cpp
   desktop/src/screen.cpp session/src/main.cpp taskbar/src/main.cpp taskbar/src/bar.cpp
-  taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
+  taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp taskbar/src/music_view.cpp common/weather.cpp
   taskbar/src/start_screen.cpp taskbar/src/start_editing.cpp taskbar/src/start_groups.cpp common/style_picker.cpp common/ask_for_files.cpp common/theme_import.cpp common/style_files.cpp
   screensaver/src/main.cpp screensaver/src/scenes.cpp
   screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp taskbar/src/power.cpp

@@ -450,8 +450,8 @@ class Player(Service):
         super().__init__(address, f"org.mpris.MediaPlayer2.{name}", {})
 
     def answer(self, message, name, path):
-        return new_method_return(message, "v", (("s", self.status),)) if name == "Get" else \
-            new_method_return(message)
+        about = {"PlaybackStatus": ("s", self.status)} if message.body == ("org.mpris.MediaPlayer2.Player",) else {}
+        return new_method_return(message, "a{sv}", (about,)) if name == "GetAll" else new_method_return(message)
 
 
 def test_player_keys(desk):

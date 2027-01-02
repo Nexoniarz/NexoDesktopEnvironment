@@ -96,6 +96,10 @@ Bar::Bar(std::function<void()> quit)
   prepare(weather_button_);
   weather_button_->on([this] { open_weather(); });
   weather_button_->hide();
+  music_button_ = new MusicButton([this] { return sources_ ? &sources_->players : nullptr; });
+  prepare(music_button_);
+  music_button_->on([this] { open_music(); });
+  music_button_->hide();
   clock_ = new ClockButton(0, 0, 10, 10);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
@@ -285,6 +289,12 @@ void Bar::arrange() {
     const int length = signs->wanted_length();
     end -= length + kBetween;
     put(signs, end, length);
+  }
+  if (music_button_->visible()) {
+    music_button_->vertical(standing);
+    const int length = music_button_->wanted_length();
+    end -= length + kBetween;
+    put(music_button_, end, length);
   }
   end -= tray_->wanted_length() + kBetween;
   tray_->arrange(end, across, thick, standing);
@@ -504,6 +514,7 @@ void Bar::sources_changed() {
   if (changes_) changes_->look(quick_ && quick_->shown());
   follow_settings();
   status_->refresh();
+  music_changed();
   weather_changed();
   arrange();
   redraw();
@@ -603,6 +614,27 @@ void Bar::open_weather() {
   if (weather_view_->shown()) return weather_view_->close();
   weather_view_->refresh(sources_->settings.on(kWeatherFahrenheit), most_beside());
   open_beside(*weather_view_, *weather_button_);
+}
+
+void Bar::open_music() {
+  if (!music_view_) {
+    N_Group::current(nullptr);
+    music_view_ = std::make_unique<MusicView>(sources_->players);
+    music_view_->closed.connect([this] { pass_click(music_button_); });
+  }
+  if (music_view_->shown()) return music_view_->close();
+  music_view_->refresh();
+  open_beside(*music_view_, *music_button_);
+}
+
+void Bar::music_changed() {
+  const SettingsClient &settings = sources_->settings;
+  const bool wanted = !settings.available() || settings.on(kTaskbarMusic);
+  if (music_button_->refresh() && wanted) music_button_->show();
+  else music_button_->hide();
+  if (!music_view_ || !music_view_->shown()) return;
+  if (music_button_->visible()) music_view_->refresh();
+  else music_view_->close();
 }
 
 void Bar::weather_changed() {

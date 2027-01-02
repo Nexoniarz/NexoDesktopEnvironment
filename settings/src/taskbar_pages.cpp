@@ -81,6 +81,8 @@ void SettingsWindow::fill_taskbar() {
   add_setting_switch(_("Small taskbar"), nde::kTaskbarSmall);
   add_setting_switch(_("Floating taskbar"), nde::kTaskbarFloats);
   add_setting_switch(_("Seconds on the clock"), nde::kTaskbarSeconds);
+  add_setting_switch(_("Music and films that play"), nde::kTaskbarMusic);
+  add_text(_("A click shows the cover and the keys. Drawing along the title, or the wheel over it, winds."));
 }
 
 void SettingsWindow::use_place(const nde::WeatherPlace &place) {

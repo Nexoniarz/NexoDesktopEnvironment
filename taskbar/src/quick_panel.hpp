@@ -15,6 +15,7 @@
 #include "camera.hpp"
 #include "device_lists.hpp"
 #include "place.hpp"
+#include "players.hpp"
 #include "settings_client.hpp"
 
 namespace nde {
@@ -24,7 +25,7 @@ class Menu;
 // Where the panel's values come from, for the panel and the bar's icons.
 struct Sources {
   Sources(const std::function<void()> &changed, Bluetooth::Lost lost)
-      : network(changed), bluetooth(changed, std::move(lost)), sound(changed, true), batteries(changed), camera(changed),
+      : network(changed), bluetooth(changed, std::move(lost)), sound(changed, true), batteries(changed), camera(changed), players(changed),
         settings(changed) {}
 
   Network network;
@@ -33,6 +34,7 @@ struct Sources {
   Brightness brightness;
   Batteries batteries;
   Camera camera;
+  Players players;
   SettingsClient settings;
 };
 

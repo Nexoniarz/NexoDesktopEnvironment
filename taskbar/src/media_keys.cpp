@@ -7,9 +7,7 @@
 #include <X11/XF86keysym.h>
 
 #include <algorithm>
-#include <stdexcept>
 #include <utility>
-#include <vector>
 
 #include "icons.hpp"
 #include "send_cue.hpp"
@@ -18,9 +16,6 @@ namespace nde {
 
 namespace {
 
-constexpr const char *kPlayerPrefix = "org.mpris.MediaPlayer2.";
-constexpr const char *kPlayerPath = "/org/mpris/MediaPlayer2";
-constexpr const char *kPlayer = "org.mpris.MediaPlayer2.Player";
 constexpr int kStep = 5;  // percent
 constexpr int kFull = 100;
 
@@ -32,11 +27,6 @@ struct FreeX {
 
 MediaKeys::MediaKeys(Sources &sources, Osd &osd, std::function<void()> level_shown)
     : sources_(sources), osd_(osd), level_shown_(std::move(level_shown)) {
-  try {
-    bus_ = std::make_unique<DBus>(DBUS_BUS_SESSION, [](DBusMessage *) { return false; });
-  } catch (const std::runtime_error &) {
-    // No players then.
-  }
   grab();
   Ntk::add_system_handler(on_event, this);
 }
@@ -107,10 +97,10 @@ void MediaKeys::press(Key key) {
     }
     case Key::Brighter: return change_brightness(kStep);
     case Key::Darker: return change_brightness(-kStep);
-    case Key::Play: return tell_player("PlayPause");
-    case Key::Stop: return tell_player("Stop");
-    case Key::Next: return tell_player("Next");
-    case Key::Previous: return tell_player("Previous");
+    case Key::Play: return sources_.players.tell("PlayPause");
+    case Key::Stop: return sources_.players.tell("Stop");
+    case Key::Next: return sources_.players.tell("Next");
+    case Key::Previous: return sources_.players.tell("Previous");
   }
 }
 
@@ -138,55 +128,6 @@ void MediaKeys::change_brightness(int step) {
   constexpr int kIcon = 22;
   osd_.show_level(first_icon({"display-brightness-symbolic", "brightness-display-symbolic"}, kIcon),
                     percent, false);
-}
-
-// The player that plays, or else the last that was told something, or the first there is.
-void MediaKeys::tell_player(const std::string &method) {
-  if (!bus_) return;
-  Message names = method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ListNames");
-  bus_->call(std::move(names), [this, method](DBusMessage *answer) {
-    DBusMessageIter it, list;
-    if (!answer || !dbus_message_iter_init(answer, &it) ||
-        dbus_message_iter_get_arg_type(&it) != DBUS_TYPE_ARRAY)
-      return;
-    struct Search {
-      std::size_t waiting = 0;
-      std::string player;
-      bool playing = false;
-    };
-    const auto search = std::make_shared<Search>();
-    std::vector<std::string> players;
-    for (dbus_message_iter_recurse(&it, &list);
-         dbus_message_iter_get_arg_type(&list) == DBUS_TYPE_STRING; dbus_message_iter_next(&list))
-      if (std::string name = read_string(&list); name.starts_with(kPlayerPrefix))
-        players.push_back(std::move(name));
-    search->waiting = players.size();
-    for (const std::string &player : players) {
-      Message ask = method_call(player, kPlayerPath, "org.freedesktop.DBus.Properties", "Get");
-      const char *interface = kPlayer, *property = "PlaybackStatus";
-      if (ask)
-        dbus_message_append_args(ask.get(), DBUS_TYPE_STRING, &interface, DBUS_TYPE_STRING, &property,
-                                 DBUS_TYPE_INVALID);
-      bus_->call(std::move(ask), [this, method, search, player](DBusMessage *status) {
-        DBusMessageIter outer, inner;
-        std::string state;
-        if (status && dbus_message_iter_init(status, &outer) &&
-            dbus_message_iter_get_arg_type(&outer) == DBUS_TYPE_VARIANT) {
-          dbus_message_iter_recurse(&outer, &inner);
-          state = read_string(&inner);
-        }
-        const bool playing = state == "Playing";
-        const bool better = playing ? !search->playing : !search->playing && player == last_player_;
-        if (!state.empty() && (search->player.empty() || better)) {
-          search->player = player;
-          search->playing = playing;
-        }
-        if (--search->waiting != 0 || search->player.empty()) return;
-        last_player_ = search->player;
-        bus_->send(method_call(search->player, kPlayerPath, kPlayer, method.c_str()));
-      });
-    }
-  });
 }
 
 }  // namespace nde
