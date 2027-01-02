@@ -10,7 +10,9 @@
 
 namespace nexo {
 
+class Shared;
+
 // The window deletes itself when it is closed.
-void show_properties(const std::vector<Item> &items, const nde::MimeTypes &types);  // `types` stay
+void show_properties(const std::vector<Item> &items, Shared &shared);  // which stays
 
 }  // namespace nexo

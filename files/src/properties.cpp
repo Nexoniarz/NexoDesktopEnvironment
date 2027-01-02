@@ -2,6 +2,8 @@
 // Copyright 2026 Nexoniarz
 #include "properties.hpp"
 
+#include <NTK/N_Box.H>
+#include <NTK/N_Button.H>
 #include <NTK/N_Check_Button.H>
 #include <NTK/N_Double_Window.H>
 #include <NTK/N_Task.H>
@@ -20,9 +22,12 @@
 #include <utility>
 
 #include "facts.hpp"
+#include "file_work.hpp"
 #include "file_view.hpp"
 #include "fit.hpp"
 #include "i18n.hpp"
+#include "open_with.hpp"
+#include "shared.hpp"
 #include "system_info.hpp"
 #include "text.hpp"
 #include "work.hpp"
@@ -51,8 +56,8 @@ std::string owner_text(const struct stat &info) {
 
 class Properties : public N_Double_Window {
  public:
-  Properties(std::vector<Item> items, const nde::MimeTypes &types)
-      : N_Double_Window(kWidth, 100), items_(std::move(items)), types_(types) {
+  Properties(std::vector<Item> items, Shared &shared)
+      : N_Double_Window(kWidth, 100), items_(std::move(items)), shared_(shared), types_(shared.types) {
     copy_label(items_.size() == 1 ? nde::printable(items_[0].name).c_str() : _("Properties"));
     xclass("nexo-files");
     end();
@@ -113,6 +118,7 @@ class Properties : public N_Double_Window {
     }
     int below = kEdge;
     below += nde::add_facts(kEdge, below, kWidth - 2 * kEdge, facts) + kEdge;
+    if (there && !items_[0].folder && !nde::is_in_trash(items_[0].path)) below += add_program(below) + kEdge;
     if (there && S_ISREG(info.st_mode) && info.st_uid == geteuid()) {
       auto *run = new N_Check_Button(kEdge, below, kWidth - 2 * kEdge, kKey);
       run->copy_label(_("May be run as a program"));
@@ -123,6 +129,23 @@ class Properties : public N_Double_Window {
     end();
     nde::fit_contents(*this, below, 0);
     redraw();
+  }
+
+  // Which program opens it, and a key to choose another one. Returns its height.
+  int add_program(int below) {
+    constexpr int kChange = 130;
+    const std::string &type = items_[0].type;
+    const nde::App *app = nde::app_for_type(type, shared_.fresh_apps());
+    auto *text = new N_Box(kEdge, below, kWidth - 3 * kEdge - kChange, kKey);
+    text->copy_label((app ? nde::format(_("Opens with: %s"), nde::printable(app->name)) : std::string(_("No program opens it yet"))).c_str());
+    text->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    auto *change = new N_Button(kWidth - kEdge - kChange, below, kChange, kKey);
+    change->copy_label(_("Change…"));
+    change->on([this, type] {
+      if (nde::choose_program(shared_.fresh_apps(), types_, {.type = type, .files = {}, .without = {}, .program = "nexo-files"}, true))
+        Ntk::add_timeout(0, on_fill, this);  // not while its key is being pressed
+    });
+    return kKey;
   }
 
   void set_runnable(bool on, mode_t mode) {
@@ -136,6 +159,7 @@ class Properties : public N_Double_Window {
   static void on_fill(void *self) { static_cast<Properties *>(self)->fill(); }
 
   std::vector<Item> items_;
+  Shared &shared_;
   const nde::MimeTypes &types_;
   TreeSize size_;
   bool known_ = false;
@@ -145,10 +169,10 @@ class Properties : public N_Double_Window {
 
 }  // namespace
 
-void show_properties(const std::vector<Item> &items, const nde::MimeTypes &types) {
+void show_properties(const std::vector<Item> &items, Shared &shared) {
   if (items.empty()) return;
   N_Group::current(nullptr);
-  (new Properties(items, types))->show();
+  (new Properties(items, shared))->show();
 }
 
 }  // namespace nexo

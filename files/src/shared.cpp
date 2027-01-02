@@ -84,7 +84,7 @@ void Shared::leave(const std::filesystem::path &root) {
 std::vector<std::filesystem::path> Shared::trashes() const {
   std::vector<std::filesystem::path> out{data_home / "Trash"};
   for (const nde::Drive &drive : drives.all())
-    if (!drive.place.empty())
+    if (!drive.place.empty() && !drive.far)
       for (std::filesystem::path &trash : nde::trashes_of_disk(drive.place)) out.push_back(std::move(trash));
   return out;
 }

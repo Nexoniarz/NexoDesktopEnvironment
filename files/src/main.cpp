@@ -21,6 +21,7 @@
 #include "picture.hpp"
 #include "pictures.hpp"
 #include "quit_signals.hpp"
+#include "properties.hpp"
 #include "service.hpp"
 #include "thumbnails.hpp"
 #include "window.hpp"
@@ -74,7 +75,7 @@ int main(int argc, char **argv) {
   std::vector<fs::path> paths;
   std::optional<nde::FileQuestion> question;
   std::vector<std::string> addresses;  // of drives in the network
-  bool trash = false, computer = false, only_paths = false;
+  bool trash = false, computer = false, only_paths = false, properties = false;
   for (int i = 1; i < argc; ++i) {
     const std::string_view arg = argv[i];
     if (only_paths || !arg.starts_with('-')) {
@@ -92,10 +93,13 @@ int main(int argc, char **argv) {
                    "\"trash:\" is the trash, \"computer:\" all disks. An address is one of a drive in the network,\n"
                    "such as \"smb://nas/music\".\n\n"
                    "  --choose=open|folder|save  let the user choose files, and print their addresses\n"
+                   "  --properties  only show what there is to know about the files\n"
                    "  --version  show the version and exit\n"
                    "  --help     show this help and exit\n"),
                  stdout);
       return 0;
+    } else if (arg == "--properties") {
+      properties = true;
     } else if (arg == "--") {
       only_paths = true;
     } else if (!nde::read_option(question, argv[i])) {
@@ -122,6 +126,15 @@ int main(int argc, char **argv) {
     if (!paths.empty()) question->where = paths[0];
     shared.question = std::move(question);
     return choose(shared);
+  }
+  if (properties) {
+    std::vector<nexo::Item> items;
+    for (const fs::path &path : paths)
+      if (auto item = nexo::read_one(path, shared.types)) items.push_back(std::move(*item));
+      else std::fprintf(stderr, _("nexo-files: there is no \"%s\"\n"), path.c_str());
+    if (items.empty()) return 1;
+    nexo::show_properties(items, shared);
+    return Ntk::run();
   }
   if (shared.options.one_program) {
     std::vector<std::string> wanted;

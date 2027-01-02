@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -37,6 +38,8 @@ struct Listing {
 };
 
 Listing list_folder(const std::filesystem::path &folder, const nde::MimeTypes &types, bool look_inside = true);
+// One file or folder by its path; errno tells when there is none.
+std::optional<Item> read_one(const std::filesystem::path &path, const nde::MimeTypes &types);
 // `trashes`: that of the user, and those on other disks.
 Listing list_trash(const std::vector<std::filesystem::path> &trashes, const nde::MimeTypes &types);
 // Everything below a folder, but not in it, whose name has `wanted`, which is

@@ -18,12 +18,14 @@
 
 #include <unistd.h>
 
+#include "appimage.hpp"
 #include "file_work.hpp"
 #include "drive_info.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
 #include "menus.hpp"
+#include "open_with.hpp"
 #include "path_bar.hpp"
 #include "places.hpp"
 #include "properties.hpp"
@@ -99,7 +101,7 @@ void FilesWindow::open_selected() {
   const std::vector<Item> items = here().view->selected();
   if (shared_.question && std::ranges::none_of(items, &Item::folder)) return accept();
   if (here().place.trash) {
-    if (!items.empty()) show_properties(items, shared_.types);
+    if (!items.empty()) show_properties(items, shared_);
     return;
   }
   if (!items.empty() && items[0].address.starts_with(kDisk)) {
@@ -133,38 +135,33 @@ void FilesWindow::open_items_in_tabs() {
 }
 
 bool FilesWindow::run_script(const Item &item) {
-  if (shared_.options.scripts == Scripts::Never || is_remote(item.path) || !can_be_run(item)) return false;
+  if (shared_.options.scripts == Scripts::Never || is_remote(item.path) || !can_be_run(item) || nde::is_appimage(item.path)) return false;
   if (shared_.options.scripts == Scripts::Ask) {
     const std::string question = nde::format(_("%s is a program. What is to be done with it?"), nde::printable(item.name));
     const int answer = n_choice("%s", _("Cancel"), _("Open"), _("Run"), question.c_str());
     if (answer != 2) return answer == 0;
   }
-  if (const int error = nde::launch({item.path.string()}, item.path.parent_path().string()))
-    n_alert(_("That didn't work with %s: %s"), nde::printable(item.name).c_str(), std::strerror(error));
+  run_program(item);
   return true;
 }
 
-void FilesWindow::open_with(const std::vector<Item> &items, const std::string &id) {
-  const nde::Apps &apps = shared_.fresh_apps();
-  const nde::App *app = apps.get(id);
-  if (!app) return;
-  for (const Item &item : items)
-    nde::run_app(apps, *app, nde::split_command(app->exec, *app, app->file, item.path.string()));
+void FilesWindow::run_program(const Item &item) {
+  if (const int error = nde::launch({item.path.string()}, item.path.parent_path().string()))
+    n_alert(_("That didn't work with %s: %s"), nde::printable(item.name).c_str(), std::strerror(error));
 }
 
 void FilesWindow::add_open_with(nde::Menu &menu, const std::vector<Item> &items) {
   const std::string &type = items[0].type;
   if (std::ranges::any_of(items, [&](const Item &i) { return i.type != type; })) return;
-  std::vector<const nde::App *> able;
-  for (const auto &[id, app] : shared_.fresh_apps().all())
-    if (app.listed && app.for_us && std::ranges::find(app.types, type) != app.types.end()) able.push_back(&app);
-  if (able.empty()) return;
-  std::ranges::sort(able, [](const nde::App *a, const nde::App *b) { return compare_names(a->name, b->name) < 0; });
-  menu.begin(_("Open with"), nde::first_icon({"system-run-symbolic"}, nde::kMenuIcon));
-  for (const nde::App *app : able)
-    menu.add(nde::printable(app->name), [this, items, id = app->id] { open_with(items, id); },
-             nde::find_icon(app->icon, nde::kMenuIcon));
-  menu.end();
+  const bool one = items.size() == 1;
+  if (one && !is_remote(items[0].path) && nde::is_appimage(items[0].path)) {
+    const fs::path file = items[0].path;
+    const bool kept = nde::is_kept_appimage(file);
+    menu.add_check(_("Among the programs"), kept, [file, kept] { nde::keep_appimage(file, !kept); });
+  } else if (one && !is_remote(items[0].path) && can_be_run(items[0])) {
+    menu.add(_("Run"), "media-playback-start-symbolic", [this, item = items[0]] { run_program(item); });
+  }
+  nde::add_open_with(menu, shared_.fresh_apps(), shared_.types, {.type = type, .files = paths_of(items), .without = {}, .program = "nexo-files"});
 }
 
 // --- menus
@@ -251,7 +248,7 @@ void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &ite
     menu.add(_("Put back"), "edit-undo-symbolic", [this, items] { work_on(Work::Kind::Restore, items); });
     menu.add(_("Delete forever…"), "edit-delete-symbolic", [this] { delete_selected(); });
     menu.divider();
-    menu.add(_("Properties"), "document-properties-symbolic", [this, items] { show_properties(items, shared_.types); });
+    menu.add(_("Properties"), "document-properties-symbolic", [this, items] { show_properties(items, shared_); });
     return;
   }
   if (items[0].address.starts_with(kDisk)) return add_disk_choices(menu, items[0]);
@@ -297,6 +294,7 @@ void FilesWindow::show_menu(int x, int y) {
     if (here().place.is_folder()) {
       menu.divider();
       add_choice(menu, Action::Terminal, "utilities-terminal-symbolic");
+      add_choice(menu, Action::Properties, "document-properties-symbolic");
     }
   }
   menu.show_at(x, y, 0, 0);
@@ -562,6 +560,12 @@ void FilesWindow::open_terminal(const fs::path &folder) {
     n_alert(_("That didn't work with %s: %s"), nde::printable(terminal->name).c_str(), std::strerror(error));
 }
 
+void FilesWindow::show_folder(const fs::path &folder) {
+  const auto item = read_one(folder, shared_.types);
+  if (!item) return n_alert(_("That didn't work with %s: %s"), shown_name(folder).c_str(), std::strerror(errno));
+  show_properties({*item}, shared_);
+}
+
 void FilesWindow::close() {
   if (jobs_.busy() && n_choice("%s", _("Go on"), _("Stop and close"), nullptr,
                                _("This window is still working on files. Stop that?")) != 1)
@@ -597,7 +601,8 @@ void FilesWindow::run(Action action) {
       if (place.is_folder()) open_terminal(place.folder);
       return;
     case Action::Properties:
-      if (const auto items = here().view->selected(); !items.empty() && items[0].address.empty()) show_properties(items, shared_.types);
+      if (const auto items = here().view->selected(); items.empty() && place.is_folder()) show_folder(place.folder);
+      else if (!items.empty() && items[0].address.empty()) show_properties(items, shared_);
       return;
     case Action::Undo: return undo();
     case Action::Redo: return redo();

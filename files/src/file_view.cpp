@@ -340,7 +340,11 @@ void FileView::draw() {
     }
     if (rubber_) {
       const Box &r = *rubber_;
+      constexpr double kThrough = 0.2;  // as on the desktop
       n_color(N_Relief::rgb(RELIEF_ACCENT));
+      n_alpha(kThrough);
+      n_rectf(r.x, r.y, r.w, r.h);
+      n_alpha(1);
       n_rect(r.x, r.y, r.w, r.h);
     }
     n_pop_clip();

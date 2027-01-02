@@ -110,7 +110,8 @@ class FilesWindow : public N_Double_Window {
   void open_aside(const Item &item);
   void open_items_in_tabs();
   bool run_script(const Item &item);  // true if there is nothing more to do
-  void open_with(const std::vector<Item> &items, const std::string &id);
+  void run_program(const Item &item);
+  void show_folder(const std::filesystem::path &folder);  // what there is to know about it
   void show_menu(int x, int y);
   void show_main_menu();
   void add_choice(nde::Menu &menu, Action action, const char *icon = nullptr);

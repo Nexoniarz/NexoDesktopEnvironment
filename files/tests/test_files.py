@@ -164,8 +164,57 @@ def test_opens_files(desk):
     click(desk, *cell(2), 3)
     x, y, w, h = still_menus(desk, 1)[0]
     desk.move(x + w // 2, y + int(h * 1.5 / 8))
-    choose(desk, 1, 2, menu=1)
+    choose(desk, 1, 4, menu=1)  # both programs, another one, and the default
     wait_for(lambda: started(desk)[-1] == f"view {desk.docs}/c.txt", "another program")
+
+
+def test_change_the_default_program(desk):
+    make(desk.docs, "a.txt")
+    start(desk, desk.docs)
+    click(desk, *cell(0), 3)
+    x, y, w, h = still_menus(desk, 1)[0]
+    desk.move(x + w // 2, y + int(h * 1.5 / 8))
+    choose(desk, 3, 4, menu=1)
+    wait_for(lambda: desk.active() not in (desk.window.id, 0), "the window with all programs")
+    desk.settled_pixels(200, 100, 880, 600)
+    desk.type("view")
+    dialog(desk, "Return")
+    assert started(desk) == [], "nothing is opened by that"
+    assert "text/plain=view.desktop;" in (desk.tmp_path / "mimeapps.list").read_text(encoding="utf-8")
+    double_click(desk, *cell(0))
+    wait_for(lambda: started(desk) == [f"view {desk.docs}/a.txt"], "the new one")
+
+
+def test_appimage(desk):
+    """It is a program: after a question the first time it runs, and it can be put among the others."""
+    runner = desk.tmp_path / "bin"  # a system may start them in its own way, so a real one wouldn't do
+    runner.mkdir()
+    (runner / "appimage-run").write_text(f'#!/bin/sh\necho "ran $1" >> {desk.tmp_path}/started\n', encoding="utf-8")
+    (runner / "appimage-run").chmod(0o755)
+    desk.env["PATH"] = f"{runner}:{desk.env['PATH']}"
+    file = desk.docs / "Tool-1.2-x86_64.AppImage"
+    file.write_bytes(b"\x7fELF\2\1\1\0AI\2" + bytes(100))
+    start(desk, desk.docs)
+    double_click(desk, *cell(0))
+    dialog(desk, "Escape")
+    assert started(desk) == [] and not os.access(file, os.X_OK)
+    rest(desk)
+    double_click(desk, *cell(0))
+    dialog(desk, "Return")
+    wait_for(lambda: started(desk) == [f"ran {file}"], "it runs")
+    rest(desk)
+    double_click(desk, *cell(0))
+    wait_for(lambda: started(desk) == [f"ran {file}"] * 2, "without a question from now on")
+    click(desk, *cell(0), 3)
+    choose(desk, 1, 9)
+    entry = desk.tmp_path / "data/applications" / f"appimage-{file.name}.desktop"
+    wait_for(entry.exists, "its entry")
+    text = entry.read_text(encoding="utf-8")
+    assert "\nName=Tool\n" in text and f'"{file}"' in text
+    rest(desk)
+    click(desk, *cell(0), 3)
+    choose(desk, 1, 9)
+    wait_for(lambda: not entry.exists(), "it is gone again")
 
 
 def test_file_as_argument(desk):
@@ -691,7 +740,7 @@ def test_folder_in_the_list(desk):
     wait_for(lambda: title(desk) == "inner", "from the list")
     rest(desk)
     click(desk, 60, PLACE + 35 + 61, 3)
-    choose(desk, 4, 5)
+    choose(desk, 4, 6)  # open, tab, window, terminal, out of the list, properties
     wait_for(lambda: bookmarks.read_text(encoding="utf-8") == "", "and out of it")
 
 
@@ -708,7 +757,7 @@ def test_terminal_the_user_has_chosen(desk):
     wait_for(lambda: started(desk) == [f"two {desk.docs}/inner"], "in the folder")
     click(desk, LEFT + 300, TOP + 300, 3)
     x, y, w, h = still_menus(desk, 1)[0]
-    desk.click(x + w // 2, y + h - 16)
+    desk.click(x + w // 2, y + h - 32 - 16)  # below are the properties
     wait_for(lambda: started(desk)[1:] == [f"two {desk.docs}"], "in this one")
 
 
@@ -1024,6 +1073,20 @@ def test_properties(desk):
     size = window.get_geometry()
     desk.click(-where.x + 30, -where.y + size.height - 16 - 18)
     wait_for(lambda: os.access(desk.docs / "run.txt", os.X_OK), "it may be run")
+
+
+def test_properties_of_folders(desk):
+    """Of a place at the left, and of the folder one is in."""
+    start(desk, desk.docs)
+    for where, number, count in (((60, PLACE), 4, 5), ((LEFT + 300, TOP + 300), None, None)):
+        click(desk, *where, 3)
+        if number is None:
+            x, y, w, h = still_menus(desk, 1)[0]
+            desk.click(x + w // 2, y + h - 20)  # the last one
+        else:
+            choose(desk, number, count)  # open, tab, window, terminal, properties
+        dialog(desk, "Escape")
+        rest(desk)
 
 
 def test_thumbnail(desk):

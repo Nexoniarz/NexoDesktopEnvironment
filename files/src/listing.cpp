@@ -82,6 +82,13 @@ Listing list_folder(const fs::path &folder, const nde::MimeTypes &types, bool lo
   return out;
 }
 
+std::optional<Item> read_one(const fs::path &path, const nde::MimeTypes &types) {
+  Item item;
+  item.path = path;
+  item.name = path.has_filename() ? path.filename().string() : path.string();
+  return read_item(item, types, true) ? std::optional(std::move(item)) : std::nullopt;
+}
+
 Listing list_trash(const std::vector<fs::path> &trashes, const nde::MimeTypes &types) {
   Listing out;
   for (const fs::path &trash : trashes) {

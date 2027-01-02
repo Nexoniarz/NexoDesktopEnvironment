@@ -419,7 +419,7 @@ void FilesWindow::fill_places() {
   add(_("File system"), {"drive-harddisk-symbolic"}, {{"/"}});
   for (const nde::Drive &drive : shared_.drives.all())
     add(nde::drive_name(drive),
-        {drive.removable ? "drive-removable-media-symbolic" : "drive-harddisk-symbolic"},
+        {drive.folder ? drive.encrypted ? "folder-locked-symbolic" : "folder-remote-symbolic" : drive.removable ? "drive-removable-media-symbolic" : "drive-harddisk-symbolic"},
         {{drive.place}, drive.id, {}, SidePlace::Kind::Drive});
   if (has_network()) {
     side_->add_heading(_("Network"));
@@ -517,6 +517,8 @@ void FilesWindow::side_menu(int index, int x, int y) {
     menu.add(_("Information"), "dialog-information-symbolic", [this, id = chosen.drive, folder] {
       nde::show_drive_info(shared_.drives, id, folder.string(), "nexo-files");
     });
+  else if (!folder.empty() && !is_remote(folder))
+    menu.add(_("Properties"), "document-properties-symbolic", [this, folder] { show_folder(folder); });
   if (chosen.kind == SidePlace::Kind::Network && there)
     menu.add(_("Disconnect"), "network-offline-symbolic", [this, folder] { disconnect_drive(folder); });
   if (!chosen.address.empty())
@@ -704,7 +706,7 @@ void FilesWindow::loaded(Pane &pane, Listing listing) {
 // The file system first, then what UDisks knows.
 void FilesWindow::list_disks(Pane &pane) {
   Listing listing;
-  const auto add = [&listing](const std::string &name, const std::string &id, const fs::path &place, std::uint64_t size, bool removable) {
+  const auto add = [&listing](const std::string &name, const std::string &id, const fs::path &place, std::uint64_t size, const char *icon, bool far) {
     Item item;
     item.name = name;
     item.address = std::string(kDisk) + id;
@@ -712,22 +714,23 @@ void FilesWindow::list_disks(Pane &pane) {
     item.folder = true;
     item.original = place;
     item.size = size;
-    item.type = removable ? "drive-removable-media" : "drive-harddisk";  // the names of its icon
+    item.type = icon;
     std::error_code error;
-    if (const fs::space_info space = place.empty() ? fs::space_info{} : fs::space(place, error);
-        !place.empty() && !error && space.capacity > 0) {
+    if (const fs::space_info space = place.empty() || far ? fs::space_info{} : fs::space(place, error);
+        !place.empty() && !far && !error && space.capacity > 0) {
       item.used = 1 - static_cast<double>(space.free) / static_cast<double>(space.capacity);
       item.size = space.capacity;
       item.note = nde::format(_("%s free"), bytes_text(space.available));
     } else {
-      item.note = bytes_text(size);
+      item.note = size > 0 ? bytes_text(size) : std::string();
     }
     listing.items.push_back(std::move(item));
   };
-  add(_("File system"), "", "/", 0, false);
+  add(_("File system"), "", "/", 0, "drive-harddisk", false);
   for (const nde::Drive &drive : shared_.drives.all())
     add(!drive.name.empty() ? drive.name : !drive.model.empty() ? drive.model : nde::format(_("Disk, %s"), bytes_text(drive.size)),
-        drive.id, drive.place, drive.size, drive.removable);
+        drive.id, drive.place, drive.size,
+        drive.folder ? drive.encrypted ? "folder-locked" : "folder-remote" : drive.removable ? "drive-removable-media" : "drive-harddisk", drive.far);
   loaded(pane, std::move(listing));
 }
 

@@ -35,17 +35,6 @@ std::vector<std::string> read_texts(DBusMessage *message) {
   return out;
 }
 
-Item item_of(const fs::path &path, const nde::MimeTypes &types) {
-  std::error_code error;
-  Item item;
-  item.path = path;
-  item.name = path.filename().string();
-  item.folder = fs::is_directory(path, error);
-  item.link = fs::is_symlink(path, error);
-  item.type = item.folder ? "inode/directory" : types.type_of(path);
-  return item;
-}
-
 }  // namespace
 
 Service::Service(Shared &shared) : shared_(shared) {
@@ -75,8 +64,9 @@ bool Service::heard(DBusMessage *message) {
       continue;
     }
     if (!fs::exists(files[0], error)) continue;
-    if (facts) show_properties({item_of(files[0], shared_.types)}, shared_.types);
-    else if (items || !fs::is_directory(files[0], error)) shared_.open_window({files[0].parent_path()}, files[0]);
+    if (facts) {
+      if (const auto item = read_one(files[0], shared_.types)) show_properties({*item}, shared_);
+    } else if (items || !fs::is_directory(files[0], error)) shared_.open_window({files[0].parent_path()}, files[0]);
     else places.push_back({files[0]});
   }
   if (ours) shared_.open_tabs(places);
