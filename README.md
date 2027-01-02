@@ -258,6 +258,9 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperShuffled`     | `b`  | In no order                                    |
 | `Theme`, `Accent`, `Corners` | `s` | `light`, `dark`, `oled`; `blue`, … or `#12ab34`; `square`, `soft`, `round` |
 | `Style`                 | `s`  | A theme of NTK by its id, or a palette (`colours-…`) |
+| `StyleCorners`          | `s`  | `square`, `soft` or `round` for other styles than ReliefUI; empty: their own |
+| `Font`, `FixedFont`     | `s`  | Families; empty: those of the style            |
+| `ClearText`             | `b`  | Black letters on light grounds, white ones on dark, in every style |
 | `CursorTheme`           | `s`  | Folder name of the pointer's theme; empty: as before |
 | `CursorSize`            | `u`  | Its size in pixels, up to 256; 0: as before    |
 | `ScreenOffAfter`        | `u`  | Minutes without input until the screen goes dark; 0: never |
@@ -265,6 +268,9 @@ ordinary D-Bus properties, with a signal for each change:
 | `Screensaver`           | `s`  | `ribbons`, `clock`, `xscreensaver:glmatrix`, …; empty: none |
 | `ScreensaverAfter`      | `u`  | Minutes without input until it comes; 0: never |
 | `ScreensaverPictures`   | `s`  | The folder for `pictures`                      |
+| `ViewerGround`          | `s`  | Behind pictures in the viewer: `theme`, `light`, `dark`, `checks` |
+| `ScreenshotShow`        | `s`  | In a window to draw on: `usual` (Print alone), `always`, `never` |
+| `ScreenshotDelay`       | `u`  | Seconds until the picture is taken, up to 60   |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `ClipboardHistory`      | `b`  | Remembers what was copied                      |
