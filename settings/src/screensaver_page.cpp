@@ -5,6 +5,7 @@
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
+#include <NTK/N_Segmented.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 #include <NTK/n_draw.H>
@@ -85,9 +86,43 @@ void SettingsWindow::fill_screensaver() {
     else redraw();
   });
   y_ += kKey + 2 * kGap;
+  const std::vector<nde::Saver> theirs = nde::xscreensavers(nde::data_folders());
+  // First those that the chosen one belongs to.
+  if (!savers_part_) savers_part_ = std::ranges::find(theirs, chosen, &nde::Saver::id) != theirs.end() ? 1 : 0;
+  auto *parts = new N_Segmented(left(), y_, room(), kKey);
+  // TRANSLATORS: whose screensavers: those of this desktop, or of the program XScreenSaver
+  for (const char *name : {_("From NDE"), _("From XScreenSaver")}) parts->add(name);
+  parts->value(*savers_part_);
+  parts->on([this, parts] {
+    savers_part_ = parts->value();
+    refresh();
+  });
+  y_ += kKey + 2 * kGap;
+  if (*savers_part_ == 1) return add_xscreensavers(theirs, chosen);
   add_scenes(chosen);
   if (saver.id == "pictures") add_saver_pictures();
   add_saver_programs(chosen);
+}
+
+// Two columns of names: one picture of each would mean to run them all.
+void SettingsWindow::add_xscreensavers(const std::vector<nde::Saver> &all, const std::string &chosen) {
+  if (all.empty()) return add_text(_("When XScreenSaver is installed, its screensavers are here. Its own service isn't needed."));
+  constexpr int kColumns = 2;
+  const int width = (room() - kGap) / kColumns;
+  int column = 0;
+  for (const nde::Saver &one : all) {
+    auto *key = new N_Button(left() + column * (width + kGap), y_, width, kKey);
+    key->copy_label(nde::shortened(nde::printable(one.name), width - 2 * kGap).c_str());
+    N_Relief::style(key, one.id == chosen ? RELIEF_STYLE_PRIMARY : RELIEF_STYLE_KEY);
+    key->on([this, id = one.id] {
+      settings_.set(nde::kScreensaver, id);
+      refresh();
+    });
+    if (++column < kColumns) continue;
+    column = 0;
+    y_ += kKey + kGap;
+  }
+  if (column > 0) y_ += kKey + kGap;
 }
 
 void SettingsWindow::add_scenes(const std::string &chosen) {
@@ -126,9 +161,7 @@ void SettingsWindow::add_saver_pictures() {
 
 void SettingsWindow::add_saver_programs(const std::string &chosen) {
   add_heading(_("Others"));
-  std::vector<nde::Saver> all = nde::savers_in(nde::own_savers());
-  const std::vector<nde::Saver> theirs = nde::xscreensavers(nde::data_folders());
-  all.insert(all.end(), theirs.begin(), theirs.end());
+  const std::vector<nde::Saver> all = nde::savers_in(nde::own_savers());
   if (!all.empty()) {
     std::vector<std::string> names;
     for (const nde::Saver &one : all) names.push_back(nde::printable(one.name));
@@ -137,7 +170,6 @@ void SettingsWindow::add_saver_programs(const std::string &chosen) {
       if (i >= 0 && static_cast<std::size_t>(i) < all.size()) settings_.set(nde::kScreensaver, all[static_cast<std::size_t>(i)].id);
     });
   }
-  if (theirs.empty()) add_text(_("When XScreenSaver is installed, its screensavers are here as well."));
   add_text(_("A program of your own has to draw into the window whose number it gets, as those of XScreenSaver do."));
   add_key(_("Add a program…"), left())->on([this] {
     nde::FileQuestion question;

@@ -230,23 +230,28 @@ def test_styles(desk):
         found = desk.root.get_full_property(look, X.AnyPropertyType)
         return found.value.decode().split() if found else []
     wait_for(lambda: words() == ["light", "blue", "round"], "our own style")
-    desk.setting("Style", ("s", "windows-classic"))
-    wait_for(lambda: "plane=C0C0C0" in words(), "the grey of its windows")
+    desk.setting("Style", ("s", "retro"))
+    wait_for(lambda: "plane=AEB2C3" in words(), "the blue-grey of its windows")
     assert {"window-radius=0", "key-radius=0", "key-drawing=bevel"} <= set(words())
-    assert any(word.startswith("font=MS+Sans+Serif,Microsoft+Sans+Serif,Tahoma,") for word in words())
-    wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-windows-classic", "the theme for GTK")
-    theme = desk.tmp_path / ".themes/NDE-light-blue-windows-classic"
+    assert any(word.startswith("font=Helvetica,Nimbus+Sans,Liberation+Sans,") for word in words())
+    wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-retro", "the theme for GTK")
+    theme = desk.tmp_path / ".themes/NDE-light-blue-retro"
     for css in (read(theme / "gtk-3.0/gtk.css"), read(theme / "gtk-4.0/gtk.css")):
-        assert "@define-color window_bg_color #c0c0c0;" in css and "@nde_light @nde_dark" in css
+        assert "@define-color window_bg_color #aeb2c3;" in css and "@nde_light @nde_dark" in css
         assert not re.search("(KEY|FIELD|EDGE|POPUP|CHECK|PLANE|SMALL)px", css)
-    assert 'bg[NORMAL] = "#c0c0c0"' in read(theme / "gtk-2.0/gtkrc")
-    assert "BackgroundNormal=192,192,192\n" in read(desk.tmp_path / "kdeglobals"), "and for KDE"
+    assert 'bg[NORMAL] = "#aeb2c3"' in read(theme / "gtk-2.0/gtkrc")
+    assert "BackgroundNormal=174,178,195\n" in read(desk.tmp_path / "kdeglobals"), "and for KDE"
     desk.setting("Style", ("s", "material"))
     wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-material", "Material for GTK")
     css = read(desk.tmp_path / ".themes/NDE-light-blue-material/gtk-3.0/gtk.css")
     assert "solid @nde_key_edge; border-radius: 99px" in css, "its keys are as round as can be"
     assert "solid @nde_field_edge; border-radius: 4px" in css and "@nde_light @nde_dark" not in css
     wait_for(lambda: "key-radius=12" in words(), "and in the title bars")
+    desk.setting("StyleCorners", ("s", "square"))  # the user's choice counts in every style
+    wait_for(lambda: {"key-radius=3", "window-radius=4"} <= set(words()), "square corners")
+    wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-light-blue-material-square", "for GTK as well")
+    desk.setting("StyleCorners", ("s", ""))
+    wait_for(lambda: "key-radius=12" in words(), "its own again")
     desk.setting("Style", ("s", "no-such-style"))
     wait_for(lambda: "plane=FFFFFF" in words(), "our own again")
     desk.setting("Style", ("s", "reliefui"))

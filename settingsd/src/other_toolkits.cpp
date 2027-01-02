@@ -77,9 +77,9 @@ void OtherToolkits::show_gtk() {
   XSettingsValues values;
   const bool ours = wanted.empty();
   if (ours && home_.is_absolute()) {
-    const std::string style = store_.text(kStyle), corners = store_.text(kCorners);
+    const std::string style = store_.text(kStyle), corners = corners_for(style, store_.text(kCorners), store_.text(kStyleCorners));
     const bool own = style == kOwnStyle;
-    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), own ? corners : is_scheme_id(style) ? style + "-" + corners : style);
+    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), own ? corners : corners.empty() ? style : style + "-" + corners);
     // Not in XDG_DATA_HOME, where GTK 2 doesn't look.
     if (write_gtk_theme(home_ / ".themes", name)) values["Net/ThemeName"] = name;
     else complain("a theme for GTK");

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:55+0100\n"
+"POT-Creation-Date: 2027-01-02 05:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -259,7 +259,7 @@ msgid "Desktop"
 msgstr ""
 
 #: desktop/src/screen.cpp:500 desktop/src/screen.cpp:514
-#: viewer/src/window.cpp:144 viewer/src/window.cpp:366
+#: viewer/src/window.cpp:158 viewer/src/window.cpp:380
 #: viewer/src/gallery.cpp:315
 msgid "Move to the trash"
 msgstr ""
@@ -765,7 +765,7 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:602 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:602 common/style_picker.cpp:134
 msgid "Colour"
 msgstr ""
 
@@ -818,7 +818,7 @@ msgid "Bookmark of a folder"
 msgstr ""
 
 #: taskbar/src/start_groups.cpp:120 screenshot/src/editor.cpp:383
-#: screenshot/src/editor.cpp:400 viewer/src/window.cpp:341
+#: screenshot/src/editor.cpp:400 viewer/src/window.cpp:355
 msgid "The file manager can't be started."
 msgstr ""
 
@@ -879,39 +879,39 @@ msgstr ""
 msgid "Confetti"
 msgstr ""
 
-#: common/style_picker.cpp:98
+#: common/style_picker.cpp:100
 msgid "No colour"
 msgstr ""
 
-#: common/style_picker.cpp:99
+#: common/style_picker.cpp:101
 msgid "Blue"
 msgstr ""
 
-#: common/style_picker.cpp:100
+#: common/style_picker.cpp:102
 msgid "Green"
 msgstr ""
 
-#: common/style_picker.cpp:101
+#: common/style_picker.cpp:103
 msgid "Amber"
 msgstr ""
 
-#: common/style_picker.cpp:102
+#: common/style_picker.cpp:104
 msgid "Orange"
 msgstr ""
 
-#: common/style_picker.cpp:103
+#: common/style_picker.cpp:105
 msgid "Red"
 msgstr ""
 
-#: common/style_picker.cpp:104
+#: common/style_picker.cpp:106
 msgid "Rose"
 msgstr ""
 
-#: common/style_picker.cpp:105
+#: common/style_picker.cpp:107
 msgid "Violet"
 msgstr ""
 
-#: common/style_picker.cpp:114
+#: common/style_picker.cpp:116
 msgid "Pattern"
 msgstr ""
 
@@ -920,8 +920,8 @@ msgid "Picture as the background"
 msgstr ""
 
 #: common/ask_for_files.cpp:31 screenshot/src/editor.cpp:395
-#: viewer/src/window.cpp:335 viewer/src/window.cpp:374
-#: viewer/src/window.cpp:377
+#: viewer/src/window.cpp:349 viewer/src/window.cpp:395
+#: viewer/src/window.cpp:398
 msgid "Pictures"
 msgstr ""
 
@@ -1050,17 +1050,17 @@ msgstr ""
 msgid "Only black"
 msgstr ""
 
-#: screenshot/src/main.cpp:54
+#: screenshot/src/main.cpp:68
 #, c-format
 msgid "nexo-screenshot: cannot write %s\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:69
+#: screenshot/src/main.cpp:83
 #, c-format
 msgid "nexo-screenshot: cannot read %s\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:82
+#: screenshot/src/main.cpp:96
 msgid ""
 "Usage: nexo-screenshot [OPTION]... [FILE]\n"
 "Takes a picture of the screen, for a file and the clipboard. Without an\n"
@@ -1080,7 +1080,7 @@ msgid ""
 "  --help            show this help and exit\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:142
+#: screenshot/src/main.cpp:159
 #, c-format
 msgid "nexo-screenshot: unknown option \"%s\"\n"
 msgstr ""
@@ -1115,7 +1115,7 @@ msgid "Do it again"
 msgstr ""
 
 #: screenshot/src/editor.cpp:107 screenshot/src/editor.cpp:249
-#: viewer/src/window.cpp:142
+#: viewer/src/window.cpp:156
 msgid "Turn to the right"
 msgstr ""
 
@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: screenshot/src/editor.cpp:112 viewer/src/window.cpp:146
+#: screenshot/src/editor.cpp:112 viewer/src/window.cpp:160
 #: monitor/src/window.cpp:128
 msgid "Menu"
 msgstr ""
@@ -1145,7 +1145,7 @@ msgstr ""
 msgid "Another colour"
 msgstr ""
 
-#: screenshot/src/editor.cpp:248 viewer/src/window.cpp:141
+#: screenshot/src/editor.cpp:248 viewer/src/window.cpp:155
 msgid "Turn to the left"
 msgstr ""
 
@@ -1317,38 +1317,42 @@ msgid_plural "After %d seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: screenshot/src/editor.cpp:465
+#: screenshot/src/editor.cpp:463
+msgid "Every picture of the screen comes into this window"
+msgstr ""
+
+#: screenshot/src/editor.cpp:471
 msgid "Open a picture…"
 msgstr ""
 
-#: screenshot/src/editor.cpp:467
+#: screenshot/src/editor.cpp:473
 msgid "Save as…"
 msgstr ""
 
-#: screenshot/src/editor.cpp:469 viewer/src/gallery.cpp:83
+#: screenshot/src/editor.cpp:475 viewer/src/gallery.cpp:83
 #: viewer/src/gallery.cpp:309
 msgid "Show in the file manager"
 msgstr ""
 
-#: screenshot/src/editor.cpp:470 viewer/src/window.cpp:353
+#: screenshot/src/editor.cpp:476 viewer/src/window.cpp:367
 #: monitor/src/window.cpp:533 monitor/src/window.cpp:565
 #, c-format
 msgid "\"%s\" can't be started: %s"
 msgstr ""
 
-#: screenshot/src/editor.cpp:475
+#: screenshot/src/editor.cpp:481
 msgid "Choose all"
 msgstr ""
 
-#: screenshot/src/editor.cpp:477
+#: screenshot/src/editor.cpp:483
 msgid "Remove what is chosen"
 msgstr ""
 
-#: screenshot/src/editor.cpp:481
+#: screenshot/src/editor.cpp:487
 msgid "All of the picture"
 msgstr ""
 
-#: screenshot/src/editor.cpp:483
+#: screenshot/src/editor.cpp:489
 msgid "Original size"
 msgstr ""
 
@@ -2065,66 +2069,86 @@ msgstr ""
 msgid "nexo-viewer: unknown option \"%s\"\n"
 msgstr ""
 
-#: viewer/src/window.cpp:59
+#: viewer/src/window.cpp:61
 msgid "This picture can't be shown."
 msgstr ""
 
-#: viewer/src/window.cpp:127 viewer/src/window.cpp:358
+#: viewer/src/window.cpp:141 viewer/src/window.cpp:372
 msgid "All pictures in this folder"
 msgstr ""
 
-#: viewer/src/window.cpp:128
+#: viewer/src/window.cpp:142
 msgid "Previous picture"
 msgstr ""
 
-#: viewer/src/window.cpp:129
+#: viewer/src/window.cpp:143
 msgid "Next picture"
 msgstr ""
 
-#: viewer/src/window.cpp:133
+#: viewer/src/window.cpp:147
 msgid "Smaller"
 msgstr ""
 
-#: viewer/src/window.cpp:134
+#: viewer/src/window.cpp:148
 msgid "Original size, or all of it"
 msgstr ""
 
-#: viewer/src/window.cpp:140
+#: viewer/src/window.cpp:154
 msgid "Larger"
 msgstr ""
 
-#: viewer/src/window.cpp:143 viewer/src/window.cpp:362
+#: viewer/src/window.cpp:157 viewer/src/window.cpp:376
 #: viewer/src/gallery.cpp:306
 msgid "Edit the picture…"
 msgstr ""
 
-#: viewer/src/window.cpp:145 viewer/src/window.cpp:369
+#: viewer/src/window.cpp:159 viewer/src/window.cpp:390
 msgid "Full screen"
 msgstr ""
 
-#: viewer/src/window.cpp:311 viewer/src/gallery.cpp:330
+#: viewer/src/window.cpp:325 viewer/src/gallery.cpp:330
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr ""
 
-#: viewer/src/window.cpp:333
+#: viewer/src/window.cpp:347
 msgid "Open pictures"
 msgstr ""
 
-#: viewer/src/window.cpp:335
+#: viewer/src/window.cpp:349
 msgid "All files"
 msgstr ""
 
-#: viewer/src/window.cpp:359
+#: viewer/src/window.cpp:373
 msgid "Open…"
 msgstr ""
 
-#: viewer/src/window.cpp:363
+#: viewer/src/window.cpp:377
 msgid "Show in its folder"
 msgstr ""
 
-#: viewer/src/window.cpp:364 viewer/src/gallery.cpp:311
+#: viewer/src/window.cpp:378 viewer/src/gallery.cpp:311
 msgid "Use as background"
+msgstr ""
+
+#: viewer/src/window.cpp:385
+msgid "Behind the picture"
+msgstr ""
+
+#: viewer/src/window.cpp:386
+msgid "As the theme"
+msgstr ""
+
+#: viewer/src/window.cpp:386
+msgid "White"
+msgstr ""
+
+#: viewer/src/window.cpp:386
+msgid "Dark"
+msgstr ""
+
+#: viewer/src/window.cpp:386
+msgid "Checkered"
 msgstr ""
 
 #: viewer/src/gallery.cpp:47

@@ -80,7 +80,7 @@ void SettingsClient::report() {
 }
 
 Look SettingsClient::look() const {
-  return {.theme = text(kTheme), .accent = text(kAccent), .corners = text(kCorners), .style = text(kStyle)};
+  return {.theme = text(kTheme), .accent = text(kAccent), .corners = corners_for(text(kStyle), text(kCorners), text(kStyleCorners)), .style = text(kStyle)};
 }
 
 void SettingsClient::set(const char *name, const Value &value) {

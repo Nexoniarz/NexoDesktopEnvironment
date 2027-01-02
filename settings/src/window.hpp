@@ -32,6 +32,7 @@
 #include "pairing.hpp"
 #include "portrait.hpp"
 #include "settings_client.hpp"
+#include "saver_list.hpp"
 #include "side_list.hpp"
 #include "system_info.hpp"
 #include "theme_import.hpp"
@@ -52,7 +53,7 @@ using nde::Facts;
 struct FixedAddress;
 
 enum class Page {
-  Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screensaver, Lock, Clipboard,
+  Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screenshots, Screensaver, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
@@ -83,7 +84,9 @@ class SettingsWindow : public N_Double_Window {
   void fill_notifications();
   void add_senders();
   void fill_lock();
+  void fill_screenshots();
   void fill_screensaver();  // in screensaver_page.cpp
+  void add_xscreensavers(const std::vector<nde::Saver> &all, const std::string &chosen);
   void add_scenes(const std::string &chosen);
   void add_saver_pictures();
   void add_saver_programs(const std::string &chosen);
@@ -213,8 +216,9 @@ class SettingsWindow : public N_Double_Window {
   void add_slider(const std::string &text, Range range, int value,
                   std::function<std::string(int)> shown, std::function<void(int)> moved);
   // A line with a list to choose from; `current` is -1 for none of them.
+  // `icons`: names of pictures, as many as there are names, or none.
   void add_menu(const std::string &text, const std::vector<std::string> &names, int current,
-                std::function<void(int)> chosen);
+                std::function<void(int)> chosen, std::vector<std::string> icons = {});
   N_Button *add_key(const std::string &text, int x);  // beside others; y_ stays
   void add_minutes(const std::string &text, const char *setting);  // from never to two hours
   void add_setting_slider(const std::string &text, const char *setting, Range range,
@@ -249,6 +253,7 @@ class SettingsWindow : public N_Double_Window {
   enum class LookPart { Colours, Palettes, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
   std::unique_ptr<nde::ThemeImport> import_;
   std::string import_trouble_;
+  std::optional<int> savers_part_;  // 0: ours, 1: XScreenSaver's
 
   bool patterns_shown_ = false;
   std::string background_monitor_;  // the one that gets a picture; "" for all

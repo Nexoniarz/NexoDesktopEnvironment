@@ -131,7 +131,7 @@ int main(int argc, char **argv) {
     };
     const auto our_look = [&] {
       return nde::Look{.theme = store.text(nde::kTheme), .accent = store.text(nde::kAccent),
-                       .corners = store.text(nde::kCorners), .style = store.text(nde::kStyle)};
+                       .corners = nde::corners_for(store.text(nde::kStyle), store.text(nde::kCorners), store.text(nde::kStyleCorners)), .style = store.text(nde::kStyle)};
     };
     // The window manager reads it from the root window. It has the colours of our own style itself.
     std::string told;
@@ -167,7 +167,7 @@ int main(int argc, char **argv) {
             if (others) others->show();  // the scale
           }
           else if (name == nde::kScreenOffAfter) { if (power) power->set(store.number(nde::kScreenOffAfter)); }
-          else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners || name == nde::kStyle ||
+          else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners || name == nde::kStyleCorners || name == nde::kStyle ||
                    name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
                    name == nde::kCursorSize) look_so();
           else if (input) input->changed(name);

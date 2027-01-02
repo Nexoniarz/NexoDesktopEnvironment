@@ -7,6 +7,8 @@
 
 #include <string>
 
+#include "colour_schemes.hpp"
+
 class N_Window;
 
 namespace nde {
@@ -18,9 +20,15 @@ constexpr const char *kOwnStyle = "reliefui";
 // NTK_RELIEF_THEME or NTK_THEME stays, so one program can be tried in another.
 struct Look {
   std::string theme, accent, corners;
-  std::string style = kOwnStyle;  // the id of one of NTK's themes; only our own takes the corners
+  std::string style = kOwnStyle;  // the id of one of NTK's themes
 };
 void use_look(const Look &look);
+
+// Which of the two settings for corners counts with this style.
+inline bool has_our_shape(const std::string &style) { return style == kOwnStyle || style.empty() || is_scheme_id(style); }
+inline std::string corners_for(const std::string &style, const std::string &ours, const std::string &others) {
+  return has_our_shape(style) ? ours : others;
+}
 
 // The icons in programs of the desktop; an empty name is the usual theme.
 void use_icons(const std::string &theme);

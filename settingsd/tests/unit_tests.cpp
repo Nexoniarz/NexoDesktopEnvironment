@@ -53,6 +53,7 @@ void test_accents() {
   CHECK(store.text("Accent") == "#12ab00");
   CHECK(store.set("Accent", std::string("#12AB00")) == Store::Result::Wrong && store.set("Accent", std::string("pink")) == Store::Result::Wrong);
   CHECK(store.set("Theme", std::string("#12ab00")) == Store::Result::Wrong);
+  CHECK(store.set("StyleCorners", std::string("soft")) != Store::Result::Wrong && store.set("StyleCorners", std::string("odd")) == Store::Result::Wrong);
 }
 
 void test_ini() {

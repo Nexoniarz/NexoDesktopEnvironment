@@ -22,6 +22,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <numbers>
 #include <string_view>
 #include <utility>
@@ -36,6 +37,8 @@ constexpr std::array<std::pair<std::string_view, Relief_Theme>, 3> kThemes{
 constexpr std::array<std::pair<std::string_view, Relief_Accent>, 6> kAccents{
     {{"mono", RELIEF_MONO}, {"blue", RELIEF_BLUE}, {"signal", RELIEF_SIGNAL},
      {"green", RELIEF_GREEN}, {"violet", RELIEF_VIOLET}, {"rose", RELIEF_ROSE}}};
+
+constexpr std::array<Relief_Radius, 3> kRadii{RELIEF_RADIUS_SMALL, RELIEF_RADIUS_KEY, RELIEF_RADIUS_PLANE};
 
 struct Corners {
   std::string_view name;
@@ -76,6 +79,25 @@ N_Theme &ours() {
 
 // The corners that the user wants.
 void use_corners(N_Theme &rounder, const std::string &name) {
+  // NTK keeps one of each theme, so its own corners are kept for when they are wanted again.
+  constexpr std::array kParts{N_PART_KEY, N_PART_ACCENT_KEY, N_PART_WELL, N_PART_POPUP, N_PART_CHECK};
+  struct Own {
+    std::array<int, 3> radii{};
+    std::array<int, kParts.size()> parts{};
+  };
+  static std::map<N_Theme *, Own> known;
+  const auto [own, is_new] = known.try_emplace(&rounder);
+  for (std::size_t i = 0; i < 3; ++i) {
+    if (is_new) own->second.radii[i] = rounder.radius_px(kRadii[i], -1);
+    rounder.radius(kRadii[i], own->second.radii[i]);
+  }
+  for (std::size_t i = 0; i < kParts.size(); ++i) {
+    N_Part_Style part = rounder.style(kParts[i]);
+    if (is_new) own->second.parts[i] = part.radius;
+    const bool all_alike = !name.empty();  // without those that single parts have
+    part.radius = all_alike ? -1 : own->second.parts[i];
+    rounder.style(kParts[i], part);
+  }
   const auto it = std::ranges::find(kCorners, name, &Corners::name);
   if (it != kCorners.end()) {
     rounder.radius(RELIEF_RADIUS_SMALL, it->small);
@@ -95,8 +117,7 @@ void use_shape(const std::string &style, const std::string &corners) {
     theme = N_Theme::named(style.c_str(), &trouble);
     if (!theme) std::fprintf(stderr, "The style \"%s\" can't be used: %s\n", style.c_str(), trouble.c_str());
   }
-  // Sets of colours have no shape of their own.
-  if (theme && is_scheme_id(style)) use_corners(*theme, corners);
+  if (theme) use_corners(*theme, corners);
   if (!theme) {
     theme = &ours();
     use_corners(*theme, corners);

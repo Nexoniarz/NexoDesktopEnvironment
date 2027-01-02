@@ -46,27 +46,6 @@ constexpr std::array<unsigned, 6> kSpectrum{0xF4212E, 0xFFAD1F, 0x00B07A, 0x1D8C
 constexpr int kSample = 32;  // how large the pointers are shown
 constexpr int kCursorWidth = 196, kCursorHeight = 84;
 
-// A desktop in that theme: its ground, a window with a few lines, the taskbar.
-void draw_theme(Relief_Theme theme, int x, int y, int w, int h) {
-  std::array<unsigned, RELIEF_ROLE_COUNT> roles{};
-  N_Relief::roles_for(theme, N_Relief::accent(), false, roles.data());
-  const auto colour = [&roles](Relief_Role role) {
-    constexpr unsigned kByte = 0xff;
-    const unsigned rgb = roles[role];  // black has a number of its own
-    return n_rgb_color(static_cast<uchar>(rgb >> 16 & kByte), static_cast<uchar>(rgb >> 8 & kByte),
-                       static_cast<uchar>(rgb & kByte));
-  };
-  constexpr int kBar = 10, kLineHeight = 4;
-  n_rectf(x, y, w, h, colour(RELIEF_WELL));
-  const int wx = x + w / 6, wy = y + h / 7, ww = w * 2 / 3, wh = h * 3 / 5;
-  N_Theme::fill_rounded(wx, wy, ww, wh, 6, colour(RELIEF_LINE));
-  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, 5, colour(RELIEF_PLANE));
-  N_Theme::fill_rounded(wx + 10, wy + 10, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
-  N_Theme::fill_rounded(wx + 10, wy + 20, ww / 2.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
-  N_Theme::fill_rounded(wx + 10, wy + wh - 18, ww / 4.0, 9, 4, colour(RELIEF_ACCENT));
-  N_Theme::fill_rounded(x + 6, y + h - kBar - 5, w - 12, kBar, 5, colour(RELIEF_PLANE));
-}
-
 // As the toolkit wants it: a pointer's colours are multiplied with their opacity.
 std::shared_ptr<N_RGB_Image> as_image(const nde::CursorPicture &picture) {
   constexpr int kDepth = 4;
@@ -115,7 +94,9 @@ void draw_style(N_Theme &theme, Relief_Theme base, int x, int y, int w, int h, s
   const int own_accent = theme.accent_in(base);
   N_Relief::roles_for(base, accent ? *accent : own_accent >= 0 ? static_cast<unsigned>(own_accent) : N_Relief::accent(), false, made.data());
   const auto colour = [&](Relief_Role role) {
-    return static_cast<N_Color>((theme.role(role, base, false, made[role]) & 0xFFFFFFU) << 8);
+    constexpr unsigned kByte = 0xFF;
+    const unsigned rgb = theme.role(role, base, false, made[role]);  // black has a number of its own
+    return n_rgb_color(static_cast<uchar>(rgb >> 16 & kByte), static_cast<uchar>(rgb >> 8 & kByte), static_cast<uchar>(rgb & kByte));
   };
   const auto corner = [&theme](N_Part part, Relief_Radius usual, int height) {
     const int own = theme.style(part).radius, made_so = usual == RELIEF_RADIUS_PLANE ? 12 : 8;
@@ -209,7 +190,7 @@ void SettingsWindow::fill_colours() {
   int x = left();
   for (const Theme &t : themes) {
     nde::add_choice(x, y_, width, height, t.label, [this, name = t.name] { return settings_.text(nde::kTheme) == name && !nde::is_scheme_id(settings_.text(nde::kStyle)); },
-                    [theme = t.theme](int px, int py, int pw, int ph) { draw_theme(theme, px, py, pw, ph); })
+                    [theme = t.theme](int px, int py, int pw, int ph) { draw_style(N_Theme::current(), theme, px, py, pw, ph, N_Relief::accent()); })
         ->on([this, name = t.name] {
           // A set of colours has its own light or dark, so it goes.
           if (nde::is_scheme_id(settings_.text(nde::kStyle))) settings_.set(nde::kStyle, std::string(nde::kOwnStyle));
@@ -252,16 +233,22 @@ void SettingsWindow::fill_colours() {
   y_ += kDrop + 2 * kGap;
 
   add_heading(_("Corners"));
-  static constexpr std::array<const char *, 3> kCorners{"square", "soft", "round"};
-  auto *corners = new N_Segmented(left(), y_, std::min(room(), 360), kKey);
+  // Other styles have corners of their own, which are the first choice there.
+  const std::string style = settings_.text(nde::kStyle);
+  const bool others = !nde::has_our_shape(style);
+  const char *const setting = others ? nde::kStyleCorners : nde::kCorners;
+  std::vector<std::string> names{"square", "soft", "round"};
+  if (others) names.insert(names.begin(), "");
+  auto *corners = new N_Segmented(left(), y_, std::min(room(), others ? 480 : 360), kKey);
+  // TRANSLATORS: the corners that the style itself has
+  if (others) corners->add(_("As in the style"));
   // TRANSLATORS: how round the corners of buttons and windows are
   for (const char *name : {_("Square"), _("Soft"), _("Round")}) corners->add(name);
-  corners->value(static_cast<int>(std::ranges::find(kCorners, settings_.text(nde::kCorners)) - kCorners.begin()));
-  corners->on([this, corners] {
+  corners->value(static_cast<int>(std::ranges::find(names, settings_.text(setting)) - names.begin()));
+  corners->on([this, corners, setting, names] {
     const auto at = static_cast<std::size_t>(corners->value());
-    if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
+    if (at < names.size()) settings_.set(setting, names[at]);
   });
-  if (const std::string style = settings_.text(nde::kStyle); style != nde::kOwnStyle && !nde::is_scheme_id(style)) corners->deactivate();  // the others have their own
   y_ += kKey + 2 * kGap;
 
   add_styles();

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:58+0100\n"
+"POT-Creation-Date: 2027-01-02 05:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,453 +37,462 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:72
+#: src/window.cpp:73
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:73 src/about_page.cpp:177
+#: src/window.cpp:74 src/about_page.cpp:177
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:74 src/about_page.cpp:137
+#: src/window.cpp:75 src/about_page.cpp:137
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:81 src/accounts_page.cpp:139
+#: src/window.cpp:82 src/accounts_page.cpp:139
 msgid "Accounts"
 msgstr ""
 
-#: src/window.cpp:82 src/appearance_page.cpp:172
+#: src/window.cpp:83 src/appearance_page.cpp:153
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:83 src/background_page.cpp:104
+#: src/window.cpp:84 src/background_page.cpp:104
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:84 src/taskbar_pages.cpp:49
+#: src/window.cpp:85 src/taskbar_pages.cpp:49
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:85 src/taskbar_pages.cpp:109 src/about_page.cpp:192
+#: src/window.cpp:86 src/taskbar_pages.cpp:109 src/about_page.cpp:192
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:86 src/scheme_dialog.cpp:99 src/system_pages.cpp:94
+#: src/window.cpp:87 src/scheme_dialog.cpp:99 src/system_pages.cpp:100
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:87 src/pages.cpp:189
+#: src/window.cpp:88 src/pages.cpp:233
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:88 src/screensaver_page.cpp:70
+#: src/window.cpp:89 src/system_pages.cpp:128
+msgid "Screenshots"
+msgstr ""
+
+#: src/window.cpp:90 src/screensaver_page.cpp:71
 msgid "Screensaver"
 msgstr ""
 
-#: src/window.cpp:89 src/pages.cpp:245
+#: src/window.cpp:91 src/pages.cpp:289
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:90 src/pages.cpp:234
+#: src/window.cpp:92 src/pages.cpp:278
 msgid "Clipboard"
 msgstr ""
 
-#: src/window.cpp:91 src/hardware_pages.cpp:83
+#: src/window.cpp:93 src/hardware_pages.cpp:83
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:92 src/pages.cpp:174 src/pages.cpp:177
+#: src/window.cpp:94 src/pages.cpp:218 src/pages.cpp:221
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:93 src/device_pages.cpp:99 src/about_page.cpp:191
+#: src/window.cpp:95 src/device_pages.cpp:99 src/about_page.cpp:191
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:94 src/hardware_pages.cpp:297
+#: src/window.cpp:96 src/hardware_pages.cpp:297
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:95 src/hardware_pages.cpp:312
+#: src/window.cpp:97 src/hardware_pages.cpp:312
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:96 src/hardware_pages.cpp:339
+#: src/window.cpp:98 src/hardware_pages.cpp:339
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:97 src/network_page.cpp:65 src/network_dialogs.cpp:85
+#: src/window.cpp:99 src/network_page.cpp:65 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:98 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:100 src/device_pages.cpp:33 src/device_pages.cpp:35
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:99 src/shortcuts_page.cpp:174
+#: src/window.cpp:101 src/shortcuts_page.cpp:174
 msgid "Shortcuts"
 msgstr ""
 
-#: src/window.cpp:100 src/computer_pages.cpp:218
+#: src/window.cpp:102 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr ""
 
-#: src/window.cpp:101 src/computer_pages.cpp:136
+#: src/window.cpp:103 src/computer_pages.cpp:136
 msgid "Power"
 msgstr ""
 
-#: src/window.cpp:102 src/computer_pages.cpp:162
+#: src/window.cpp:104 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr ""
 
-#: src/window.cpp:103 src/system_pages.cpp:115
+#: src/window.cpp:105 src/system_pages.cpp:150
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:104 src/system_pages.cpp:161
+#: src/window.cpp:106 src/system_pages.cpp:196
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:105
+#: src/window.cpp:107
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:136
+#: src/window.cpp:138
 msgid "Settings"
 msgstr ""
 
-#: src/window.cpp:164
+#: src/window.cpp:166
 msgid "The file manager can't be started."
 msgstr ""
 
-#: src/pages.cpp:161
+#: src/pages.cpp:205
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr ""
 
-#: src/pages.cpp:176
+#: src/pages.cpp:220
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr ""
 
-#: src/pages.cpp:179
+#: src/pages.cpp:223
 msgid "Warmth"
 msgstr ""
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:182
+#: src/pages.cpp:226
 #, c-format
 msgid "%d K"
 msgstr ""
 
-#: src/pages.cpp:191
+#: src/pages.cpp:235
 msgid "Do not disturb"
 msgstr ""
 
-#: src/pages.cpp:192
+#: src/pages.cpp:236
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 
-#: src/pages.cpp:198 src/appearance_page.cpp:176 src/screensaver_page.cpp:136
+#: src/pages.cpp:242 src/appearance_page.cpp:157 src/screensaver_page.cpp:169
 #: src/device_pages.cpp:177
 msgid "Programs"
 msgstr ""
 
-#: src/pages.cpp:217
+#: src/pages.cpp:261
 msgid "Programs will be here when they have sent a notification."
 msgstr ""
 
-#: src/pages.cpp:218
+#: src/pages.cpp:262
 msgid ""
 "Nothing at all is shown or kept from a program that is switched off, not "
 "even what is critical."
 msgstr ""
 
-#: src/pages.cpp:223 src/background_page.cpp:332
+#: src/pages.cpp:267 src/background_page.cpp:332 src/system_pages.cpp:134
 msgid "Never"
 msgstr ""
 
-#: src/pages.cpp:225
+#: src/pages.cpp:269
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/pages.cpp:236
+#: src/pages.cpp:280
 msgid "Super+V shows what you have copied before, to use it again."
 msgstr ""
 
-#: src/pages.cpp:237
+#: src/pages.cpp:281
 msgid "Remember what was copied"
 msgstr ""
 
-#: src/pages.cpp:238
+#: src/pages.cpp:282
 msgid "Forget it"
 msgstr ""
 
-#: src/pages.cpp:239
+#: src/pages.cpp:283
 msgid ""
 "It is only in the memory: at the latest it is gone when you log out, and at "
 "once when you switch this off. What password managers copy is never "
 "remembered."
 msgstr ""
 
-#: src/pages.cpp:247
+#: src/pages.cpp:291
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 
-#: src/pages.cpp:248
+#: src/pages.cpp:292
 msgid "Nobody gets at your programs then without your password."
 msgstr ""
 
-#: src/pages.cpp:249
+#: src/pages.cpp:293
 msgid "Lock when nobody does anything"
 msgstr ""
 
-#: src/pages.cpp:250
+#: src/pages.cpp:294
 msgid "Lock before the computer sleeps"
 msgstr ""
 
-#: src/pages.cpp:251
+#: src/pages.cpp:295
 msgid "Lock now"
 msgstr ""
 
-#: src/pages.cpp:252
+#: src/pages.cpp:296
 msgid "The screen can't be locked."
 msgstr ""
 
-#: src/appearance_page.cpp:165 src/appearance_page.cpp:245
+#: src/appearance_page.cpp:146 src/appearance_page.cpp:226
 msgid "Your own colour"
 msgstr ""
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
-#: src/appearance_page.cpp:176 src/hardware_pages.cpp:213
+#: src/appearance_page.cpp:157 src/hardware_pages.cpp:213
 msgid "Colours"
 msgstr ""
 
-#: src/appearance_page.cpp:176
+#: src/appearance_page.cpp:157
 msgid "Palettes"
 msgstr ""
 
-#: src/appearance_page.cpp:176 src/appearance_page.cpp:462
+#: src/appearance_page.cpp:157 src/appearance_page.cpp:449
 msgid "Icons"
 msgstr ""
 
-#: src/appearance_page.cpp:176
+#: src/appearance_page.cpp:157
 msgid "Cursors"
 msgstr ""
 
-#: src/appearance_page.cpp:197
+#: src/appearance_page.cpp:178
 msgid "Theme"
 msgstr ""
 
-#: src/appearance_page.cpp:203
+#: src/appearance_page.cpp:184
 msgid "Light"
 msgstr ""
 
-#: src/appearance_page.cpp:204
+#: src/appearance_page.cpp:185
 msgid "Dark"
 msgstr ""
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/appearance_page.cpp:206
+#: src/appearance_page.cpp:187
 msgid "Black"
 msgstr ""
 
-#: src/appearance_page.cpp:225 src/scheme_dialog.cpp:101
+#: src/appearance_page.cpp:206 src/scheme_dialog.cpp:101
 msgid "Accent colour"
 msgstr ""
 
-#: src/appearance_page.cpp:231
+#: src/appearance_page.cpp:212
 msgid "Plain"
 msgstr ""
 
-#: src/appearance_page.cpp:231
+#: src/appearance_page.cpp:212
 msgid "Blue"
 msgstr ""
 
-#: src/appearance_page.cpp:232
+#: src/appearance_page.cpp:213
 msgid "Orange"
 msgstr ""
 
-#: src/appearance_page.cpp:232
+#: src/appearance_page.cpp:213
 msgid "Green"
 msgstr ""
 
-#: src/appearance_page.cpp:233
+#: src/appearance_page.cpp:214
 msgid "Violet"
 msgstr ""
 
-#: src/appearance_page.cpp:233
+#: src/appearance_page.cpp:214
 msgid "Rose"
 msgstr ""
 
-#: src/appearance_page.cpp:254
+#: src/appearance_page.cpp:235
 msgid "Corners"
 msgstr ""
 
+#. TRANSLATORS: the corners that the style itself has
+#: src/appearance_page.cpp:244
+msgid "As in the style"
+msgstr ""
+
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/appearance_page.cpp:258
+#: src/appearance_page.cpp:246
 msgid "Square"
 msgstr ""
 
-#: src/appearance_page.cpp:258
+#: src/appearance_page.cpp:246
 msgid "Soft"
 msgstr ""
 
-#: src/appearance_page.cpp:258
+#: src/appearance_page.cpp:246
 msgid "Round"
 msgstr ""
 
-#: src/appearance_page.cpp:275
+#: src/appearance_page.cpp:262
 msgid "Colours for the whole desktop; programs with GTK and Qt get them too."
 msgstr ""
 
-#: src/appearance_page.cpp:305
+#: src/appearance_page.cpp:292
 msgid "New palette…"
 msgstr ""
 
-#: src/appearance_page.cpp:307
+#: src/appearance_page.cpp:294
 msgid "My colours"
 msgstr ""
 
-#: src/appearance_page.cpp:311
+#: src/appearance_page.cpp:298
 msgid "Change…"
 msgstr ""
 
-#: src/appearance_page.cpp:317 src/accounts_page.cpp:232
+#: src/appearance_page.cpp:304 src/accounts_page.cpp:232
 msgid "Remove"
 msgstr ""
 
-#: src/appearance_page.cpp:323
+#: src/appearance_page.cpp:310
 msgid "From a file of KDE…"
 msgstr ""
 
-#: src/appearance_page.cpp:325
+#: src/appearance_page.cpp:312
 msgid "File with colours"
 msgstr ""
 
-#: src/appearance_page.cpp:326
+#: src/appearance_page.cpp:313
 msgid "Colours of KDE"
 msgstr ""
 
-#: src/appearance_page.cpp:341
+#: src/appearance_page.cpp:328
 msgid "The colours can't be saved in your home folder."
 msgstr ""
 
-#: src/appearance_page.cpp:360
+#: src/appearance_page.cpp:347
 msgid "There are no colours of KDE in this file."
 msgstr ""
 
 #. TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
-#: src/appearance_page.cpp:367
+#: src/appearance_page.cpp:354
 msgid "Style of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:370 src/hardware_pages.cpp:227
+#: src/appearance_page.cpp:357 src/hardware_pages.cpp:227
 #: src/network_page.cpp:103
 msgid "Add from a file…"
 msgstr ""
 
-#: src/appearance_page.cpp:373
+#: src/appearance_page.cpp:360
 msgid "File with a style"
 msgstr ""
 
-#: src/appearance_page.cpp:374
+#: src/appearance_page.cpp:361
 msgid "Styles"
 msgstr ""
 
-#: src/appearance_page.cpp:379
+#: src/appearance_page.cpp:366
 msgid "Remove this style"
 msgstr ""
 
-#: src/appearance_page.cpp:380
+#: src/appearance_page.cpp:367
 msgid "The style can't be removed."
 msgstr ""
 
-#: src/appearance_page.cpp:387
+#: src/appearance_page.cpp:374
 msgid ""
 "A style is a file of NTK in JSON: its colours, corners, letters, buttons and "
 "movements are used in the whole desktop."
 msgstr ""
 
-#: src/appearance_page.cpp:453
+#: src/appearance_page.cpp:440
 msgid "GTK programs"
 msgstr ""
 
-#: src/appearance_page.cpp:453
+#: src/appearance_page.cpp:440
 msgid "Like the desktop (ReliefUI)"
 msgstr ""
 
-#: src/appearance_page.cpp:453
+#: src/appearance_page.cpp:440
 msgid "Leave them alone"
 msgstr ""
 
-#: src/appearance_page.cpp:455
+#: src/appearance_page.cpp:442
 msgid "Qt and KDE programs get the colours of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:456
+#: src/appearance_page.cpp:443
 msgid ""
 "Other desktops keep their own look: what is changed for these programs goes "
 "back when the session ends."
 msgstr ""
 
-#: src/appearance_page.cpp:457
+#: src/appearance_page.cpp:444
 msgid ""
 "Themes for GTK from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:462 src/appearance_page.cpp:481
-#: src/appearance_page.cpp:485
+#: src/appearance_page.cpp:449 src/appearance_page.cpp:468
+#: src/appearance_page.cpp:472
 msgid "As before"
 msgstr ""
 
-#: src/appearance_page.cpp:463
+#: src/appearance_page.cpp:450
 msgid "Icon themes from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:468
+#: src/appearance_page.cpp:455
 msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr ""
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:487 src/system_pages.cpp:110
+#: src/appearance_page.cpp:474 src/system_pages.cpp:123
 #, c-format
 msgid "%d px"
 msgstr ""
 
-#: src/appearance_page.cpp:489
+#: src/appearance_page.cpp:476
 msgid "Size"
 msgstr ""
 
-#: src/appearance_page.cpp:493
+#: src/appearance_page.cpp:480
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
 msgstr ""
 
-#: src/appearance_page.cpp:497
+#: src/appearance_page.cpp:484
 msgid "Add more"
 msgstr ""
 
-#: src/appearance_page.cpp:499
+#: src/appearance_page.cpp:486
 msgid "Adding…"
 msgstr ""
 
-#: src/appearance_page.cpp:500
+#: src/appearance_page.cpp:487
 msgid "From an archive…"
 msgstr ""
 
-#: src/appearance_page.cpp:502
+#: src/appearance_page.cpp:489
 msgid "From a folder…"
 msgstr ""
 
-#: src/appearance_page.cpp:505
+#: src/appearance_page.cpp:492
 msgid "Folder with a theme"
 msgstr ""
 
-#: src/appearance_page.cpp:534
+#: src/appearance_page.cpp:521
 #, c-format
 msgid "Added: %s"
 msgstr ""
@@ -606,7 +615,7 @@ msgstr ""
 msgid "Pictures from"
 msgstr ""
 
-#: src/background_page.cpp:292 src/screensaver_page.cpp:120
+#: src/background_page.cpp:292 src/screensaver_page.cpp:155
 msgid "Folder with pictures"
 msgstr ""
 
@@ -656,55 +665,66 @@ msgstr ""
 msgid "In no order"
 msgstr ""
 
-#: src/screensaver_page.cpp:74
+#: src/screensaver_page.cpp:75
 msgid "It can only come by itself when NexoLogin is installed."
 msgstr ""
 
-#: src/screensaver_page.cpp:80 src/computer_pages.cpp:153
+#: src/screensaver_page.cpp:81 src/computer_pages.cpp:153
 msgid "When nobody does anything"
 msgstr ""
 
-#: src/screensaver_page.cpp:81
+#: src/screensaver_page.cpp:82
 msgid "Try it"
 msgstr ""
 
-#: src/screensaver_page.cpp:84
+#: src/screensaver_page.cpp:85
 msgid "The screensaver can't be started."
 msgstr ""
 
+#. TRANSLATORS: whose screensavers: those of this desktop, or of the program XScreenSaver
+#: src/screensaver_page.cpp:94
+msgid "From NDE"
+msgstr ""
+
+#: src/screensaver_page.cpp:94
+msgid "From XScreenSaver"
+msgstr ""
+
+#: src/screensaver_page.cpp:109
+msgid ""
+"When XScreenSaver is installed, its screensavers are here. Its own service "
+"isn't needed."
+msgstr ""
+
 #. TRANSLATORS: kinds of security of a Wi-Fi network; the last is WPA Enterprise, as in companies and universities
-#: src/screensaver_page.cpp:109 src/network_dialogs.cpp:88
+#: src/screensaver_page.cpp:144 src/network_dialogs.cpp:88
 msgid "None"
 msgstr ""
 
-#: src/screensaver_page.cpp:115
+#: src/screensaver_page.cpp:150
 msgid "Folder with pictures…"
 msgstr ""
 
 #. TRANSLATORS: time zones that belong to no part of the world, such as UTC
-#: src/screensaver_page.cpp:128 src/computer_pages.cpp:199
+#: src/screensaver_page.cpp:163 src/computer_pages.cpp:199
 msgid "Others"
 msgstr ""
 
-#: src/screensaver_page.cpp:140
-msgid "When XScreenSaver is installed, its screensavers are here as well."
-msgstr ""
-
-#: src/screensaver_page.cpp:141
+#: src/screensaver_page.cpp:173
 msgid ""
 "A program of your own has to draw into the window whose number it gets, as "
 "those of XScreenSaver do."
 msgstr ""
 
-#: src/screensaver_page.cpp:142
+#: src/screensaver_page.cpp:174
 msgid "Add a program…"
 msgstr ""
 
-#: src/screensaver_page.cpp:144
+#: src/screensaver_page.cpp:176
 msgid "Program for the screensaver"
 msgstr ""
 
-#: src/screensaver_page.cpp:147
+#: src/screensaver_page.cpp:179
 msgid "This file isn't a program that can be started."
 msgstr ""
 
@@ -890,7 +910,7 @@ msgstr ""
 msgid "Quick settings"
 msgstr ""
 
-#: src/shortcuts_page.cpp:38 src/system_pages.cpp:151
+#: src/shortcuts_page.cpp:38 src/system_pages.cpp:186
 msgid "Terminal"
 msgstr ""
 
@@ -1025,7 +1045,7 @@ msgstr ""
 msgid "Press the keys…"
 msgstr ""
 
-#: src/shortcuts_page.cpp:175 src/system_pages.cpp:96
+#: src/shortcuts_page.cpp:175 src/system_pages.cpp:102
 msgid "These settings are for NexoWM, but another window manager runs."
 msgstr ""
 
@@ -1301,39 +1321,85 @@ msgstr ""
 msgid "Archives"
 msgstr ""
 
-#: src/system_pages.cpp:97
+#: src/system_pages.cpp:103
 msgid "The keyboard goes to"
 msgstr ""
 
-#: src/system_pages.cpp:99
+#: src/system_pages.cpp:105
 msgid "The window that is clicked"
 msgstr ""
 
-#: src/system_pages.cpp:100
+#: src/system_pages.cpp:106
 msgid "The window under the pointer"
 msgstr ""
 
-#: src/system_pages.cpp:105
+#: src/system_pages.cpp:110
+msgid "While a window is moved or resized"
+msgstr ""
+
+#: src/system_pages.cpp:112
+msgid "It is shown with its content"
+msgstr ""
+
+#: src/system_pages.cpp:113
+msgid "Only an outline follows"
+msgstr ""
+
+#: src/system_pages.cpp:118
 msgid "Workspaces"
 msgstr ""
 
-#: src/system_pages.cpp:108
+#: src/system_pages.cpp:121
 msgid "Windows stick to edges that are this near"
 msgstr ""
 
-#: src/system_pages.cpp:116
+#: src/system_pages.cpp:130
+msgid "Show a picture in its window after it was taken"
+msgstr ""
+
+#. TRANSLATORS: "Print" is the key
+#: src/system_pages.cpp:134
+msgid "Only with Print alone"
+msgstr ""
+
+#: src/system_pages.cpp:134
+msgid "Always"
+msgstr ""
+
+#: src/system_pages.cpp:141
+msgid ""
+"Without the window it goes into the folder with your pictures and to the "
+"clipboard at once. A click on the notification opens it."
+msgstr ""
+
+#: src/system_pages.cpp:144
+msgid "Wait before"
+msgstr ""
+
+#: src/system_pages.cpp:145
+msgid "At once"
+msgstr ""
+
+#: src/system_pages.cpp:145
+#, c-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/system_pages.cpp:151
 msgid "What opens links and files."
 msgstr ""
 
-#: src/system_pages.cpp:162
+#: src/system_pages.cpp:197
 msgid "What starts together with the desktop."
 msgstr ""
 
-#: src/system_pages.cpp:172
+#: src/system_pages.cpp:207
 msgid "Add a program"
 msgstr ""
 
-#: src/system_pages.cpp:183
+#: src/system_pages.cpp:218
 msgid "Nothing yet."
 msgstr ""
 

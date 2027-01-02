@@ -18,11 +18,13 @@
 
 #include <algorithm>
 #include <array>
+#include <deque>
 #include <set>
 #include <utility>
 
 #include "colours.hpp"
 #include "i18n.hpp"
+#include "icons.hpp"
 #include "launch.hpp"
 #include "look.hpp"
 #include "senders.hpp"
@@ -108,13 +110,54 @@ void SettingsWindow::add_setting_slider(const std::string &text, const char *set
              [this, setting](int value) { settings_.set(setting, std::int64_t{value}); });
 }
 
+namespace {
+
+// A menu with a picture before each name. They are read when it opens for the first time, as there
+// may be hundreds, and before that only the one that is chosen.
+class PictureChoice : public N_Choice {
+ public:
+  PictureChoice(int x, int y, int w, int h, std::vector<std::string> icons)
+      : N_Choice(x, y, w, h), icons_(std::move(icons)), labels_(icons_.size()) {}
+
+  void show_current() {
+    if (value() >= 0) add_picture(static_cast<std::size_t>(value()));
+  }
+  int handle(int event) override {
+    if (event == NTK_PUSH || event == NTK_KEYBOARD || event == NTK_SHORTCUT)
+      for (std::size_t i = 0; i < icons_.size(); ++i) add_picture(i);
+    return N_Choice::handle(event);
+  }
+
+ private:
+  void add_picture(std::size_t i) {
+    if (i >= icons_.size() || labels_[i].labelb) return;
+    constexpr int kSide = 20;
+    N_Image *icon = nde::find_icon(icons_[i], kSide);
+    if (!icon) icon = nde::generic_icon(kSide);
+    auto *item = const_cast<N_Menu_Item *>(menu()) + i;  // NTK has no other way to its own copy
+    if (!icon || !item->label()) return;
+    names_.emplace_back("  " + std::string(item->label()));
+    labels_[i].labela = reinterpret_cast<const char *>(icon);
+    labels_[i].typea = NTK_IMAGE_LABEL;
+    labels_[i].labelb = names_.back().c_str();
+    labels_[i].typeb = NTK_NORMAL_LABEL;
+    item->multi_label(&labels_[i]);
+  }
+
+  const std::vector<std::string> icons_;
+  std::vector<N_Multi_Label> labels_;
+  std::deque<std::string> names_;  // they stay where they are
+};
+
+}  // namespace
+
 void SettingsWindow::add_menu(const std::string &text, const std::vector<std::string> &names, int current,
-                              std::function<void(int)> chosen) {
+                              std::function<void(int)> chosen, std::vector<std::string> icons) {
   const int width = room() / 2;
   auto *name = new N_Box(left(), y_, room() - width - kGap, kKey);
   name->copy_label(text.c_str());
   name->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
-  auto *menu = new N_Choice(left() + room() - width, y_, width, kKey);
+  auto *menu = new PictureChoice(left() + room() - width, y_, width, kKey, std::move(icons));
   std::set<std::string> known;
   for (const std::string &original : names) {
     std::string unique = original;  // the menu puts lines with the same text into one
@@ -128,6 +171,7 @@ void SettingsWindow::add_menu(const std::string &text, const std::vector<std::st
     menu->add(line.c_str(), 0, nullptr);
   }
   menu->value(current);
+  menu->show_current();
   menu->copy_tooltip(text.c_str());
   menu->on([menu, chosen = std::move(chosen)] { chosen(menu->value()); });
   y_ += kKey + kGap;

@@ -986,6 +986,27 @@ def test_mouse_and_keyboard(desk):
     wait_for(lambda: desk.setting("KeyboardLayout"), "the first layout of the list")
 
 
+def test_screensavers_of_xscreensaver(desk):
+    """They are beside ours, and the page comes back with the one that was chosen."""
+    config = desk.tmp_path / "share/xscreensaver/config"
+    program = desk.tmp_path / "libexec/xscreensaver/mine"
+    for folder in (config, program.parent):
+        folder.mkdir(parents=True)
+    program.write_text("#!/bin/sh\n", encoding="utf-8")
+    program.chmod(0o755)
+    (config / "mine.xml").write_text('<screensaver name="mine" _label="Mine">', encoding="utf-8")
+    desk.env["XDG_DATA_DIRS"] = f"{desk.tmp_path / 'share'}:{desk.env['XDG_DATA_DIRS']}"
+    desk.env["PATH"] = str(desk.tmp_path)  # without nexo-lock-watch the page says so, in one line
+    desk.start_settings()
+    desk.setting("Screensaver", ("s", ""))  # no preview, which never rests
+    open_page(desk, "screensaver")
+    parts = TOP + TEXT + 48 + 36 + 24 + 18
+    click(desk, LEFT + room(desk) * 3 // 4, parts)
+    rest(desk)
+    click(desk, LEFT + 60, parts + 18 + 24 + 18)
+    wait_for(lambda: desk.setting("Screensaver") == "xscreensaver:mine", "that of XScreenSaver")
+
+
 def test_windows(desk):
     """Goes to the window manager's own file, and it takes it at once."""
     conf = desk.tmp_path / "nexo" / "nexowm.conf"
@@ -993,7 +1014,9 @@ def test_windows(desk):
     open_page(desk, "windows")
     click(desk, LEFT + room(desk) - 80, TOP + 26 + 18)
     wait_for(lambda: "focus=sloppy" in conf.read_text(encoding="utf-8"), "the focus")
-    click(desk, LEFT + 60, TOP + 26 + 60 + 26 + 14)
+    click(desk, LEFT + room(desk) - 80, TOP + 26 + 60 + 26 + 18)
+    wait_for(lambda: "moving=outline" in conf.read_text(encoding="utf-8"), "windows are moved as an outline")
+    click(desk, LEFT + 60, TOP + 2 * (26 + 60) + 26 + 14)
     wait_for(lambda: desk.prop(desk.root, "_NET_NUMBER_OF_DESKTOPS")[0] == 2, "two workspaces")
     text = conf.read_text(encoding="utf-8")
     assert "# mine\n" in text and "xorg-warning = no\n" in text, "the rest stays"

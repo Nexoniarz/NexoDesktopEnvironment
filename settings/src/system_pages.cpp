@@ -69,6 +69,12 @@ std::vector<std::string> names_of(const std::vector<const nde::App *> &apps) {
   return out;
 }
 
+std::vector<std::string> icons_of(const std::vector<const nde::App *> &apps) {
+  std::vector<std::string> out;
+  for (const nde::App *app : apps) out.push_back(app->icon);
+  return out;
+}
+
 }  // namespace
 
 void reload_manager() {
@@ -101,6 +107,13 @@ void SettingsWindow::fill_windows() {
   focus->value(nde::read_key(nde::config_file("nexowm.conf"), kGeneral, "focus") == "sloppy" ? 1 : 0);
   focus->on([focus] { save_for_manager("focus", focus->value() == 1 ? "sloppy" : "click"); });
   y_ += kKey + 2 * kGap;
+  add_heading(_("While a window is moved or resized"));
+  auto *moving = new N_Segmented(left(), y_, room(), kKey);
+  moving->add(_("It is shown with its content"));
+  moving->add(_("Only an outline follows"));
+  moving->value(nde::read_key(nde::config_file("nexowm.conf"), kGeneral, "moving") == "outline" ? 1 : 0);
+  moving->on([moving] { save_for_manager("moving", moving->value() == 1 ? "outline" : "whole"); });
+  y_ += kKey + 2 * kGap;
   constexpr int kWorkspaces = 4, kSnap = 12;  // what NexoWM has without the file
   add_slider(_("Workspaces"), {1, 10, 1}, manager_number("workspaces", kWorkspaces),
              [](int count) { return std::to_string(count); },
@@ -109,6 +122,28 @@ void SettingsWindow::fill_windows() {
              // TRANSLATORS: pixels
              [](int pixels) { return nde::format(_("%d px"), pixels); },
              [](int pixels) { save_for_manager("snap-distance", std::to_string(pixels)); });
+}
+
+void SettingsWindow::fill_screenshots() {
+  add_title(_("Screenshots"));
+  if (!has_settings()) return;
+  add_heading(_("Show a picture in its window after it was taken"));
+  static constexpr std::array<const char *, 3> kShow{"usual", "always", "never"};
+  auto *show = new N_Segmented(left(), y_, room(), kKey);
+  // TRANSLATORS: "Print" is the key
+  for (const char *name : {_("Only with Print alone"), _("Always"), _("Never")}) show->add(name);
+  show->value(static_cast<int>(std::ranges::find(kShow, settings_.text(nde::kScreenshotShow)) - kShow.begin()));
+  show->on([this, show] {
+    const auto at = static_cast<std::size_t>(show->value());
+    if (at < kShow.size()) settings_.set(nde::kScreenshotShow, std::string(kShow[at]));
+  });
+  y_ += kKey + kGap;
+  add_text(_("Without the window it goes into the folder with your pictures and to the clipboard at once. A click on the notification opens it."));
+  y_ += kGap;
+  constexpr int kMost = 30;  // seconds
+  add_setting_slider(_("Wait before"), nde::kScreenshotDelay, {0, kMost, 1}, [](int seconds) {
+    return seconds == 0 ? std::string(_("At once")) : nde::format(ngettext("%d second", "%d seconds", static_cast<unsigned long>(seconds)), seconds);
+  });
 }
 
 void SettingsWindow::fill_default_apps() {
@@ -136,7 +171,7 @@ void SettingsWindow::fill_default_apps() {
                });
                if (!nde::set_default_app(can, app->id)) std::fputs("nexo-settings: cannot save mimeapps.list\n", stderr);
                refresh();
-             });
+             }, icons_of(able));
   }
 
   std::vector<const nde::App *> terminals;
@@ -154,7 +189,7 @@ void SettingsWindow::fill_default_apps() {
              if (!nde::set_terminal_app(ids[static_cast<std::size_t>(i)]))
                std::fputs("nexo-settings: cannot save xdg-terminals.list\n", stderr);
              refresh();
-           });
+           }, icons_of(terminals));
 }
 
 void SettingsWindow::fill_startup() {
@@ -174,7 +209,7 @@ void SettingsWindow::fill_startup() {
           i >= 0 && static_cast<std::size_t>(i) < ids.size() ? apps_.get(ids[static_cast<std::size_t>(i)]) : nullptr;
       if (app && !nde::add_start_entry(*app)) std::fputs("nexo-settings: cannot save the entry\n", stderr);
       refresh();
-    });
+    }, icons_of(others));
   for (const nde::StartEntry &entry : entries)
     add_switch(nde::printable(entry.app.name), entry.on, [this, id = entry.app.id](bool on) {
       if (!nde::set_start_entry(id, on)) std::fputs("nexo-settings: cannot save the entry\n", stderr);
