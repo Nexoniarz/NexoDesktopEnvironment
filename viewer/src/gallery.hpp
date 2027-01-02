@@ -23,6 +23,7 @@ class N_Box;
 class N_Button;
 
 namespace nde {
+class Menu;
 class SideList;
 }
 
@@ -35,6 +36,8 @@ class Gallery : public N_Group {
   struct Host {
     std::function<void(const std::filesystem::path &)> open;               // one picture, with those beside it
     std::function<void(std::vector<std::filesystem::path>)> open_only;     // several that were selected
+    std::function<void(nde::Menu &, const std::filesystem::path &)> add_open_with;
+    std::function<void(const std::filesystem::path &)> edit;               // empty if there is no program for that
     std::function<void(const std::filesystem::path &)> show_in_files;      // in the file manager
     std::function<void(const std::filesystem::path &)> as_background;      // empty if that can't be done
     std::function<void()> went;                                            // to another folder

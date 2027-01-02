@@ -23,6 +23,10 @@
 class N_Box;
 class N_Button;
 
+namespace nde {
+class Menu;
+}
+
 namespace nexo {
 
 class Gallery;
@@ -57,6 +61,8 @@ class ViewerWindow : public N_Double_Window {
   void as_background(const std::filesystem::path &file);
   void show_in_files(const std::filesystem::path &file);
   void ask_for_file();
+  void add_open_with(nde::Menu &menu, const std::filesystem::path &file);
+  void edit(const std::filesystem::path &file);
   void open_menu(int x, int y);
   bool press_key();
   void place();

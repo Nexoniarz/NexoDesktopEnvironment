@@ -22,6 +22,7 @@
 #include "icons.hpp"
 #include "launch.hpp"
 #include "menus.hpp"
+#include "open_with.hpp"
 #include "pictures.hpp"
 #include "places.hpp"
 #include "run_app.hpp"
@@ -35,7 +36,7 @@ namespace {
 
 constexpr int kWidth = 960, kHeight = 680, kLeastWidth = 560, kLeastHeight = 320;
 constexpr int kBar = 52, kKey = 40, kIcon = 20, kGap = 4, kEdge = 8, kSizeWidth = 72;
-constexpr const char *kEditor = "nexo-screenshot";
+constexpr const char *kEditor = "nexo-screenshot", *kOwnEntry = "org.nexodesktop.Viewer.desktop";
 constexpr double kStep = 1.25;      // of one step of the wheel or the keys
 
 }  // namespace
@@ -116,6 +117,8 @@ ViewerWindow::ViewerWindow(const nde::MimeTypes &types) : N_Double_Window(kWidth
   canvas_ = new Canvas(*this);
   gallery_ = new Gallery(types_, {.open = [this](const fs::path &file) { chosen_.clear(); from_gallery_ = true; show_file(file); },
                                   .open_only = [this](std::vector<fs::path> files) { from_gallery_ = true; only(std::move(files)); },
+                                  .add_open_with = [this](nde::Menu &menu, const fs::path &file) { add_open_with(menu, file); },
+                                  .edit = nde::has_program(kEditor) ? [this](const fs::path &file) { edit(file); } : std::function<void(const fs::path &)>(),
                                   .show_in_files = [this](const fs::path &file) { show_in_files(file); },
                                   .as_background = settings_.available() ? [this](const fs::path &file) { as_background(file); }
                                                                          : std::function<void(const fs::path &)>(),
@@ -137,6 +140,7 @@ ViewerWindow::ViewerWindow(const nde::MimeTypes &types) : N_Double_Window(kWidth
   right_ = {smaller, size_, add_key("zoom-in-symbolic", _("Larger"), [this] { zoom(kStep); }),
             add_key("object-rotate-left-symbolic", _("Turn to the left"), [this] { turn(-1); }),
             add_key("object-rotate-right-symbolic", _("Turn to the right"), [this] { turn(1); }),
+            add_key("document-edit-symbolic", _("Edit the picture…"), [this] { edit(file_); }),
             add_key("user-trash-symbolic", _("Move to the trash"), [this] { to_trash(); }),
             add_key("view-fullscreen-symbolic", _("Full screen"), [this] { toggle_full(); }),
             add_key("open-menu-symbolic", _("Menu"), nullptr)};
@@ -340,36 +344,22 @@ void ViewerWindow::ask_for_file() {
   });
 }
 
+void ViewerWindow::add_open_with(nde::Menu &menu, const fs::path &file) {
+  apps_.load(nde::data_folders(), nde::AppContext::from_environment());
+  nde::add_open_with(menu, apps_, types_, {.type = types_.type_by_name(file), .files = {file}, .without = kOwnEntry, .program = "nexo-viewer"});
+}
+
+void ViewerWindow::edit(const fs::path &file) {
+  if (const int error = nde::launch({kEditor, "--edit=" + file.string()}, {})) n_alert(_("\"%s\" can't be started: %s"), kEditor, std::strerror(error));
+}
+
 void ViewerWindow::open_menu(int x, int y) {
   nde::Menu menu;
   menu.add(_("All pictures in this folder"), "view-grid-symbolic", [this] { show_gallery(); });
   menu.add(_("Open…"), "document-open-symbolic", [this] { ask_for_file(); });
   if (!file_.empty()) {
-    apps_.load(nde::data_folders(), nde::AppContext::from_environment());
-    const std::string type = types_.type_by_name(file_);
-    menu.begin(_("Open with"), nde::first_icon({"system-run-symbolic"}, nde::kMenuIcon));
-    int others = 0;
-    for (const auto &[id, app] : apps_.all()) {
-      if (!app.listed || app.command.empty() || id == "org.nexodesktop.Viewer.desktop" ||
-          std::ranges::find(app.types, type) == app.types.end())
-        continue;
-      ++others;
-      menu.add(nde::printable(app.name), [this, id] {
-        if (const nde::App *other = apps_.get(id))
-          nde::run_app(apps_, *other, nde::split_command(other->exec, *other, other->file, file_.string()));
-      }, nde::find_icon(app.icon, nde::kMenuIcon));
-    }
-    if (others == 0) {
-      menu.add(_("No other program"), [] {});
-      menu.disable_last();
-    }
-    menu.end();
-    if (nde::has_program(kEditor)) {
-      menu.add(_("Draw on it, or cut it…"), "document-edit-symbolic", [this] {
-        if (const int error = nde::launch({kEditor, "--edit=" + file_.string()}, {}))
-          n_alert(_("\"%s\" can't be started: %s"), kEditor, std::strerror(error));
-      });
-    }
+    add_open_with(menu, file_);
+    if (nde::has_program(kEditor)) menu.add(_("Edit the picture…"), "document-edit-symbolic", [this] { edit(file_); });
     menu.add(_("Show in its folder"), "folder-open-symbolic", [this] { show_in_files(file_); });
     if (picture_ && settings_.available()) menu.add(_("Use as background"), "preferences-desktop-wallpaper-symbolic", [this] { as_background(file_); });
     menu.divider();

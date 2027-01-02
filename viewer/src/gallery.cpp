@@ -299,9 +299,13 @@ void Gallery::open_menu(int x, int y) {
   nde::Menu menu;
   if (!items.empty()) {
     menu.add(_("Open"), [this] { open_selected(); }, icon("document-open-symbolic"));
-    menu.divider();
   }
   const bool one = items.size() == 1, picture = one && !items[0].folder;
+  if (picture) {
+    host_.add_open_with(menu, items[0].path);
+    if (host_.edit) menu.add(_("Edit the picture…"), [this, path = items[0].path] { host_.edit(path); }, icon("document-edit-symbolic"));
+  }
+  if (!items.empty()) menu.divider();
   menu.add(_("Show in the file manager"), [this, path = one ? items[0].path : folder_] { host_.show_in_files(path); }, icon("folder-open-symbolic"));
   if (picture && host_.as_background)
     menu.add(_("Use as background"), [this, path = items[0].path] { host_.as_background(path); }, icon("preferences-desktop-wallpaper-symbolic"));
