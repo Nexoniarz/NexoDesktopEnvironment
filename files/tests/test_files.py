@@ -589,6 +589,95 @@ def test_drag_onto_a_folder(desk):
     wait_for(lambda: names(desk.docs / "to") == ["a.txt"], "there")
 
 
+def drag_to(d, i, x, y, lower=0):
+    """From the i-th file to a place in the window."""
+    left, top = corner(d)
+    from_x, from_y = cell(i)
+    from_y += lower
+    steps = 10
+    d.move(left + from_x, top + from_y)
+    d.press_button(True)
+    for part in range(1, steps + 1):
+        d.move(left + from_x + (x - from_x) * part // steps, top + from_y + (y - from_y) * part // steps)
+        time.sleep(0.05)
+    time.sleep(0.1)
+    d.press_button(False)
+
+
+PATH_ROW = TOP - 30  # with the folders on the way
+FOLDER_ABOVE = 447  # the key "docs" there, after "Home"
+TAB_ROW = 34  # so much lower the files are with tabs above them
+
+
+def test_drag_a_folder_to_places(desk):
+    """Onto the path, the list at the left and the trash there."""
+    inner = desk.docs / "inner"
+    (inner / "moved").mkdir(parents=True)
+    make(inner / "moved", "a.txt")
+    start(desk, inner)
+    drag_to(desk, 0, FOLDER_ABOVE, PATH_ROW)
+    choose(desk, 0, 3)
+    wait_for(lambda: names(desk.docs) == ["inner", "moved"], "one folder higher")
+    assert names(desk.docs / "moved") == ["a.txt"] and not names(inner)
+    desk.type_key("BackSpace")
+    wait_for(lambda: title(desk) == "docs", "the folder above")
+    rest(desk)
+    drag_to(desk, 1, 100, PLACE)
+    choose(desk, 1, 3)
+    wait_for(lambda: names(desk.home) == ["docs", "moved"], "a copy at home")
+    assert names(desk.home / "moved") == ["a.txt"] and (desk.docs / "moved").exists()
+    rest(desk)
+    drag_to(desk, 1, 100, PLACE + 35)
+    wait_for(lambda: names(desk.docs) == ["inner"], "in the trash, without a question")
+    assert names(desk.trash / "files") == ["moved"]
+
+
+def test_drag_a_folder_to_a_tab(desk):
+    for name in ("from", "to"):
+        (desk.docs / name).mkdir()
+    (desk.docs / "from" / "moved").mkdir()
+    start(desk, desk.docs / "to")
+    desk.keys("Control_L", "t")
+    desk.keys("Control_L", "l")
+    desk.type(str(desk.docs / "from"))
+    desk.type_key("Return")
+    wait_for(lambda: title(desk) == "from", "the other folder in a tab")
+    rest(desk)
+    drag_to(desk, 0, LEFT + 60, TOP + 14, lower=TAB_ROW)
+    choose(desk, 0, 3)
+    wait_for(lambda: names(desk.docs / "to") == ["moved"], "in the folder of the tab")
+    assert not names(desk.docs / "from")
+
+
+@pytest.mark.parametrize("keys, stays", [("x", False), ("c", True)], ids=["move", "copy"])
+def test_send_a_folder_somewhere(desk, keys, stays):
+    """It asks for the folder, and the change can be undone."""
+    (desk.home / "goal").mkdir()
+    (desk.docs / "sent").mkdir()
+    make(desk.docs / "sent", "a.txt")
+    desk.env["PATH"] = f"{Path(os.environ['NEXO_FILES']).parent}:{desk.env['PATH']}"
+    start(desk, desk.docs)
+    main = desk.window
+    click(desk, *cell(0))
+    desk.keys("Control_L", "Shift_L", keys)
+    other = wait_for(lambda: next((i for i in clients(desk) if i != main.id), None), "the window that asks")
+    use_window(desk, other)
+    desk.keys("Control_L", "l")
+    desk.type(str(desk.home / "goal"))
+    desk.type_key("Return")
+    rest(desk)
+    assert not names(desk.home / "goal"), "that only goes there"
+    desk.type_key("Return")  # this folder
+    wait_for(lambda: names(desk.home / "goal") == ["sent"], "there")
+    assert names(desk.home / "goal" / "sent") == ["a.txt"]
+    assert (desk.docs / "sent").exists() is stays
+    desk.window = main
+    wait_for(lambda: desk.active() == main.id, "the first window again")
+    desk.keys("Control_L", "z")
+    wait_for(lambda: not names(desk.home / "goal"), "undone")
+    assert names(desk.docs / "sent") == ["a.txt"]
+
+
 def test_bookmark(desk):
     bookmarks = desk.tmp_path / "gtk-3.0" / "bookmarks"
     bookmarks.parent.mkdir()
@@ -753,7 +842,7 @@ def test_terminal_the_user_has_chosen(desk):
     (desk.docs / "inner").mkdir()
     start(desk, desk.docs)
     click(desk, *cell(0), 3)
-    choose(desk, 3, 11)
+    choose(desk, 3, 13)
     wait_for(lambda: started(desk) == [f"two {desk.docs}/inner"], "in the folder")
     click(desk, LEFT + 300, TOP + 300, 3)
     x, y, w, h = still_menus(desk, 1)[0]
@@ -1236,5 +1325,5 @@ def test_browses_pictures(desk):
     desk.env["PATH"] = f"{viewer.parent}:{desk.env['PATH']}"
     start(desk, desk.home)
     click(desk, *cell(0), button=3)
-    choose(desk, 3, 13)
+    choose(desk, 3, 15)
     wait_for(lambda: started(desk) == [f"-- {desk.docs}"], "the viewer with the folder")

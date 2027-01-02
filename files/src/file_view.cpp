@@ -140,7 +140,7 @@ FileView::FileView(int x, int y, int w, int h, Host host, const nde::MimeTypes &
   resizable(nullptr);
 }
 
-FileView::~FileView() { Ntk::remove_timeout(on_dropped, this); }
+FileView::~FileView() = default;
 
 int FileView::inner_width() const { return w() - kBar - 2 * kEdge; }
 int FileView::icon_size() const {
@@ -596,14 +596,6 @@ bool FileView::release() {
   return true;
 }
 
-// What is asked about it needs the mouse, which the drag still has.
-void FileView::on_dropped(void *data) {
-  auto *self = static_cast<FileView *>(data);
-  constexpr double kAgain = 0.02;
-  if (dragging_) return Ntk::add_timeout(kAgain, on_dropped, data);
-  self->host_.drop(std::exchange(self->dropped_, {}), std::exchange(self->dropped_on_, {}));
-}
-
 int FileView::drop_target() const {
   const int i = item_at(Ntk::event_x(), Ntk::event_y());
   return i >= 0 && item(i).folder ? i : -1;
@@ -719,10 +711,7 @@ int FileView::handle(int event) {
       const std::filesystem::path folder = on >= 0 && on < count() ? item(on).path : std::filesystem::path();
       const auto files = nde::files_from_addresses(std::string(Ntk::event_text(), static_cast<std::size_t>(Ntk::event_length())));
       redraw();
-      if (files.empty()) return 1;
-      dropped_ = files;
-      dropped_on_ = folder;
-      Ntk::add_timeout(0, on_dropped, this);
+      if (!files.empty()) host_.drop(files, folder);
       return 1;
     }
     default: break;

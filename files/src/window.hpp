@@ -127,7 +127,9 @@ class FilesWindow : public N_Double_Window {
   Work work(Work::Kind kind, std::vector<std::filesystem::path> files, const std::filesystem::path &folder = {}) const;
   void start(Work work);
   void transfer(Work::Kind kind, std::vector<std::filesystem::path> files, const std::filesystem::path &folder);
-  void dropped(const std::vector<std::filesystem::path> &files, const std::filesystem::path &folder);
+  void dropped(std::vector<std::filesystem::path> files, const Place &place);  // asks what to do once the drag is over
+  void take_dropped();
+  void send_selected(Work::Kind kind);  // to a folder that is asked for
   void make_folder();
   void make_file();
   void made(const std::filesystem::path &file);
@@ -161,6 +163,7 @@ class FilesWindow : public N_Double_Window {
   void answer(std::vector<std::filesystem::path> files);
 
   static void on_look(void *self);
+  static void on_dropped(void *self);
   static void on_progress(void *self);
   static void on_find(void *self);
 
@@ -172,6 +175,9 @@ class FilesWindow : public N_Double_Window {
   std::string busy_with_;  // the drive we are connecting
   std::unique_ptr<Connection> connection_;
   std::unique_ptr<nde::Command> leaving_;
+  std::unique_ptr<nde::Command> asking_;  // where to
+  std::vector<std::filesystem::path> dropped_;
+  Place dropped_on_;
   std::vector<SidePlace> side_places_;
   bool jobs_shown_ = false;
   std::shared_ptr<int> alive_ = std::make_shared<int>(0);  // for answers that come later

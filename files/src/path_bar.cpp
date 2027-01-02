@@ -28,6 +28,19 @@ PathBar::PathBar(int x, int y, int w, int h, std::function<void(const fs::path &
   resizable(nullptr);
 }
 
+void PathBar::on_drop(std::function<void(const fs::path &, const std::vector<fs::path> &)> drop) {
+  drops_.host({.takes = [this](int step) { return !steps_.at(static_cast<std::size_t>(step)).empty(); },
+               .drop = [this, drop = std::move(drop)](int step, const std::vector<fs::path> &files) {
+                 drop(steps_.at(static_cast<std::size_t>(step)), files);
+               }});
+}
+
+int PathBar::step_under_mouse() const {
+  for (int i = 0; i < children() && static_cast<std::size_t>(i) < steps_.size(); ++i)
+    if (Ntk::event_inside(child(i))) return i;
+  return -1;
+}
+
 void PathBar::show_folder(const fs::path &folder) {
   folder_ = folder;
   name_.clear();
@@ -87,6 +100,7 @@ void PathBar::fill() {
   steps.resize(fit);
   std::ranges::reverse(steps);
   begin();
+  steps_.clear();
   int left = x() + kEdge;
   for (std::size_t i = 0; i < steps.size(); ++i) {
     auto *key = new N_Button(left, y() + 3, std::min(steps[i].width, x() + w() - left), h() - 6);
@@ -94,6 +108,7 @@ void PathBar::fill() {
     key->copy_label(steps[i].text.c_str());
     if (i + 1 == steps.size()) key->labelfont(NTK_HELVETICA_BOLD);
     if (!steps[i].folder.empty()) key->on([this, folder = steps[i].folder] { chosen_(folder); });
+    steps_.push_back(steps[i].folder);
     left += steps[i].width;
   }
   end();
@@ -130,6 +145,8 @@ int PathBar::handle(int event) {
     stop_editing();
     return 1;
   }
+  if (!field_)
+    if (const auto used = drops_.handle(event, step_under_mouse(), *this)) return *used;
   if (N_Group::handle(event)) return 1;
   if (event == NTK_PUSH && !field_ && !folder_.empty()) {  // beside the keys
     edit();
@@ -144,6 +161,10 @@ void PathBar::draw() {
     N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_PLANE));
   }
   N_Group::draw();
+  if (const int on = drops_.over(); on >= 0 && on < children()) {
+    const N_Widget &key = *child(on);
+    N_Theme::line_rounded(key.x(), key.y(), key.w(), key.h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_ACCENT), 2);
+  }
 }
 
 }  // namespace nexo

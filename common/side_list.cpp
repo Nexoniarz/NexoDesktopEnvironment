@@ -48,6 +48,11 @@ class Place : public N_Button {
     redraw();
   }
 
+  // Files that are dragged would go there.
+  void dropped_on(bool on) {
+    if (std::exchange(dropped_on_, on) != on) redraw();
+  }
+
   // The current one has bold letters, which are wider.
   int wanted_width() const {
     n_font(NTK_HELVETICA_BOLD, labelsize());
@@ -63,6 +68,7 @@ class Place : public N_Button {
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_CHOSEN));
     else if (over)
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_HOVER));
+    if (dropped_on_) N_Theme::line_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_ACCENT), 2);
     constexpr int kMark = 4;
     const int text_at = kIconAt + size_ + kIconGap;
     if (current_)
@@ -85,7 +91,7 @@ class Place : public N_Button {
  private:
   const std::vector<std::string> icons_;
   const int size_;
-  bool current_ = false, compact_ = false;
+  bool current_ = false, compact_ = false, dropped_on_ = false;
 };
 
 SideList::SideList(int x, int y, int w, int h, std::function<void(int)> chosen)
@@ -188,15 +194,24 @@ void SideList::go(int place) {
   chosen_(place);
 }
 
+int SideList::place_under_mouse() const {
+  if (!Ntk::event_inside(list_)) return -1;
+  const auto it = std::ranges::find_if(places_, [](const Place *line) { return Ntk::event_inside(line) != 0; });
+  return it == places_.end() ? -1 : static_cast<int>(it - places_.begin());
+}
+
 int SideList::handle(int event) {
+  if (const auto used = drops_.handle(event, place_under_mouse(), *this)) {
+    for (std::size_t i = 0; i < places_.size(); ++i) places_[i]->dropped_on(static_cast<int>(i) == drops_.over());
+    return *used;
+  }
   if (event == NTK_FOCUS) return 1;
   if (event == NTK_UNFOCUS) return 1;
   if (event == NTK_PUSH && Ntk::event_button() == NTK_RIGHT_MOUSE && menu_) {
-    for (std::size_t i = 0; i < places_.size(); ++i)
-      if (Ntk::event_inside(places_[i]) && Ntk::event_inside(list_)) {
-        menu_(static_cast<int>(i), Ntk::event_x(), Ntk::event_y());
-        return 1;
-      }
+    if (const int place = place_under_mouse(); place >= 0) {
+      menu_(place, Ntk::event_x(), Ntk::event_y());
+      return 1;
+    }
   }
   if (event == NTK_PUSH) take_focus();
   if (event == NTK_KEYBOARD && Ntk::focus() == this) {

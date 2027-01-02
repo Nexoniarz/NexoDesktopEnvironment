@@ -60,6 +60,9 @@ std::string title_of(const fs::path &folder) {
   return folder.parent_path() == mounts_folder() ? nde::printable(name_of_mount(folder.filename().string())) : shown_name(folder);
 }
 
+// A drive that isn't mounted has no folder yet.
+bool takes_files(const Place &place) { return place.trash || (place.is_folder() && !place.folder.empty()); }
+
 // Unless it is there already, by the name gvfs has for it.
 void add_computer(std::vector<Item> &items, const Item &computer) {
   const std::string name = nde::plain(computer.name);
@@ -77,12 +80,20 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
   xclass("nexo-files");
   side_ = new nde::SideList(kGap, kGap, kSide, kHeight - 2 * kGap, [this](int index) { go_side(index); });
   side_->on_menu([this](int index, int x, int y) { side_menu(index, x, y); });
+  side_->on_drop({.takes = [this](int i) {
+                    const SidePlace &on = side_places_.at(static_cast<std::size_t>(i));
+                    return on.kind != SidePlace::Kind::AddNetwork && takes_files(on.place);
+                  },
+                  .drop = [this](int i, const std::vector<fs::path> &files) {
+                    dropped(files, side_places_.at(static_cast<std::size_t>(i)).place);
+                  }});
   back_key_ = add_key("go-previous-symbolic", _("Back"), [this] { step(&Pane::back, &Pane::forward); });
   forward_key_ = add_key("go-next-symbolic", _("Forward"), [this] { step(&Pane::forward, &Pane::back); });
   up_key_ = add_key("go-up-symbolic", _("To the folder above"), [this] { go_up(); });
   path_ = new PathBar(0, 0, 10, kKey, [this](const fs::path &path) {
     if (!accept_typed(path)) go_to(path);
   });
+  path_->on_drop([this](const fs::path &folder, const std::vector<fs::path> &files) { dropped(files, {folder}); });
   filter_ = new N_Search_Input(0, 0, 10, kKey);
   filter_->placeholder(_("Filter"));
   filter_->when(NTK_WHEN_CHANGED);
@@ -103,6 +114,10 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
                             },
                             .add = [this] { open_tab(here().place); },
                             .middle_closes = [] { return true; }});
+  tab_row_->on_drop({.takes = [this](int i) { return takes_files(tabs_.at(static_cast<std::size_t>(i))->here().place); },
+                     .drop = [this](int i, const std::vector<fs::path> &files) {
+                       dropped(files, tabs_.at(static_cast<std::size_t>(i))->here().place);
+                     }});
   tab_row_->hide();
   tabs_.push_back(std::make_unique<Tab>());
   tabs_[0]->panes.push_back(make_pane());
@@ -135,6 +150,7 @@ FilesWindow::FilesWindow(Shared &shared, const Place &place, const fs::path &sel
 
 FilesWindow::~FilesWindow() {
   Ntk::remove_timeout(on_look, this);
+  Ntk::remove_timeout(on_dropped, this);
   Ntk::remove_timeout(on_find, this);
   Ntk::remove_timeout(on_progress, this);
 }
@@ -212,7 +228,7 @@ std::unique_ptr<Pane> FilesWindow::make_pane() {
                              .rename = [this](const Item &item, const std::string &name) { rename(item, name); },
                              .drop = [this, p](const std::vector<fs::path> &files, const fs::path &folder) {
                                use(*p);
-                               dropped(files, folder);
+                               dropped(files, folder.empty() ? here().place : Place{folder});
                              }},
                             shared_.types, shared_.options);
   pane->view->pass_escape(shared_.question.has_value());

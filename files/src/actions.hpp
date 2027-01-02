@@ -14,7 +14,7 @@ namespace nexo {
 enum class Action {
   NewTab, NewWindow, ReopenTab, CloseTab, CloseWindow, NextTab, PreviousTab, Split, OtherSide, Preferences,
   Open, OpenInTab, NewFolder, NewFile, Terminal, Properties,
-  Undo, Redo, Cut, Copy, Paste, Rename, Trash, Delete, SelectAll, InvertSelection,
+  Undo, Redo, Cut, Copy, Paste, MoveTo, CopyTo, Rename, Trash, Delete, SelectAll, InvertSelection,
   Back, Forward, Up, Home, Computer, Address, Search, Bookmark, Reload,
   Icons, List, Beside, Hidden, SidePane, Larger, Smaller, UsualSize,
   Count

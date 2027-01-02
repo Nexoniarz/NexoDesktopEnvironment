@@ -59,6 +59,8 @@ void Tabs::draw() {
     if (i == chosen_ || i == below_)
       N_Theme::fill_rounded(left, top, wide, high, std::min(radius, high / 2),
                             N_Relief::color(i == chosen_ ? RELIEF_KEY : RELIEF_PLANE));
+    if (i == drops_.over())
+      N_Theme::line_rounded(left, top, wide, high, std::min(radius, high / 2), N_Relief::rgb(RELIEF_ACCENT), 2);
     n_color(N_Relief::color(i == chosen_ ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
     const bool has_cross = width > 3 * kCross;
     int from = left + 10;
@@ -83,6 +85,7 @@ void Tabs::draw() {
 
 int Tabs::handle(int event) {
   const int tab = tab_at(Ntk::event_x()), count = static_cast<int>(tabs_.size());
+  if (const auto used = drops_.handle(event, tab < count ? tab : -1, *this)) return *used;
   switch (event) {
     case NTK_ENTER:
     case NTK_MOVE:

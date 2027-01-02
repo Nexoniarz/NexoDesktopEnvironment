@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #include "appimage.hpp"
+#include "ask_for_files.hpp"
 #include "file_work.hpp"
 #include "drive_info.hpp"
 #include "i18n.hpp"
@@ -275,6 +276,10 @@ void FilesWindow::add_item_choices(nde::Menu &menu, const std::vector<Item> &ite
   menu.divider();
   add_choice(menu, Action::Cut, "edit-cut-symbolic");
   add_choice(menu, Action::Copy, "edit-copy-symbolic");
+  if (!shared_.question) {  // that is such a window itself
+    add_choice(menu, Action::MoveTo, "go-jump-symbolic");
+    add_choice(menu, Action::CopyTo, "edit-copy-symbolic");
+  }
   menu.divider();
   if (items.size() == 1) add_choice(menu, Action::Rename, "document-edit-symbolic");
   add_choice(menu, Action::Trash, "user-trash-symbolic");
@@ -384,12 +389,29 @@ void FilesWindow::transfer(Work::Kind kind, std::vector<fs::path> files, const f
   start(std::move(wanted));
 }
 
-void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &folder) {
+void FilesWindow::dropped(std::vector<fs::path> files, const Place &place) {
+  dropped_ = std::move(files);
+  dropped_on_ = place;
+  Ntk::remove_timeout(on_dropped, this);
+  Ntk::add_timeout(0, on_dropped, this);
+}
+
+// What is asked about it needs the mouse, which the drag still has.
+void FilesWindow::on_dropped(void *self) {
+  constexpr double kAgain = 0.02;
+  if (FileView::is_dragging()) return Ntk::add_timeout(kAgain, on_dropped, self);
+  static_cast<FilesWindow *>(self)->take_dropped();
+}
+
+void FilesWindow::take_dropped() {
+  const std::vector<fs::path> files = std::exchange(dropped_, {});
+  const Place on = std::exchange(dropped_on_, {});
+  if (files.empty()) return;
   // While choosing it only shows where the files are.
-  if (shared_.question) return files.empty() ? void() : go_to(files[0]);
-  if (here().place.trash) return start(work(Work::Kind::Trash, files));
-  if (!here().place.is_folder()) return;
-  const fs::path to = folder.empty() ? here().place.folder : folder;
+  if (shared_.question) return go_to(files[0]);
+  if (on.trash) return start(work(Work::Kind::Trash, files));
+  if (!on.is_folder() || on.folder.empty()) return;
+  const fs::path &to = on.folder;
   if (std::ranges::all_of(files, [&to](const fs::path &f) { return f.parent_path() == to || f == to; })) return;
   nde::Menu menu;
   menu.add(_("Move here"), "go-jump-symbolic", [&] { transfer(Work::Kind::Move, files, to); });
@@ -397,6 +419,26 @@ void FilesWindow::dropped(const std::vector<fs::path> &files, const fs::path &fo
   menu.divider();
   menu.add(_("Cancel"), "process-stop-symbolic", [] {});
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 0, 0);
+}
+
+void FilesWindow::send_selected(Work::Kind kind) {
+  const std::vector<Item> items = here().view->selected();
+  if (asking_ || shared_.question || here().place.trash || items.empty() || !items[0].address.empty()) return;
+  const bool moves = kind == Work::Kind::Move;
+  nde::FileQuestion question;
+  question.kind = nde::FileQuestion::Kind::Folder;
+  question.title = moves ? _("Move to which folder?") : _("Copy to which folder?");
+  question.accept = moves ? _("Move here") : _("Copy here");
+  question.where = items[0].path.parent_path();
+  question.parent = nde::id_of(*this);
+  asking_ = nde::ask_for_files(question, [this, kind, files = paths_of(items)](const nde::FileAnswer &answer, bool worked) {
+    const auto old = std::move(asking_);  // it has this function, too
+    if (!worked) return n_alert("%s", _("The window to choose a folder can't be opened."));
+    if (answer.files.empty()) return;
+    const fs::path &to = answer.files[0];
+    if (kind == Work::Kind::Move && std::ranges::all_of(files, [&to](const fs::path &f) { return f.parent_path() == to; })) return;
+    transfer(kind, files, to);
+  });
 }
 
 void FilesWindow::make_folder() {
@@ -609,6 +651,8 @@ void FilesWindow::run(Action action) {
     case Action::Cut: return copy(true);
     case Action::Copy: return copy(false);
     case Action::Paste: return paste();
+    case Action::MoveTo: return send_selected(Work::Kind::Move);
+    case Action::CopyTo: return send_selected(Work::Kind::Copy);
     case Action::Rename: return rename_selected();
     case Action::Trash: return trash_selected();
     case Action::Delete: return delete_selected();

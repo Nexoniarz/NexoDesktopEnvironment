@@ -31,6 +31,8 @@ const std::vector<ActionInfo> &actions() {
       {Action::Cut, "cut", N_("Cut"), kFiles, "Ctrl+X"},
       {Action::Copy, "copy", N_("Copy"), kFiles, "Ctrl+C"},
       {Action::Paste, "paste", N_("Paste"), kFiles, "Ctrl+V"},
+      {Action::MoveTo, "move-to", N_("Move to…"), kFiles, "Ctrl+Shift+X"},
+      {Action::CopyTo, "copy-to", N_("Copy to…"), kFiles, "Ctrl+Shift+C"},
       {Action::Rename, "rename", N_("Rename…"), kFiles, "F2"},
       {Action::Trash, "trash", N_("Move to the trash"), kFiles, "Delete"},
       {Action::Delete, "delete", N_("Delete forever…"), kFiles, "Shift+Delete"},

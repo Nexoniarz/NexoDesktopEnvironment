@@ -43,6 +43,7 @@ class FileView : public N_Group {
 
   // Files that are selected stay so while they are there.
   void set_items(std::vector<Item> items);
+  static bool is_dragging() { return dragging_; }  // the mouse is still used for that
   void set_nothing(std::string text) { nothing_ = std::move(text); }  // what an empty folder says
   void set_look(const Look &look);
   void options_changed();
@@ -141,9 +142,6 @@ class FileView : public N_Group {
 
   bool dragged_over_ = false;
   int drop_on_ = -1;
-  std::vector<std::filesystem::path> dropped_;
-  std::filesystem::path dropped_on_;
-  static void on_dropped(void *self);
   static inline bool dragging_ = false;  // from any window of ours
 
   std::string typed_;

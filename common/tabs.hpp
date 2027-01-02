@@ -8,7 +8,10 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
+
+#include "drop_places.hpp"
 
 namespace nde {
 
@@ -25,6 +28,7 @@ class Tabs : public N_Widget {
     std::function<bool()> middle_closes;  // the middle button closes a tab
   };
   Tabs(int x, int y, int w, int h, Host host);
+  void on_drop(DropPlaces::Host host) { drops_.host(std::move(host)); }  // files, onto a tab
   void show_tabs(std::vector<Tab> tabs, int chosen);
 
   void draw() override;
@@ -36,6 +40,7 @@ class Tabs : public N_Widget {
   bool over_cross(int tab) const;
 
   Host host_;
+  DropPlaces drops_;
   std::vector<Tab> tabs_;
   int chosen_ = 0, below_ = -1, pressed_ = -1;
 };

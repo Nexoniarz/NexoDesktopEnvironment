@@ -70,7 +70,7 @@ install(FILES logos/NDE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/nde)  # for fas
 
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
-  wallpaper.cpp side_list.cpp facts.cpp run_app.cpp keep_appimage.cpp open_with.cpp
+  wallpaper.cpp side_list.cpp drop_places.cpp facts.cpp run_app.cpp keep_appimage.cpp open_with.cpp
   tabs.cpp options_window.cpp form.cpp program_editor.cpp fit.cpp command.cpp portrait.cpp
   theme_import.cpp style_files.cpp thumbnails.cpp ask_for_files.cpp drives.cpp open_drive.cpp drive_info.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

@@ -12,6 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include "drop_places.hpp"
+
 class N_Box;
 class N_Scroll;
 
@@ -25,6 +27,7 @@ class SideList : public N_Group {
 
   // A press with the right button on a place; coordinates of the window.
   void on_menu(std::function<void(int place, int x, int y)> menu) { menu_ = std::move(menu); }
+  void on_drop(DropPlaces::Host host) { drops_.host(std::move(host)); }  // files, onto a place
   void add_place(const std::string &name, const std::vector<std::string> &icons);  // the first there is
   void icon_size(int size);
   static constexpr int kCompactWidth = 64;
@@ -42,11 +45,13 @@ class SideList : public N_Group {
 
  private:
   void go(int place);
+  int place_under_mouse() const;  // -1: none
   int bar_width() const;
   void fit_lines();
 
   std::function<void(int)> chosen_;
   std::function<void(int, int, int)> menu_;
+  DropPlaces drops_;
   N_Scroll *list_;
   std::vector<Place *> places_;
   std::vector<N_Box *> headings_;
