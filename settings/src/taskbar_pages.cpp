@@ -83,6 +83,18 @@ void SettingsWindow::fill_taskbar() {
   add_setting_switch(_("Seconds on the clock"), nde::kTaskbarSeconds);
   add_setting_switch(_("Music and films that play"), nde::kTaskbarMusic);
   add_text(_("A click shows the cover and the keys. Drawing along the title, or the wheel over it, winds."));
+
+  add_heading(_("All programs on Start come"));
+  static constexpr std::array<const char *, 3> kMotion{"below", "side", "nowhere"};
+  auto *motion = new N_Segmented(left(), y_, room(), kKey);
+  // TRANSLATORS: how the list of all programs comes on the start screen
+  for (const char *name : {_("From below"), _("From the side"), _("At once")}) motion->add(name);
+  motion->value(static_cast<int>(std::ranges::find(kMotion, settings_.text(nde::kStartMotion)) - kMotion.begin()));
+  motion->on([this, motion] {
+    const auto at = static_cast<std::size_t>(motion->value());
+    if (at < kMotion.size()) settings_.set(nde::kStartMotion, std::string(kMotion[at]));
+  });
+  y_ += kKey + kGap;
 }
 
 void SettingsWindow::use_place(const nde::WeatherPlace &place) {

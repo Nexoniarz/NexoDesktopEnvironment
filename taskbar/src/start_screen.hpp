@@ -4,6 +4,7 @@
 // The start screen: tiles on the whole screen, all programs, and search.
 #pragma once
 
+#include <NTK/N_Group.H>
 #include <NTK/N_Shell_Window.H>
 
 #include <chrono>
@@ -31,6 +32,7 @@ namespace nde {
 class Menu;
 class StylePicker;
 class UserKey;
+class TimeText;
 
 constexpr int kStartMargin = 64;  // at the left and the right
 
@@ -44,6 +46,7 @@ class StartScreen : public N_Shell_Window {
     std::function<IconPixels(int width, int height)> picture;  // of the screen as it is now
     std::function<void()> shown;                           // it is on the screen now
     std::function<void()> reload;                          // reads the programs again
+    std::function<std::string()> motion;                   // kStartMotion, as it is set
   };
 
   StartScreen(const Apps &apps, std::filesystem::path file, Host host);
@@ -53,6 +56,7 @@ class StartScreen : public N_Shell_Window {
   void close();
   void toggle();
   void refresh();  // the programs were read again
+  void tick();     // the time is another one
   // The window in use, as the window manager says: when another one is
   // chosen, the start screen goes.
   void active_window(unsigned long window);
@@ -78,7 +82,15 @@ class StartScreen : public N_Shell_Window {
   const App *app_of(const std::string &id) const;  // or what stands for the desktop
   void arrange();
   void scroll_to(int offset);
+  void glide_to(int offset);  // the same, but not at once
+  void move_board(int offset);
+  static void on_scroll(void *self);
   void show_view(View view);
+  // One view pushes the other away.
+  void start_slide(bool back);
+  void slide();
+  void end_slide();
+  static void on_slide(void *self);
   void press(const std::string &id, AppTile &tile);
   void set_goal(AppTile &tile, const Place &place) const;
   int page_x(int page) const;  // where that column of tiles begins
@@ -133,9 +145,25 @@ class StartScreen : public N_Shell_Window {
   View view_ = View::Tiles;
   N_Box *title_ = nullptr;
   UserKey *user_ = nullptr;
+  TimeText *time_ = nullptr;
   N_Button *power_ = nullptr, *style_ = nullptr, *more_ = nullptr;
   N_Search_Input *search_ = nullptr;
-  N_Group *board_ = nullptr;
+  // With the tiles, or the list of all programs.
+  class Board : public N_Group {
+   public:
+    Board() : N_Group(0, 0, 10, 10) {
+      resizable(nullptr);
+      end();
+    }
+    void place(int w, int h);
+
+   protected:
+    void draw() override;
+  };
+  Board *board_ = nullptr, *leaving_ = nullptr;  // the second only while it slides away
+  bool back_ = false, sideways_ = false;         // where to
+  std::chrono::steady_clock::time_point slid_;   // since when
+  int goal_offset_ = 0;                          // where the wheel has turned to
   N_Scrollbar *bar_ = nullptr;
   Backdrop backdrop_;
   std::unique_ptr<StylePicker> picker_;

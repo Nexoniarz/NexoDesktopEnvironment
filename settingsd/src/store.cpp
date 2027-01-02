@@ -99,6 +99,7 @@ Store::Store(std::filesystem::path file)
                 {"TaskbarEdge", "taskbar-edge", std::string("bottom"), 0, 0, {"bottom", "top", "left", "right"}},
                 {"TaskbarSmall", "taskbar-small", false},
                 {"TaskbarSeconds", "taskbar-seconds", false},
+                {"StartMotion", "start-motion", std::string("below"), 0, 0, {"below", "side", "nowhere"}},
                 {"TaskbarMusic", "taskbar-music", true},
                 {"TaskbarHiding", "taskbar-hiding", std::string("never"), 0, 0, {"never", "smart", "always"}},
                 {"WeatherPlace", "weather-place", std::string(), 0, kLongestPlace},

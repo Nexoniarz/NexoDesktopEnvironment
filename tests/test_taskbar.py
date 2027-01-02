@@ -935,3 +935,44 @@ def test_start_appears_from_below(bar):
     assert start_open(bar), "it covers the screen"
     bar.type_key("Escape")
     wait_for(lambda: not start_open(bar), "the start screen gone")
+
+
+def moving(d, seconds=0.25):
+    """Different pictures of the middle of the start screen, one after the other."""
+    seen, end = [], time.monotonic() + seconds
+    while time.monotonic() < end:
+        now = d.root.get_image(64, 200, 300, 300, X.ZPixmap, 0xFFFFFFFF).data
+        if not seen or seen[-1] != now:
+            seen.append(now)
+    return seen
+
+
+ALL_PROGRAMS = 64 + 40, SCREEN[1] - 38
+
+
+def test_all_programs_slide_in_and_back(start):
+    start.settled_pixels(0, 0, *SCREEN)
+    before = start.root.get_image(0, 128, SCREEN[0], 500, X.ZPixmap, 0xFFFFFFFF).data
+    start.click(*ALL_PROGRAMS)
+    assert len(moving(start)) > 4, "it comes little by little"
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(64 + 100, 128 + 40 + 24)  # the first one, where it always was
+    wait_for(lambda: not start_open(start), "a program started")
+    start.click(*START)
+    leave_the_bar(start)
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(*ALL_PROGRAMS)
+    time.sleep(0.05)
+    start.click(*ALL_PROGRAMS)  # before it has come
+    start.move(700, 700)
+    start.settled_pixels(0, 0, *SCREEN)
+    assert start.root.get_image(0, 128, SCREEN[0], 500, X.ZPixmap, 0xFFFFFFFF).data == before, "the tiles in their places"
+
+
+def test_all_programs_at_once(start):
+    start.start_settings()
+    start.setting("StartMotion", ("s", "nowhere"))
+    time.sleep(0.3)
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(*ALL_PROGRAMS)
+    assert len(moving(start)) <= 3

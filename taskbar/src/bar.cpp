@@ -132,7 +132,8 @@ Bar::Bar(std::function<void()> quit)
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           },
-          .reload = [this] { load_apps(); update(); }});
+          .reload = [this] { load_apps(); update(); },
+          .motion = [this] { return sources_ && sources_->settings.available() ? sources_->settings.text(kStartMotion) : std::string(); }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
     if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
   });
@@ -767,6 +768,7 @@ void Bar::tick() {
     return;
   }
   if (quick_) quick_->refresh();
+  if (start_screen_) start_screen_->tick();
   clock_->copy_label(text.c_str());
   // TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
   clock_->copy_tooltip(format_time(_("%A, %B %e, %Y"), local).c_str());

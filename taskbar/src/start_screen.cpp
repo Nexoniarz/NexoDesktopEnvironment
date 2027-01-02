@@ -13,7 +13,9 @@
 #include <NTK/platform.H>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <ctime>
 #include <memory>
 #include <utility>
 
@@ -26,6 +28,7 @@
 #include "quit_signals.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
+#include "times.hpp"
 
 namespace nde {
 
@@ -43,6 +46,9 @@ constexpr int kKey = 44;
 // It appears from a little below. Short: whoever opens it wants something else.
 constexpr double kAppear = 0.18, kFrame = 1.0 / 120;  // seconds
 constexpr int kRise = 40;
+constexpr double kSlide = 0.32;  // for a whole screen
+constexpr double kScrollPart = 0.22;  // of the way that is left, in each frame
+constexpr double kScrollFrame = 1.0 / 60;
 
 // Quiet things don't paint what is behind them; with a pattern there, they have to.
 class QuietButton : public N_Button {
@@ -139,6 +145,57 @@ class UserKey : public QuietButton {
   std::unique_ptr<Portrait> portrait_;
 };
 
+// The time beside the user, with the date below it.
+class TimeText : public N_Widget {
+ public:
+  explicit TimeText(const Backdrop &behind) : N_Widget(0, 0, 10, kKey), behind_(behind) { look(); }
+
+  bool look() {
+    const std::time_t now = std::time(nullptr);
+    std::tm local{};
+    if (!localtime_r(&now, &local)) return false;
+    // TRANSLATORS: a short date for strftime(3), such as "Sun, Dec 27"
+    std::string date = format_time(_("%a, %b %e"), local), time = format_time(twelve_hours() ? "%I:%M %p" : "%H:%M", local);
+    if (date == date_ && time == time_) return false;
+    date_ = std::move(date);
+    time_ = std::move(time);
+    copy_label((time_ + ", " + date_).c_str());  // what screen readers say
+    return true;
+  }
+
+  int wanted_width() const {
+    n_font(NTK_HELVETICA_BOLD, kLarge);
+    const double time = n_width(time_.c_str());
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
+    return static_cast<int>(std::ceil(std::max(time, n_width(date_.c_str())))) + 2 * kGap;
+  }
+
+ protected:
+  void draw() override {
+    behind_.draw(x(), y(), w(), h());
+    constexpr int kTime = 26;
+    n_color(N_Relief::color(RELIEF_TEXT));
+    n_font(NTK_HELVETICA_BOLD, kLarge);
+    n_draw(time_.c_str(), x(), y(), w() - kGap, kTime, NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE, nullptr, 0);
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
+    n_draw(date_.c_str(), x(), y() + kTime, w() - kGap, h() - kTime, NTK_ALIGN_RIGHT | NTK_ALIGN_INSIDE, nullptr, 0);
+  }
+
+ private:
+  static constexpr int kLarge = 20;
+  const Backdrop &behind_;
+  std::string time_, date_;
+};
+
+// What lies on it is only seen in its place, also while the board is on its way there.
+void StartScreen::Board::place(int w, int h) { resize(0, kHead, w, h); }
+
+void StartScreen::Board::draw() {
+  n_push_clip(0, kHead, w(), h());
+  draw_children();
+  n_pop_clip();
+}
+
 StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host)
     : N_Shell_Window(800, 600), apps_(apps), settings_(std::move(file)), host_(std::move(host)) {
   copy_label(_("Start"));
@@ -166,6 +223,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
     editing_ = false;
     show_view(search_->size() > 0 ? View::Found : View::Tiles);
   });
+  time_ = new TimeText(backdrop_);
   user_ = new UserKey(backdrop_);
   power_ = new QuietButton(backdrop_, kKey, kKey);
   power_->copy_tooltip(_("Power"));
@@ -189,10 +247,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
 
-  board_ = new N_Group(0, 0, 10, 10);
-  board_->clip_children(1);
-  board_->resizable(nullptr);
-  board_->end();
+  board_ = new Board;
   bar_ = new ScrollLine(backdrop_);
   bar_->on([this] { scroll_to(static_cast<int>(bar_->value())); });
   end();
@@ -207,6 +262,8 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
 
 StartScreen::~StartScreen() {
   Ntk::remove_timeout(on_appear, this);
+  Ntk::remove_timeout(on_scroll, this);
+  end_slide();
   let_go();
 }
 
@@ -230,6 +287,7 @@ void StartScreen::open() {
   if (shown() || asked_to_quit()) return;
   search_->value("");
   user_->look();
+  time_->look();
   view_ = View::Tiles;
   editing_ = false;
   offset_ = 0;
@@ -263,6 +321,8 @@ void StartScreen::close() {
   if (picker_) picker_->close();
   if (!shown()) return;
   Ntk::remove_timeout(on_appear, this);
+  Ntk::remove_timeout(on_scroll, this);
+  end_slide();
   let_go();
   hide();
 }
@@ -312,24 +372,78 @@ void StartScreen::arrange() {
   search_->resize(style_->x() - kGap - kSearchWidth, 40, kSearchWidth, kKey);
   const int width = user_->wanted_width();
   user_->resize(search_->x() - kGap - width, 40, width, kKey);
-  title_->resize(kMargin, 32, std::max(user_->x() - kMargin - kGap, 10), 60);
+  const int clock = time_->wanted_width();
+  time_->resize(user_->x() - kGap - clock, 40, clock, kKey);
+  title_->resize(kMargin, 32, std::max(time_->x() - kMargin - kGap, 10), 60);
   more_->copy_label(editing_ ? _("Done") : view_ == View::Tiles ? _("All programs  ↓") : _("Tiles  ↑"));
   n_font(more_->labelfont(), more_->labelsize());
   int more = 0, height = 0;
   n_measure(more_->label(), more, height, 0);
   more_->resize(kMargin - 12, h() - kFoot + 20, more + 32, kKey);
-  board_->resize(0, kHead, w(), h() - kHead - kFoot);
+  board_->place(w(), h() - kHead - kFoot);
   bar_->resize(more_->x() + more_->w() + kMargin, h() - kFoot + 36,
                std::max(right - more_->x() - more_->w() - kMargin, 10), 12);
 }
 
 void StartScreen::show_view(View view) {
-  if (view != view_) offset_ = 0;
-  view_ = view;
+  const View before = std::exchange(view_, view);
+  if (view == before) return fill();
+  offset_ = 0;
+  // Whoever types wants to see at once what is found.
+  const bool slides = shown() && before != View::Found && view != View::Found && !N_Relief::reduced_motion() && host_.motion() != "nowhere";
+  if (!slides) return fill();
+  end_slide();
+  Board *const old = board_;
+  N_Group *group = N_Group::current();
+  N_Group::current(nullptr);
+  board_ = new Board;
+  insert(*board_, old);
+  N_Group::current(group);
   fill();
+  leaving_ = old;  // filling ends a slide
+  start_slide(view == View::Tiles);
+}
+
+void StartScreen::start_slide(bool back) {
+  back_ = back;
+  sideways_ = host_.motion() == "side";
+  slid_ = std::chrono::steady_clock::now();
+  slide();
+}
+
+void StartScreen::on_slide(void *self) { static_cast<StartScreen *>(self)->slide(); }
+
+void StartScreen::slide() {
+  if (!leaving_) return;
+  const std::chrono::duration<double> since = std::chrono::steady_clock::now() - slid_;
+  const double left = 1 - std::min(since.count() / kSlide, 1.0);
+  if (left <= 0) return end_slide();
+  const int all = sideways_ ? w() : board_->h();
+  const int rest = static_cast<int>(std::lround(left * left * left * all)), way = back_ ? -1 : 1;
+  const auto put = [this](Board &board, int by) { board.position(sideways_ ? by : 0, kHead + (sideways_ ? 0 : by)); };
+  put(*board_, way * rest);
+  put(*leaving_, way * (rest - all));
+  redraw();
+  Ntk::add_timeout(kFrame, on_slide, this);
+}
+
+void StartScreen::end_slide() {
+  Ntk::remove_timeout(on_slide, this);
+  if (!leaving_) return;
+  N_Group::remove(leaving_);
+  Ntk::delete_widget(std::exchange(leaving_, nullptr));  // later: one of it may have called us
+  board_->position(0, kHead);
+  redraw();
+}
+
+void StartScreen::tick() {
+  if (!shown() || !time_->look()) return;
+  arrange();
+  redraw();
 }
 
 void StartScreen::fill() {
+  end_slide();
   color(ground_colour(settings_.background));  // another one in another theme
   arrange();
   let_go();
@@ -495,7 +609,30 @@ void StartScreen::fill_list(
   board_width_ = x + kListWidth + kMargin;
 }
 
+// There is only one direction to go, whichever the wheel turns.
+void StartScreen::glide_to(int offset) {
+  if (N_Relief::reduced_motion()) return scroll_to(offset);
+  goal_offset_ = std::clamp(offset, 0, std::max(board_width_ - board_->w(), 0));
+  Ntk::remove_timeout(on_scroll, this);
+  on_scroll(this);
+}
+
+void StartScreen::on_scroll(void *data) {
+  auto *self = static_cast<StartScreen *>(data);
+  const int rest = self->goal_offset_ - self->offset_;
+  if (rest == 0) return;
+  const int step = static_cast<int>(rest * kScrollPart);
+  self->move_board(self->offset_ + (step != 0 ? step : rest > 0 ? 1 : -1));
+  Ntk::add_timeout(kScrollFrame, on_scroll, data);
+}
+
 void StartScreen::scroll_to(int offset) {
+  Ntk::remove_timeout(on_scroll, this);
+  move_board(offset);
+  goal_offset_ = offset_;
+}
+
+void StartScreen::move_board(int offset) {
   const int most = std::max(board_width_ - board_->w(), 0);
   offset_ = std::clamp(offset, 0, most);
   for (int i = 0; i < board_->children(); ++i) {
@@ -535,8 +672,8 @@ int StartScreen::handle(int event) {
     }
   }
   if (event == NTK_MOUSEWHEEL) {
-    // There is only one direction to go, whichever the wheel turns.
-    scroll_to(offset_ + (Ntk::event_dy() + Ntk::event_dx()) * kUnit);
+    end_slide();
+    glide_to(goal_offset_ + (Ntk::event_dy() + Ntk::event_dx()) * kUnit);
     return 1;
   }
   if ((event == NTK_KEYBOARD || event == NTK_SHORTCUT) &&
