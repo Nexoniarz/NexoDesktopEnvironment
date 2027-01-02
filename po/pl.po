@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:36+0100\n"
+"POT-Creation-Date: 2027-01-02 06:05+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -37,7 +37,7 @@ msgstr "Zamknij"
 
 #: notifications/src/popup.cpp:129 desktop/src/screen.cpp:495
 #: desktop/src/screen.cpp:509 screenshot/src/notice.cpp:51
-#: common/open_with.cpp:103 viewer/src/gallery.cpp:301
+#: common/open_with.cpp:104 viewer/src/gallery.cpp:302
 msgid "Open"
 msgstr "Otwórz"
 
@@ -116,6 +116,7 @@ msgstr[1] "i %d więcej"
 msgstr[2] "i %d więcej"
 
 #: clipboard/src/chooser.cpp:93 screenshot/src/editor.cpp:108
+#: common/program_editor.cpp:409
 msgid "Picture"
 msgstr "Obraz"
 
@@ -220,12 +221,12 @@ msgstr ""
 msgid "nexo-portal: unknown option \"%s\"\n"
 msgstr "nexo-portal: nieznana opcja \"%s\"\n"
 
-#: desktop/src/main.cpp:238 viewer/src/gallery.cpp:156
+#: desktop/src/main.cpp:238 viewer/src/gallery.cpp:157
 msgid "Home"
 msgstr "Folder domowy"
 
 #: desktop/src/main.cpp:239 common/drive_info.cpp:176 common/drive_info.cpp:243
-#: viewer/src/gallery.cpp:161
+#: viewer/src/gallery.cpp:162
 msgid "File system"
 msgstr "System plików"
 
@@ -289,13 +290,13 @@ msgstr ""
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr "nexo-desktop: nieznana opcja \"%s\"\n"
 
-#: desktop/src/screen.cpp:86 taskbar/src/start_screen.cpp:200
+#: desktop/src/screen.cpp:86 taskbar/src/start_screen.cpp:201
 msgid "Desktop"
 msgstr "Pulpit"
 
 #: desktop/src/screen.cpp:500 desktop/src/screen.cpp:514
 #: viewer/src/window.cpp:158 viewer/src/window.cpp:380
-#: viewer/src/gallery.cpp:315
+#: viewer/src/gallery.cpp:316
 msgid "Move to the trash"
 msgstr "Przenieś do kosza"
 
@@ -307,8 +308,8 @@ msgstr "Właściwości"
 msgid "Unlock and open…"
 msgstr "Odblokuj i otwórz…"
 
-#: desktop/src/screen.cpp:513 taskbar/src/start_groups.cpp:61
-#: viewer/src/gallery.cpp:312
+#: desktop/src/screen.cpp:513 taskbar/src/start_groups.cpp:66
+#: viewer/src/gallery.cpp:313
 msgid "Rename…"
 msgstr "Zmień nazwę…"
 
@@ -380,7 +381,7 @@ msgstr "Na środku"
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:649
+#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:656
 msgid "Tiles"
 msgstr "Kafelki"
 
@@ -442,8 +443,8 @@ msgstr "nexo-taskbar: nieznana opcja \"%s\"\n"
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:143
-#: taskbar/src/start_screen.cpp:354
+#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:144
+#: taskbar/src/start_screen.cpp:355
 msgid "Start"
 msgstr "Start"
 
@@ -580,6 +581,7 @@ msgid "Sound: %d%%"
 msgstr "Dźwięk: %d%%"
 
 #: common/menus.cpp:117 taskbar/src/weather_view.cpp:222
+#: common/program_editor.cpp:60
 msgid "Settings"
 msgstr "Ustawienia"
 
@@ -595,7 +597,7 @@ msgstr "Programowanie"
 msgid "Education"
 msgstr "Edukacja"
 
-#: common/menus.cpp:121
+#: common/menus.cpp:121 common/program_editor.cpp:56
 msgid "Science"
 msgstr "Nauka"
 
@@ -611,7 +613,7 @@ msgstr "Grafika"
 msgid "Sound and Video"
 msgstr "Dźwięk i wideo"
 
-#: common/menus.cpp:125
+#: common/menus.cpp:125 common/program_editor.cpp:52
 msgid "Internet"
 msgstr "Internet"
 
@@ -740,155 +742,181 @@ msgstr "%d mil/h"
 msgid "%d km/h"
 msgstr "%d km/h"
 
-#: taskbar/src/start_screen.cpp:158 common/open_with.cpp:83
+#: taskbar/src/start_screen.cpp:159 common/open_with.cpp:84
 msgid "Search programs"
 msgstr "Szukaj programów"
 
-#: taskbar/src/start_screen.cpp:170 taskbar/src/quick_panel.cpp:517
+#: taskbar/src/start_screen.cpp:171 taskbar/src/quick_panel.cpp:517
 #: monitor/src/performance.cpp:384
 msgid "Power"
 msgstr "Zasilanie"
 
-#: taskbar/src/start_screen.cpp:174 taskbar/src/start_screen.cpp:660
+#: taskbar/src/start_screen.cpp:175 taskbar/src/start_screen.cpp:669
 msgid "Pattern and colour"
 msgstr "Wzór i kolor"
 
-#: taskbar/src/start_screen.cpp:315
+#: taskbar/src/start_screen.cpp:316
 msgid "Done"
 msgstr "Gotowe"
 
-#: taskbar/src/start_screen.cpp:315
+#: taskbar/src/start_screen.cpp:316
 msgid "All programs  ↓"
 msgstr "Wszystkie programy  ↓"
 
-#: taskbar/src/start_screen.cpp:315
+#: taskbar/src/start_screen.cpp:316
 msgid "Tiles  ↑"
 msgstr "Kafelki  ↑"
 
-#: taskbar/src/start_screen.cpp:354 taskbar/src/start_screen.cpp:653
+#: taskbar/src/start_screen.cpp:355 taskbar/src/start_screen.cpp:660
 #: taskbar/src/start_editing.cpp:42
 msgid "Move the tiles"
 msgstr "Przesuwanie kafelków"
 
-#: taskbar/src/start_screen.cpp:358
+#: taskbar/src/start_screen.cpp:359
 msgid "Programs"
 msgstr "Programy"
 
-#: taskbar/src/start_screen.cpp:362 monitor/src/window.cpp:109
+#: taskbar/src/start_screen.cpp:363 monitor/src/window.cpp:109
 msgid "Search"
 msgstr "Szukaj"
 
-#: taskbar/src/start_screen.cpp:376 common/open_with.cpp:89
+#: taskbar/src/start_screen.cpp:377 common/open_with.cpp:90
 msgid "Nothing found"
 msgstr "Nic nie znaleziono"
 
-#: taskbar/src/start_screen.cpp:586
+#: taskbar/src/start_screen.cpp:587
 msgid "Remove from Start"
 msgstr "Usuń ze Startu"
 
-#: taskbar/src/start_screen.cpp:586
+#: taskbar/src/start_screen.cpp:587
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:592 monitor/src/performance.cpp:352
+#: taskbar/src/start_screen.cpp:593 monitor/src/performance.cpp:352
 msgid "Size"
 msgstr "Rozmiar"
 
-#: taskbar/src/start_screen.cpp:595
+#: taskbar/src/start_screen.cpp:596
 msgid "Small"
 msgstr "Mały"
 
-#: taskbar/src/start_screen.cpp:595
+#: taskbar/src/start_screen.cpp:596
 msgid "Medium"
 msgstr "Średni"
 
-#: taskbar/src/start_screen.cpp:596
+#: taskbar/src/start_screen.cpp:597
 msgid "Wide"
 msgstr "Szeroki"
 
-#: taskbar/src/start_screen.cpp:596
+#: taskbar/src/start_screen.cpp:597
 msgid "Large"
 msgstr "Duży"
 
-#: taskbar/src/start_screen.cpp:602 common/style_picker.cpp:134
+#: taskbar/src/start_screen.cpp:603 common/style_picker.cpp:134
 msgid "Colour"
 msgstr "Kolor"
 
-#: taskbar/src/start_screen.cpp:603
+#: taskbar/src/start_screen.cpp:604
 msgid "Like its icon"
 msgstr "Jak ikona"
 
-#: taskbar/src/start_screen.cpp:649
+#: taskbar/src/start_screen.cpp:623
+msgid "Edit…"
+msgstr "Edytuj…"
+
+#: taskbar/src/start_screen.cpp:656
 msgid "All programs"
 msgstr "Wszystkie programy"
 
-#: taskbar/src/start_screen.cpp:655
+#: taskbar/src/start_screen.cpp:662
 msgid "New bookmark"
 msgstr "Nowa zakładka"
 
-#: taskbar/src/start_screen.cpp:656
+#: taskbar/src/start_screen.cpp:663
 msgid "Of a folder…"
 msgstr "Do folderu…"
 
-#: taskbar/src/start_screen.cpp:657
+#: taskbar/src/start_screen.cpp:664
 msgid "Of an address…"
 msgstr "Do adresu…"
 
-#: taskbar/src/start_screen.cpp:662
+#: taskbar/src/start_screen.cpp:667
+msgid "New program…"
+msgstr "Nowy program…"
+
+#: taskbar/src/start_screen.cpp:671
 msgid "Keep the desktop on Start"
 msgstr "Zatrzymaj pulpit w menu Start"
 
-#: taskbar/src/start_groups.cpp:34
+#: taskbar/src/start_groups.cpp:39
 msgid "Without a name"
 msgstr "Bez nazwy"
 
-#: taskbar/src/start_groups.cpp:41
+#: taskbar/src/start_groups.cpp:46
 msgid "Group"
 msgstr "Grupa"
 
-#: taskbar/src/start_groups.cpp:49
+#: taskbar/src/start_groups.cpp:54
 msgid "New group…"
 msgstr "Nowa grupa…"
 
-#: taskbar/src/start_groups.cpp:63
+#: taskbar/src/start_groups.cpp:68
 msgid "Join with the group before"
 msgstr "Połącz z poprzednią grupą"
 
-#: taskbar/src/start_groups.cpp:78
+#: taskbar/src/start_groups.cpp:83
 msgid "New group"
 msgstr "Nowa grupa"
 
-#: taskbar/src/start_groups.cpp:117
+#: taskbar/src/start_groups.cpp:147
+msgid "Show a hidden program"
+msgstr "Pokaż ukryty program"
+
+#: taskbar/src/start_groups.cpp:152 common/program_editor.cpp:492
+#: common/program_editor.cpp:498
+msgid "The program can't be changed."
+msgstr "Nie można zmienić programu."
+
+#: taskbar/src/start_groups.cpp:163
+msgid "Start with the desktop"
+msgstr "Uruchamiaj razem z pulpitem"
+
+#: taskbar/src/start_groups.cpp:164 common/open_with.cpp:198
+msgid "The choice can't be saved."
+msgstr "Nie można zapisać wyboru."
+
+#: taskbar/src/start_groups.cpp:172
 msgid "Bookmark of a folder"
 msgstr "Zakładka do folderu"
 
-#: taskbar/src/start_groups.cpp:120 screenshot/src/editor.cpp:383
-#: screenshot/src/editor.cpp:400 viewer/src/window.cpp:355
+#: taskbar/src/start_groups.cpp:175 screenshot/src/editor.cpp:383
+#: screenshot/src/editor.cpp:400 common/program_editor.cpp:309
+#: common/program_editor.cpp:380 viewer/src/window.cpp:355
 msgid "The file manager can't be started."
 msgstr "Nie udało się uruchomić menedżera plików."
 
-#: taskbar/src/start_groups.cpp:130
+#: taskbar/src/start_groups.cpp:185
 msgid "Bookmark of an address"
 msgstr "Zakładka do adresu"
 
-#: taskbar/src/start_groups.cpp:131
+#: taskbar/src/start_groups.cpp:186
 msgid "Address"
 msgstr "Adres"
 
-#: taskbar/src/start_groups.cpp:132 monitor/src/window.cpp:327
-#: monitor/src/window.cpp:388
+#: taskbar/src/start_groups.cpp:187 common/program_editor.cpp:411
+#: monitor/src/window.cpp:327 monitor/src/window.cpp:388
 msgid "Name"
 msgstr "Nazwa"
 
-#: taskbar/src/start_groups.cpp:136
+#: taskbar/src/start_groups.cpp:191 common/program_editor.cpp:509
 msgid "Add"
 msgstr "Dodaj"
 
-#: taskbar/src/start_groups.cpp:138
+#: taskbar/src/start_groups.cpp:193
 msgid "This is no address. One is \"https://example.org\", for example."
 msgstr "To nie jest adres. Adresem jest na przykład „https://example.org”."
 
-#: taskbar/src/start_groups.cpp:152
+#: taskbar/src/start_groups.cpp:207
 msgid "The bookmark can't be saved."
 msgstr "Nie można zapisać zakładki."
 
@@ -965,8 +993,8 @@ msgid "Picture as the background"
 msgstr "Obraz jako tło"
 
 #: common/ask_for_files.cpp:31 screenshot/src/editor.cpp:395
-#: viewer/src/window.cpp:349 viewer/src/window.cpp:395
-#: viewer/src/window.cpp:398
+#: common/program_editor.cpp:305 viewer/src/window.cpp:349
+#: viewer/src/window.cpp:395 viewer/src/window.cpp:398
 msgid "Pictures"
 msgstr "Obrazy"
 
@@ -1092,7 +1120,7 @@ msgstr "Kolorowe kafelki"
 msgid "Logo"
 msgstr "Logo"
 
-#: screensaver/src/scenes.cpp:292
+#: screensaver/src/scenes.cpp:292 common/program_editor.cpp:58
 msgid "Clock"
 msgstr "Zegar"
 
@@ -1154,7 +1182,7 @@ msgstr ""
 msgid "nexo-screenshot: unknown option \"%s\"\n"
 msgstr "nexo-screenshot: nieznana opcja „%s”\n"
 
-#: screenshot/src/area.cpp:94
+#: screenshot/src/area.cpp:95
 msgid ""
 "Draw over the part you want. Enter takes the whole screen, Escape nothing."
 msgstr "Zaznacz część ekranu. Enter bierze cały ekran, Escape nic."
@@ -1197,6 +1225,7 @@ msgid "Copy"
 msgstr "Kopiuj"
 
 #: screenshot/src/editor.cpp:111 screenshot/src/editor.cpp:418
+#: common/program_editor.cpp:484
 msgid "Save"
 msgstr "Zapisz"
 
@@ -1302,7 +1331,8 @@ msgstr "Ciepło"
 msgid "Only the chosen part is changed."
 msgstr "Zmieni się tylko zaznaczona część."
 
-#: screenshot/src/editor.cpp:329 common/open_with.cpp:103
+#: screenshot/src/editor.cpp:329 common/open_with.cpp:104
+#: common/program_editor.cpp:263
 msgid "Use it"
 msgstr "Użyj"
 
@@ -1346,7 +1376,8 @@ msgid "%s can't be shown as a picture."
 msgstr "Nie można pokazać %s jako obrazu."
 
 #: screenshot/src/editor.cpp:418 taskbar/src/power.cpp:33
-#: common/open_with.cpp:100 common/keep_appimage.cpp:101 common/form.cpp:81
+#: common/open_with.cpp:101 common/keep_appimage.cpp:101 common/form.cpp:82
+#: common/program_editor.cpp:261 common/program_editor.cpp:487
 #: monitor/src/window.cpp:467 monitor/src/window.cpp:490
 msgid "Cancel"
 msgstr "Anuluj"
@@ -1400,7 +1431,7 @@ msgid "Save as…"
 msgstr "Zapisz jako…"
 
 #: screenshot/src/editor.cpp:475 viewer/src/gallery.cpp:83
-#: viewer/src/gallery.cpp:309
+#: viewer/src/gallery.cpp:310
 msgid "Show in the file manager"
 msgstr "Pokaż w menedżerze plików"
 
@@ -1619,34 +1650,30 @@ msgstr "System odmówił wykonania tego."
 msgid "There is no program that opens %s."
 msgstr "Nie ma programu, który otwiera %s."
 
-#: common/open_with.cpp:67
+#: common/open_with.cpp:68
 msgid "Choose a program"
 msgstr "Wybierz program"
 
-#: common/open_with.cpp:81
+#: common/open_with.cpp:82
 #, c-format
 msgid "For files of the type: %s"
 msgstr "Do plików typu: %s"
 
-#: common/open_with.cpp:94
+#: common/open_with.cpp:95
 msgid "Always open files of this type with it"
 msgstr "Zawsze otwieraj nim pliki tego typu"
 
-#: common/open_with.cpp:177
+#: common/open_with.cpp:178
 msgid "Open with"
 msgstr "Otwórz za pomocą"
 
-#: common/open_with.cpp:181
+#: common/open_with.cpp:182
 msgid "Another program…"
 msgstr "Inny program…"
 
-#: common/open_with.cpp:182
+#: common/open_with.cpp:183
 msgid "Change the default program…"
 msgstr "Zmień domyślny program…"
-
-#: common/open_with.cpp:197
-msgid "The choice can't be saved."
-msgstr "Nie można zapisać wyboru."
 
 #: common/keep_appimage.cpp:63
 #, c-format
@@ -1694,7 +1721,7 @@ msgstr "Hasło"
 msgid "Unlock"
 msgstr "Odblokuj"
 
-#: common/open_drive.cpp:42 viewer/src/gallery.cpp:176
+#: common/open_drive.cpp:42 viewer/src/gallery.cpp:177
 msgid "This disk can't be mounted."
 msgstr "Nie można zamontować tego dysku."
 
@@ -2103,7 +2130,7 @@ msgstr "Klawiatura"
 msgid "Touchpad"
 msgstr "Panel dotykowy"
 
-#: common/batteries.cpp:203
+#: common/batteries.cpp:203 common/program_editor.cpp:51
 msgid "Headphones"
 msgstr "Słuchawki"
 
@@ -2148,6 +2175,221 @@ msgstr "Wyczyść"
 #: common/options_window.cpp:229
 msgid "Reset"
 msgstr "Przywróć"
+
+#: common/program_editor.cpp:49
+msgid "Game"
+msgstr "Gra"
+
+#: common/program_editor.cpp:49
+msgid "Music"
+msgstr "Muzyka"
+
+#: common/program_editor.cpp:50
+msgid "Film"
+msgstr "Film"
+
+#: common/program_editor.cpp:50
+msgid "Camera"
+msgstr "Aparat"
+
+#: common/program_editor.cpp:51
+msgid "Painting"
+msgstr "Malowanie"
+
+#: common/program_editor.cpp:52
+msgid "Letter"
+msgstr "List"
+
+#: common/program_editor.cpp:53
+msgid "Talk"
+msgstr "Rozmowa"
+
+#: common/program_editor.cpp:53
+msgid "Cloud"
+msgstr "Chmura"
+
+#: common/program_editor.cpp:54
+msgid "Download"
+msgstr "Pobieranie"
+
+#: common/program_editor.cpp:54
+msgid "Document"
+msgstr "Dokument"
+
+#: common/program_editor.cpp:55
+msgid "Book"
+msgstr "Książka"
+
+#: common/program_editor.cpp:55
+msgid "School"
+msgstr "Szkoła"
+
+#: common/program_editor.cpp:56
+msgid "Chart"
+msgstr "Wykres"
+
+#: common/program_editor.cpp:57
+msgid "Money"
+msgstr "Pieniądze"
+
+#: common/program_editor.cpp:57
+msgid "Calendar"
+msgstr "Kalendarz"
+
+#: common/program_editor.cpp:58
+msgid "Map"
+msgstr "Mapa"
+
+#: common/program_editor.cpp:59
+msgid "Source code"
+msgstr "Kod źródłowy"
+
+#: common/program_editor.cpp:59
+msgid "Terminal"
+msgstr "Terminal"
+
+#: common/program_editor.cpp:60
+msgid "Tool"
+msgstr "Narzędzie"
+
+#: common/program_editor.cpp:61
+msgid "Padlock"
+msgstr "Kłódka"
+
+#: common/program_editor.cpp:61
+msgid "House"
+msgstr "Dom"
+
+#: common/program_editor.cpp:62
+msgid "Heart"
+msgstr "Serce"
+
+#: common/program_editor.cpp:62
+msgid "Star"
+msgstr "Gwiazda"
+
+#: common/program_editor.cpp:63
+msgid "Lightning"
+msgstr "Błyskawica"
+
+#: common/program_editor.cpp:63
+msgid "Rocket"
+msgstr "Rakieta"
+
+#: common/program_editor.cpp:237
+msgid "Choose a picture"
+msgstr "Wybierz obrazek"
+
+#: common/program_editor.cpp:244
+msgid "Search pictures"
+msgstr "Szukaj obrazków"
+
+#: common/program_editor.cpp:254
+msgid "A file…"
+msgstr "Z pliku…"
+
+#: common/program_editor.cpp:257
+msgid "The program's own"
+msgstr "Własny programu"
+
+#: common/program_editor.cpp:293
+msgid "Built in"
+msgstr "Wbudowane"
+
+#: common/program_editor.cpp:293
+msgid "Of other programs"
+msgstr "Innych programów"
+
+#: common/program_editor.cpp:304
+msgid "Picture of the program"
+msgstr "Obrazek programu"
+
+#: common/program_editor.cpp:314
+msgid "This file is no picture that can be shown."
+msgstr "Ten plik nie jest obrazkiem, który da się pokazać."
+
+#: common/program_editor.cpp:357
+msgid "Choose a picture…"
+msgstr "Wybierz obrazek…"
+
+#: common/program_editor.cpp:367
+msgid "Browse…"
+msgstr "Przeglądaj…"
+
+#: common/program_editor.cpp:376
+msgid "Program to start"
+msgstr "Program do uruchomienia"
+
+#: common/program_editor.cpp:393
+msgid "The program needs a name."
+msgstr "Program musi mieć nazwę."
+
+#: common/program_editor.cpp:395
+msgid "There is no command, or a quotation mark is missing."
+msgstr "Brakuje polecenia albo cudzysłowu."
+
+#: common/program_editor.cpp:396
+#, c-format
+msgid "There is no program %s, or it can't be started."
+msgstr "Nie ma programu %s albo nie można go uruchomić."
+
+#: common/program_editor.cpp:398
+msgid "This folder isn't there."
+msgstr "Nie ma takiego folderu."
+
+#: common/program_editor.cpp:413
+msgid "Description"
+msgstr "Opis"
+
+#: common/program_editor.cpp:415 monitor/src/window.cpp:391
+msgid "Command"
+msgstr "Polecenie"
+
+#: common/program_editor.cpp:417
+msgid "%f and %u stand for a file that it opens, %F and %U for several"
+msgstr "%f i %u oznaczają otwierany plik, a %F i %U kilka plików"
+
+#: common/program_editor.cpp:418
+msgid "Start in the folder"
+msgstr "Uruchom w folderze"
+
+#: common/program_editor.cpp:421
+msgid "It needs a terminal"
+msgstr "Potrzebuje terminala"
+
+#: common/program_editor.cpp:425
+msgid "Show it among the programs"
+msgstr "Pokazuj wśród programów"
+
+#: common/program_editor.cpp:481
+msgid "Delete this program"
+msgstr "Usuń ten program"
+
+#: common/program_editor.cpp:481
+msgid "Back to how it was before all changes"
+msgstr "Przywróć stan sprzed zmian"
+
+#: common/program_editor.cpp:483
+#, c-format
+msgid "Edit %s"
+msgstr "Edycja: %s"
+
+#: common/program_editor.cpp:487
+#, c-format
+msgid "Delete %s from the programs?"
+msgstr "Usunąć %s z programów?"
+
+#: common/program_editor.cpp:487
+msgid "Delete"
+msgstr "Usuń"
+
+#: common/program_editor.cpp:509
+msgid "New program"
+msgstr "Nowy program"
+
+#: common/program_editor.cpp:511
+msgid "The program can't be added."
+msgstr "Nie można dodać programu."
 
 #: viewer/src/main.cpp:61
 msgid ""
@@ -2205,7 +2447,7 @@ msgid "Larger"
 msgstr "Powiększ"
 
 #: viewer/src/window.cpp:157 viewer/src/window.cpp:376
-#: viewer/src/gallery.cpp:306
+#: viewer/src/gallery.cpp:307
 msgid "Edit the picture…"
 msgstr "Edytuj obraz…"
 
@@ -2213,7 +2455,7 @@ msgstr "Edytuj obraz…"
 msgid "Full screen"
 msgstr "Pełny ekran"
 
-#: viewer/src/window.cpp:325 viewer/src/gallery.cpp:330
+#: viewer/src/window.cpp:325 viewer/src/gallery.cpp:331
 #, c-format
 msgid "\"%s\" can't be moved to the trash: %s"
 msgstr "Nie można przenieść „%s” do kosza: %s"
@@ -2234,7 +2476,7 @@ msgstr "Otwórz…"
 msgid "Show in its folder"
 msgstr "Pokaż w folderze"
 
-#: viewer/src/window.cpp:378 viewer/src/gallery.cpp:311
+#: viewer/src/window.cpp:378 viewer/src/gallery.cpp:312
 msgid "Use as background"
 msgstr "Ustaw jako tło"
 
@@ -2270,33 +2512,33 @@ msgstr[2] "%d obrazów"
 msgid "To the folder above"
 msgstr "Do folderu wyżej"
 
-#: viewer/src/gallery.cpp:151
+#: viewer/src/gallery.cpp:152
 msgid "Places"
 msgstr "Miejsca"
 
-#: viewer/src/gallery.cpp:158
+#: viewer/src/gallery.cpp:159
 msgid "Bookmarks"
 msgstr "Zakładki"
 
-#: viewer/src/gallery.cpp:160
+#: viewer/src/gallery.cpp:161
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: viewer/src/gallery.cpp:216
+#: viewer/src/gallery.cpp:217
 #, c-format
 msgid "There is no %s."
 msgstr "Nie ma %s."
 
-#: viewer/src/gallery.cpp:247
+#: viewer/src/gallery.cpp:248
 #, c-format
 msgid "This folder can't be read: %s"
 msgstr "Nie można odczytać tego folderu: %s"
 
-#: viewer/src/gallery.cpp:248
+#: viewer/src/gallery.cpp:249
 msgid "There are no pictures in this folder."
 msgstr "W tym folderze nie ma obrazów."
 
-#: viewer/src/gallery.cpp:322
+#: viewer/src/gallery.cpp:323
 #, c-format
 msgid "\"%s\" can't be renamed: %s"
 msgstr "Nie można zmienić nazwy „%s”: %s"
@@ -2416,10 +2658,6 @@ msgstr "Numer"
 #: monitor/src/window.cpp:389
 msgid "User"
 msgstr "Użytkownik"
-
-#: monitor/src/window.cpp:391
-msgid "Command"
-msgstr "Polecenie"
 
 #: monitor/src/window.cpp:467
 #, c-format

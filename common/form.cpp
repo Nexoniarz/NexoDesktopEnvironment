@@ -10,6 +10,7 @@
 #include <NTK/Ntk.H>
 
 #include "i18n.hpp"
+#include "quit_signals.hpp"
 
 namespace nde {
 
@@ -102,7 +103,7 @@ bool Form::run(const char *accept, const std::function<bool()> &good) {
   fit();
   if (focus && contains(focus)) focus->take_focus();  // moving it into the table has taken it away
   show();
-  while (shown()) Ntk::wait();
+  run_dialog(*this);
   return accepted_;
 }
 

@@ -23,6 +23,7 @@
 #include "look.hpp"
 #include "menus.hpp"
 #include "portrait.hpp"
+#include "quit_signals.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
 
@@ -226,7 +227,7 @@ void StartScreen::choose_first_tiles() {
 }
 
 void StartScreen::open() {
-  if (shown()) return;
+  if (shown() || asked_to_quit()) return;
   search_->value("");
   user_->look();
   view_ = View::Tiles;
@@ -366,7 +367,7 @@ void StartScreen::fill() {
         if (!app.listed) continue;
         const auto at = plain(app.name).find(wanted);
         if (at == 0) first.push_back(&app);
-        else if (at != std::string::npos ||
+        else if (at != std::string::npos || plain(app.comment).find(wanted) != std::string::npos ||
                  (!app.command.empty() && plain(app.command[0]).find(wanted) != std::string::npos))
           others.push_back(&app);
       }
@@ -612,14 +613,20 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
     menu.end();
     add_group_menu(menu, id, keep);
   }
-  if (app != &desktop_ && !is_bookmark(id)) {
+  std::string to_edit;
+  if (app != &desktop_) {
     menu.divider();
-    host_.add_actions(*app, menu);
+    if (!is_bookmark(id)) {
+      host_.add_actions(*app, menu);
+      add_start_switch(menu, *app);
+    }
+    menu.add(_("Edit…"), "document-edit-symbolic", [&] { to_edit = id; });
   }
   menu_open_ = true;
   menu.show_at(tile);
   menu_open_ = false;
   if (changed) fill();
+  if (!to_edit.empty()) edit_app(to_edit);
 }
 
 void StartScreen::open_style() {
@@ -657,6 +664,8 @@ void StartScreen::open_own_menu() {
     menu.add(_("Of an address…"), "web-browser-symbolic", [this] { bookmark_address(); });
     menu.end();
   }
+  menu.add(_("New program…"), "list-add-symbolic", [this] { make_app(); });
+  add_hidden_menu(menu);
   menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
   if (!settings_.contains(StartSettings::kDesktop))
     menu.add(_("Keep the desktop on Start"), "user-desktop-symbolic", [this] {

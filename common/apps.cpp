@@ -3,6 +3,7 @@
 #include "apps.hpp"
 
 #include "file_work.hpp"
+#include "program_entry.hpp"
 
 #include <unistd.h>
 
@@ -251,6 +252,8 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
   }
   if (value(group, "Type") != "Application") return std::nullopt;
   app.name = localized(group, "Name", context.locale);
+  app.comment = localized(group, "Comment", context.locale);
+  if (app.comment.empty()) app.comment = localized(group, "GenericName", context.locale);
   app.icon = localized(group, "Icon", context.locale);
   app.wm_class = value(group, "StartupWMClass");
   app.folder = value(group, "Path");
@@ -277,7 +280,9 @@ std::optional<App> parse_app(std::string_view text, const std::string &id,
   const std::string try_exec = value(group, "TryExec");
   app.for_us = !for_us("NotShowIn") && (!group.contains("OnlyShowIn") || for_us("OnlyShowIn")) &&
                (try_exec.empty() || runs(try_exec, context.path));
-  app.listed = app.for_us && !is_true(group, "NoDisplay");
+  app.no_display = is_true(group, "NoDisplay");
+  app.listed = app.for_us && !app.no_display;
+  app.changed = changed_keys(text).has_value();
   return app;
 }
 
@@ -355,6 +360,8 @@ bool Apps::load(const std::vector<fs::path> &folders, const AppContext &context)
   stamp_ = std::move(stamp);
   apps_.clear();
   for (auto *index : {&by_class_, &by_id_, &by_short_id_, &by_command_}) index->clear();
+  // Entries that the user has changed wait for the one they were made from. Without it the program is gone.
+  std::map<std::string, fs::path> waiting;
   for (const fs::path &folder : folders) {
     const fs::path base = folder / "applications";
     walk(folder, [&](const fs::directory_entry &entry) {
@@ -363,7 +370,20 @@ bool Apps::load(const std::vector<fs::path> &folders, const AppContext &context)
       std::string id = file.lexically_relative(base).generic_string();
       std::ranges::replace(id, '/', '-');
       if (apps_.contains(id)) return;
-      if (auto app = parse_app(read_file(file), id, file.string(), context))
+      std::string text = read_file(file);
+      if (const auto changed = waiting.find(id); changed != waiting.end()) {
+        if (changed_keys(text)) return;  // a copy of ours in yet another folder
+        auto app = parse_app(with_changes(text, read_file(changed->second)), id, changed->second.string(), context);
+        if (!app) return;
+        app->original = file.string();
+        apps_.emplace(id, std::move(*app));
+        return;
+      }
+      if (const auto keys = changed_keys(text); keys && !keys->own) {
+        waiting.emplace(id, file);
+        return;
+      }
+      if (auto app = parse_app(text, id, file.string(), context))
         apps_.emplace(id, std::move(*app));
     });
   }

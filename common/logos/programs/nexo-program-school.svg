@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- SPDX-License-Identifier: Apache-2.0 -->
+  <!-- Copyright 2026-2027 Nexoniarz -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="61">
+      <stop offset="0" stop-color="#6cb8ff"/>
+      <stop offset="1" stop-color="#1f63e0"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#g)"/>
+  <path d="M32 15 L57 27 L32 39 L7 27 z" fill="#ffffff"/>
+  <path d="M18 35 V43 C22 49 42 49 46 43 V35 L32 42 z" fill="#ffffff"/>
+  <path d="M53 29 V41" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

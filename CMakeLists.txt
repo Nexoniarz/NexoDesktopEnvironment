@@ -65,7 +65,7 @@ nde_translations(nde
   screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp taskbar/src/power.cpp
   common/run_app.cpp common/open_with.cpp common/keep_appimage.cpp common/drives.cpp common/open_drive.cpp common/drive_info.cpp taskbar/src/previews.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/osd.cpp taskbar/src/changes.cpp taskbar/src/usb_watch.cpp
   taskbar/src/battery_alert.cpp taskbar/src/bluetooth_watch.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
-  common/form.cpp viewer/src/main.cpp viewer/src/window.cpp viewer/src/gallery.cpp
+  common/form.cpp common/program_editor.cpp viewer/src/main.cpp viewer/src/window.cpp viewer/src/gallery.cpp
   monitor/src/main.cpp monitor/src/window.cpp monitor/src/performance.cpp
   calculator/src/main.cpp calculator/src/window.cpp calculator/src/parts.cpp calculator/src/calculator_page.cpp
   calculator/src/programmer_page.cpp calculator/src/graph_page.cpp calculator/src/units_page.cpp calculator/src/units.cpp)

@@ -16,6 +16,7 @@ namespace {
 
 int signal_pipe[2] = {-1, -1};  // a signal becomes a byte that wakes the event loop
 void (*quit_callback)() = nullptr;
+bool quit_asked = false;
 
 extern "C" void on_signal(int) {
   const int saved = errno;
@@ -37,6 +38,7 @@ bool on_quit_signals(void (*quit)()) {
   for (const int number : {SIGINT, SIGTERM, SIGHUP})
     if (sigaction(number, &action, nullptr) != 0) return false;
   Ntk::add_fd(signal_pipe[0], NTK_READ, [](int, void *) {
+    quit_asked = true;
     // An open menu has an event loop of its own, which would go on: leave it first.
     if (N_Window *menu = Ntk::grab()) {
       Ntk::e_keysym = NTK_Escape;
@@ -46,6 +48,12 @@ bool on_quit_signals(void (*quit)()) {
     quit_callback();
   }, nullptr);
   return true;
+}
+
+bool asked_to_quit() { return quit_asked; }
+
+void run_dialog(N_Window &window) {
+  while (window.shown() && !quit_asked) Ntk::wait();
 }
 
 }  // namespace nde

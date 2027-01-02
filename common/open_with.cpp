@@ -24,6 +24,7 @@
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "menus.hpp"
+#include "quit_signals.hpp"
 #include "run_app.hpp"
 #include "text.hpp"
 
@@ -119,7 +120,7 @@ class ProgramChooser : public N_Double_Window {
   const App *run() {
     show();
     search_->take_focus();
-    while (shown()) Ntk::wait();
+    run_dialog(*this);
     return chosen_;
   }
   bool always() const { return !always_ || always_->value() != 0; }

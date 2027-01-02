@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026-2027 Nexoniarz
 //
-// The start screen's groups of tiles, and bookmarks of folders and addresses.
+// The start screen's groups of tiles, bookmarks of folders and addresses, and changing programs.
 #include <NTK/N_Button.H>
 #include <NTK/N_Input.H>
 #include <NTK/N_Relief.H>
@@ -9,16 +9,21 @@
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
 
+#include <algorithm>
 #include <utility>
+#include <vector>
 
 #include "ask_for_files.hpp"
 #include "bookmarks.hpp"
+#include "entries.hpp"
 #include "file_work.hpp"
 #include "form.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "launch.hpp"
 #include "menus.hpp"
+#include "program_editor.hpp"
+#include "program_entry.hpp"
 #include "start_screen.hpp"
 #include "text.hpp"
 
@@ -108,6 +113,56 @@ void StartScreen::end_naming(bool take) {
 void StartScreen::remove(const std::string &id) {
   settings_.toggle(id);
   remove_bookmark(bookmark_folder_of_user(), id);
+}
+
+void StartScreen::edit_app(const std::string &id) {
+  const App *app = apps_.get(id);
+  if (!app) return;
+  const View view = view_;
+  const std::string searched = search_->value();
+  close();  // the form would be behind it
+  if (edit_program(apps_, *app, kProgram)) host_.reload();
+  open();
+  search_->value(searched.c_str());
+  if (view != View::Tiles) show_view(view);
+}
+
+void StartScreen::make_app() {
+  close();
+  const auto id = new_program(apps_, kProgram);
+  if (id) {
+    host_.reload();
+    settings_.toggle(*id);
+    store();
+  }
+  open();
+}
+
+// Those that the user has put away. Others that don't want to be seen aren't for people.
+void StartScreen::add_hidden_menu(Menu &menu) {
+  std::vector<const App *> hidden;
+  for (const auto &[id, app] : apps_.all())
+    if (app.no_display && app.for_us && !is_bookmark(id) && (app.changed || is_own_program(id))) hidden.push_back(&app);
+  if (hidden.empty()) return;
+  menu.begin(_("Show a hidden program"), first_icon({"view-reveal-symbolic", "view-visible-symbolic"}, kMenuIcon));
+  for (const App *app : hidden)
+    menu.add(printable(app->name), [this, app] {
+      ProgramFields fields = fields_of(*app);
+      fields.listed = true;
+      if (!save_program(*app, fields, AppContext::from_environment())) return n_alert("%s", _("The program can't be changed."));
+      host_.reload();
+      fill();
+    }, find_icon(app->icon, kMenuIcon));
+  menu.end();
+}
+
+void StartScreen::add_start_switch(Menu &menu, const App &app) const {
+  const std::vector<StartEntry> entries = start_entries(AppContext::from_environment());
+  const auto entry = std::ranges::find_if(entries, [&app](const StartEntry &e) { return e.app.id == app.id; });
+  const bool there = entry != entries.end(), on = there && entry->on;
+  menu.add_check(_("Start with the desktop"), on, [app, there, on] {
+    if (!(there ? set_start_entry(app.id, !on) : add_start_entry(app))) n_alert("%s", _("The choice can't be saved."));
+  });
 }
 
 void StartScreen::bookmark_folder() {

@@ -12,7 +12,7 @@ target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
-add_library(nde_programs STATIC apps.cpp appimage.cpp mounts.cpp launch.cpp mime.cpp colours.cpp colour_schemes.cpp file_work.cpp file_question.cpp
+add_library(nde_programs STATIC apps.cpp program_entry.cpp appimage.cpp mounts.cpp launch.cpp mime.cpp colours.cpp colour_schemes.cpp file_work.cpp file_question.cpp
   entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp senders.cpp colour_profile.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # How the system tells what is mounted.
@@ -54,6 +54,16 @@ foreach(program IN ITEMS Calculator Files Monitor NDE Screenshot Settings Termin
   math(EXPR count "${count} + 1")
   install(FILES ${file} DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endforeach()
+# Pictures that users can give to programs.
+file(GLOB pictures CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/logos/programs/nexo-program-*.svg)
+foreach(file IN LISTS pictures)
+  get_filename_component(name ${file} NAME_WE)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+  file(READ ${file} drawing)
+  string(APPEND logos "    {\"${name}\", R\"svg(${drawing})svg\"},\n")
+  math(EXPR count "${count} + 1")
+endforeach()
+install(FILES ${pictures} DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 configure_file(logos.hpp.in logos.hpp @ONLY)
 install(FILES logos/org.nexodesktop.NDE-symbolic.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
 install(FILES logos/NDE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/nde)  # for fastfetch
@@ -61,7 +71,7 @@ install(FILES logos/NDE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/nde)  # for fas
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
   wallpaper.cpp side_list.cpp facts.cpp run_app.cpp keep_appimage.cpp open_with.cpp
-  tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp portrait.cpp picture_size.cpp
+  tabs.cpp options_window.cpp form.cpp program_editor.cpp fit.cpp command.cpp portrait.cpp picture_size.cpp
   theme_import.cpp style_files.cpp thumbnails.cpp ask_for_files.cpp drives.cpp open_drive.cpp drive_info.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(nde_ui PUBLIC nde_common nde_programs ntk::images)

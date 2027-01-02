@@ -646,7 +646,7 @@ def test_all_programs_and_escape(start):
 def test_unpin_and_resize_tiles(start):
     conf = start.tmp_path / "nexo/start.conf"
     start.click(64 + 70, 128 + 156 + 70, number=3)
-    choose(start, 0, 6)  # remove, size, colour, group, the program, taskbar
+    choose(start, 0, 8)  # remove, size, colour, group, the program, taskbar, with the desktop, edit
     wait_for(lambda: "two" not in conf.read_text(encoding="utf-8"), "the tile removed")
     wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "gone")
     assert start_open(start), "it stays for more"
@@ -669,7 +669,7 @@ def test_tiles_have_colours(start):
     assert "00b07a" in start.pixels(64, 128 + 156, 148, 148), "green, as the icon is"
     start.click(64 + 70, 128 + 70, number=3)
     x, y, w, h = still_menus(start, 1)[0]
-    start.click(x + w // 2, y + h * 5 // 12)  # remove, size, colour, group, the program, taskbar
+    start.click(x + w // 2, y + h * 5 // 16)  # remove, size, colour, and five more
     x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
     start.click(x2 + w2 // 2, y2 + h2 * 5 // 18)  # like its icon, none, blue...
     wait_for(lambda: "one.desktop wide blue" in conf.read_text(encoding="utf-8"), "blue saved")
@@ -680,7 +680,7 @@ def test_groups_of_tiles(start):
     conf = start.tmp_path / "nexo/start.conf"
     start.click(64 + 70, 128 + 156 + 70, number=3)
     x, y, w, h = still_menus(start, 1)[0]
-    start.click(x + w // 2, y + h * 7 // 12)
+    start.click(x + w // 2, y + h * 7 // 16)
     x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
     start.click(x2 + w2 // 2, y2 + h2 * 3 // 4)  # the only group, and a new one
     wait_for(lambda: not menus(start), "the menus gone")
@@ -717,8 +717,110 @@ def test_bookmark_of_an_address(start):
     assert 'Exec=xdg-open "https://nexo.test/a"' in text and "Name=nexo.test/a" in text
     start.settled_pixels(0, 0, *SCREEN)
     start.click(64 + 156 + 70, 128 + 156 + 70, number=3)
-    choose(start, 0, 4)  # remove, size, colour, group
+    choose(start, 0, 5)  # remove, size, colour, group, edit
     wait_for(lambda: not entry.exists(), "gone")
+
+
+def edit_form(d, x, y, entry, count):
+    """Opens the form of the program there, by the entry in its menu; returns where the form is."""
+    d.settled_pixels(0, 0, *SCREEN)
+    d.click(x, y, number=3)
+    choose(d, entry, count)
+    return form(d)
+
+
+def form(d):
+    wait_for(lambda: not start_open(d), "it makes room")
+    window = d.dpy.create_resource_object("window", wait_for(d.active, "the form"))
+    d.settled_pixels(0, 0, *SCREEN)
+    at = window.translate_coords(d.root, 0, 0)
+    size = window.get_geometry()
+    return -at.x, -at.y, size.width, size.height
+
+
+def test_edit_a_program(start):
+    """Another name and a built-in picture, and back. The system's entry stays as it is."""
+    ours = Path(start.env["XDG_DATA_HOME"]) / "applications/two.desktop"
+    system = start.tmp_path / "system/applications/two.desktop"
+    system.parent.mkdir(parents=True)
+    before = ours.read_text(encoding="utf-8")
+    ours.rename(system)
+    start.program.terminate()
+    start.stop(start.program)
+    start.env["XDG_DATA_DIRS"] = str(system.parent.parent)
+    start.start_taskbar()
+    wait_for(lambda: icon_at(start, 0) == "ff0000", "the taskbar drawn")
+    start.click(*START)
+    leave_the_bar(start)
+    wait_for(lambda: start_open(start), "the start screen")
+    two = 64 + 70, 128 + 156 + 70
+    x, y, w, h = edit_form(start, *two, 7, 8)
+    editor = start.active()
+    start.type("Zwei")
+    start.type_key("Tab")
+    start.type("Words")
+    start.click(x + 250, y + 50)
+    wait_for(lambda: start.active() not in (None, 0, editor), "the pictures")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.type("rocket")
+    start.settled_pixels(0, 0, *SCREEN)
+    left, top, _, _ = form(start)
+    start.click(left + 50, top + 120)
+    start.type_key("Return")
+    wait_for(lambda: start.active() == editor, "chosen")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(x + w - 50, y + h - 40)
+    wait_for(ours.exists, "the user's own entry")
+    text = ours.read_text(encoding="utf-8")
+    assert "Name=Zwei" in text and "Comment=Words" in text and "Icon=nexo-program-rocket" in text, text
+    assert system.read_text(encoding="utf-8") == before
+    wait_for(lambda: start_open(start), "the start screen again")
+    wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "the other picture")
+    x, y, w, h = edit_form(start, *two, 7, 8)
+    start.click(x + w // 2, y + h - 110)  # the key for going back is above the last ones
+    wait_for(lambda: not ours.exists(), "the changes gone")
+    wait_for(lambda: start_open(start) and "00ff00" in start.pixels(64, 128 + 156, 148, 148), "as before")
+
+
+def test_hide_a_program_and_show_it_again(start):
+    entry = Path(start.env["XDG_DATA_HOME"]) / "applications/two.desktop"
+    before = entry.read_text(encoding="utf-8")
+    x, y, w, h = edit_form(start, 64 + 70, 128 + 156 + 70, 7, 8)
+    start.click(x + 40, y + h - 110)  # the last switch
+    start.click(x + w - 50, y + h - 40)
+    wait_for(lambda: "NoDisplay=true" in entry.read_text(encoding="utf-8"), "hidden")
+    wait_for(lambda: start_open(start), "the start screen again")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(900, 500, number=3)
+    x, y, w, _ = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + 4 * 32 + 16)  # programs, move, bookmark, new, hidden
+    x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
+    start.click(x2 + w2 // 2, y2 + h2 // 2)
+    wait_for(lambda: entry.read_text(encoding="utf-8") == before, "as it was before")
+
+
+def test_new_program(start):
+    start.click(900, 500, number=3)
+    x, y, w, _ = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + 3 * 32 + 16)
+    form(start)
+    start.type("Mine")
+    start.type_key("Return")
+    time.sleep(0.3)
+    assert not start_open(start), "without a command it can't be added"
+    start.type_key("Tab")
+    start.type_key("Tab")
+    start.type("sh -c :")
+    start.type_key("Return")
+    wait_for(lambda: order(start)[-1] == "nexo-program-1.desktop medium", "its tile")
+    text = (Path(start.env["XDG_DATA_HOME"]) / "applications/nexo-program-1.desktop").read_text(encoding="utf-8")
+    assert "Name=Mine" in text and "Exec=sh -c :" in text
+
+
+def test_ends_while_a_program_is_edited(start):
+    edit_form(start, 64 + 70, 128 + 156 + 70, 7, 8)
+    start.program.terminate()
+    assert start.program.wait(5) == 0
 
 
 def test_the_user_with_picture_and_menu(start):

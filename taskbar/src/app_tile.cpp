@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "icons.hpp"
+#include "look.hpp"
 #include "text.hpp"
 #include "window_pictures.hpp"
 
@@ -18,6 +19,8 @@ namespace {
 
 constexpr int kSign = 26, kSignEdge = 5, kSignIcon = 14;
 constexpr int kLip = 3;  // of a key, below its face
+constexpr int kInset = 12;  // of the name on a tile
+constexpr int kLineEdge = 10, kBesideIcon = 12;  // in a line of the list
 
 // Darker below, where the name is.
 void shade(IconPixels &picture, double scale) {
@@ -35,9 +38,27 @@ void shade(IconPixels &picture, double scale) {
 }  // namespace
 
 AppTile::AppTile(const App &app, bool line, const Backdrop &behind)
-    : N_Button(0, 0, 10, 10), id(app.id), name_(app.name), icon_name_(app.icon), line_(line), behind_(behind) {
+    : N_Button(0, 0, 10, 10), id(app.id), name_(app.name), comment_(printable(app.comment)), icon_name_(app.icon), line_(line), behind_(behind) {
   N_Relief::style(this, line ? RELIEF_STYLE_QUIET : RELIEF_STYLE_KEY);
-  copy_tooltip(name_.c_str());
+  tell();
+}
+
+void AppTile::resize(int x, int y, int w, int h) {
+  const bool other = w != this->w() || h != this->h();
+  N_Button::resize(x, y, w, h);
+  if (other) tell();
+}
+
+void AppTile::tell() {
+  n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);
+  const auto fits = [](const std::string &text, int room) { return n_width(text.c_str()) <= room; };
+  const int room = line_ ? w() - 2 * kLineEdge - size_ - kBesideIcon : w() - 2 * kInset;
+  const bool name_seen = (line_ || text_height() > 0) && fits(name_, room);
+  const bool comment_seen = comment_.empty() || (line_ && fits(comment_, room));
+  std::string text = name_seen ? "" : name_;
+  if (!comment_seen) text += (text.empty() ? "" : "\n") + comment_;
+  if (text.empty()) tooltip(nullptr);
+  else copy_tooltip(text.c_str());
 }
 
 void AppTile::hue(Hue hue) {
@@ -69,7 +90,7 @@ void AppTile::picture(const IconPixels &whole, double scale) {
   for (int row = 0; row < now.height; ++row)
     now.pixels.insert(now.pixels.end(), drawn->array + row * step, drawn->array + row * step + now.width * 4);
   if (text_height() > 0) shade(now, scale);
-  round_corners(now, N_Relief::radius(RELIEF_RADIUS_KEY) * scale);
+  round_corners(now, corner_of(h()) * scale);
   const N_RGB_Image borrowed(now.pixels.data(), now.width, now.height, 4);
   picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
   picture_->scale(w(), h(), 0, 1);
@@ -112,17 +133,23 @@ void AppTile::draw() {
   n_color(picture_ ? NTK_WHITE : text_);
   constexpr N_Align kText = NTK_ALIGN_LEFT | NTK_ALIGN_CLIP | NTK_ALIGN_INSIDE;
   if (line_) {
-    if (icon_) icon_->draw(x() + 10, y() + (h() - icon_->h()) / 2 + sink);
-    const int left = x() + 10 + size_ + 12;
-    const int room = x() + w() - left - 8;
-    n_draw(shortened(name_, room).c_str(), left, y() + sink, room, h(), kText, nullptr, 0);
+    if (icon_) icon_->draw(x() + kLineEdge, y() + (h() - icon_->h()) / 2 + sink);
+    const int left = x() + kLineEdge + size_ + kBesideIcon, room = x() + w() - left - kLineEdge, line = n_height();
+    if (comment_.empty() || 2 * line > h()) {
+      n_draw(shortened(name_, room).c_str(), left, y() + sink, room, h(), kText, nullptr, 0);
+      return;
+    }
+    const int top = y() + (h() - 2 * line) / 2 + sink;
+    n_draw(shortened(name_, room).c_str(), left, top, room, line, kText, nullptr, 0);
+    n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
+    n_draw(shortened(comment_, room).c_str(), left, top + line, room, line, kText, nullptr, 0);
     return;
   }
   const int text = text_height();
   if (icon_ && !picture_) icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
   if (text > 0) {
-    const int room = w() - 24 - (editing_ ? kSign : 0);
-    n_draw(shortened(name_, room).c_str(), x() + 12, y() + h() - text - 8 + sink, room, text, kText, nullptr, 0);
+    const int room = w() - 2 * kInset - (editing_ ? kSign : 0);
+    n_draw(shortened(name_, room).c_str(), x() + kInset, y() + h() - text - 8 + sink, room, text, kText, nullptr, 0);
   }
   if (editing_) draw_signs();
 }
@@ -137,7 +164,7 @@ void AppTile::draw_picture(int sink) const {
 
 void AppTile::draw_signs() const {
   const auto sign = [this](int top, N_Color colour, std::initializer_list<const char *> names) {
-    N_Theme::fill_rounded(sign_x(), top, kSign, kSign, kSign / 2.0, colour);
+    N_Theme::fill_rounded(sign_x(), top, kSign, kSign, corner_of(kSign), colour);
     if (N_Image *icon = first_icon(names, kSignIcon))
       icon->draw(sign_x() + (kSign - icon->w()) / 2, top + (kSign - icon->h()) / 2);
   };

@@ -2,6 +2,7 @@
 // Copyright 2026-2027 Nexoniarz
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -36,6 +37,7 @@
 #include "weather.hpp"
 #include "mime.hpp"
 #include "mounts.hpp"
+#include "program_entry.hpp"
 #include "theme_import.hpp"
 #include "senders.hpp"
 #include "style_files.hpp"
@@ -277,6 +279,100 @@ void test_entries(const fs::path &folder) {
   CHECK(!save_key(own, "general", "focus", "x"));  // a folder
   setenv("XDG_CONFIG_HOME", (folder / "none").c_str(), 1);
   setenv("XDG_CONFIG_DIRS", (folder / "none").c_str(), 1);
+}
+
+// What the user changes of a program, and that all the rest stays the system's.
+void test_program_entries(const fs::path &folder) {
+  const fs::path own = folder / "own-data", system = folder / "system-data", entries = own / "applications";
+  const char *home = std::getenv("XDG_DATA_HOME"), *others = std::getenv("XDG_DATA_DIRS");
+  const std::string home_before = home ? home : "", others_before = others ? others : "";
+  setenv("XDG_DATA_HOME", own.c_str(), 1);
+  setenv("XDG_DATA_DIRS", system.c_str(), 1);
+  AppContext context;
+  context.locale = "pl_PL.UTF-8";
+  Apps apps;
+  const auto get = [&](const char *id) {
+    apps.load(data_folders(), context);
+    const App *app = apps.get(id);
+    return app ? std::optional(*app) : std::nullopt;
+  };
+  const fs::path of_system = system / "applications/a.desktop";
+  const std::string rest = "MimeType=text/plain;\nActions=n;\n\n[Desktop Action n]\nName=New\nExec=sh new\n";
+  write(of_system, "[Desktop Entry]\nType=Application\nName=A\nName[pl]=Aa\nGenericName=Letter\nIcon=a\nExec=sh 1 %U\n" + rest);
+  auto app = get("a.desktop");
+  CHECK(app && app->name == "Aa" && app->comment == "Letter" && !app->changed);
+  CHECK(!restore_program(*app));
+
+  ProgramFields wanted = fields_of(*app);
+  CHECK(save_program(*app, wanted, context) && !fs::exists(entries / "a.desktop"));  // nothing to save
+  wanted.name = "Mój \\ program\nExec=evil";
+  wanted.comment = "Opis";
+  CHECK(save_program(*app, wanted, context));
+  app = get("a.desktop");
+  CHECK(app && app->changed && app->name == "Mój \\ program Exec=evil" && app->comment == "Opis");
+  CHECK(app->exec == "sh 1 %U" && app->actions.size() == 1 && app->actions[0].name == "New" && app->file == entries / "a.desktop");
+  CHECK(former_fields(*app, context).name == "Aa");
+
+  // An update of the program: its new command, and still the user's name.
+  write(of_system, "[Desktop Entry]\nType=Application\nName=A2\nIcon=new-icon\nExec=sh 2 %U\n" + rest);
+  fs::last_write_time(of_system, fs::file_time_type::clock::now() + std::chrono::seconds(5));
+  app = get("a.desktop");
+  CHECK(app && app->exec == "sh 2 %U" && app->icon == "new-icon" && app->name.starts_with("Mój"));
+  // A second change keeps the first one; going back to what it was takes it out.
+  wanted = fields_of(*app);
+  wanted.listed = false;
+  CHECK(save_program(*app, wanted, context));
+  app = get("a.desktop");
+  CHECK(app && !app->listed && app->no_display && app->name.starts_with("Mój"));
+  CHECK(restore_program(*app) && !fs::exists(entries / "a.desktop"));
+  app = get("a.desktop");
+  CHECK(app && app->listed && app->name == "A2" && !app->changed);
+  // Without the program there is nothing to start.
+  wanted.name = "X";
+  CHECK(save_program(*app, wanted, context));
+  fs::remove(of_system);
+  CHECK(!get("a.desktop"));
+
+  // One of the user's own, in a folder below: a link, as some tools make them.
+  write(folder / "elsewhere.desktop", "[Desktop Entry]\nType=Application\nName=Mine\nExec=sh\n");
+  fs::create_directories(entries / "sub");
+  fs::create_symlink(folder / "elsewhere.desktop", entries / "sub/b.desktop");
+  app = get("sub-b.desktop");
+  CHECK(app.has_value());
+  wanted = fields_of(*app);
+  wanted.icon = "other";
+  CHECK(save_program(*app, wanted, context));
+  app = get("sub-b.desktop");
+  CHECK(app && app->changed && app->icon == "other" && content(folder / "elsewhere.desktop").find("other") == std::string::npos);
+  wanted.name = "Again";
+  CHECK(save_program(*app, wanted, context));
+  app = get("sub-b.desktop");
+  CHECK(app && app->name == "Again" && former_fields(*app, context).name == "Mine");
+  CHECK(restore_program(*app) && fs::is_symlink(entries / "sub/b.desktop"));
+  app = get("sub-b.desktop");
+  CHECK(app && app->name == "Mine" && app->icon.empty() && !app->changed);
+
+  // A new one.
+  const auto command = quoted_command("/bin/a $b \"c\" 100%");
+  CHECK(command && split_command(*command, App{}, "") == std::vector<std::string>{"/bin/a $b \"c\" 100%"});
+  CHECK(!quoted_command("/bin/a\nb"));
+  const auto id = add_program({.name = "New", .exec = *command});
+  CHECK(id && is_own_program(*id) && !is_own_program("../nexo-program-1.desktop") && !is_own_program("a.desktop"));
+  app = get(id->c_str());
+  CHECK(app && app->name == "New" && app->command == std::vector<std::string>{"/bin/a $b \"c\" 100%"} && !app->changed);
+  wanted = fields_of(*app);
+  wanted.comment = "Words";
+  CHECK(save_program(*app, wanted, context));
+  app = get(id->c_str());
+  CHECK(app && app->comment == "Words" && !app->changed);
+  CHECK(delete_program(*app) && !get(id->c_str()) && !delete_program(*app));
+
+  const auto back = [](const char *name, const std::string &value) {
+    if (value.empty()) unsetenv(name);
+    else setenv(name, value.c_str(), 1);
+  };
+  back("XDG_DATA_HOME", home_before);
+  back("XDG_DATA_DIRS", others_before);
 }
 
 void test_terminal(const fs::path &folder) {
@@ -875,6 +971,7 @@ int main() {
   test_mounted_folders();
   test_layouts();
   test_terminal(name);
+  test_program_entries(name);
   test_displays();
   test_scales();
   test_colour_profiles();

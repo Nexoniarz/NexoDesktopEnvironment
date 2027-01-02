@@ -27,6 +27,7 @@ class AppTile : public N_Button {
 
   void hue(Hue hue);
   void icon_size(int size);
+  void resize(int x, int y, int w, int h) override;
   // Shows this on all of the tile instead of its icon, as much of the middle as fits.
   void picture(const IconPixels &whole, double scale);
 
@@ -55,7 +56,9 @@ class AppTile : public N_Button {
   int remove_y() const;
   int resize_y() const;
 
-  const std::string name_, icon_name_;
+  void tell();  // in a tooltip what there is no room for
+
+  const std::string name_, comment_, icon_name_;
   std::unique_ptr<N_RGB_Image> picture_;
   const bool line_;
   bool editing_ = false, lifted_ = false;

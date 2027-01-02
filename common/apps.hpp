@@ -23,6 +23,7 @@ struct AppAction {
 struct App {
   std::string id;  // "org.kde.kate.desktop"
   std::string name;
+  std::string comment;  // what it is for; may be empty
   std::string icon;
   std::string wm_class;  // StartupWMClass
   std::vector<std::string> categories;
@@ -35,6 +36,11 @@ struct App {
   bool for_us = true;  // in this desktop, and installed
   bool autostart = true;
   bool listed = true;  // in menus; others still tell whose a window is
+  bool no_display = false;   // because its entry says so
+  // The user has changed it, see program_entry.hpp. Then `file` is the user's entry, and this one
+  // the system's; empty if it was the user's before too.
+  bool changed = false;
+  std::string original;
 };
 
 // What the entries depend on.

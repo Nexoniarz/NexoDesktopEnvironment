@@ -116,6 +116,11 @@ class StartScreen : public N_Shell_Window {
   void open_context(const std::string &id, AppTile &tile);
   void open_power();
   void open_own_menu();
+  // Programs as the user wants them: see start_groups.cpp.
+  void edit_app(const std::string &id);
+  void make_app();
+  void add_hidden_menu(Menu &menu);
+  void add_start_switch(Menu &menu, const App &app) const;
   void open_menu(Menu &menu, const N_Widget &at);
   void open_style();
   void restyle();  // after another pattern or colour
