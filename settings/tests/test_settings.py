@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The settings program, with the fake services from the tests of NDE."""
 
 import io

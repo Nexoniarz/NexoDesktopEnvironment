@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A window with lines of fields, and two keys. It is open while run() lasts. It is as large as its
 // texts need, and scrolls if the screen is too low for that.

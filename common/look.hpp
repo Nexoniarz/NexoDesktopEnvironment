@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The look all programs of the desktop share: light or dark, the accent, how
 // round things are.

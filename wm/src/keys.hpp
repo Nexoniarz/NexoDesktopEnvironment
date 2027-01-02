@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Key combinations: parsing "Super+Shift+Left" and grabbing them on the root
 // window, whatever the state of Caps Lock and Num Lock.

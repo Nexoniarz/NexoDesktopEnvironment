@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The keyboard layouts that the X server knows (xkeyboard-config).
 #pragma once

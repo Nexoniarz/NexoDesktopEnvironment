@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // ICC profiles of monitors: what a colourimeter found out about one, as a file.
 // The programs that draw read most of it; here is its name, and the calibration

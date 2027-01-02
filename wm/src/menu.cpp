@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The menu of a window: what can be done with it, by pointer and by keyboard.
 #include <cairo-xcb.h>

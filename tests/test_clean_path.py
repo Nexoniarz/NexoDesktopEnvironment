@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The tests must not find an NDE that is installed on this computer."""
 
 import os

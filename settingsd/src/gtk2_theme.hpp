@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // ReliefUI for GTK 2, which knows no style sheets: its own "pixmap" engine
 // stretches small pictures over the parts, and we draw those.

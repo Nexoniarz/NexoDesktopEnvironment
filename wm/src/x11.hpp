@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A thin layer over xcb: ownership of replies and of the connection, atoms,
 // and property access that is safe against whatever clients store.

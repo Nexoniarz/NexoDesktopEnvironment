@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """Notifications as programs and the user see them."""
 
 import os

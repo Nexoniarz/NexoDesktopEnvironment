@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Decimal numbers with far more digits than are shown, so that 0.1 + 0.2 is 0.3.
 #pragma once

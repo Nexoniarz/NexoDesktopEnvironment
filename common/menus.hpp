@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Menus. NTK's items point to their texts and pictures,
 // which have to live as long as the menu is open.

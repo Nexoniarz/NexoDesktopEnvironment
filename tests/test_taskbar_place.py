@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The taskbar at every edge of the screen, small or not, and how it hides."""
 
 import time

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Folders with pictures to look through, shown as the file manager shows files:
 // with its view, its way to the folder, its places and its options.

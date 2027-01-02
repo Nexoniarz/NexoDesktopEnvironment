@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // How large a picture will be, before all of it is unpacked: a small file can
 // be of a picture that fills the memory.

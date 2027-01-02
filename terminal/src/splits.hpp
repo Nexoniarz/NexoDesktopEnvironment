@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // How the terminals of a tab share its room: a part is one terminal, or two
 // parts beside or above each other. Without the toolkit.

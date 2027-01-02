@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The places that programs with files show at the left: the folders of the
 // user, and the bookmarks that they share with GTK's programs.

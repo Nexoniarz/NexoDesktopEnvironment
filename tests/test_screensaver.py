@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The screensaver: what it shows, and that whoever is back gets the screen at once."""
 
 import os

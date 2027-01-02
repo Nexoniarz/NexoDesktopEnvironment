@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What is to be seen, as rectangles: colours, and letters out of the font's
 // atlas. Drawn by OpenGL or without it.

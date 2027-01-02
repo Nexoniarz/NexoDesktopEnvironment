@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 { stdenv, lib, cmake, ninja, pkg-config, gettext, ntk
 , dbus, libxcb, libxi, libxcursor, libxfixes, udev, libpulseaudio, xkeyboard-config, curl, nlohmann_json, vulkan-loader, vulkan-headers
 , libxcb-util, libxcb-keysyms, libxcb-wm, libxcb-cursor, libxkbcommon, cairo, pango

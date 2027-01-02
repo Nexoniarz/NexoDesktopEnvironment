@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The outputs and microphones, how loud they and the programs are, and who
 // listens, through PulseAudio's protocol, which PipeWire speaks as well.

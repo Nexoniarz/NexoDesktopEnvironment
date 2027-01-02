@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # Neither display nor bus in here, so the unit tests need none.
 add_library(clipboard_logic STATIC src/history.cpp)

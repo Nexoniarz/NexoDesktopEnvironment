@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Below the files while they are chosen for another program: the name to save
 // as, which kinds are shown, and the keys that end it.

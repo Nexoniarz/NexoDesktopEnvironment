@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A window of the file manager: places on the left, on the right tabs with a
 // folder, or two of them side by side.

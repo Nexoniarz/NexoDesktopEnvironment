@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The virtual terminals (Ctrl+Alt+F7 and so on), as Linux and FreeBSD have them.
 #pragma once

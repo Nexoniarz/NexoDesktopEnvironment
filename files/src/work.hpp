@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Copying, moving, throwing away: the long work with files, for a thread of its
 // own. Nothing is ever overwritten; what is to be replaced goes to the trash.

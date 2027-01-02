@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The terminal's window, on an X server without a screen; with what the tests of NDE have."""
 
 import os

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """What depends on the X server: XPrism and XLibre, X.Org, namespaces."""
 
 import os

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 pkg_check_modules(FONTS REQUIRED IMPORTED_TARGET freetype2 fontconfig harfbuzz)
 pkg_check_modules(PICTURES REQUIRED IMPORTED_TARGET libpng zlib)

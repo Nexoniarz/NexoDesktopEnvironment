@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Waiting for programs: one that should close may hang (_NET_WM_PING), and one
 // that is resized shouldn't get sizes faster than it can draw (_NET_WM_SYNC_REQUEST).

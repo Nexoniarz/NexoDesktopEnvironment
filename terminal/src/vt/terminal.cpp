@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The screen: where letters go, how lines scroll, wrap and come back.
 #include "terminal.hpp"

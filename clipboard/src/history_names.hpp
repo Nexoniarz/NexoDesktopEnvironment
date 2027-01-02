@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Where nexo-clipboard tells its window about what was copied. Texts people copy are
 // private: this is a name of its own, which sandboxed programs don't get at.

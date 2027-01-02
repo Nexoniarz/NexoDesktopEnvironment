@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A connection to the X server for looking at the windows of other programs.
 // It is not the toolkit's: windows vanish at any time, and errors about that

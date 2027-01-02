@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // An X server that only those with its cookie can use. The login screen and
 // each session have one of their own, so nothing of one is left for the other.

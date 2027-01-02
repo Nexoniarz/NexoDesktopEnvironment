@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 set(NEXO_X_SERVER "/usr/bin/X" CACHE FILEPATH "The X server to start when login.conf names none")
 find_package(X11 REQUIRED)

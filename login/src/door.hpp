@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The way from a locked screen to nexo-login: a session asks for the login
 // screen there, and hears when its user has given the password at that one.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """A computer with its own users and passwords (see run-isolated.sh) that starts nexo-login."""
 
 import contextlib

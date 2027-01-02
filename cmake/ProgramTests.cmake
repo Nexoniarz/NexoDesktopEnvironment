@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # nde_program_test(NAME FILE [TIMEOUT]): tests in Python that start the programs, with
 # an X server and a bus of their own; the session in use isn't touched.

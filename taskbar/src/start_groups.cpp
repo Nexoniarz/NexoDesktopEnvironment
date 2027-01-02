@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The start screen's groups of tiles, and bookmarks of folders and addresses.
 #include <NTK/N_Button.H>

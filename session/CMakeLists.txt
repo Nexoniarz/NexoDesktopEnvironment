@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # Without the toolkit: what looks after the others has to be small.
 add_executable(nexo-session src/main.cpp src/parts.cpp)

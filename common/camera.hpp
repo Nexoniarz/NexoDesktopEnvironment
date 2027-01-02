@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Which programs have a camera open. The kernel only tells by the open files
 // of the user's own programs, in /proc; without that nothing is claimed.

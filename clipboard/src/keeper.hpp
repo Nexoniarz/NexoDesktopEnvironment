@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // X11's clipboard is a promise: what was copied is gone when its program ends. This takes a
 // copy of it, and hands it out once the program has ended.

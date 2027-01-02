@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The start screen while its tiles are changed with the mouse: one that is held for a moment, or
 // pulled, goes with the pointer, and the others make room.

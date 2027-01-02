@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Shows the screensaver until somebody is back. nexo-lock-watch starts it; the locked
 // screen shows the same one by itself.

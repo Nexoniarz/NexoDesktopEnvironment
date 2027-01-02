@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The people who can log in here. AccountsService knows and changes them, and
 // has the system ask for an administrator's password where that is needed.

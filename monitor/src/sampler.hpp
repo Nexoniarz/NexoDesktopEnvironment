@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What the system says about its processes and parts at one moment: mostly
 // sums since the start, so two of them tell how much was used in between.

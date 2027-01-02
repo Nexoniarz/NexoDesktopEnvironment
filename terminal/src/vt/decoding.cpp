@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Pictures out of the bytes that programs send. All of it is from outside:
 // the size is checked before there is memory for it.

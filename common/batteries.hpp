@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // How full the batteries are: the computer's own, and those of mice, keyboards,
 // headsets and whatever else tells. UPower knows them on Linux and the BSDs.

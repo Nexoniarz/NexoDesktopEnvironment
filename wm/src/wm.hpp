@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The window manager. Events change the state here; what follows from the
 // state (redraws, stacking, lists on the root window) is brought up to date

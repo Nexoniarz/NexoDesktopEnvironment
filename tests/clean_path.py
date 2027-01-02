@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """Hides an NDE that is installed on this computer from the programs under test.
 
 They run others by name, and an installed nexo-lock finds the login manager by a

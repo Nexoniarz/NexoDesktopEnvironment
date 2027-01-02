@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The icons of older programs, which are windows (System Tray Protocol
 // 0.4 and XEmbed 0.5). They get clicks themselves.

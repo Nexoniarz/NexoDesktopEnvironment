@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # run-isolated.sh COMMAND...: runs it as "root" of namespaces of its own, with
 # other users, passwords and rules for PAM. Nothing of the computer is changed.

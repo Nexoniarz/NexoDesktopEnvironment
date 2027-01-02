@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Work with files: always one step that happens or doesn't, and nothing is
 // overwritten. Each returns 0, or the errno of what failed.

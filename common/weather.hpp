@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The weather at a place, and finding that place. Forecasts come from
 // Open-Meteo (CC BY 4.0), places from OpenStreetMap (ODbL) through Photon, which

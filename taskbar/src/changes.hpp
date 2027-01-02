@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Says in the Osd, and with a sound, what has changed: how loud it is, whatever
 // changed it, and networks, devices and disks that come and go.

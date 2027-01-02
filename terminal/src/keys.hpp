@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What the keys and the mouse say to a program. Without the toolkit; the
 // numbers of the keys are those of X, which NTK uses too.

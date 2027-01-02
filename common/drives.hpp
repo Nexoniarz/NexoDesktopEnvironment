@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Disks and sticks that the user can mount, through UDisks, and folders that
 // were mounted with a program, such as encrypted ones of gocryptfs. Without

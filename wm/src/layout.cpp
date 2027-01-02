@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Where windows are: monitors, work areas, frames, stacking, visibility.
 #include <xcb/randr.h>

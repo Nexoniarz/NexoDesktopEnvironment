@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """An X server without a screen, a bus of its own, NexoWM and the program to test."""
 
 import contextlib

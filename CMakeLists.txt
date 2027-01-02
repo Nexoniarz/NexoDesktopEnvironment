@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 cmake_minimum_required(VERSION 3.25)
-project(nde VERSION 26.12.01 LANGUAGES C CXX)
-set(NDE_VERSION "26.12.01")  # CMake drops the leading zero
+project(nde VERSION 27.01.01 LANGUAGES C CXX)
+set(NDE_VERSION "27.01.01")  # CMake drops the leading zero
 
 option(NDE_WERROR "Treat warnings as errors" ON)
 option(NDE_SANITIZE "Build with AddressSanitizer and UBSan" OFF)

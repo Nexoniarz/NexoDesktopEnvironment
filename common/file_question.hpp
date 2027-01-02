@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Asking the user for files. The file manager does it, in a window of a process
 // of its own: here is what it is told on its command line, and what it answers.

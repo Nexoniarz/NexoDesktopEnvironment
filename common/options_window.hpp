@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A window with the user's choices on pages, each used as it is made. Programs
 // derive theirs from it and put rows on the pages.

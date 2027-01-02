@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Keeps the places where people log in and work: one at first, and more of
 // them when somebody else wants to log in while others stay.

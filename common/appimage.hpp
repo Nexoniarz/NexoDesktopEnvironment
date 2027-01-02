@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // AppImages: whole programs in one file. They are to be used like the other
 // programs, and not like archives. No toolkit in here.

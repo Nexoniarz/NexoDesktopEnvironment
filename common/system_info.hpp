@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What computer this is and which system runs on it. What can't be found out is
 // empty or 0: it differs from system to system.

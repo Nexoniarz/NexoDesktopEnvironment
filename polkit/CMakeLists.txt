@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 set(NDE_POLKIT_HELPER "" CACHE FILEPATH "polkit-agent-helper-1, if it is at an unusual place")
 

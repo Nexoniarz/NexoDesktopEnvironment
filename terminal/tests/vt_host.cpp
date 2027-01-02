@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Runs a program in the terminal without a window: vt-host COLUMNS ROWS COMMAND...
 // For esctest and other tests of terminals.

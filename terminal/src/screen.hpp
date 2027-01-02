@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The part of the window with the terminal: it draws the session that is
 // shown, and takes the keyboard and the mouse for it.

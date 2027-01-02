@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The mouse pointer for programs that ask Xcursor: nearly all but those with GTK.
 // They find it in the X resources, which are on the root window.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 #include "soft_text.hpp"
 
 #include <NTK/N_Image_Surface.H>

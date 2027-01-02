@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Keys for what a program can do, as they are written in configurations.
 // Without the toolkit; the numbers of the keys are those of X, which NTK uses too.

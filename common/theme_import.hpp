@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Themes from the web: an archive or a folder with one or several of them,
 // for pointers, icons or GTK, put where programs find them.

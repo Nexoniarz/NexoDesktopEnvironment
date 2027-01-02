@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // One notification on the screen: a white card in the top right corner. A
 // click goes to the program, or, when there is something to choose, slides

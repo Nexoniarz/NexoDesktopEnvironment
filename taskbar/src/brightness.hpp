@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The backlight of a laptop. It is read from the kernel's files and set by
 // logind, as only that one may; computers without either have none.

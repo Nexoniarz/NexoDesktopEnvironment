@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """Writes src/vt/tables.inc: the widths of characters and the lines of box drawings.
 
 Run it after an update of Unicode: python3 tools/make_tables.py > src/vt/tables.inc
@@ -75,7 +75,7 @@ def table(name, wanted):
 
 
 def main():
-    print("// SPDX-License-Identifier: Apache-2.0\n// Copyright 2026 Nexoniarz\n//")
+    print("// SPDX-License-Identifier: Apache-2.0\n// Copyright 2026-2027 Nexoniarz\n//")
     print(f"// Made by tools/make_tables.py from Unicode {unicodedata.unidata_version}. Don't edit it.\n")
     table("kZeroRanges", is_zero)
     table("kWideRanges", is_wide)

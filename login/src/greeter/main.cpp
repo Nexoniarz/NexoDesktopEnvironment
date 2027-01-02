@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The login screen. It runs as a user without rights, and only passes on what
 // is typed: who may come in is decided on the other end of its channel.

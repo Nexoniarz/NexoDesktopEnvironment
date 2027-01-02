@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Which program opens a file: those that say they can, any other one, and the
 // one that is used from now on. All programs with files show it in the same way.

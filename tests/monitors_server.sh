@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # monitors_server.sh :NUMBER -displayfd FD ...: stands in for Xvfb, with several
 # monitors that can be scaled. It is a real X.Org server, so it is locked into a

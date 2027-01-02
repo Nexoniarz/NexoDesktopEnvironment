@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Tests of what the window is made of, without a window: shortcuts, the parts
 // of a split tab, and the options.

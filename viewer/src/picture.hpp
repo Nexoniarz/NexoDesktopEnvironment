@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A picture read from a file, also in smaller sizes: drawing a large one small
 // at once would only look at some of its points. Or an animation.

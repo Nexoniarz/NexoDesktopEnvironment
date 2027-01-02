@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """nexo-settingsd: the settings on the bus, night light and do not disturb."""
 
 import signal

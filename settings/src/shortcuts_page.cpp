@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The keys that do something everywhere. NexoWM has them, in its settings file.
 #include <NTK/N_Box.H>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Moving and resizing windows with the pointer or the arrow keys.
 #include <xcb/shape.h>

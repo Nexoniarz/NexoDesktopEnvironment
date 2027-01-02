@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Lines in the configuration of other programs that are ours for a while. What
 // was there before is written down first, and comes back afterwards, so another

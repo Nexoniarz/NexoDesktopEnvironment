@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What has just changed, in a pill at the bottom of the screen: how loud it is
 // now, or that something was connected. It goes by itself.

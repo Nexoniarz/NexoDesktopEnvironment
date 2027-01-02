@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The desktop's settings, as nexo-settingsd has them. Every program that
 // shows or follows one uses this, so all of them always agree.

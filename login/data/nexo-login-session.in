@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # Runs as the user, with the command of the session: gets their environment
 # like a login on the console does, and becomes the session.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The window with the picture that was taken: to draw on it, cut it, copy and
 // save it, and to take another one.

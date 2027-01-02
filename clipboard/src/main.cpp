@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Keeps what was copied when its program ends, and what was copied before.
 #include <NTK/N_Image.H>

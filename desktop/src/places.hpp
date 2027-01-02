@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Where on the desktop the user has put the files: desktop.conf in the "nexo"
 // folder of the user's configuration.

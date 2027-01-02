@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The language that programs talk to a terminal: letters, control characters
 // and sequences (ECMA-48, DEC's and xterm's).

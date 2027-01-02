@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Where the taskbar is: at which edge of the screen, how thick, and how much of
 // it has slid out of sight.

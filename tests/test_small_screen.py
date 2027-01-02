@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """A low screen: every window has to fit, and what doesn't fit into a window has to scroll."""
 
 import os

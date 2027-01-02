@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Asks for a password when a program needs more rights, for polkit.
 #include <NTK/Ntk.H>

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 add_executable(settings-unit-tests unit_tests.cpp)
 target_link_libraries(settings-unit-tests PRIVATE settings_answers)

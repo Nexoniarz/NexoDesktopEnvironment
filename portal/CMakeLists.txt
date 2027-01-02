@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 add_executable(nexo-portal src/main.cpp src/portal.cpp src/file_dialog.cpp src/request.cpp)
 target_link_libraries(nexo-portal PRIVATE nde_common nde_ui nde_programs ntk::ntk ntk::images)

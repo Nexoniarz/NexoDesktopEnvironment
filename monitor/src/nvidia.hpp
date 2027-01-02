@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // NVIDIA's cards, whose own driver tells about them only through its library
 // (NVML). It is looked for when the program runs, and nothing of it is in here.

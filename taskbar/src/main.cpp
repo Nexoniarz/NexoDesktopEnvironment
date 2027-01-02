@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 #include <NTK/N_Shared_Image.H>
 #include <NTK/N_Window.H>
 #include <NTK/Ntk.H>

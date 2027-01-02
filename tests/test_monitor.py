@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The task manager.
 
 It shows the processes of the whole computer, also those of the session in use. So nothing is ended here

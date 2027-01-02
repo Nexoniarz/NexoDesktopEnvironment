@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The background: a gallery, pictures that change by themselves, and patterns.
 #include <NTK/N_Box.H>

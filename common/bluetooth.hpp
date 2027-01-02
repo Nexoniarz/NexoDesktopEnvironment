@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Bluetooth through BlueZ: on and off, the devices that are paired, and finding
 // and pairing others.

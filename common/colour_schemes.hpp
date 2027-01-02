@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Palettes: colours for everything: ready ones, and the user's own. Each is a theme file of
 // NTK with nothing but colours, so the shapes stay; GTK and Qt get them from there.

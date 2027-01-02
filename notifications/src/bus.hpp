@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // org.freedesktop.Notifications on the session bus: the interface every
 // program uses to send notifications (Desktop Notifications Specification 1.2).

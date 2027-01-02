@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Batteries of devices as the kernel tells of them, through libudev; none where
 // NDE was built without it. UPower forgets a mouse while it is charged with a

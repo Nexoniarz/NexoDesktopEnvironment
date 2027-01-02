@@ -1944,7 +1944,7 @@ msgstr ""
 
 #: src/about_page.cpp:200
 msgid ""
-"Copyright 2026 Nexoniarz. The desktop is free software under the Apache "
+"Copyright 2026-2027 Nexoniarz. The desktop is free software under the Apache "
 "License, Version 2.0."
 msgstr ""
 

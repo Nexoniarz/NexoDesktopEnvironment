@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The locked screen. Three processes: one that only keeps the screen covered
 // and starts the window again if that should crash, the window, and one that

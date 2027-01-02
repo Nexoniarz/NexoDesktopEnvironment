@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """Pretended NetworkManager, BlueZ and UDisks, on the test's own bus."""
 
 import threading

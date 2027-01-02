@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Small pictures of the windows of other programs, made smaller by the X server.
 // Only while a compositor runs, and only of windows that are shown.

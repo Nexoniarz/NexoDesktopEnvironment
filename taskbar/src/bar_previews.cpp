@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // When the pictures of a program's windows come beside the taskbar, and when they go.
 #include <NTK/Ntk.H>

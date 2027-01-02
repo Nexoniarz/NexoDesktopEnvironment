@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The terminals of the tab that is shown, beside and above each other. The
 // screens stay when another tab is shown and get its terminals, as making one

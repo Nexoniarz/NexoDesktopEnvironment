@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // polkit's helper: it has the rights to check a password, and tells polkit itself how that went.
 #pragma once

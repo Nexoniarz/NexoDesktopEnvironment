@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Where pictures are on the screen: Sixel, and the protocol of kitty
 // (https://sw.kovidgoyal.net/kitty/graphics-protocol/).

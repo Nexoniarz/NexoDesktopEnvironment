@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // When the screen goes dark by itself, and programs that ask that it doesn't:
 // players of films do so over the bus, as org.freedesktop.ScreenSaver.

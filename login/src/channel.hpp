@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // How the parts of the login talk to each other: a pair of sockets that keeps
 // messages whole. Each has a kind, and a text that may have anything in it.

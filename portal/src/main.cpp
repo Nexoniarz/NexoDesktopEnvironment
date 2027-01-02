@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The desktop's part of xdg-desktop-portal, for programs from Flatpak and others.
 #include <NTK/N_Shared_Image.H>

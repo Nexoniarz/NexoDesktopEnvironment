@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Opening a disk as the user sees it: with a question for the passphrase if it
 // is encrypted, and a message if it doesn't work.

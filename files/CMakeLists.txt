@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # The work with files, without windows, for the unit tests.
 add_library(nexo_files_core STATIC src/listing.cpp src/work.cpp src/addresses.cpp

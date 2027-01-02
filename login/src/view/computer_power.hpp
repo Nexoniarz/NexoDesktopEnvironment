@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Sleep, restart and shut down, as far as the system allows it here (logind,
 // or ConsoleKit2 and elogind with the same interface).

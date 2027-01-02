@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # Without the toolkit, for the unit tests and for nexo-settingsd.
 add_library(saver_list STATIC src/saver_list.cpp)

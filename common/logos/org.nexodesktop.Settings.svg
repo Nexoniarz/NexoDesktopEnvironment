@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <!-- SPDX-License-Identifier: Apache-2.0 -->
-  <!-- Copyright 2026 Nexoniarz -->
+  <!-- Copyright 2026-2027 Nexoniarz -->
   <defs>
     <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="61">
       <stop offset="0" stop-color="#7c8aa0"/>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Windows of our own: frames, the window switcher, the notice about the server.
 #include <cairo-xcb.h>

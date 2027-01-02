@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Batteries of keyboards and mice behind a Logi Bolt receiver, which the kernel
 // doesn't tell of. Needs the rule in common/data for udev, or the receiver is

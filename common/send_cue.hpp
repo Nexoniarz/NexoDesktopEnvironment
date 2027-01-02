@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Asks for a sound of the desktop. The taskbar plays them: it has a connection
 // to the sound server anyway, and one place decides whether sounds are wanted.

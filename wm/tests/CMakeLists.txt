@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 add_executable(nexowm-unit-tests unit_tests.cpp)
 target_link_libraries(nexowm-unit-tests PRIVATE nexowm_logic compositor_logic)

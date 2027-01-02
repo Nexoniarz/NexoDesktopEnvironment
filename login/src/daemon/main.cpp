@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The login manager: shows the login screen, lets people in, and shows it
 // again when they are gone. It has no graphics itself, as it runs as root.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Asks what is paired with a Logitech receiver how full its battery is, in
 // HID++ 2.0. The kernel does so for older receivers, but not for Logi Bolt.

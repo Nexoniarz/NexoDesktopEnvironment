@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // XSETTINGS: how GTK programs learn their theme, also while they run. What is
 // not said there they take from their own settings.

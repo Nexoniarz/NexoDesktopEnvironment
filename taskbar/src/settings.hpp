@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What the user has set up by using it: taskbar.conf and start.conf in the
 // "nexo" folder of the user's configuration, with lines "name=value".

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The page about the desktop and the computer it runs on.
 #include <NTK/N_Box.H>
@@ -197,7 +197,7 @@ void SettingsWindow::add_credits() {
 }
 
 void SettingsWindow::add_license() {
-  add_text(_("Copyright 2026 Nexoniarz. The desktop is free software under the Apache License, Version 2.0."));
+  add_text(_("Copyright 2026-2027 Nexoniarz. The desktop is free software under the Apache License, Version 2.0."));
   add_text(_("You may use, change and share it, also for money, as long as the license and the notices stay with it. "
              "It comes without any warranty."));
   add_text(_("The parts that others made have their own licenses."));

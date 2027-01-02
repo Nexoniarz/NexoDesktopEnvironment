@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The windows of one program as small pictures beside the taskbar: a click goes
 // to one, and the cross (or the middle button) closes it.

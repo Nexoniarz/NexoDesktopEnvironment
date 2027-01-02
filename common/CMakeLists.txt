@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # Configuration files and the keys in them; without the toolkit, for the unit tests.
 add_library(nde_lines STATIC lines.cpp shortcuts.cpp sizes.cpp)

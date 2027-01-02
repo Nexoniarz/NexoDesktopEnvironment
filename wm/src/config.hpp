@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The settings file: an INI file with [general] and [keys]. Parsing never
 // fails as a whole; each bad line gives a warning and keeps the default, so a

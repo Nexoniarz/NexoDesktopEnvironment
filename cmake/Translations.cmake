@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # nde_translations(DOMAIN SOURCES...): the texts of one program, from the folder po
 # next to it. To add a language: a line in po/LINGUAS and a file po/<language>.po.

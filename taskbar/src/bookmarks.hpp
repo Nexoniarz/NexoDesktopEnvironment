@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Bookmarks of folders and addresses on the start screen. Each is an entry like those of
 // programs, in the user's folder for them, which lists of programs leave out.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A PNG picture on the clipboard, for as long as nothing else is copied. X11
 // keeps no copy: the program that has it answers those who want to paste it.

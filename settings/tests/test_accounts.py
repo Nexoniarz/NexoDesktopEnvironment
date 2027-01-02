@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 """The page about accounts, with a pretended AccountsService: nobody of this computer is touched."""
 
 import os

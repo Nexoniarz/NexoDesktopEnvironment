@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The icons that programs show in the tray over D-Bus (StatusNotifierItem, as KDE,
 // Qt, Electron and libappindicator speak it) and their menus (dbusmenu).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Finds computers with Windows, and those with Samba and a WS-Discovery
 // service, in the local network (WS-Discovery 1.0, the way Windows does it).

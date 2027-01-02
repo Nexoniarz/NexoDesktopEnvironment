@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The bar's place at the edge of the screen, and how it slides out of sight
 // when a window needs the room or always.

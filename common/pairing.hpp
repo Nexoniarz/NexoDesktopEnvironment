@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Pairs a Bluetooth device. BlueZ asks an "agent" what it needs to know from the
 // user, such as whether both screens show the same number; this is one.

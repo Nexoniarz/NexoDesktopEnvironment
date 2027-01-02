@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The scenes of the screensaver. Each is a picture for a moment, in any size, so that
 // the settings can show a small one.

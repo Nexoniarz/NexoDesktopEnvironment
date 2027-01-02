@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The page about networks. What NetworkManager's own program can do is left to
 // it: it keeps the passwords of a connection that is changed, and knows the

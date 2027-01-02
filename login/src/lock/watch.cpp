@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Runs with the desktop and locks the screen when nobody has been there for a
 // while, before the computer sleeps, and when the system says so. The screensaver comes

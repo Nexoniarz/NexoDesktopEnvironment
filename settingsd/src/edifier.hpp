@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The one question to Edifier's headphones. From the notes on their protocol in
 // github.com/BagasKuning/w830nb-linux (no code of it), and tried on a WH950NB.

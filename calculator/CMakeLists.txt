@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # libmpdec: every system with Python has it. Older versions come without a file for pkg-config.
 pkg_check_modules(MPDEC IMPORTED_TARGET libmpdec)

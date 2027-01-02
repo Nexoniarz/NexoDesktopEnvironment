@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Files on the clipboard, as other file managers have them: the toolkit's own
 // clipboard knows only texts and pictures. With a connection of its own.

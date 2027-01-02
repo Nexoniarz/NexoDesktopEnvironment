@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The numbers behind soft edges: how much of a pixel a round corner covers,
 // and how dark a shadow is. No X11 in here.

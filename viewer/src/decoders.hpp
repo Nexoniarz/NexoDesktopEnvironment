@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Kinds of pictures that the toolkit can't read. All sizes come from files, which
 // can claim anything: nothing here trusts them. Without the toolkit.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Headphones by Edifier tell how full their battery is only in the maker's own
 // way. This asks them, and gives the answer to BlueZ: UPower and all programs

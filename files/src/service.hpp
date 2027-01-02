@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What other programs can ask of this one on the bus: to show folders and
 // files, as browsers do after a download (org.freedesktop.FileManager1).

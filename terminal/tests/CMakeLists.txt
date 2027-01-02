@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 add_executable(vt-tests vt_tests.cpp)
 target_link_libraries(vt-tests PRIVATE nexo_vt)

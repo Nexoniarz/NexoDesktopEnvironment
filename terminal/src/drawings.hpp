@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // Characters that are drawn by us and not by a font: lines, blocks, dots and
 // arrows have to meet at the edges of their places.

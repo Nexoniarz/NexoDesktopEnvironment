@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # NovaToolkit, as a static library that NDE's programs are linked with.
 { stdenv, lib, cmake, ninja, pkg-config, wayland-scanner, fltk_1_4, dbus, libxi, vulkan-headers, src }:

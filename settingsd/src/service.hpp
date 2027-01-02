@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The settings on the session bus: org.nexodesktop.Settings, with the usual
 // org.freedesktop.DBus.Properties, so any program can read, set and follow them.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 
 # Neither display nor toolkit in here, so the unit tests need none.
 add_library(taskbar_logic STATIC src/settings.cpp src/bookmarks.cpp src/place.cpp src/times.cpp)

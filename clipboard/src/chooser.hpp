@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The window with what was copied, to have it on the clipboard again. It is a
 // program of its own while it is open, and asks the one that keeps it.

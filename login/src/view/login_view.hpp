@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // What people see before they are in, for the login screen and the locked one:
 // who is there, and then one of them with the field for the password. It knows

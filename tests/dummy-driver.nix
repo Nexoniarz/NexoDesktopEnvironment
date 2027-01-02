@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Nexoniarz
+# Copyright 2026-2027 Nexoniarz
 #
 # X.Org's driver for monitors that don't exist, which here also takes scaled and
 # turned ones: it claims to do them itself, as there is nobody to see it.

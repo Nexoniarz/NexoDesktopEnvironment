@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // USB devices that are plugged in and pulled out, through libudev. Where NDE was
 // built without it, nothing is told. Disks are left to Drives, which knows their names.

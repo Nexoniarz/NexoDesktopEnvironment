@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // A terminal without a window: it takes what programs write and keeps what is
 // to be seen. It follows xterm, with what programs of today expect besides.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Nexoniarz
+// Copyright 2026-2027 Nexoniarz
 //
 // The light of the monitors, with their gamma ramps (RandR): warmer in the
 // evening, and calibrated by their colour profiles, which programs are told about.
