@@ -6,6 +6,7 @@
 
 #include <cstring>
 
+#include "appimage.hpp"
 #include "i18n.hpp"
 #include "launch.hpp"
 #include "text.hpp"
@@ -26,6 +27,7 @@ void run_app(const Apps &apps, const App &app, const std::vector<std::string> &w
 }
 
 void open_file(const Apps &apps, const std::filesystem::path &file, const std::string &type) {
+  if (is_appimage(file)) return run_appimage(file);
   const App *app = app_for_type(type, apps);
   if (!app)
     return n_alert(_("There is no program that opens %s."), printable(file.filename().string()).c_str());

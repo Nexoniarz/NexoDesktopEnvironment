@@ -12,9 +12,18 @@ target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
-add_library(nde_programs STATIC apps.cpp launch.cpp mime.cpp colours.cpp file_work.cpp file_question.cpp
+add_library(nde_programs STATIC apps.cpp appimage.cpp mounts.cpp launch.cpp mime.cpp colours.cpp file_work.cpp file_question.cpp
   entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp senders.cpp colour_profile.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
+# How the system tells what is mounted.
+include(CheckSymbolExists)
+check_symbol_exists(getmntent_r "stdio.h;mntent.h" NDE_HAS_GETMNTENT)
+check_symbol_exists(getmntinfo "sys/param.h;sys/mount.h" NDE_HAS_GETMNTINFO)
+foreach(way NDE_HAS_GETMNTENT NDE_HAS_GETMNTINFO)
+  if(${way})
+    target_compile_definitions(nde_programs PRIVATE ${way})
+  endif()
+endforeach()
 # Where the server's keyboard layouts are; found at run time too.
 pkg_check_modules(XKB_CONFIG REQUIRED xkeyboard-config)
 pkg_get_variable(NDE_XKB_BASE xkeyboard-config xkb_base)
@@ -44,7 +53,7 @@ configure_file(logos.hpp.in logos.hpp @ONLY)
 
 # What they show in the same way.
 add_library(nde_ui STATIC icons.cpp menus.cpp backdrop.cpp text.cpp style_picker.cpp
-  wallpaper.cpp side_list.cpp facts.cpp run_app.cpp
+  wallpaper.cpp side_list.cpp facts.cpp run_app.cpp keep_appimage.cpp open_with.cpp
   tabs.cpp options_window.cpp form.cpp fit.cpp command.cpp portrait.cpp picture_size.cpp
   theme_import.cpp style_files.cpp thumbnails.cpp ask_for_files.cpp drives.cpp open_drive.cpp drive_info.cpp)
 target_include_directories(nde_ui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

@@ -28,6 +28,7 @@ in
       pkgs.xdg-utils              # xdg-open, for addresses
       pkgs.xdg-user-dirs          # where the pictures are
       pkgs.libarchive             # bsdtar, for archives in nexo-files
+      pkgs.squashfsTools          # unsquashfs, for the names and pictures of AppImages
       pkgs.adwaita-icon-theme     # until another one is chosen
       pkgs.hicolor-icon-theme
     ];

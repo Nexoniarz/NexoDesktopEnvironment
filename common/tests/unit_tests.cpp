@@ -13,6 +13,7 @@
 #include <vector>
 #include <string>
 
+#include "appimage.hpp"
 #include "apps.hpp"
 #include "batteries.hpp"
 #include "colours.hpp"
@@ -30,6 +31,7 @@
 #include "themes.hpp"
 #include "weather.hpp"
 #include "mime.hpp"
+#include "mounts.hpp"
 #include "theme_import.hpp"
 #include "senders.hpp"
 #include "style_files.hpp"
@@ -745,6 +747,69 @@ void test_senders() {
   CHECK(save_senders(all) && read_senders().size() == 100 && read_senders().back().key == "199");
 }
 
+void test_mounted_folders() {
+  const std::vector<std::string> own{"rw", "user_id=1000"}, others{"rw", "user_id=0"};
+  const std::vector<Mount> all{{"/dev/sda1", "/", "ext4", {"rw"}},
+                               {"/data/locked", "/home/x/Open", "fuse.gocryptfs", own},
+                               {"nas:/music", "/home/x/nas", "fuse.sshfs", own},
+                               {"portal", "/run/user/1000/doc", "fuse.portal", own},
+                               {"gvfsd-fuse", "/run/user/1000/gvfs", "fuse.gvfsd-fuse", own},
+                               {"Krita", "/tmp/.mount_KritaAb", "fuse.Krita.AppImage", own},
+                               {"/other", "/home/y/Open", "fuse.gocryptfs", others},
+                               {"/data/newer", "/home/x/Open", "fuse.cryfs", own}};
+  const std::vector<Mount> found = folders_of_people(all, 1000, "/run/user/1000");
+  CHECK(found.size() == 2);
+  CHECK(found.size() == 2 && found[0].place == "/home/x/nas" && is_far_type(found[0].type) && !is_encrypted_type(found[0].type));
+  CHECK(found.size() == 2 && found[1].source == "/data/newer" && is_encrypted_type(found[1].type) && !is_far_type(found[1].type));
+  CHECK(short_type("fuse.gocryptfs") == "gocryptfs" && short_type("ext4") == "ext4");
+}
+
+// A header of 64 bits, little or big endian: its section table ends where the folder begins.
+std::string appimage_start(bool little) {
+  constexpr std::size_t kHeader = 64;
+  std::string out(kHeader, '\0');
+  out.replace(0, 4, "\x7f" "ELF");
+  out[4] = 2;
+  out[5] = little ? 1 : 2;
+  out.replace(8, 3, "AI\2");
+  const auto put = [&](std::size_t at, std::size_t length, unsigned value) {
+    for (std::size_t i = 0; i < length; ++i) out[little ? at + i : at + length - 1 - i] = static_cast<char>(i < 4 ? value >> (8 * i) & 0xff : 0);
+  };
+  put(0x28, 8, 64);   // where the sections are,
+  put(0x3A, 2, 64);   // how large each is,
+  put(0x3C, 2, 2);    // and how many
+  return out + std::string(128, 'x') + "hsqs and the rest";
+}
+
+void test_appimages(const fs::path &dir) {
+  const fs::path file = dir / "appimages" / "Krita-5.2.2-x86_64.AppImage", other = dir / "appimages" / "note.AppImage";
+  for (const bool little : {true, false}) {
+    write(file, appimage_start(little));
+    CHECK(is_appimage(file));
+    CHECK(packed_folder(file) == 192U);
+  }
+  write(other, "not a program");
+  CHECK(!is_appimage(other) && !packed_folder(other) && !is_appimage(dir / "none"));
+  write(other, "\x7f" "ELF");  // cut off
+  CHECK(is_appimage(other) && !packed_folder(other));
+  CHECK(!may_run(file) && allow_to_run(file) && may_run(file));
+  CHECK(!allow_to_run(dir / "none"));
+
+  const auto text = appimage_entry(file, std::nullopt, {});
+  CHECK(text && text->find("\nName=Krita\n") != std::string::npos);
+  CHECK(text && text->find("\"" + file.string() + "\"") != std::string::npos);
+  CHECK(!appimage_entry("/tmp/a\nExec=rm.AppImage", std::nullopt, {}) && !appimage_entry("/tmp/$(x).AppImage", std::nullopt, {}));
+
+  const fs::path inside = dir / "unpacked";
+  write(inside / "krita.desktop", "[Desktop Entry]\nType=Application\nName=Krita paints\nExec=krita %F\nIcon=krita\n");
+  write(inside / "krita.png", "small");
+  write(dir / "secret.png", "outside");
+  fs::create_symlink(dir / "secret.png", inside / ".DirIcon");
+  const Unpacked found = look_into(inside, AppContext{});
+  CHECK(found.app && found.app->name == "Krita paints");
+  CHECK(found.icon.filename() == "krita.png");
+}
+
 }  // namespace
 
 int main() {
@@ -765,6 +830,8 @@ int main() {
   test_themes_to_import(name);
   test_backgrounds(name);
   test_entries(name);
+  test_appimages(name);
+  test_mounted_folders();
   test_layouts();
   test_terminal(name);
   test_displays();

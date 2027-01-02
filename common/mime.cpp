@@ -135,6 +135,7 @@ std::vector<std::string> MimeTypes::icons_of(const std::string &type) const {
   std::ranges::replace(out[0], '/', '-');
   if (const auto it = generic_icons_.find(type); it != generic_icons_.end())
     out.push_back(it->second);
+  if (type.starts_with("folder-")) out.emplace_back("folder");  // no type, but what it is called in lists of disks
   out.push_back(type.substr(0, type.find('/')) + "-x-generic");
   out.emplace_back("text-x-generic");
   return out;
