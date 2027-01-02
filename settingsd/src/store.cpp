@@ -9,6 +9,7 @@
 #include "colours.hpp"
 #include "lines.hpp"
 #include "look.hpp"
+#include "saver_list.hpp"
 
 namespace nde {
 
@@ -116,6 +117,9 @@ Store::Store(std::filesystem::path file)
                 {"WallpaperOf", "wallpaper-of", std::string(), 0, 0, {}, kNameLetters + "=;/%~"},
                 {"WallpaperPattern", "wallpaper-pattern", std::string("waves"), 0, 0, pattern_names()},
                 {"WallpaperColour", "wallpaper-colour", std::string("blue"), 0, 0, hue_names()},
+                {"Screensaver", "screensaver", std::string(kFirstScene), 0, kLongestTheme},
+                {"ScreensaverAfter", "screensaver-after", kSaverAfter, 0, kLongestLockAfter},
+                {"ScreensaverPictures", "screensaver-pictures", std::string()},
                 {"LockAfter", "lock-after", kLockAfter, 0, kLongestLockAfter},
                 {"LockOnSleep", "lock-on-sleep", true},
                 {"ScreenOffAfter", "screen-off-after", kScreenOffAfter, 0, kLongestLockAfter},

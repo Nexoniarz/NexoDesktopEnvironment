@@ -2,14 +2,14 @@
 // Copyright 2026 Nexoniarz
 //
 // Runs with the desktop and locks the screen when nobody has been there for a
-// while, before the computer sleeps, and when the system says so.
+// while, before the computer sleeps, and when the system says so. The screensaver comes
+// by the same clock.
 #include <NTK/Ntk.H>
 #include <fcntl.h>
 #include <poll.h>
+#include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <xcb/screensaver.h>
-#include <xcb/xcb.h>
 
 #include <algorithm>
 #include <array>
@@ -24,6 +24,7 @@
 #include <utility>
 
 #include "dbus.hpp"
+#include "idle.hpp"
 #include "objects.hpp"
 #include "quit_signals.hpp"
 #include "settings_client.hpp"
@@ -36,41 +37,6 @@ constexpr const char *kLogin = "org.freedesktop.login1", *kLoginPath = "/org/fre
                      *kSessionInterface = "org.freedesktop.login1.Session";
 
 bool running = true;
-
-struct FreeReply {
-  void operator()(void *reply) const noexcept { std::free(reply); }
-};
-
-class Idle {
- public:
-  Idle() : connection_(xcb_connect(nullptr, &screen_)) {
-    if (xcb_connection_has_error(connection_)) return;
-    auto roots = xcb_setup_roots_iterator(xcb_get_setup(connection_));
-    for (int i = 0; i < screen_ && roots.rem > 1; ++i) xcb_screen_next(&roots);
-    root_ = roots.data->root;
-    const xcb_query_extension_reply_t *there = xcb_get_extension_data(connection_, &xcb_screensaver_id);
-    works_ = there && there->present;
-  }
-  ~Idle() { xcb_disconnect(connection_); }
-  Idle(const Idle &) = delete;
-  Idle &operator=(const Idle &) = delete;
-
-  bool server_gone() const { return xcb_connection_has_error(connection_) != 0; }
-  // How long nobody has touched anything; 0 if the server doesn't tell.
-  double seconds() const {
-    if (!works_) return 0;
-    const std::unique_ptr<xcb_screensaver_query_info_reply_t, FreeReply> info(
-        xcb_screensaver_query_info_reply(connection_, xcb_screensaver_query_info(connection_, root_), nullptr));
-    constexpr double kMs = 1000;
-    return info ? info->ms_since_user_input / kMs : 0;
-  }
-
- private:
-  int screen_ = 0;
-  xcb_connection_t *connection_;
-  xcb_window_t root_ = 0;
-  bool works_ = false;
-};
 
 class Watch {
  public:
@@ -89,6 +55,7 @@ class Watch {
   }
   ~Watch() {
     Ntk::remove_timeout(on_look, this);
+    stop_saver();
     let_sleep();
   }
   Watch(const Watch &) = delete;
@@ -170,6 +137,7 @@ class Watch {
     pollfd wait{ready[0], POLLIN, 0};
     while (poll(&wait, 1, kPatienceMs) < 0 && errno == EINTR) {}
     close(ready[0]);
+    stop_saver();  // the locked screen has one of its own
   }
 
   void look() {
@@ -188,8 +156,34 @@ class Watch {
       else if (!std::exchange(locked_, true)) lock();
       if (!locked_) next = std::clamp(after - idle, kSoonest, kSeldom);
     }
-    next = std::min(next, sleep_when_idle());
+    next = std::min({next, save_when_idle(), sleep_when_idle()});
     Ntk::add_timeout(next, on_look, this);
+  }
+
+  // The screensaver, once each time nobody is there; returns when to look again.
+  double save_when_idle() {
+    constexpr double kMinute = 60, kSeldom = 60, kSoonest = 1;
+    if (saver_ > 0 && waitpid(saver_, nullptr, WNOHANG) == saver_) saver_ = -1;  // somebody was back
+    const double after = settings_.available() && !settings_.text(nde::kScreensaver).empty() ? settings_.number(nde::kScreensaverAfter) * kMinute : 0;
+    if (after <= 0) return kSeldom;
+    const double idle = idle_.seconds();
+    if (idle < after) saved_ = false;
+    else if (!std::exchange(saved_, true) && !locked_ && saver_ <= 0) start_saver();
+    return saved_ ? kSeldom : std::clamp(after - idle, kSoonest, kSeldom);
+  }
+  void start_saver() {
+    std::fflush(nullptr);
+    saver_ = fork();
+    if (saver_ != 0) return;
+    execlp("nexo-screensaver", "nexo-screensaver", nullptr);
+    std::perror("nexo-lock-watch: cannot start nexo-screensaver");
+    _exit(127);
+  }
+  void stop_saver() {
+    if (saver_ <= 0) return;
+    kill(saver_, SIGTERM);
+    while (waitpid(saver_, nullptr, 0) < 0 && errno == EINTR) {}
+    saver_ = -1;
   }
 
   // Asks for it once each time nobody is there; returns when to look again.
@@ -212,11 +206,12 @@ class Watch {
 
   static void on_look(void *self) { static_cast<Watch *>(self)->look(); }
 
-  Idle idle_;
+  nde::Idle idle_;
   std::unique_ptr<nde::DBus> bus_;
   std::string session_;
   int hold_ = -1;
-  bool locked_ = false, slept_ = false;
+  pid_t saver_ = -1;
+  bool locked_ = false, slept_ = false, saved_ = false;
   nde::SettingsClient settings_;  // last: it may report while it is made
 };
 

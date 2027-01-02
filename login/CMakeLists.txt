@@ -6,7 +6,6 @@ find_package(X11 REQUIRED)
 # Linux-PAM or OpenPAM; not all of them come with a file for pkg-config.
 find_path(PAM_INCLUDE_DIR security/pam_appl.h REQUIRED)
 find_library(PAM_LIBRARY pam REQUIRED)
-pkg_check_modules(XCB_SAVER REQUIRED IMPORTED_TARGET xcb-screensaver)
 
 set(NEXO_DATA_DIR ${CMAKE_INSTALL_FULL_DATADIR}/nexo-login)
 add_library(nexo_login_core STATIC src/channel.cpp src/door.cpp src/look_words.cpp src/authenticate.cpp)
@@ -43,10 +42,10 @@ target_link_libraries(nexo-greeter PRIVATE nexo_login_view)
 target_compile_definitions(nexo-greeter PRIVATE NEXO_LOGIN_DATA_DIR="${NEXO_DATA_DIR}")
 
 add_executable(nexo-lock src/lock/main.cpp src/lock/lock_window.cpp)
-target_link_libraries(nexo-lock PRIVATE nexo_login_view X11::X11)
+target_link_libraries(nexo-lock PRIVATE nexo_login_view nde_idle nde_savers X11::X11)
 
 add_executable(nexo-lock-watch src/lock/watch.cpp)
-target_link_libraries(nexo-lock-watch PRIVATE nexo_login_core nde_common PkgConfig::XCB_SAVER)
+target_link_libraries(nexo-lock-watch PRIVATE nexo_login_core nde_common nde_idle)
 
 install(TARGETS nexo-login RUNTIME DESTINATION ${CMAKE_INSTALL_SBINDIR})
 install(TARGETS nexo-greeter RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})

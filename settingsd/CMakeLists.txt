@@ -4,7 +4,7 @@
 # Neither display nor bus in here, so the unit tests need none.
 add_library(settings_logic STATIC src/store.cpp src/warmth.cpp src/borrowed.cpp src/xsettings_text.cpp)
 target_include_directories(settings_logic PUBLIC src)
-target_link_libraries(settings_logic PUBLIC nde_programs nde_x11)
+target_link_libraries(settings_logic PUBLIC nde_programs nde_x11 saver_list)
 
 pkg_check_modules(XI REQUIRED IMPORTED_TARGET xi x11 xcursor xfixes)
 pkg_check_modules(DPMS REQUIRED IMPORTED_TARGET xcb-dpms)

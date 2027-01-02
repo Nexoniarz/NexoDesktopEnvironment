@@ -18,10 +18,12 @@
 #include "computer_power.hpp"
 #include "door.hpp"
 #include "i18n.hpp"
+#include "idle.hpp"
 #include "lines.hpp"
 #include "login_view.hpp"
 #include "look_words.hpp"
 #include "portrait.hpp"
+#include "savers.hpp"
 
 namespace nexo {
 
@@ -51,6 +53,7 @@ class LockWindow : public N_Double_Window {
     end();
     callback([](N_Widget *, void *) {});
     the_window = this;
+    saver_ = nde::read_saver_settings(nde::config_file("settings.conf"));
     screens_changed();
     set_user(user);
     Ntk::add_fd(channel_.fd(), NTK_READ, [](int, void *self) { static_cast<LockWindow *>(self)->hear(); }, this);
@@ -61,15 +64,20 @@ class LockWindow : public N_Double_Window {
     XSelectInput(n_display, DefaultRootWindow(n_display), SubstructureNotifyMask | StructureNotifyMask);
     Ntk::add_system_handler([](void *event, void *) { return the_window ? the_window->look_at(*static_cast<const XEvent *>(event)) : 0; }, nullptr);
     take_all();
+    Ntk::event_dispatch([](int event, N_Window *window) { return the_window && the_window->wakes(event) ? 1 : Ntk::handle_(event, window); });
+    look_for_somebody();
   }
   ~LockWindow() override {
     the_window = nullptr;
+    Ntk::event_dispatch(nullptr);
     Ntk::remove_timeout(on_take, this);
+    Ntk::remove_timeout(on_look_for_somebody, this);
     Ntk::remove_fd(channel_.fd());
     leave_door();
   }
 
   void screens_changed() {
+    savers_.hide();  // the next ones fit again
     int left = 0, top = 0, right = 1, bottom = 1, x = 0, y = 0, w = 0, h = 0;
     for (int i = 0; i < Ntk::screen_count(); ++i) {
       Ntk::screen_xywh(x, y, w, h, i);
@@ -134,6 +142,22 @@ class LockWindow : public N_Double_Window {
     hide();
   }
 
+  // The screensaver, over the question for the password. It is only a picture: the screen
+  // stays locked below it, and when this process should crash as well.
+  void look_for_somebody() {
+    constexpr double kMinute = 60, kSoonest = 1, kSeldom = 60;
+    if (saver_.id.empty() || saver_.after == 0) return;
+    const double left = saver_.after * kMinute - idle_.seconds();
+    if (left <= 0 && !savers_.shown()) savers_.show(nde::saver_by_id(saver_.id), saver_.pictures, this);
+    Ntk::add_timeout(std::clamp(left, kSoonest, kSeldom), on_look_for_somebody, this);
+  }
+  static void on_look_for_somebody(void *self) { static_cast<LockWindow *>(self)->look_for_somebody(); }
+  bool wakes(int event) {
+    if (!savers_.shown() || !savers_.is_somebody(event)) return false;
+    savers_.hide();
+    return true;  // the key isn't a part of the password
+  }
+
   // The keyboard and the mouse, for as long as we are here. A menu that is open
   // somewhere has them, and we can only wait for it to close.
   void take_all() {
@@ -172,6 +196,9 @@ class LockWindow : public N_Double_Window {
   bool switch_user_;
   LoginView *view_ = nullptr;
   ComputerPower power_;
+  nde::SaverSettings saver_;
+  nde::Idle idle_;
+  nde::Savers savers_;
   bool keyboard_ = false, mouse_ = false;
   int result_ = 1;
 };

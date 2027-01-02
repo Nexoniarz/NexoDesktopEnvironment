@@ -82,7 +82,7 @@ checker=$(find "$pam_root" /sbin /usr/sbin -name unix_chkpwd -type f 2>/dev/null
 [ -z "$checker" ] || install -m 4755 "$checker" /run/wrappers/bin/unix_chkpwd
 for name in anna jan old hidden robot greeter; do install -d -m 700 -o "$name" -g "$name" "/run/home/$name"; done
 # Other users can't look into the folder that these come from.
-install -m 755 "$NEXO_LOGIN_BUILD"/nexo-{login,greeter,lock,lock-watch,login-session} "$NEXOWM" /run/programs/
+install -m 755 "$NEXO_LOGIN_BUILD"/nexo-{login,greeter,lock,lock-watch,login-session} "$NEXOWM" "$NEXO_SCREENSAVER" /run/programs/
 cp "$here/../data/greeter-wm.conf" /run/programs/
 # The locks and sockets of X servers are in here.
 mount -t tmpfs -o mode=1777 tmpfs /tmp

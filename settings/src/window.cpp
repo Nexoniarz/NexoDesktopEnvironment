@@ -44,6 +44,7 @@ const std::vector<PageInfo> &pages() {
                                             "window-restore-symbolic", "view-grid-symbolic"}},
       {Page::Notifications, Personal, "notifications",
        {"preferences-system-notifications-symbolic", "notification-symbolic", "mail-unread-symbolic"}},
+      {Page::Screensaver, Personal, "screensaver", {"preferences-desktop-screensaver-symbolic", "video-display-symbolic"}},
       {Page::Lock, Personal, "lock", {"system-lock-screen-symbolic", "changes-prevent-symbolic"}},
       {Page::Clipboard, Personal, "clipboard", {"edit-paste-symbolic", "edit-copy-symbolic", "folder-documents-symbolic"}},
       {Page::Displays, Hardware, "displays", {"video-display-symbolic"}},
@@ -84,6 +85,7 @@ std::string page_label(Page page) {
     case Page::Weather: return _("Weather");
     case Page::Windows: return _("Windows");
     case Page::Notifications: return _("Notifications");
+    case Page::Screensaver: return _("Screensaver");
     case Page::Lock: return _("Lock screen");
     case Page::Clipboard: return _("Clipboard");
     case Page::Displays: return _("Displays");
@@ -281,6 +283,7 @@ void SettingsWindow::fill() {
     case Page::Sound: fill_sound(); break;
     case Page::NightLight: fill_night_light(); break;
     case Page::Notifications: fill_notifications(); break;
+    case Page::Screensaver: fill_screensaver(); break;
     case Page::Lock: fill_lock(); break;
     case Page::Clipboard: fill_clipboard(); break;
     case Page::About: fill_about(); break;

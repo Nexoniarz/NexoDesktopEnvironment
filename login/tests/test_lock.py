@@ -351,6 +351,35 @@ def test_locked_when_nobody_is_there(place, watch):
     assert time.monotonic() - start > 58
 
 
+def test_a_screensaver_over_the_locked_screen(place):
+    """It hides the question, and what wakes it is no part of the password."""
+    anna = Path(pwd.getpwnam("anna").pw_dir) / ".config/nexo"
+    anna.mkdir(parents=True, exist_ok=True)
+    for folder in (anna.parent, anna):
+        folder.chmod(0o755)
+    settings = anna / "settings.conf"
+    settings.write_text("screensaver=black\nscreensaver-after=1\n", encoding="utf-8")
+    place.screen.key("a")
+    place.start("nexo-lock")
+    wait_for(lambda: len(place.screen.colours()) > 3, "the locked screen")
+    wait_for(lambda: set(place.screen.colours()) == {bytes(3)}, "the screensaver", 75)
+    place.screen.key("x")
+    wait_for(lambda: len(place.screen.colours()) > 3, "the locked screen again")
+    place.unlock()
+    wait_for(lambda: place.shows(RED), "the password is right without that key")
+    settings.unlink()
+
+
+def test_a_screensaver_when_nobody_is_there(place, watch):
+    place.screen.key("a")
+    watch(LockAfter=("u", 0), LockOnSleep=("b", False), Screensaver=("s", "black"), ScreensaverAfter=("u", 1))
+    time.sleep(40)
+    assert place.shows(RED)
+    wait_for(lambda: not place.shows(RED), "the screensaver", 30)
+    place.screen.key("a")
+    wait_for(lambda: place.shows(RED), "the screen at once, without a password")
+
+
 def test_sleeps_when_nobody_is_there(place, watch):
     place.screen.key("a")
     system = watch(LockAfter=("u", 0), LockOnSleep=("b", False), SleepAfter=("u", 1))

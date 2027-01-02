@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Nexoniarz
 
-foreach(name popups taskbar taskbar_place weather settings quick desktop session clipboard polkit portal screenshot small_screen toolkits viewer monitor calculator displays logos clean_path changes headphones)
+foreach(name popups taskbar taskbar_place weather settings quick desktop session clipboard polkit portal screenshot screensaver small_screen toolkits viewer monitor calculator displays logos clean_path changes headphones)
   nde_program_test(${name} test_${name}.py)
 endforeach()

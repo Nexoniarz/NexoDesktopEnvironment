@@ -34,6 +34,11 @@ pkg_check_modules(RANDR REQUIRED IMPORTED_TARGET xcb-randr)
 add_library(nde_displays STATIC displays.cpp displays_text.cpp)
 target_link_libraries(nde_displays PUBLIC nde_x11 PkgConfig::RANDR)
 
+# Whether anybody is there.
+pkg_check_modules(XCB_SAVER REQUIRED IMPORTED_TARGET xcb-screensaver)
+add_library(nde_idle STATIC idle.cpp)
+target_link_libraries(nde_idle PUBLIC nde_x11 PkgConfig::XCB_SAVER)
+
 # What several programs of the desktop need.
 add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp)
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)

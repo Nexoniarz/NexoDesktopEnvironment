@@ -18,6 +18,7 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 find_package(PkgConfig REQUIRED)
 find_package(Intl REQUIRED)
 find_package(Threads REQUIRED)
+find_package(X11 REQUIRED)
 # An installed NTK, or its build tree.
 find_package(NTK REQUIRED CONFIG HINTS ${CMAKE_SOURCE_DIR}/../../novatoolkit/build)
 pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
@@ -45,7 +46,7 @@ endif()
 
 add_subdirectory(common)
 # The desktop
-foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop screenshot viewer session login)
+foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop screenshot viewer session screensaver login)
   add_subdirectory(${part})
 endforeach()
 # Its programs
@@ -60,6 +61,7 @@ nde_translations(nde
   desktop/src/screen.cpp session/src/main.cpp taskbar/src/main.cpp taskbar/src/bar.cpp
   taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp common/weather.cpp
   taskbar/src/start_screen.cpp taskbar/src/start_editing.cpp taskbar/src/start_groups.cpp common/style_picker.cpp common/ask_for_files.cpp common/theme_import.cpp common/style_files.cpp
+  screensaver/src/main.cpp screensaver/src/scenes.cpp
   screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp taskbar/src/power.cpp
   common/run_app.cpp common/open_with.cpp common/keep_appimage.cpp common/drives.cpp common/open_drive.cpp common/drive_info.cpp taskbar/src/previews.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/osd.cpp taskbar/src/changes.cpp taskbar/src/usb_watch.cpp
   taskbar/src/battery_alert.cpp taskbar/src/bluetooth_watch.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp

@@ -16,7 +16,7 @@ NDE is a desktop for X11, made for [XPrism](https://github.com/XPrismOrg/xserver
 | `settings`      | [NexoSettings](settings/README.md), the settings program                    |
 | `files`         | [NexoFiles](files/README.md), the file manager                              |
 | `terminal`      | [NexoTerminal](terminal/README.md)                                          |
-| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `monitor`, `calculator`, `session`, `settingsd` | Below           |
+| `taskbar`, `desktop`, `notifications`, `screenshot`, `viewer`, `monitor`, `calculator`, `screensaver`, `session`, `settingsd` | Below           |
 | `common`        | What they share                                                             |
 | `tests`         | Tests of the parts below, and what all tests start: an X server and a bus   |
 
@@ -195,6 +195,18 @@ with `exec nexo-session` in `~/.xinitrc`.
 - It starts a session bus when there is none, and refuses to start on a display where another
   desktop runs.
 
+## nexo-screensaver
+
+Ribbons, bubbles, stars, fireworks, tiles, the logo, a clock or the user's pictures, on all monitors,
+until somebody presses a key or moves the mouse. `nexo-lock-watch` starts it when nobody has been
+there for a while; the locked screen shows the same one by itself, and stays locked below it.
+
+- The screensavers of XScreenSaver are offered as well when it is installed, and programs that the
+  user adds (`~/.local/share/nexo/screensavers`). They get the number of the window to draw into,
+  as `-window-id` and as `XSCREENSAVER_WINDOW`.
+- `--style=clock` shows that one now, `--list` has the names of all.
+- Films keep it away: their players ask for that.
+
 ## nexo-clipboard
 
 - Keeps what was copied when its program ends: texts, formatted texts, lists of files, and pictures
@@ -248,6 +260,9 @@ ordinary D-Bus properties, with a signal for each change:
 | `CursorSize`            | `u`  | Its size in pixels, up to 256; 0: as before    |
 | `ScreenOffAfter`        | `u`  | Minutes without input until the screen goes dark; 0: never |
 | `SleepAfter`            | `u`  | The same until the computer sleeps             |
+| `Screensaver`           | `s`  | `ribbons`, `clock`, `xscreensaver:glmatrix`, …; empty: none |
+| `ScreensaverAfter`      | `u`  | Minutes without input until it comes; 0: never |
+| `ScreensaverPictures`   | `s`  | The folder for `pictures`                      |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `ClipboardHistory`      | `b`  | Remembers what was copied                      |

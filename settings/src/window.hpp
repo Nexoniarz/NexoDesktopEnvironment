@@ -51,7 +51,7 @@ using nde::Facts;
 struct FixedAddress;
 
 enum class Page {
-  Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Lock, Clipboard,
+  Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screensaver, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
@@ -82,6 +82,10 @@ class SettingsWindow : public N_Double_Window {
   void fill_notifications();
   void add_senders();
   void fill_lock();
+  void fill_screensaver();  // in screensaver_page.cpp
+  void add_scenes(const std::string &chosen);
+  void add_saver_pictures();
+  void add_saver_programs(const std::string &chosen);
   void fill_clipboard();
   // These are in computer_pages.cpp.
   void fill_power();

@@ -61,7 +61,9 @@ class Choice : public N_Button {
     n_rectf(x(), y(), w(), h(), behind);
     const int px = x() + kFrame + 1, py = y() + kFrame + 1;
     const int pw = w() - 2 * kFrame - 2, ph = h() - 2 * kFrame - 2;
+    n_push_clip(px, py, pw, ph);
     paint_(px, py, pw, ph);
+    n_pop_clip();
     round_off(px, py, pw, ph, std::max(radius - kFrame - 1, 0), behind);
     // Last: what was painted over the corners would cut it.
     constexpr int kRing = 2;
