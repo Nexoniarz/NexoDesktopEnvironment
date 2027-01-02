@@ -264,6 +264,7 @@ void Wm::on_motion(const xcb_motion_notify_event_t &e) {
     drag_->x = e.root_x;
     drag_->y = e.root_y;
     drag_->dirty = true;
+    if (drag_->shake && drag_->client && drag_->shake->moved(e.root_x, e.root_y, e.time)) shaken(*drag_->client);
     return;
   }
   Client *c = find(e.event);

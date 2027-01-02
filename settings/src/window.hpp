@@ -123,6 +123,7 @@ class SettingsWindow : public N_Double_Window {
   void add_account();
   void remove_account(const Account &account);
   void fill_about();    // this one is in about_page.cpp
+  void add_shaking();
   void fill_windows();  // these are in system_pages.cpp
   void fill_default_apps();
   void fill_startup();

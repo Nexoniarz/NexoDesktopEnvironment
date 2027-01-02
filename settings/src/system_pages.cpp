@@ -96,6 +96,24 @@ std::string window_manager_name() {
 
 void SettingsWindow::load_apps() { apps_.load(nde::data_folders(), nde::AppContext::from_environment()); }
 
+void SettingsWindow::add_shaking() {
+  add_heading(_("Shaking a window by its title bar minimizes, and shaking it again brings back"));
+  static constexpr std::array<const char *, 3> kWhich{"all", "monitor", "off"};
+  auto *which = new N_Segmented(left(), y_, room(), kKey);
+  for (const char *name : {_("All the others"), _("Those on the same monitor"), _("Nothing")}) which->add(name);
+  const auto now = std::ranges::find(kWhich, nde::read_key(nde::config_file("nexowm.conf"), kGeneral, "shake"));
+  which->value(now == kWhich.end() ? 0 : static_cast<int>(now - kWhich.begin()));
+  which->on([which] {
+    const auto at = static_cast<std::size_t>(which->value());
+    if (at < kWhich.size()) save_for_manager("shake", kWhich[at]);
+  });
+  y_ += kKey + kGap;
+  constexpr int kTurns = 4;  // as NexoWM has it without the file
+  add_slider(_("How often it has to be moved there and back"), {2, 8, 1}, manager_number("shake-turns", kTurns),
+             [](int turns) { return std::to_string(turns); },
+             [](int turns) { save_for_manager("shake-turns", std::to_string(turns)); });
+}
+
 void SettingsWindow::fill_windows() {
   add_title(_("Windows"));
   if (window_manager_name() != "NexoWM")
@@ -114,6 +132,7 @@ void SettingsWindow::fill_windows() {
   moving->value(nde::read_key(nde::config_file("nexowm.conf"), kGeneral, "moving") == "outline" ? 1 : 0);
   moving->on([moving] { save_for_manager("moving", moving->value() == 1 ? "outline" : "whole"); });
   y_ += kKey + 2 * kGap;
+  add_shaking();
   constexpr int kWorkspaces = 4, kSnap = 12;  // what NexoWM has without the file
   add_slider(_("Workspaces"), {1, 10, 1}, manager_number("workspaces", kWorkspaces),
              [](int count) { return std::to_string(count); },

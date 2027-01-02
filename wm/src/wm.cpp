@@ -522,6 +522,7 @@ void Wm::unmanage(Client &c, bool gone, bool withdrawn) {
   by_window_.erase(c.handle);
   std::erase(stack_, &c);
   std::erase(recent_, &c);
+  std::erase(shaken_off_, &c);
   if (c.strut) workareas_dirty_ = true;
   lists_dirty_ = stack_dirty_ = true;
   const xcb_window_t parent = c.transient_for;

@@ -89,6 +89,15 @@ Outcome set_general(Config &c, std::string_view key, std::string_view value) {
     constexpr std::array<std::pair<std::string_view, Moving>, 2> kWays{{{"whole", Moving::Whole}, {"outline", Moving::Outline}}};
     return checked(assign_choice(c.moving, value, kWays));
   }
+  if (key == "shake") {
+    constexpr std::array<std::pair<std::string_view, Shaking>, 3> kWays{
+        {{"off", Shaking::Off}, {"all", Shaking::All}, {"monitor", Shaking::Monitor}}};
+    return checked(assign_choice(c.shaking, value, kWays));
+  }
+  if (key == "shake-turns") {
+    constexpr int kFewest = 2, kMost = 8;  // once there and back is ordinary moving
+    return checked(assign_int(c.shake_turns, value, kFewest, kMost));
+  }
   if (key == "font") {
     if (value.empty()) return Outcome::BadValue;
     c.font = value;

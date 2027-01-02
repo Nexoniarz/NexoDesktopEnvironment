@@ -68,6 +68,52 @@ def test_drag_sticks_to_the_edge(wm):
     wm.eventually(lambda: wm.frame_rect(w)[:2] == (0, 300), "the window at the edge")
 
 
+def shake(wm, w, times=6, pause=0.03, by=90):
+    """Takes the title bar and moves it there and back."""
+    x, y = title(wm, w)
+    wm.move_pointer(x, y)
+    wm.button(True)
+    for i in range(times):
+        for at in (x + by // 2, x + by, x + by // 2, x):
+            wm.move_pointer(at, y)
+            time.sleep(pause / 4)
+    wm.button(False)
+    wm.settled()
+
+
+def hidden(wm, w):
+    return "_NET_WM_STATE_HIDDEN" in wm.states(w)
+
+
+def test_shaking_minimizes_the_others_and_brings_them_back(wm):
+    others = [wm.window(at=(50, 400)), wm.window(at=(500, 400))]
+    w = wm.window(at=(300, 300))
+    dialog = wm.window(at=(800, 100))  # beside the title bar
+    dialog.set_wm_transient_for(w)
+    wm.settled()
+    shake(wm, w)
+    wm.eventually(lambda: all(hidden(wm, o) for o in others), "the others went away")
+    assert not hidden(wm, w) and not hidden(wm, dialog), "the window and its dialog stay"
+    time.sleep(0.7)  # so long a hand has to rest
+    shake(wm, w)
+    wm.eventually(lambda: not any(hidden(wm, o) for o in others), "they came back")
+    wm.eventually(lambda: wm.active() == w.id, "the shaken one keeps the keyboard")
+
+
+def test_moving_there_and_back_is_no_shaking(wm):
+    other, w = wm.window(at=(50, 400)), wm.window(at=(300, 300))
+    shake(wm, w, times=1)
+    shake(wm, w, times=6, by=12)
+    assert not hidden(wm, other)
+
+
+@pytest.mark.config("[general]\nshake = off\n")
+def test_without_shaking(wm):
+    other, w = wm.window(at=(50, 400)), wm.window(at=(300, 300))
+    shake(wm, w)
+    assert not hidden(wm, other)
+
+
 def test_drop_on_the_side_tiles_and_pulling_off_restores(wm):
     w = wm.window(at=(300, 300))
     size = wm.rect(w)[2:]

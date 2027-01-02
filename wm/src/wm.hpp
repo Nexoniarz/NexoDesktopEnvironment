@@ -25,6 +25,7 @@
 #include "config.hpp"
 #include "decoration.hpp"
 #include "keys.hpp"
+#include "shake.hpp"
 #include "x11.hpp"
 
 namespace nexowm {
@@ -295,10 +296,13 @@ class Wm {
     bool max_horz = false, max_vert = false;
     Tile tile = Tile::None;
     Rect floating;
+    std::optional<Shake> shake;
     std::optional<Rect> goal;  // of an outline, where the window goes at the end
   };
   std::optional<Drag> drag_;
   void drag_to(Client &c, const Rect &floating);
+  void shaken(Client &c);
+  std::vector<Client *> shaken_off_;  // minimized by the last shake
   xcb_window_t outline_ = XCB_WINDOW_NONE;
 
   struct Switch {

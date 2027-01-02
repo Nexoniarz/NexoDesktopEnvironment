@@ -18,6 +18,7 @@ constexpr double kDragThreshold = 4;  // movement below this is still a click
 constexpr double kDropEdge = 3;       // how close to a screen edge tiles a window
 constexpr double kOutlineWidth = 3;
 constexpr double kKeyStep = 10;       // of an arrow key
+constexpr double kShakeDistance = 40;  // between two changes of the direction
 constexpr double kFrameTopGrab = 4;   // the strip of the title bar that resizes
 
 const char *cursor_name(unsigned edges) {
@@ -127,6 +128,7 @@ void Wm::begin_drag(Client &c, bool resize, unsigned edges, int x, int y, std::u
   drag.start_x = drag.x = x;
   drag.start_y = drag.y = y;
   drag.start_frame = c.frame_rect;
+  if (!resize && config_.shaking != Shaking::Off) drag.shake.emplace(config_.shake_turns, style_.px(kShakeDistance));
   c.draws_late = false;
   drag_ = drag;
 }
@@ -283,6 +285,29 @@ void Wm::drag_move() {
     show_outline(tile_rect(d.zone.tile, workareas_[monitor]));
   }
   drag_to(c, shrink(frame, c.extents));
+}
+
+// The others go away; when they have all been brought by a shake before, they
+// come back.
+void Wm::shaken(Client &c) {
+  std::vector<Client *> back;
+  for (Client *other : shaken_off_)
+    if (other->minimized) back.push_back(other);
+  shaken_off_.clear();
+  if (!back.empty()) {
+    for (Client *other : back) set_minimized(*other, false);
+    stack_dirty_ = true;
+    return focus(&c);
+  }
+  const std::size_t monitor = monitor_for(c.frame_rect, monitors_);
+  for (const auto &other : clients_) {
+    if (other.get() == &c || !other->mapped || other->minimized || other->is_furniture()) continue;
+    // Its own dialogs stay with it, and so does the window that it is a dialog of.
+    if (find(other->transient_for) == &c || find(c.transient_for) == other.get()) continue;
+    if (config_.shaking == Shaking::Monitor && monitor_for(other->frame_rect, monitors_) != monitor) continue;
+    shaken_off_.push_back(other.get());
+  }
+  for (Client *other : shaken_off_) set_minimized(*other, true);
 }
 
 // Puts the window there, or only its outline until the mouse lets go.

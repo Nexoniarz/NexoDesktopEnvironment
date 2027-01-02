@@ -5,7 +5,7 @@ pkg_check_modules(X REQUIRED IMPORTED_TARGET
   xcb-xinput xcb xcb-sync xcb-randr xcb-shape xcb-xfixes xcb-keysyms xcb-cursor xkbcommon cairo cairo-xcb pangocairo glib-2.0)
 
 # No X11 in here, so the unit tests run without a display.
-add_library(nexowm_logic STATIC src/geometry.cpp src/config.cpp)
+add_library(nexowm_logic STATIC src/geometry.cpp src/config.cpp src/shake.cpp)
 target_include_directories(nexowm_logic PUBLIC src)
 target_link_libraries(nexowm_logic PUBLIC nde_options)
 

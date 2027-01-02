@@ -19,6 +19,7 @@ namespace nexowm {
 enum class ThemeName { Oled, Dark, Light };
 enum class Accent { Mono, Blue, Signal, Green, Violet, Rose };
 enum class FocusMode { Click, Sloppy };
+enum class Shaking { Off, All, Monitor };  // which other windows a shaken one minimizes
 enum class Moving { Whole, Outline };  // what is seen of a window while it is moved
 
 // How the buttons of a title bar are drawn, as NTK's themes draw keys.
@@ -30,6 +31,8 @@ struct Config {
   FocusMode focus = FocusMode::Click;
   std::string font = "IBM Plex Sans, Inter, sans-serif";
   Moving moving = Moving::Whole;
+  Shaking shaking = Shaking::All;
+  int shake_turns = 4;  // how often the direction changes until it counts as shaking
   int workspaces = 4;
   int snap_distance = 12;    // pixels at scale 1; 0 turns snapping off
   int scale_percent = 0;     // 0: follow Xft.dpi

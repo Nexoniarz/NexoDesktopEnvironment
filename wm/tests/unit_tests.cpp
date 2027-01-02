@@ -7,6 +7,7 @@
 
 #include "config.hpp"
 #include "geometry.hpp"
+#include "shake.hpp"
 #include "soft.hpp"
 
 using namespace nexowm;
@@ -131,6 +132,42 @@ void test_config() {
   CHECK(b.config.workspaces == 4 && b.config.theme == ThemeName::Oled);
 }
 
+// How many shakes there are when the pointer goes through these places.
+int shakes(const std::vector<std::pair<int, int>> &places, std::uint32_t step, std::uint32_t start = 0) {
+  Shake shake(4, 40);
+  int count = 0;
+  std::uint32_t time = start;
+  for (const auto &[x, y] : places) {
+    count += shake.moved(x, y, time);
+    time += step;
+  }
+  return count;
+}
+
+void test_shake() {
+  std::vector<std::pair<int, int>> across, along, tremble, one_way;
+  for (int i = 0; i < 24; ++i) {
+    const int swing = i % 4 < 2 ? (i % 4) * 60 : (4 - i % 4) * 60;  // 0 60 120 60, as a mouse reports it
+    across.emplace_back(500 + swing, 300 + i);
+    along.emplace_back(500, 300 + swing);
+    tremble.emplace_back(500 + swing / 6, 300);
+    one_way.emplace_back(500 + 60 * i, 300);
+  }
+  CHECK(shakes(across, 40) == 1);  // and not again while the hand goes on
+  CHECK(shakes(along, 40) == 1);
+  CHECK(shakes(across, 40, UINT32_MAX - 300) == 1);  // the server's time starts again from 0
+  CHECK(shakes(across, 400) == 0);  // slowly there and back
+  CHECK(shakes(tremble, 40) == 0);
+  CHECK(shakes(one_way, 40) == 0);
+  // After a rest it counts again.
+  Shake shake(4, 40);
+  int count = 0;
+  for (const std::uint32_t start : {0U, 2000U, 4000U})
+    for (std::size_t i = 0; i < across.size(); ++i)
+      count += shake.moved(across[i].first, across[i].second, start + 30 * static_cast<std::uint32_t>(i));
+  CHECK(count == 3);
+}
+
 void test_split_command() {
   CHECK((split_command("  a  'b c' \"d \\\" e\" f\\ g ''") ==
          std::vector<std::string>{"a", "b c", "d \" e", "f g", ""}));
@@ -207,6 +244,7 @@ int main() {
   test_monitors_and_placing();
   test_config();
   test_split_command();
+  test_shake();
   if (failures == 0) std::puts("all unit tests passed");
   return failures == 0 ? 0 : 1;
 }

@@ -11,6 +11,11 @@ accent = mono
 focus = click
 # whole, or outline (only a frame follows the mouse while a window is moved or resized)
 moving = whole
+# Shaking a window by its title bar minimizes the other ones, and shaking it again
+# brings them back: all, monitor (only those on the same monitor), off
+shake = all
+# How often the direction has to change for that, from 2 (easy) to 8.
+shake-turns = 4
 font = IBM Plex Sans, Inter, sans-serif
 workspaces = 4
 # Pixels from an edge at which a moved window sticks to it; 0 turns it off.

@@ -71,6 +71,7 @@ DISPLAY=:5 build/default/wm/nexowm
 | Super+Shift+1 … 4 | take the window to a workspace |
 | Super+Return | terminal |
 | Super+drag, Super+right drag | move, resize from anywhere |
+| a window shaken by its title bar | minimizes the others; shaken again, brings them back (`shake`, `shake-turns`) |
 
 All of them can be changed in `~/.config/nexo/nexowm.conf`; see
 [the example](data/nexowm.conf.example). `nexowm --check-config` finds mistakes.
