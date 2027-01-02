@@ -99,6 +99,8 @@ class Screen : public N_Group {
   vt::Place place_at_pointer(bool between = false) const;
   void extend_selection();
   void hover();
+  // An address, or the whole path of a file whose name is there; empty for neither.
+  std::string link_at(vt::Place at, vt::Place *from = nullptr, vt::Place *to = nullptr) const;
   void pixel_at_pointer(int &x, int &y) const;
 
   const Options &options_;

@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <stdexcept>
 #include <tuple>
 
@@ -548,7 +549,7 @@ int Screen::push() {
       return 1;
     }
     // The terminal is held no longer than for the question: the menu needs it too.
-    const std::string link = session_->hold()->link_at(place_at_pointer());
+    const std::string link = link_at(place_at_pointer());
     if (host_.menu) host_.menu(link);
     return 1;
   }
@@ -682,14 +683,35 @@ int Screen::wheel() {
   return 1;
 }
 
-// Addresses can be opened while Ctrl is held.
+std::string Screen::link_at(vt::Place at, vt::Place *from, vt::Place *to) const {
+  std::string link = session_->hold()->link_at(at, from, to);
+  if (!link.empty()) return link;
+  // The disk may be slow, so the terminal isn't held meanwhile.
+  const std::vector<vt::Terminal::Name> names = session_->hold()->names_at(at);
+  if (names.empty()) return {};
+  const std::filesystem::path folder = session_->folder();
+  for (const vt::Terminal::Name &name : names) {
+    std::filesystem::path path = name.text;
+    if (const char *home = std::getenv("HOME"); home && name.text.starts_with("~/")) path = std::filesystem::path(home) / name.text.substr(2);
+    if (path.is_relative() && folder.empty()) continue;  // nobody knows where the shell is
+    path = (folder / path).lexically_normal();
+    std::error_code error;
+    if (!std::filesystem::exists(path, error)) continue;
+    if (from) *from = name.from;
+    if (to) *to = name.to;
+    return path.string();
+  }
+  return {};
+}
+
+// Addresses and files can be opened while Ctrl is held.
 void Screen::hover() {
   std::string link;
   std::optional<std::pair<vt::Place, vt::Place>> where;
   const bool control = Ntk::event_ctrl() != 0;
   if (session_ && (control || options_.links_on_hover) && Ntk::belowmouse() == surface_) {
     vt::Place from, to;
-    link = session_->hold()->link_at(place_at_pointer(), &from, &to);
+    link = link_at(place_at_pointer(), &from, &to);
     if (!link.empty()) where = std::pair{from, to};
   }
   if (where == link_place_) return;

@@ -227,6 +227,21 @@ void test_reading() {
   CHECK(!t.find(U"bar", {3, 5}, false) && !t.find(U"nothing", {4, 0}, true));
 }
 
+void test_names_of_files() {
+  Terminal t(40, 4, 10);
+  t.write("see my file.png. and src/a.c:12:3: 'b c'");
+  const auto has = [&t](Place at, const std::string &wanted, Place from, Place to) {
+    for (const Terminal::Name &name : t.names_at(at))
+      if (name.text == wanted) return name.from == from && name.to == to;
+    return false;
+  };
+  CHECK(has({0, 8}, "my file.png", {0, 4}, {0, 14}) && has({0, 8}, "file.png", {0, 7}, {0, 14}));
+  CHECK(has({0, 22}, "src/a.c", {0, 21}, {0, 27}) && has({0, 36}, "b c", {0, 36}, {0, 38}));
+  CHECK(t.names_at({0, 3}).empty() && t.names_at({2, 0}).empty() && t.names_at({99, 0}).empty());
+  const auto names = t.names_at({0, 8});
+  CHECK(names.size() <= 36 && names.front().text.size() >= names.back().text.size());
+}
+
 void test_widths() {
   CHECK(width_of(U'a') == 1 && width_of(U'\n') == -1 && width_of(0x301) == 0 && width_of(U'日') == 2);
   CHECK(width_of(0x1F600) == 2 && width_of(U'─') == 1 && width_of(0x10ffff) == 1);
@@ -386,6 +401,7 @@ void test_anything() {
       t.text(at, to, up_to(2) != 0);
       t.word_at(inside);
       t.link_at(inside);
+      t.names_at(inside);
       t.find(U"te", inside, up_to(2) != 0);
       CHECK(frame.cursor_x < t.columns() && frame.cells.size() == static_cast<std::size_t>(t.columns() * t.rows()));
     }
@@ -403,6 +419,7 @@ int main() {
   test_answers();
   test_names();
   test_reading();
+  test_names_of_files();
   test_widths();
   test_emoji();
   test_links();

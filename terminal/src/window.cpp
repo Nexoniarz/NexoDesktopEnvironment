@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <filesystem>
 #include <stdexcept>
 #include <utility>
 
@@ -23,12 +24,14 @@
 #include "icons.hpp"
 #include "menus.hpp"
 #include "picture_file.hpp"
+#include "text.hpp"
 
 namespace nexo {
 
 namespace {
 
 constexpr int kTabs = 40, kMenuBar = 32;
+constexpr int kNameWidth = 260;  // of a file in the menu, in pixels
 
 TerminalWindow *the_window = nullptr;  // for the news of threads, which may come after it has gone
 
@@ -558,8 +561,18 @@ void TerminalWindow::fill_menu_bar(nde::Menu &menu) {
 void TerminalWindow::show_menu(const std::string &link) {
   nde::Menu menu;
   if (!link.empty()) {
-    menu.add(_("Open the Link"), "web-browser-symbolic", [this, link] { open_link(link); });
-    menu.add(_("Copy the Link"), "edit-copy-symbolic", [link] { Ntk::copy(link.c_str(), static_cast<int>(link.size()), 1); });
+    const bool is_file = link.front() == '/';
+    const auto copy = [link] { Ntk::copy(link.c_str(), static_cast<int>(link.size()), 1); };
+    if (is_file) {
+      const std::filesystem::path file = link;
+      // TRANSLATORS: %s is the name of a file
+      menu.add(nde::format(_("Open %s"), nde::shortened(nde::printable(file.filename().string()), kNameWidth)), "document-open-symbolic", [this, link] { open_link(link); });
+      menu.add(_("Open the Folder with It"), "folder-open-symbolic", [this, folder = file.parent_path().string()] { open_link(folder); });
+      menu.add(_("Copy the Path"), "edit-copy-symbolic", copy);
+    } else {
+      menu.add(_("Open the Link"), "web-browser-symbolic", [this, link] { open_link(link); });
+      menu.add(_("Copy the Link"), "edit-copy-symbolic", copy);
+    }
     menu.divider();
   }
   add_action(menu, Action::Copy);
@@ -591,7 +604,7 @@ bool TerminalWindow::may_paste(const std::string &text) const {
 
 void TerminalWindow::open_link(const std::string &link) {
   if (const int error = nde::launch({"xdg-open", link}, {}); error != 0)
-    n_alert("%s", _("The link can't be opened."));
+    n_alert("%s", link.front() == '/' ? _("The file can't be opened.") : _("The link can't be opened."));
 }
 
 void TerminalWindow::open_folder() {

@@ -13,6 +13,8 @@ import pytest
 sys.path.insert(0, os.environ["NDE_TESTS"])
 
 from conftest import Desktop, wait_for  # noqa: E402
+from Xlib import XK, X  # noqa: E402
+from Xlib.ext import xtest  # noqa: E402
 
 MARGIN = 8
 GROUND = "101114"  # of the dark colours
@@ -511,3 +513,26 @@ def test_desktop_file():
 def test_unknown_option(plain):
     process = plain.start([os.environ["NEXO_TERMINAL"], "--nonsense"])
     assert process.wait(5) == 2
+
+
+def test_opens_files_that_are_shown(desk):
+    """Ctrl and a click on the name of a file that is there, also one with a space."""
+    folder = desk.tmp_path / "bin"
+    folder.mkdir()
+    (folder / "xdg-open").write_text(f'#!/bin/sh\nprintf %s "$1" > "{desk.tmp_path}/opened"\n', encoding="utf-8")
+    (folder / "xdg-open").chmod(0o755)
+    desk.env["PATH"] = f"{folder}:{desk.env['PATH']}"
+    (desk.tmp_path / "my file.png").write_bytes(b"")
+    open_terminal(desk, "-e", script(desk, "printf 'my file.png\r\nno-file.png'; sleep 30"))
+    control = desk.dpy.keysym_to_keycode(XK.string_to_keysym("Control_L"))
+    xtest.fake_input(desk.dpy, X.KeyPress, control)
+    try:
+        for line in (1, 0):  # the one that isn't there first
+            x, y, _, _ = spot(desk, 5, line, 1, 1)
+            desk.click(x + 2, y + 9)
+            time.sleep(0.2)
+            assert line == 0 or not content(desk, "opened"), "only what is there"
+    finally:
+        xtest.fake_input(desk.dpy, X.KeyRelease, control)
+        desk.dpy.sync()
+    wait_for(lambda: content(desk, "opened").decode() == str(desk.tmp_path / "my file.png"), "the file")

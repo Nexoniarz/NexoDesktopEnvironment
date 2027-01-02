@@ -92,6 +92,13 @@ class Terminal {
   std::pair<Place, Place> line_at(Place at) const;
   // An address such as "https://…" at that place, or "".
   std::string link_at(Place at, Place *from = nullptr, Place *to = nullptr) const;
+  // What around that place could be the name of a file, the longest first: names may have
+  // spaces, and "file.c:12:" is one with a line after it. Only the disk knows which is one.
+  struct Name {
+    std::string text;
+    Place from, to;
+  };
+  std::vector<Name> names_at(Place at) const;
   // The next place of the text, without regard to case.
   std::optional<std::pair<Place, Place>> find(std::u32string_view wanted, Place from, bool backwards) const;
 

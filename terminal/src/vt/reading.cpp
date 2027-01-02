@@ -150,6 +150,38 @@ std::string Terminal::link_at(Place at, Place *from, Place *to) const {
   return {};
 }
 
+std::vector<Terminal::Name> Terminal::names_at(Place at) const {
+  constexpr std::size_t kMostEdges = 6;     // on each side: no more than 36 names
+  constexpr std::size_t kLongest = 1024;    // letters to a side; paths are shorter
+  constexpr std::u32string_view kBefore = U" \t'\"`()[]{}<>=:,;|", kAfter = U" \t'\"`()[]{}<>:,;|*@";
+  if (at.line < dropped_ || at.line >= dropped_ + line_count()) return {};
+  const Reading reading = read_from(line_at(at).first.line, dropped_ + line_count(),
+                                    [this](std::int64_t n) -> const Line & { return line(static_cast<int>(n - dropped_)); }, clusters_);
+  const std::u32string &text = reading.text;
+  const std::size_t here = index_of(reading, at);
+  const auto is_in = [](std::u32string_view signs, char32_t c) { return signs.find(c) != std::u32string_view::npos || box_lines(c); };
+  if (here >= text.size() || text[here] == U' ') return {};
+  std::vector<std::size_t> starts, ends;
+  for (std::size_t i = here + 1; i-- > 0 && here - i < kLongest && starts.size() < kMostEdges;)
+    if (text[i] != U' ' && (i == 0 || is_in(kBefore, text[i - 1]))) starts.push_back(i);
+  for (std::size_t i = here + 1; i <= text.size() && i - here < kLongest && ends.size() < kMostEdges; ++i) {
+    if (text[i - 1] == U' ') continue;
+    const bool last = i == text.size() || is_in(kAfter, text[i]);
+    // The dot that ends a sentence.
+    const bool sentence = !last && text[i] == U'.' && (i + 1 == text.size() || text[i + 1] == U' ');
+    if (last || sentence) ends.push_back(i);
+  }
+  std::vector<Name> out;
+  for (const std::size_t start : starts)
+    for (const std::size_t end : ends) {
+      Name name{.text = {}, .from = reading.places[start], .to = reading.places[end - 1]};
+      for (std::size_t i = start; i < end; ++i) append_utf8(name.text, text[i]);
+      out.push_back(std::move(name));
+    }
+  std::ranges::stable_sort(out, std::ranges::greater{}, [](const Name &name) { return name.text.size(); });
+  return out;
+}
+
 std::optional<std::pair<Place, Place>> Terminal::find(std::u32string_view wanted, Place from, bool backwards) const {
   if (wanted.empty()) return std::nullopt;
   std::u32string goal(wanted);
