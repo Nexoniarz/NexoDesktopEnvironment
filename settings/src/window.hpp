@@ -179,6 +179,7 @@ class SettingsWindow : public N_Double_Window {
   void import_style(const std::string &file);
   void fill_programs_look();
   void fill_icons();
+  void fill_fonts();
   void fill_cursors();
   void read_themes();
   void add_theme_menu(const std::string &text, const char *setting, std::vector<std::string> names, std::vector<std::string> values,
@@ -252,7 +253,7 @@ class SettingsWindow : public N_Double_Window {
   std::vector<CursorSample> cursor_themes_;
   std::vector<N_Theme::Info> styles_;  // those that can be used
   bool themes_read_ = false;
-  enum class LookPart { Colours, Palettes, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
+  enum class LookPart { Colours, Palettes, Fonts, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
   std::unique_ptr<nde::ThemeImport> import_;
   std::string import_trouble_;
   std::optional<int> savers_part_;  // 0: ours, 1: XScreenSaver's

@@ -131,7 +131,8 @@ int main(int argc, char **argv) {
     };
     const auto our_look = [&] {
       return nde::Look{.theme = store.text(nde::kTheme), .accent = store.text(nde::kAccent),
-                       .corners = nde::corners_for(store.text(nde::kStyle), store.text(nde::kCorners), store.text(nde::kStyleCorners)), .style = store.text(nde::kStyle)};
+                       .corners = nde::corners_for(store.text(nde::kStyle), store.text(nde::kCorners), store.text(nde::kStyleCorners)), .style = store.text(nde::kStyle),
+                       .font = store.text(nde::kFont), .fixed_font = store.text(nde::kFixedFont), .clear_text = store.on(nde::kClearText)};
     };
     // The window manager reads it from the root window. It has the colours of our own style itself.
     std::string told;
@@ -139,7 +140,8 @@ int main(int argc, char **argv) {
       const std::string accent = store.text(nde::kAccent);
       const bool own_accent = nde::read_rgb(accent).has_value();
       std::string look = store.text(nde::kTheme) + (own_accent ? "" : " " + accent) + " " + store.text(nde::kCorners);
-      if (store.text(nde::kStyle) != nde::kOwnStyle) look += title_bar_colours() + title_bar_shape();
+      const bool own_letters = !store.text(nde::kFont).empty() || store.on(nde::kClearText);
+      if (store.text(nde::kStyle) != nde::kOwnStyle || own_letters) look += title_bar_colours() + title_bar_shape();
       else if (own_accent) look += title_bar_colours();
       if (look == told) return;
       told = look;
@@ -168,6 +170,7 @@ int main(int argc, char **argv) {
           }
           else if (name == nde::kScreenOffAfter) { if (power) power->set(store.number(nde::kScreenOffAfter)); }
           else if (name == nde::kTheme || name == nde::kAccent || name == nde::kCorners || name == nde::kStyleCorners || name == nde::kStyle ||
+                   name == nde::kFont || name == nde::kFixedFont || name == nde::kClearText ||
                    name == nde::kIconTheme || name == nde::kGtkTheme || name == nde::kQtColours || name == nde::kCursorTheme ||
                    name == nde::kCursorSize) look_so();
           else if (input) input->changed(name);

@@ -27,6 +27,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
+constexpr int kFontPoints = 10;  // the size that GTK and KDE have when nobody chose one
 constexpr int kWhole = 100;  // percent
 constexpr const char *kSchemeStart = "NDE-", *kSchemeEnd = ".colors";
 constexpr const char *kAdwaitaMark = "/* Written by nexo-settingsd; it goes when the session ends. */";
@@ -79,7 +80,8 @@ void OtherToolkits::show_gtk() {
   if (ours && home_.is_absolute()) {
     const std::string style = store_.text(kStyle), corners = corners_for(style, store_.text(kCorners), store_.text(kStyleCorners));
     const bool own = style == kOwnStyle;
-    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), own ? corners : corners.empty() ? style : style + "-" + corners);
+    const std::string clear = store_.on(kClearText) ? "-clear" : "";  // programs read it again only by another name
+    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), (own ? corners : corners.empty() ? style : style + "-" + corners) + clear);
     // Not in XDG_DATA_HOME, where GTK 2 doesn't look.
     if (write_gtk_theme(home_ / ".themes", name)) values["Net/ThemeName"] = name;
     else complain("a theme for GTK");
@@ -93,6 +95,8 @@ void OtherToolkits::show_gtk() {
     values["Gtk/MenuImages"] = 1;
     values["Gtk/ButtonImages"] = 1;
   }
+  // The user's choice, not a style's, which most of them don't have; in the size that GTK starts with.
+  if (const std::string font = store_.text(kFont); !font.empty()) values["Gtk/FontName"] = font + " " + std::to_string(kFontPoints);
   if (!icons.empty()) values["Net/IconThemeName"] = icons;
   if (!cursors.empty()) values["Gtk/CursorThemeName"] = cursors;
   // GTK makes windows larger by whole numbers only; the rest goes to its text.
@@ -183,7 +187,7 @@ void OtherToolkits::show_qt() {
     std::string accent = store_.text(kAccent);
     std::erase(accent, '#');
     const std::string name = "NDE-" + store_.text(kTheme) + "-" + accent +
-                             (store_.text(kStyle) == kOwnStyle ? "" : "-" + store_.text(kStyle));
+                             (store_.text(kStyle) == kOwnStyle ? "" : "-" + store_.text(kStyle)) + (store_.on(kClearText) ? "-clear" : "");
     // The name changes with the look, which qt5ct and qt6ct notice.
     const fs::path palette = folder / ("qt-" + name + ".conf");
     if (write_file(palette, N_Relief::export_theme(RELIEF_EXPORT_QTCT))) {
@@ -216,6 +220,11 @@ void OtherToolkits::show_qt() {
     for (const char *file : {"qt5ct/qt5ct.conf", "qt6ct/qt6ct.conf"}) lines.push_back({file, "Appearance", "icon_theme", icons});
     lines.push_back({"kdeglobals", "Icons", "Theme", icons});
   }
+  // As QFont writes itself: the family, points, pixels, and that it is a plain one.
+  const auto qt_font = [](const std::string &family) { return family + "," + std::to_string(kFontPoints) + ",-1,5,50,0,0,0,0,0"; };
+  if (const std::string font = store_.text(kFont); !font.empty())
+    for (const char *key : {"font", "menuFont", "toolBarFont"}) lines.push_back({"kdeglobals", "General", key, qt_font(font)});
+  if (const std::string font = store_.text(kFixedFont); !font.empty()) lines.push_back({"kdeglobals", "General", "fixed", qt_font(font)});
   // KDE's programs don't look into the X resources.
   if (const std::string cursors = store_.text(kCursorTheme); !cursors.empty()) lines.push_back({"kcminputrc", "Mouse", "cursorTheme", cursors});
   if (const std::uint32_t size = store_.number(kCursorSize); size != 0) lines.push_back({"kcminputrc", "Mouse", "cursorSize", std::to_string(size)});

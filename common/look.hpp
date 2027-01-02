@@ -21,6 +21,8 @@ constexpr const char *kOwnStyle = "reliefui";
 struct Look {
   std::string theme, accent, corners;
   std::string style = kOwnStyle;  // the id of one of NTK's themes
+  std::string font{}, fixed_font{};  // families; empty: those of the style
+  bool clear_text = false;           // black or white, by the ground
 };
 void use_look(const Look &look);
 

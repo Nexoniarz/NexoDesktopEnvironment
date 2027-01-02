@@ -26,6 +26,7 @@
 
 #include "colour_schemes.hpp"
 #include "colours.hpp"
+#include "font_list.hpp"
 #include "i18n.hpp"
 #include "look.hpp"
 #include "scheme_dialog.hpp"
@@ -154,7 +155,7 @@ void SettingsWindow::fill_appearance() {
   if (!has_settings()) return;
   auto *tabs = new N_Segmented(left(), y_, room(), kKey);
   // TRANSLATORS: the parts of the page about the look; short, as they are side by side
-  for (const char *name : {_("Colours"), _("Palettes"), _("Programs"), _("Icons"), _("Cursors")}) tabs->add(name);
+  for (const char *name : {_("Colours"), _("Palettes"), _("Fonts"), _("Programs"), _("Icons"), _("Cursors")}) tabs->add(name);
   tabs->value(static_cast<int>(look_part_));
   tabs->on([this, tabs] {
     look_part_ = static_cast<LookPart>(tabs->value());
@@ -165,6 +166,7 @@ void SettingsWindow::fill_appearance() {
   switch (look_part_) {
     case LookPart::Colours: return fill_colours();
     case LookPart::Palettes: return fill_palettes();
+    case LookPart::Fonts: return fill_fonts();
     case LookPart::Programs: return fill_programs_look();
     case LookPart::Icons: return fill_icons();
     case LookPart::Cursors: return fill_cursors();
@@ -442,6 +444,37 @@ void SettingsWindow::fill_programs_look() {
   add_setting_switch(_("Qt and KDE programs get the colours of the desktop"), nde::kQtColours);
   add_text(_("Other desktops keep their own look: what is changed for these programs goes back when the session ends."));
   add_import(_("Themes for GTK from the web can be added here, as an archive or a folder."));
+}
+
+void SettingsWindow::fill_fonts() {
+  const auto add = [this](const std::string &text, const char *setting, bool fixed) {
+    std::vector<std::string> families = font_families(fixed), names{_("As in the style")};
+    const std::string now = settings_.text(setting);
+    // One that is gone is still the choice.
+    if (!now.empty() && std::ranges::find(families, now) == families.end()) families.push_back(now);
+    for (const std::string &family : families) names.push_back(nde::printable(family));
+    const auto at = std::ranges::find(families, now);
+    add_menu(text, names, now.empty() ? 0 : static_cast<int>(at - families.begin()) + 1, [this, setting, families](int chosen) {
+      if (chosen <= static_cast<int>(families.size())) settings_.set(setting, chosen > 0 ? families[static_cast<std::size_t>(chosen) - 1] : std::string());
+    });
+  };
+  add(_("Letters of the desktop and its programs"), nde::kFont, false);
+  add(_("Letters of code and numbers"), nde::kFixedFont, true);
+  add_text(_("GTK and KDE programs take them too. The terminal has a choice of its own."));
+  add_setting_switch(_("Black letters on light grounds, white ones on dark grounds"), nde::kClearText);
+  add_text(_("Instead of the colours that the style has for them."));
+  // TRANSLATORS: shows what letters look like: a sentence with many of those of the language
+  const std::string sample = _("The quick brown fox jumps over the lazy dog. 0123456789");
+  add_heading(_("This is how they look"));
+  constexpr std::array<std::pair<N_Font, int>, 4> kSamples{{{NTK_HELVETICA, 14}, {NTK_HELVETICA_BOLD, 14}, {NTK_HELVETICA, 20}, {NTK_COURIER, 14}}};
+  for (const auto &[font, size] : kSamples) {
+    auto *line = new N_Box(left(), y_, room(), size + kGap);
+    line->labelfont(font);
+    line->labelsize(size);
+    line->copy_label(sample.c_str());
+    line->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    y_ += size + kGap;
+  }
 }
 
 void SettingsWindow::fill_icons() {

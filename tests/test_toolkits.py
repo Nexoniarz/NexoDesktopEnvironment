@@ -259,6 +259,37 @@ def test_styles(desk):
     assert desk.daemon.poll() is None
 
 
+def test_own_fonts_and_clear_text(desk):
+    """They go over those of every style, and away again without a trace."""
+    look = desk.dpy.intern_atom("_NEXO_THEME")
+
+    def words():
+        found = desk.root.get_full_property(look, X.AnyPropertyType)
+        return found.value.decode().split() if found else []
+    kde = desk.tmp_path / "kdeglobals"
+    desk.setting("Font", ("s", "Some Font"))
+    wait_for(lambda: "font=Some+Font" in words(), "in the title bars")
+    wait_for(lambda: xsettings(desk).get("Gtk/FontName") == "Some Font 10", "for GTK")
+    wait_for(lambda: "font=Some Font,10," in read(kde), "for KDE")
+    desk.setting("Style", ("s", "retro"))
+    wait_for(lambda: any(word.startswith("font=Some+Font,Helvetica,") for word in words()), "before that of the style")
+    desk.setting("Font", ("s", ""))
+    wait_for(lambda: any(word.startswith("font=Helvetica,") for word in words()), "the style's own again")
+    wait_for(lambda: "Gtk/FontName" not in xsettings(desk), "GTK's own")
+    desk.setting("Theme", ("s", "dark"))
+    own = wait_for(lambda: next((w for w in words() if w.startswith("text=") and words()[0] == "dark"), None), "its letters")
+    for theme, letters in (("dark", "text=FFFFFF"), ("light", "text=000000")):
+        desk.setting("Theme", ("s", theme))
+        desk.setting("ClearText", ("b", True))
+        wait_for(lambda: words()[0] == theme and letters in words(), letters)  # noqa: B023 - used at once
+    desk.setting("Theme", ("s", "dark"))
+    desk.setting("ClearText", ("b", False))
+    wait_for(lambda: words()[0] == "dark" and own in words(), "those of the style")
+    desk.setting("Theme", ("s", "light"))
+    desk.setting("Style", ("s", "reliefui"))
+    wait_for(lambda: words() == ["light", "blue", "round"], "nothing to add")
+
+
 def test_a_palette(desk):
     """Colours that the user has made, for GTK, Qt and KDE too, with the corners that were chosen."""
     themes = Path(desk.env["XDG_DATA_HOME"]) / "ntk/themes"

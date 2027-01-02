@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:37+0100\n"
+"POT-Creation-Date: 2027-01-02 05:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,7 +53,7 @@ msgstr ""
 msgid "Accounts"
 msgstr ""
 
-#: src/window.cpp:83 src/appearance_page.cpp:153
+#: src/window.cpp:83 src/appearance_page.cpp:154
 msgid "Appearance"
 msgstr ""
 
@@ -187,7 +187,7 @@ msgstr ""
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 
-#: src/pages.cpp:242 src/appearance_page.cpp:157 src/screensaver_page.cpp:169
+#: src/pages.cpp:242 src/appearance_page.cpp:158 src/screensaver_page.cpp:169
 #: src/device_pages.cpp:218
 msgid "Programs"
 msgstr ""
@@ -256,244 +256,278 @@ msgstr ""
 msgid "The screen can't be locked."
 msgstr ""
 
-#: src/appearance_page.cpp:146 src/appearance_page.cpp:226
+#: src/appearance_page.cpp:147 src/appearance_page.cpp:228
 msgid "Your own colour"
 msgstr ""
 
 #. TRANSLATORS: the parts of the page about the look; short, as they are side by side
-#: src/appearance_page.cpp:157 src/hardware_pages.cpp:214
+#: src/appearance_page.cpp:158 src/hardware_pages.cpp:214
 msgid "Colours"
 msgstr ""
 
-#: src/appearance_page.cpp:157
+#: src/appearance_page.cpp:158
 msgid "Palettes"
 msgstr ""
 
-#: src/appearance_page.cpp:157 src/appearance_page.cpp:449
+#: src/appearance_page.cpp:158
+msgid "Fonts"
+msgstr ""
+
+#: src/appearance_page.cpp:158 src/appearance_page.cpp:482
 msgid "Icons"
 msgstr ""
 
-#: src/appearance_page.cpp:157
+#: src/appearance_page.cpp:158
 msgid "Cursors"
 msgstr ""
 
-#: src/appearance_page.cpp:178
+#: src/appearance_page.cpp:180
 msgid "Theme"
 msgstr ""
 
-#: src/appearance_page.cpp:184
+#: src/appearance_page.cpp:186
 msgid "Light"
 msgstr ""
 
-#: src/appearance_page.cpp:185
+#: src/appearance_page.cpp:187
 msgid "Dark"
 msgstr ""
 
 #. TRANSLATORS: the theme with a black ground, for OLED screens
-#: src/appearance_page.cpp:187
+#: src/appearance_page.cpp:189
 msgid "Black"
 msgstr ""
 
-#: src/appearance_page.cpp:206 src/scheme_dialog.cpp:101
+#: src/appearance_page.cpp:208 src/scheme_dialog.cpp:101
 msgid "Accent colour"
 msgstr ""
 
-#: src/appearance_page.cpp:212
+#: src/appearance_page.cpp:214
 msgid "Plain"
 msgstr ""
 
-#: src/appearance_page.cpp:212
+#: src/appearance_page.cpp:214
 msgid "Blue"
 msgstr ""
 
-#: src/appearance_page.cpp:213
+#: src/appearance_page.cpp:215
 msgid "Orange"
 msgstr ""
 
-#: src/appearance_page.cpp:213
+#: src/appearance_page.cpp:215
 msgid "Green"
 msgstr ""
 
-#: src/appearance_page.cpp:214
+#: src/appearance_page.cpp:216
 msgid "Violet"
 msgstr ""
 
-#: src/appearance_page.cpp:214
+#: src/appearance_page.cpp:216
 msgid "Rose"
 msgstr ""
 
-#: src/appearance_page.cpp:235
+#: src/appearance_page.cpp:237
 msgid "Corners"
 msgstr ""
 
 #. TRANSLATORS: the corners that the style itself has
-#: src/appearance_page.cpp:244
+#: src/appearance_page.cpp:246 src/appearance_page.cpp:451
 msgid "As in the style"
 msgstr ""
 
 #. TRANSLATORS: how round the corners of buttons and windows are
-#: src/appearance_page.cpp:246
+#: src/appearance_page.cpp:248
 msgid "Square"
 msgstr ""
 
-#: src/appearance_page.cpp:246
+#: src/appearance_page.cpp:248
 msgid "Soft"
 msgstr ""
 
-#: src/appearance_page.cpp:246
+#: src/appearance_page.cpp:248
 msgid "Round"
 msgstr ""
 
-#: src/appearance_page.cpp:262
+#: src/appearance_page.cpp:264
 msgid "Colours for the whole desktop; programs with GTK and Qt get them too."
 msgstr ""
 
-#: src/appearance_page.cpp:292
+#: src/appearance_page.cpp:294
 msgid "New palette…"
 msgstr ""
 
-#: src/appearance_page.cpp:294
+#: src/appearance_page.cpp:296
 msgid "My colours"
 msgstr ""
 
-#: src/appearance_page.cpp:298
+#: src/appearance_page.cpp:300
 msgid "Change…"
 msgstr ""
 
-#: src/appearance_page.cpp:304 src/accounts_page.cpp:238
+#: src/appearance_page.cpp:306 src/accounts_page.cpp:238
 #: src/accounts_page.cpp:271
 msgid "Remove"
 msgstr ""
 
-#: src/appearance_page.cpp:310
+#: src/appearance_page.cpp:312
 msgid "From a file of KDE…"
 msgstr ""
 
-#: src/appearance_page.cpp:312
+#: src/appearance_page.cpp:314
 msgid "File with colours"
 msgstr ""
 
-#: src/appearance_page.cpp:313
+#: src/appearance_page.cpp:315
 msgid "Colours of KDE"
 msgstr ""
 
-#: src/appearance_page.cpp:328
+#: src/appearance_page.cpp:330
 msgid "The colours can't be saved in your home folder."
 msgstr ""
 
-#: src/appearance_page.cpp:347
+#: src/appearance_page.cpp:349
 msgid "There are no colours of KDE in this file."
 msgstr ""
 
 #. TRANSLATORS: what the buttons and fields of the desktop look like: ReliefUI, or as in another system
-#: src/appearance_page.cpp:354
+#: src/appearance_page.cpp:356
 msgid "Style of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:357 src/hardware_pages.cpp:228
+#: src/appearance_page.cpp:359 src/hardware_pages.cpp:228
 #: src/network_page.cpp:103
 msgid "Add from a file…"
 msgstr ""
 
-#: src/appearance_page.cpp:360
+#: src/appearance_page.cpp:362
 msgid "File with a style"
 msgstr ""
 
-#: src/appearance_page.cpp:361
+#: src/appearance_page.cpp:363
 msgid "Styles"
 msgstr ""
 
-#: src/appearance_page.cpp:366
+#: src/appearance_page.cpp:368
 msgid "Remove this style"
 msgstr ""
 
-#: src/appearance_page.cpp:367
+#: src/appearance_page.cpp:369
 msgid "The style can't be removed."
 msgstr ""
 
-#: src/appearance_page.cpp:374
+#: src/appearance_page.cpp:376
 msgid ""
 "A style is a file of NTK in JSON: its colours, corners, letters, buttons and "
 "movements are used in the whole desktop."
 msgstr ""
 
-#: src/appearance_page.cpp:440
+#: src/appearance_page.cpp:442
 msgid "GTK programs"
 msgstr ""
 
-#: src/appearance_page.cpp:440
+#: src/appearance_page.cpp:442
 msgid "Like the desktop (ReliefUI)"
 msgstr ""
 
-#: src/appearance_page.cpp:440
+#: src/appearance_page.cpp:442
 msgid "Leave them alone"
 msgstr ""
 
-#: src/appearance_page.cpp:442
+#: src/appearance_page.cpp:444
 msgid "Qt and KDE programs get the colours of the desktop"
 msgstr ""
 
-#: src/appearance_page.cpp:443
+#: src/appearance_page.cpp:445
 msgid ""
 "Other desktops keep their own look: what is changed for these programs goes "
 "back when the session ends."
 msgstr ""
 
-#: src/appearance_page.cpp:444
+#: src/appearance_page.cpp:446
 msgid ""
 "Themes for GTK from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:449 src/appearance_page.cpp:468
-#: src/appearance_page.cpp:472
+#: src/appearance_page.cpp:461
+msgid "Letters of the desktop and its programs"
+msgstr ""
+
+#: src/appearance_page.cpp:462
+msgid "Letters of code and numbers"
+msgstr ""
+
+#: src/appearance_page.cpp:463
+msgid ""
+"GTK and KDE programs take them too. The terminal has a choice of its own."
+msgstr ""
+
+#: src/appearance_page.cpp:464
+msgid "Black letters on light grounds, white ones on dark grounds"
+msgstr ""
+
+#: src/appearance_page.cpp:465
+msgid "Instead of the colours that the style has for them."
+msgstr ""
+
+#. TRANSLATORS: shows what letters look like: a sentence with many of those of the language
+#: src/appearance_page.cpp:467
+msgid "The quick brown fox jumps over the lazy dog. 0123456789"
+msgstr ""
+
+#: src/appearance_page.cpp:468
+msgid "This is how they look"
+msgstr ""
+
+#: src/appearance_page.cpp:482 src/appearance_page.cpp:501
+#: src/appearance_page.cpp:505
 msgid "As before"
 msgstr ""
 
-#: src/appearance_page.cpp:450
+#: src/appearance_page.cpp:483
 msgid "Icon themes from the web can be added here, as an archive or a folder."
 msgstr ""
 
-#: src/appearance_page.cpp:455
+#: src/appearance_page.cpp:488
 msgid "Pointers from the web can be added here, as an archive or a folder."
 msgstr ""
 
 #. TRANSLATORS: pixels
-#: src/appearance_page.cpp:474 src/system_pages.cpp:123
+#: src/appearance_page.cpp:507 src/system_pages.cpp:123
 #, c-format
 msgid "%d px"
 msgstr ""
 
-#: src/appearance_page.cpp:476
+#: src/appearance_page.cpp:509
 msgid "Size"
 msgstr ""
 
-#: src/appearance_page.cpp:480
+#: src/appearance_page.cpp:513
 msgid ""
 "Programs that run already may show the new pointer only when they are "
 "started again."
 msgstr ""
 
-#: src/appearance_page.cpp:484
+#: src/appearance_page.cpp:517
 msgid "Add more"
 msgstr ""
 
-#: src/appearance_page.cpp:486
+#: src/appearance_page.cpp:519
 msgid "Adding…"
 msgstr ""
 
-#: src/appearance_page.cpp:487
+#: src/appearance_page.cpp:520
 msgid "From an archive…"
 msgstr ""
 
-#: src/appearance_page.cpp:489
+#: src/appearance_page.cpp:522
 msgid "From a folder…"
 msgstr ""
 
-#: src/appearance_page.cpp:492
+#: src/appearance_page.cpp:525
 msgid "Folder with a theme"
 msgstr ""
 
-#: src/appearance_page.cpp:521
+#: src/appearance_page.cpp:554
 #, c-format
 msgid "Added: %s"
 msgstr ""

@@ -762,9 +762,22 @@ def test_shortcuts(desk):
 
 
 def look_part(d, number):
-    """Colours, palettes, programs, icons, cursors."""
-    click(d, LEFT + room(d) * (2 * number + 1) // 10, TOP + 18)
+    """Colours, palettes, fonts, programs, icons, cursors."""
+    click(d, LEFT + room(d) * (2 * number + 1) // 12, TOP + 18)
     rest(d)
+
+
+def test_fonts(desk):
+    """One of those that are there, and letters in black and white."""
+    desk.start_settings()
+    open_page(desk, "appearance")
+    look_part(desk, 2)
+    pick(desk, TOP + 60 + 18, 1)
+    font = wait_for(lambda: desk.setting("Font"), "the first font of the list")
+    assert "," not in font
+    rest(desk)
+    click(desk, LEFT + 20, TOP + 60 + 2 * 48 + TEXT + 18)
+    wait_for(lambda: desk.setting("ClearText") is True, "clear letters")
 
 
 def cursor(colour, side=32):
@@ -788,7 +801,7 @@ def test_cursors(desk):
     (theme / "left_ptr").write_bytes(cursor(0xFF0000))
     desk.start_settings()
     open_page(desk, "appearance")
-    look_part(desk, 4)
+    look_part(desk, 5)
     x, y = corner(desk)
     first = TOP + 60 + 26 + TEXT + 48  # below the keys to add more
     step = (room(desk) + 12) // 2
@@ -807,7 +820,7 @@ def import_archive(d, archive):
     (old / "left_ptr").write_bytes(cursor(0x00FF00))
     d.start_settings()
     open_page(d, "appearance")
-    look_part(d, 4)
+    look_part(d, 5)
     click(d, LEFT + 80, TOP + 60 + 26 + TEXT + 18)
     wait_for(lambda: d.active() not in (None, 0, d.window.id), "the file chooser")
     rest(d)
@@ -911,10 +924,10 @@ def test_themes_of_programs(desk):
     open_page(desk, "appearance")
     first = TOP + 60 + 18
     gtk, qt = first, first + 48
-    look_part(desk, 3)
+    look_part(desk, 4)
     pick(desk, first, 1)
     wait_for(lambda: desk.setting("IconTheme") == "Pictures", "other icons")
-    look_part(desk, 2)
+    look_part(desk, 3)
     pick(desk, gtk, 2)
     wait_for(lambda: desk.setting("GtkTheme") == "Theirs", "another theme")
     click(desk, LEFT + 20, qt)

@@ -4,6 +4,8 @@
 // The colours of tiles and backgrounds.
 #pragma once
 
+#include <cmath>
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -65,6 +67,21 @@ constexpr std::array<std::pair<Pattern, std::string_view>, 8> kPatterns{
 std::optional<Pattern> pattern_by_name(std::string_view name);
 constexpr std::string_view name_of(Pattern pattern) {
   return kPatterns[static_cast<std::size_t>(pattern)].second;
+}
+
+// As WCAG has it: how light a colour is, from 0 to 1.
+inline double luminance(std::uint32_t rgb) {
+  const auto part = [rgb](int shift) {
+    const double value = (rgb >> shift & 0xFFU) / 255.0;
+    return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0);
+}
+
+// How well one colour can be told from the other, from 1 to 21.
+inline double contrast(std::uint32_t a, std::uint32_t b) {
+  const double one = luminance(a), two = luminance(b);
+  return (std::max(one, two) + 0.05) / (std::min(one, two) + 0.05);
 }
 
 }  // namespace nde

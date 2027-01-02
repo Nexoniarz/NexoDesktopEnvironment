@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <map>
 #include <numbers>
+#include <optional>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -106,22 +107,78 @@ void use_corners(N_Theme &rounder, const std::string &name) {
   }
 }
 
-void use_shape(const std::string &style, const std::string &corners) {
-  static std::string style_in_use, corners_in_use;
-  if (std::getenv("NTK_THEME") || (style == style_in_use && corners == corners_in_use)) return;
-  style_in_use = style;
-  corners_in_use = corners;
+constexpr std::array kTexts{RELIEF_TEXT, RELIEF_TEXT_SECONDARY, RELIEF_TEXT_MUTED};
+
+// Black or white letters, whichever can be read better on the theme's ground; those of less
+// weight are mixed with it.
+void use_clear_text(N_Theme &theme) {
+  constexpr std::array<double, kTexts.size()> kStrength{1, 0.82, 0.68};
+  constexpr unsigned kWhite = 0xFFFFFF, kByte = 0xFF;
+  std::array<std::array<unsigned, RELIEF_THEME_COUNT>, kTexts.size()> colours{};
+  for (int base = 0; base < RELIEF_THEME_COUNT; ++base) {
+    std::array<unsigned, RELIEF_ROLE_COUNT> made{};
+    const auto kind = static_cast<Relief_Theme>(base);
+    N_Relief::roles_for(kind, N_Relief::accent(), false, made.data());
+    const unsigned ground = theme.role(RELIEF_PLANE, kind, false, made[RELIEF_PLANE]) & kWhite;
+    const unsigned letters = contrast(0, ground) >= contrast(kWhite, ground) ? 0 : kWhite;
+    for (std::size_t i = 0; i < kTexts.size(); ++i)
+      for (const unsigned shift : {0U, 8U, 16U}) {
+        const double mixed = kStrength[i] * (letters >> shift & kByte) + (1 - kStrength[i]) * (ground >> shift & kByte);
+        colours[i][static_cast<std::size_t>(base)] |= static_cast<unsigned>(std::lround(mixed)) << shift;
+      }
+  }
+  for (std::size_t i = 0; i < kTexts.size(); ++i)
+    theme.color(kTexts[i], colours[i][RELIEF_LIGHT], static_cast<int>(colours[i][RELIEF_DARK]), static_cast<int>(colours[i][RELIEF_OLED]));
+}
+
+// The user's fonts and letters over those of the theme.
+void use_letters(N_Theme &theme, const Look &look) {
+  constexpr unsigned kNone = 0xFF000000;  // no colour: the theme leaves it to ReliefUI
+  struct Own {
+    std::string font, fixed;
+    std::array<std::array<unsigned, RELIEF_THEME_COUNT>, kTexts.size()> texts{};
+  };
+  static std::map<N_Theme *, Own> known;
+  const auto [it, is_new] = known.try_emplace(&theme);
+  Own &own = it->second;
+  if (is_new) {
+    own.font = theme.font() ? theme.font() : "";
+    own.fixed = theme.mono_font() ? theme.mono_font() : "";
+    for (std::size_t i = 0; i < kTexts.size(); ++i)
+      for (int base = 0; base < RELIEF_THEME_COUNT; ++base)
+        own.texts[i][static_cast<std::size_t>(base)] = theme.role(kTexts[i], static_cast<Relief_Theme>(base), false, kNone);
+  }
+  // Without the user's font, that of the style is still there.
+  const auto first = [](const std::string &wanted, const std::string &then) {
+    return wanted.empty() ? then : then.empty() ? wanted : wanted + "," + then;
+  };
+  theme.font(first(look.font, own.font).c_str());
+  theme.mono_font(first(look.fixed_font, own.fixed).c_str());
+  if (look.clear_text) return use_clear_text(theme);
+  for (std::size_t i = 0; i < kTexts.size(); ++i) {
+    const auto &texts = own.texts[i];
+    if (std::ranges::find(texts, kNone) != texts.end()) theme.clear_color(kTexts[i]);
+    else theme.color(kTexts[i], texts[RELIEF_LIGHT], static_cast<int>(texts[RELIEF_DARK]), static_cast<int>(texts[RELIEF_OLED]));
+  }
+}
+
+void use_shape(const Look &look) {
+  const std::string &style = look.style, &corners = look.corners;
+  static std::optional<Look> in_use;
+  if (std::getenv("NTK_THEME")) return;
+  if (in_use && style == in_use->style && corners == in_use->corners && look.font == in_use->font && look.fixed_font == in_use->fixed_font &&
+      look.clear_text == in_use->clear_text)
+    return;
+  in_use = look;
   N_Theme *theme = nullptr;
   if (!style.empty() && style != kOwnStyle) {
     std::string trouble;
     theme = N_Theme::named(style.c_str(), &trouble);
     if (!theme) std::fprintf(stderr, "The style \"%s\" can't be used: %s\n", style.c_str(), trouble.c_str());
   }
-  if (theme) use_corners(*theme, corners);
-  if (!theme) {
-    theme = &ours();
-    use_corners(*theme, corners);
-  }
+  if (!theme) theme = &ours();
+  use_corners(*theme, corners);
+  use_letters(*theme, look);
   N_Theme::use(theme);
 }
 
@@ -143,7 +200,7 @@ void use_look(const Look &look) {
     accent_in_use = look.accent;
     N_Relief::accent(*rgb);
   }
-  use_shape(look.style, look.corners);
+  use_shape(look);
 }
 
 void use_icons(const std::string &theme) {

@@ -29,19 +29,6 @@ struct Part {
 constexpr std::array<Part, 6> kParts{{{"window", &ColourScheme::window}, {"panel", &ColourScheme::panel}, {"field", &ColourScheme::field},
                                       {"button", &ColourScheme::key}, {"ink", &ColourScheme::text}, {"main", &ColourScheme::accent}}};
 
-// As WCAG has it: how light a colour is, from 0 to 1.
-double luminance(std::uint32_t rgb) {
-  const auto part = [rgb](int shift) {
-    const double value = (rgb >> shift & 0xFFU) / 255.0;
-    return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0);
-}
-double contrast(std::uint32_t a, std::uint32_t b) {
-  const double one = luminance(a), two = luminance(b);
-  return (std::max(one, two) + 0.05) / (std::min(one, two) + 0.05);
-}
-
 // In a string of JSON: only what people write, without what would need an escape.
 std::string plain_name(const std::string &name) {
   std::string out;
