@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:28+0100\n"
+"POT-Creation-Date: 2027-01-02 04:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,7 +102,7 @@ msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:93
+#: clipboard/src/chooser.cpp:93 screenshot/src/editor.cpp:108
 msgid "Picture"
 msgstr ""
 
@@ -254,7 +254,7 @@ msgstr ""
 msgid "nexo-desktop: unknown option \"%s\"\n"
 msgstr ""
 
-#: desktop/src/screen.cpp:86 taskbar/src/start_screen.cpp:198
+#: desktop/src/screen.cpp:86 taskbar/src/start_screen.cpp:200
 msgid "Desktop"
 msgstr ""
 
@@ -272,7 +272,8 @@ msgstr ""
 msgid "Unlock and open…"
 msgstr ""
 
-#: desktop/src/screen.cpp:513 viewer/src/gallery.cpp:312
+#: desktop/src/screen.cpp:513 taskbar/src/start_groups.cpp:61
+#: viewer/src/gallery.cpp:312
 msgid "Rename…"
 msgstr ""
 
@@ -344,7 +345,7 @@ msgstr ""
 msgid "Stretch"
 msgstr ""
 
-#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:599
+#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:649
 msgid "Tiles"
 msgstr ""
 
@@ -396,12 +397,12 @@ msgstr ""
 msgid "Taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:141
-#: taskbar/src/start_screen.cpp:350
+#: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:143
+#: taskbar/src/start_screen.cpp:354
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:105 taskbar/src/bar.cpp:466 taskbar/src/bar.cpp:632
+#: taskbar/src/bar.cpp:105 taskbar/src/bar.cpp:467 taskbar/src/bar.cpp:633
 msgid "Show the desktop"
 msgstr ""
 
@@ -409,104 +410,104 @@ msgstr ""
 msgid "Account settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:419
+#: taskbar/src/bar.cpp:420
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:419
+#: taskbar/src/bar.cpp:420
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:434
+#: taskbar/src/bar.cpp:435
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:434
+#: taskbar/src/bar.cpp:435
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:627
+#: taskbar/src/bar.cpp:628
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:629
+#: taskbar/src/bar.cpp:630
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:630
+#: taskbar/src/bar.cpp:631
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:643
+#: taskbar/src/bar.cpp:644
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:659
+#: taskbar/src/bar.cpp:660
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:660
+#: taskbar/src/bar.cpp:661
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:660
+#: taskbar/src/bar.cpp:661
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:660
+#: taskbar/src/bar.cpp:661
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:660
+#: taskbar/src/bar.cpp:661
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:661
+#: taskbar/src/bar.cpp:662
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:662
+#: taskbar/src/bar.cpp:663
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:662
+#: taskbar/src/bar.cpp:663
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:663
+#: taskbar/src/bar.cpp:664
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:664
+#: taskbar/src/bar.cpp:665
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:666
+#: taskbar/src/bar.cpp:667
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:668
+#: taskbar/src/bar.cpp:669
 msgid "Seconds on the clock"
 msgstr ""
 
-#: taskbar/src/bar.cpp:690 common/run_app.cpp:20
+#: taskbar/src/bar.cpp:691 common/run_app.cpp:20
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:697 common/run_app.cpp:26 common/keep_appimage.cpp:107
+#: taskbar/src/bar.cpp:698 common/run_app.cpp:26 common/keep_appimage.cpp:107
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:720 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:721 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:739
+#: taskbar/src/bar.cpp:740
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -694,90 +695,156 @@ msgstr ""
 msgid "%d km/h"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:156 common/open_with.cpp:83
+#: taskbar/src/start_screen.cpp:158 common/open_with.cpp:83
 msgid "Search programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:168 taskbar/src/quick_panel.cpp:408
+#: taskbar/src/start_screen.cpp:170 taskbar/src/quick_panel.cpp:408
 #: monitor/src/performance.cpp:383
 msgid "Power"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:172 taskbar/src/start_screen.cpp:604
+#: taskbar/src/start_screen.cpp:174 taskbar/src/start_screen.cpp:660
 msgid "Pattern and colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:313
+#: taskbar/src/start_screen.cpp:315
 msgid "Done"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:313
+#: taskbar/src/start_screen.cpp:315
 msgid "All programs  ↓"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:313
+#: taskbar/src/start_screen.cpp:315
 msgid "Tiles  ↑"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:350 taskbar/src/start_screen.cpp:603
+#: taskbar/src/start_screen.cpp:354 taskbar/src/start_screen.cpp:653
 #: taskbar/src/start_editing.cpp:42
 msgid "Move the tiles"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:354 taskbar/src/quick_panel.cpp:326
+#: taskbar/src/start_screen.cpp:358 taskbar/src/quick_panel.cpp:326
 msgid "Programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:358 monitor/src/window.cpp:109
+#: taskbar/src/start_screen.cpp:362 monitor/src/window.cpp:109
 msgid "Search"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:372 common/open_with.cpp:89
+#: taskbar/src/start_screen.cpp:376 common/open_with.cpp:89
 msgid "Nothing found"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:538
+#: taskbar/src/start_screen.cpp:586
 msgid "Remove from Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:538
+#: taskbar/src/start_screen.cpp:586
 msgid "Keep on Start"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:543 monitor/src/performance.cpp:351
+#: taskbar/src/start_screen.cpp:592 monitor/src/performance.cpp:351
 msgid "Size"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:546
+#: taskbar/src/start_screen.cpp:595
 msgid "Small"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:546
+#: taskbar/src/start_screen.cpp:595
 msgid "Medium"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:547
+#: taskbar/src/start_screen.cpp:596
 msgid "Wide"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:547
+#: taskbar/src/start_screen.cpp:596
 msgid "Large"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:553 common/style_picker.cpp:132
+#: taskbar/src/start_screen.cpp:602 common/style_picker.cpp:132
 msgid "Colour"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:554
+#: taskbar/src/start_screen.cpp:603
 msgid "Like its icon"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:599
+#: taskbar/src/start_screen.cpp:649
 msgid "All programs"
 msgstr ""
 
-#: taskbar/src/start_screen.cpp:606
+#: taskbar/src/start_screen.cpp:655
+msgid "New bookmark"
+msgstr ""
+
+#: taskbar/src/start_screen.cpp:656
+msgid "Of a folder…"
+msgstr ""
+
+#: taskbar/src/start_screen.cpp:657
+msgid "Of an address…"
+msgstr ""
+
+#: taskbar/src/start_screen.cpp:662
 msgid "Keep the desktop on Start"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:34
+msgid "Without a name"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:41
+msgid "Group"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:49
+msgid "New group…"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:63
+msgid "Join with the group before"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:78
+msgid "New group"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:117
+msgid "Bookmark of a folder"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:120 screenshot/src/editor.cpp:383
+#: screenshot/src/editor.cpp:400 viewer/src/window.cpp:341
+msgid "The file manager can't be started."
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:130
+msgid "Bookmark of an address"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:131
+msgid "Address"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:132 monitor/src/window.cpp:327
+#: monitor/src/window.cpp:388
+msgid "Name"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:136
+msgid "Add"
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:138
+msgid "This is no address. One is \"https://example.org\", for example."
+msgstr ""
+
+#: taskbar/src/start_groups.cpp:152
+msgid "The bookmark can't be saved."
 msgstr ""
 
 #: common/style_picker.cpp:33
@@ -852,8 +919,9 @@ msgstr ""
 msgid "Picture as the background"
 msgstr ""
 
-#: common/ask_for_files.cpp:31 viewer/src/window.cpp:335
-#: viewer/src/window.cpp:374 viewer/src/window.cpp:377
+#: common/ask_for_files.cpp:31 screenshot/src/editor.cpp:395
+#: viewer/src/window.cpp:335 viewer/src/window.cpp:374
+#: viewer/src/window.cpp:377
 msgid "Pictures"
 msgstr ""
 
@@ -920,19 +988,19 @@ msgstr ""
 msgid "The style can't be saved in your home folder."
 msgstr ""
 
-#: screenshot/src/main.cpp:53
+#: screenshot/src/main.cpp:54
 #, c-format
 msgid "nexo-screenshot: cannot write %s\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:68
+#: screenshot/src/main.cpp:69
 #, c-format
 msgid "nexo-screenshot: cannot read %s\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:81
+#: screenshot/src/main.cpp:82
 msgid ""
-"Usage: nexo-screenshot [OPTION]...\n"
+"Usage: nexo-screenshot [OPTION]... [FILE]\n"
 "Takes a picture of the screen, for a file and the clipboard. Without an\n"
 "option it is shown in a window first, to draw on it and to cut it.\n"
 "\n"
@@ -941,14 +1009,16 @@ msgid ""
 "  --window          the active window\n"
 "  --area            a part of the screen, chosen with the mouse\n"
 "  --edit            show it in the window also with other options\n"
-"  --edit=FILE       draw on a picture that there is already\n"
+"  --edit=FILE       draw on a picture that there is already; FILE alone does "
+"the same\n"
+"  --new             draw on an empty picture, if there is no FILE\n"
 "  --delay=SECONDS   wait first, up to a minute\n"
 "  --output=FILE     write to FILE, not to a new one among the pictures\n"
 "  --version         show the version and exit\n"
 "  --help            show this help and exit\n"
 msgstr ""
 
-#: screenshot/src/main.cpp:136
+#: screenshot/src/main.cpp:142
 #, c-format
 msgid "nexo-screenshot: unknown option \"%s\"\n"
 msgstr ""
@@ -958,199 +1028,321 @@ msgid ""
 "Draw over the part you want. Enter takes the whole screen, Escape nothing."
 msgstr ""
 
-#: screenshot/src/editor.cpp:45
+#: screenshot/src/editor.cpp:51
 msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
 msgstr ""
 
-#: screenshot/src/editor.cpp:51
+#: screenshot/src/editor.cpp:57
 msgid "nexo-screenshot: there is no active window\n"
 msgstr ""
 
-#: screenshot/src/editor.cpp:90 screenshot/src/editor.cpp:184
+#: screenshot/src/editor.cpp:94 screenshot/src/tools.cpp:150
+msgid "Another colour…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:104 screenshot/src/editor.cpp:204
 msgid "New picture"
 msgstr ""
 
-#: screenshot/src/editor.cpp:91
+#: screenshot/src/editor.cpp:105
 msgid "Undo"
 msgstr ""
 
-#: screenshot/src/editor.cpp:92
+#: screenshot/src/editor.cpp:106
 msgid "Do it again"
 msgstr ""
 
-#: screenshot/src/editor.cpp:93 viewer/src/window.cpp:142
+#: screenshot/src/editor.cpp:107 screenshot/src/editor.cpp:249
+#: viewer/src/window.cpp:142
 msgid "Turn to the right"
 msgstr ""
 
-#: screenshot/src/editor.cpp:94
+#: screenshot/src/editor.cpp:109
 msgid "Cut to the chosen part"
 msgstr ""
 
-#: screenshot/src/editor.cpp:95
+#: screenshot/src/editor.cpp:110
 msgid "Copy"
 msgstr ""
 
-#: screenshot/src/editor.cpp:96 screenshot/src/editor.cpp:267
+#: screenshot/src/editor.cpp:111 screenshot/src/editor.cpp:418
 msgid "Save"
 msgstr ""
 
-#: screenshot/src/editor.cpp:97 viewer/src/window.cpp:146
+#: screenshot/src/editor.cpp:112 viewer/src/window.cpp:146
 #: monitor/src/window.cpp:128
 msgid "Menu"
 msgstr ""
 
-#: screenshot/src/editor.cpp:189
+#: screenshot/src/editor.cpp:209
 #, c-format
 msgid "Chosen: %s"
 msgstr ""
 
-#: screenshot/src/editor.cpp:215 screenshot/src/editor.cpp:218
+#: screenshot/src/editor.cpp:240
+msgid "Another colour"
+msgstr ""
+
+#: screenshot/src/editor.cpp:248 viewer/src/window.cpp:141
+msgid "Turn to the left"
+msgstr ""
+
+#: screenshot/src/editor.cpp:250
+msgid "Swap left and right"
+msgstr ""
+
+#: screenshot/src/editor.cpp:251
+msgid "Swap top and bottom"
+msgstr ""
+
+#: screenshot/src/editor.cpp:252
+msgid "Size of the picture…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:254
+msgid "Brightness and colours…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:258
+msgid "Without colours"
+msgstr ""
+
+#: screenshot/src/editor.cpp:259
+msgid "Like an old photo"
+msgstr ""
+
+#: screenshot/src/editor.cpp:260
+msgid "Opposite colours"
+msgstr ""
+
+#: screenshot/src/editor.cpp:261
+msgid "Sharper"
+msgstr ""
+
+#: screenshot/src/editor.cpp:262
+msgid "Softer"
+msgstr ""
+
+#: screenshot/src/editor.cpp:271
+msgid "Size of the picture"
+msgstr ""
+
+#: screenshot/src/editor.cpp:272
+msgid "Width"
+msgstr ""
+
+#: screenshot/src/editor.cpp:273
+msgid "Height"
+msgstr ""
+
+#: screenshot/src/editor.cpp:282
+msgid "Keep the proportions"
+msgstr ""
+
+#: screenshot/src/editor.cpp:293
+msgid "Change"
+msgstr ""
+
+#: screenshot/src/editor.cpp:295
+msgid "This is too large."
+msgstr ""
+
+#: screenshot/src/editor.cpp:303
+msgid "Brightness and colours"
+msgstr ""
+
+#: screenshot/src/editor.cpp:323 taskbar/src/quick_panel.cpp:371
+msgid "Brightness"
+msgstr ""
+
+#: screenshot/src/editor.cpp:324
+msgid "Contrast"
+msgstr ""
+
+#: screenshot/src/editor.cpp:325
+msgid "Strength of the colours"
+msgstr ""
+
+#: screenshot/src/editor.cpp:326
+msgid "Warmth"
+msgstr ""
+
+#: screenshot/src/editor.cpp:327
+msgid "Only the chosen part is changed."
+msgstr ""
+
+#: screenshot/src/editor.cpp:329 common/open_with.cpp:103
+msgid "Use it"
+msgstr ""
+
+#: screenshot/src/editor.cpp:342 screenshot/src/editor.cpp:345
 msgid "The picture can't be copied."
 msgstr ""
 
-#: screenshot/src/editor.cpp:220
+#: screenshot/src/editor.cpp:347
 msgid "The chosen part is on the clipboard."
 msgstr ""
 
-#: screenshot/src/editor.cpp:220
+#: screenshot/src/editor.cpp:347
 msgid "The picture is on the clipboard."
 msgstr ""
 
-#: screenshot/src/editor.cpp:226
+#: screenshot/src/editor.cpp:353
 #, c-format
 msgid "The picture can't be saved as %s."
 msgstr ""
 
-#: screenshot/src/editor.cpp:231
+#: screenshot/src/editor.cpp:358
 #, c-format
 msgid "Saved in %s"
 msgstr ""
 
-#: screenshot/src/editor.cpp:248
+#: screenshot/src/editor.cpp:375
 msgid "Save the picture"
 msgstr ""
 
-#: screenshot/src/editor.cpp:252
+#: screenshot/src/editor.cpp:379
 msgid "PNG pictures"
 msgstr ""
 
-#: screenshot/src/editor.cpp:256 viewer/src/window.cpp:341
-msgid "The file manager can't be started."
+#: screenshot/src/editor.cpp:394
+msgid "Open a picture"
 msgstr ""
 
-#: screenshot/src/editor.cpp:267 taskbar/src/power.cpp:33
+#: screenshot/src/editor.cpp:407
+#, c-format
+msgid "%s can't be shown as a picture."
+msgstr ""
+
+#: screenshot/src/editor.cpp:418 taskbar/src/power.cpp:33
 #: common/open_with.cpp:100 common/keep_appimage.cpp:101 common/form.cpp:81
 #: monitor/src/window.cpp:467 monitor/src/window.cpp:490
 msgid "Cancel"
 msgstr ""
 
-#: screenshot/src/editor.cpp:267
+#: screenshot/src/editor.cpp:418
 msgid "Don't save"
 msgstr ""
 
-#: screenshot/src/editor.cpp:267
+#: screenshot/src/editor.cpp:418
 msgid "What you have drawn isn't saved."
 msgstr ""
 
-#: screenshot/src/editor.cpp:301
+#: screenshot/src/editor.cpp:452
 msgid "The whole screen"
 msgstr ""
 
-#: screenshot/src/editor.cpp:302
+#: screenshot/src/editor.cpp:453
 msgid "The monitor with the pointer"
 msgstr ""
 
-#: screenshot/src/editor.cpp:303
+#: screenshot/src/editor.cpp:454
 msgid "The active window"
 msgstr ""
 
-#: screenshot/src/editor.cpp:304
+#: screenshot/src/editor.cpp:455
 msgid "A part of the screen…"
 msgstr ""
 
-#: screenshot/src/editor.cpp:307
+#: screenshot/src/editor.cpp:458
 msgid "At once"
 msgstr ""
 
-#: screenshot/src/editor.cpp:307
+#: screenshot/src/editor.cpp:458
 #, c-format
 msgid "After %d second"
 msgid_plural "After %d seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: screenshot/src/editor.cpp:314
+#: screenshot/src/editor.cpp:465
+msgid "Open a picture…"
+msgstr ""
+
+#: screenshot/src/editor.cpp:467
 msgid "Save as…"
 msgstr ""
 
-#: screenshot/src/editor.cpp:316 viewer/src/gallery.cpp:83
+#: screenshot/src/editor.cpp:469 viewer/src/gallery.cpp:83
 #: viewer/src/gallery.cpp:309
 msgid "Show in the file manager"
 msgstr ""
 
-#: screenshot/src/editor.cpp:317 viewer/src/window.cpp:353
+#: screenshot/src/editor.cpp:470 viewer/src/window.cpp:353
 #: monitor/src/window.cpp:533 monitor/src/window.cpp:565
 #, c-format
 msgid "\"%s\" can't be started: %s"
 msgstr ""
 
-#: screenshot/src/editor.cpp:322
+#: screenshot/src/editor.cpp:475
 msgid "Choose all"
 msgstr ""
 
-#: screenshot/src/editor.cpp:324
+#: screenshot/src/editor.cpp:477
 msgid "Remove what is chosen"
 msgstr ""
 
-#: screenshot/src/editor.cpp:328
+#: screenshot/src/editor.cpp:481
 msgid "All of the picture"
 msgstr ""
 
-#: screenshot/src/editor.cpp:330
+#: screenshot/src/editor.cpp:483
 msgid "Original size"
 msgstr ""
 
-#: screenshot/src/tools.cpp:72
+#: screenshot/src/tools.cpp:91
 msgid "Choose a part, or move what was drawn"
 msgstr ""
 
-#: screenshot/src/tools.cpp:73 common/batteries.cpp:207
+#: screenshot/src/tools.cpp:92 common/batteries.cpp:207
 msgid "Pen"
 msgstr ""
 
-#: screenshot/src/tools.cpp:74
+#: screenshot/src/tools.cpp:93
 msgid "Marker"
 msgstr ""
 
-#: screenshot/src/tools.cpp:75
+#: screenshot/src/tools.cpp:94
 msgid "Line"
 msgstr ""
 
-#: screenshot/src/tools.cpp:76
+#: screenshot/src/tools.cpp:95
 msgid "Arrow"
 msgstr ""
 
-#: screenshot/src/tools.cpp:77
+#: screenshot/src/tools.cpp:96
 msgid "Rectangle"
 msgstr ""
 
-#: screenshot/src/tools.cpp:78
+#: screenshot/src/tools.cpp:97
 msgid "Ellipse"
 msgstr ""
 
-#: screenshot/src/tools.cpp:79
+#: screenshot/src/tools.cpp:98
 msgid "Text"
 msgstr ""
 
-#: screenshot/src/tools.cpp:80
+#: screenshot/src/tools.cpp:99
 msgid "Numbers, one after the other"
 msgstr ""
 
-#: screenshot/src/tools.cpp:81
+#: screenshot/src/tools.cpp:100
 msgid "Make a part unreadable"
 msgstr ""
 
-#: screenshot/src/tools.cpp:130
+#: screenshot/src/tools.cpp:101
+msgid "Blur a part"
+msgstr ""
+
+#: screenshot/src/tools.cpp:102
+msgid "Take a colour from the picture"
+msgstr ""
+
+#: screenshot/src/tools.cpp:181
+msgid "Fill rectangles and ellipses"
+msgstr ""
+
+#: screenshot/src/tools.cpp:201
 msgid "How thick lines are, and how large letters are"
 msgstr ""
 
@@ -1294,10 +1486,6 @@ msgstr ""
 
 #: common/open_with.cpp:94
 msgid "Always open files of this type with it"
-msgstr ""
-
-#: common/open_with.cpp:103
-msgid "Use it"
 msgstr ""
 
 #: common/open_with.cpp:177
@@ -1616,10 +1804,6 @@ msgstr ""
 msgid "Microphone"
 msgstr ""
 
-#: taskbar/src/quick_panel.cpp:371
-msgid "Brightness"
-msgstr ""
-
 #: taskbar/src/quick_panel.cpp:418 taskbar/src/quick_panel.cpp:420
 #: viewer/src/gallery.cpp:80
 msgid "Back"
@@ -1847,10 +2031,6 @@ msgstr ""
 msgid "Larger"
 msgstr ""
 
-#: viewer/src/window.cpp:141
-msgid "Turn to the left"
-msgstr ""
-
 #: viewer/src/window.cpp:143 viewer/src/window.cpp:362
 #: viewer/src/gallery.cpp:306
 msgid "Edit the picture…"
@@ -1995,10 +2175,6 @@ msgstr ""
 
 #: monitor/src/window.cpp:159
 msgid "Leave it"
-msgstr ""
-
-#: monitor/src/window.cpp:327 monitor/src/window.cpp:388
-msgid "Name"
 msgstr ""
 
 #: monitor/src/window.cpp:328 monitor/src/window.cpp:388
