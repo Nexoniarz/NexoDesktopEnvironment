@@ -16,11 +16,11 @@
     "novatoolkit": {
       "flake": false,
       "locked": {
-        "lastModified": 1798675702,
-        "narHash": "sha256-8W/2oQ1VEzc0SImvcQ0QCeyv+o0DmHEzpHQTrtcuhrE=",
+        "lastModified": 1798878732,
+        "narHash": "sha256-YheV0DTO1tVT3ZO/CXVNLtf8zpu0mrqPDkVFokS2tOY=",
         "owner": "Nexoniarz",
         "repo": "novatoolkit",
-        "rev": "30f9c87a25a3c845a844ce8cf0821b3a3fbe1b01",
+        "rev": "e10d775d68aff0bf4017e5c85adb68bf9aa0de8b",
         "type": "github"
       },
       "original": {
