@@ -66,13 +66,13 @@ class Pads(Desktop):
     def keyboards(self):
         out = []
         for child in self.root.query_tree().children:
-            for window in (child, *child.query_tree().children):
-                try:
+            try:
+                for window in (child, *child.query_tree().children):
                     name = window.get_wm_class()
                     if name and "nexo-keyboard" in name and window.get_attributes().map_state == X.IsViewable:
                         out.append(window)
-                except error.BadWindow:
-                    pass  # it has just gone
+            except error.XError:
+                pass  # it has just gone
         return out
 
 
