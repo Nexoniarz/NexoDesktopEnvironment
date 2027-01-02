@@ -3,9 +3,20 @@
 
 # The work with files, without windows, for the unit tests.
 add_library(nexo_files_core STATIC src/listing.cpp src/work.cpp src/addresses.cpp
-  src/actions.cpp src/options.cpp src/discovery.cpp)
+  src/actions.cpp src/options.cpp src/discovery.cpp src/details.cpp)
 target_include_directories(nexo_files_core PUBLIC src)
 target_link_libraries(nexo_files_core PUBLIC nde_programs Threads::Threads)
+
+# When a file was made: POSIX has no way to ask.
+include(CheckCXXSymbolExists)
+include(CheckStructHasMember)
+check_cxx_symbol_exists(statx "sys/stat.h" NDE_HAS_STATX)
+check_struct_has_member("struct stat" st_birthtime "sys/stat.h" NDE_HAS_BIRTHTIME LANGUAGE CXX)
+foreach(way NDE_HAS_STATX NDE_HAS_BIRTHTIME)
+  if(${way})
+    target_compile_definitions(nexo_files_core PRIVATE ${way})
+  endif()
+endforeach()
 
 # How files are shown; for nexo-viewer as well.
 add_library(nexo_files_view STATIC src/file_view.cpp src/path_bar.cpp src/places.cpp)

@@ -18,6 +18,7 @@
 #include <thread>
 
 #include "addresses.hpp"
+#include "details.hpp"
 #include "discovery.hpp"
 #include "file_work.hpp"
 #include "listing.hpp"
@@ -455,9 +456,73 @@ void test_network_addresses() {
   CHECK(read_network_drives(p.root / "drives") == std::vector<NetworkDrive>{{"smb://nas/x", "a ftp://evil/ b"}, {"ftp://h/", "My server"}});
 }
 
+void test_details() {
+  Place p;
+  const std::atomic<bool> go{false}, stop{true};
+  write(p.root / "d/one.JPG", std::string(5000, 'x'));
+  write(p.root / "d/.two.jpg", "1234567");
+  write(p.root / "d/in/three.txt", "a\nb\nc");
+  fs::create_hard_link(p.root / "d/one.JPG", p.root / "d/in/again");
+  fs::create_symlink("nowhere", p.root / "d/link");
+  const nexo::TreeDetails tree = nexo::look_through({p.root / "d"}, go);
+  CHECK(tree.files == 5 && tree.folders == 1 && tree.hidden == 1 && tree.links == 1 && tree.unread == 0);
+  CHECK(tree.bytes == 2 * 5000 + 7 + 5 && tree.largest.bytes == 5000);
+  const auto common = nexo::most_common(tree, 1);
+  CHECK(common.size() == 1 && common[0].first == "jpg" && common[0].second == 2);
+  const nexo::TreeDetails one = nexo::look_through({p.root / "d/one.JPG"}, go);
+  CHECK(one.files == 1 && one.folders == 0 && one.bytes == 5000 && one.on_disk <= tree.on_disk);
+
+  const nexo::FileDetails text = nexo::look_at(p.root / "d/in/three.txt", "text/plain", go);
+  CHECK(text.lines == 3 && !text.picture && text.machine.empty() && text.room >= text.free && text.room > 0);
+  CHECK(!nexo::look_at(p.root / "missing", "text/plain", go).lines);
+
+  // The examples of the standard, and lengths around the end of a block.
+  write(p.root / "abc", "abc");
+  write(p.root / "empty", "");
+  write(p.root / "two", "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq");
+  CHECK(nexo::sha256_of(p.root / "abc", go) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  CHECK(nexo::sha256_of(p.root / "empty", go) == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  CHECK(nexo::sha256_of(p.root / "two", go) == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+  write(p.root / "million", std::string(1000000, 'a'));
+  CHECK(nexo::sha256_of(p.root / "million", go) == "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+  CHECK(nexo::sha256_of(p.root / "abc", stop).empty() && nexo::sha256_of(p.root / "missing", go).empty());
+}
+
+void test_programs_and_disks() {
+  std::string head("\x7f" "ELF\x02\x01", 6);
+  head.resize(64);
+  head[18] = 62;
+  CHECK(nexo::machine_of(head) == "x86-64");
+  head[5] = 2;  // the other order of bytes
+  head[18] = 0;
+  head[19] = 21;
+  CHECK(nexo::machine_of(head) == "PowerPC 64");
+  CHECK(nexo::machine_of("\x7f" "ELF").empty() && nexo::machine_of(std::string(64, 'x')).empty());
+
+  const std::vector<nde::Mount> mounts{{"a", "/", "ext4", {}}, {"b", "/home", "btrfs", {}}, {"c", "/home/us", "xfs", {}}};
+  const auto disk = [&](const char *path) { return nexo::mount_of(path, mounts).value_or(nde::Mount()).source; };
+  CHECK(disk("/etc/x") == "a" && disk("/home/user/x") == "b" && disk("/home/us/x") == "c" && disk("/home") == "b");
+}
+
+void test_media() {
+  const auto film = nexo::parse_media(
+      "codec_name=png\ncodec_type=video\nwidth=500\nheight=500\navg_frame_rate=0/0\nDISPOSITION:attached_pic=1\n"
+      "codec_name=h264\ncodec_type=video\nwidth=1920\nheight=1080\navg_frame_rate=30000/1001\nDISPOSITION:attached_pic=0\n"
+      "codec_name=aac\ncodec_type=audio\nsample_rate=48000\nchannels=2\navg_frame_rate=0/0\n"
+      "duration=3723.4\nbit_rate=800000\nTAG:title=A = B\n");
+  CHECK(film && film->video == "h264" && film->width == 1920 && film->frames > 29.9 && film->frames < 30);
+  CHECK(film && film->audio == "aac" && film->rate == 48000 && film->channels == 2 && film->bits == 800000 && film->title == "A = B");
+  CHECK(film && nexo::length_text(film->seconds) == "1:02:03" && nexo::length_text(61) == "1:01" && nexo::length_text(0).empty());
+  CHECK(!nexo::parse_media("") && !nexo::parse_media("duration=N/A\nbit_rate=-5\nno line"));
+  CHECK(nexo::media_command("/x/a b").back() == "file:/x/a b");
+}
+
 }  // namespace
 
 int main() {
+  test_details();
+  test_programs_and_disks();
+  test_media();
   test_copy();
   test_clashes();
   test_into_itself();

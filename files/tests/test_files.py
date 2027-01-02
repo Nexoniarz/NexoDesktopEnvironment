@@ -1060,19 +1060,39 @@ def test_ends_with_an_open_menu(desk):
     assert desk.program.wait(TIMEOUT) == 0
 
 
+def use_properties(d):
+    """Of the window that has just been opened; returns a function that waits until it is at rest."""
+    i = wait_for(lambda: next((i for i in clients(d) if not d.window or i != d.window.id), None), "the window")
+    wait_for(lambda: d.active() == i, "it has the keyboard")
+    d.window = d.dpy.create_resource_object("window", i)
+
+    def still():
+        screen = d.root.get_geometry()
+        d.settled_pixels(0, 0, screen.width, screen.height)
+    still()
+    return still
+
+
 def test_properties(desk):
+    """The access of a file: each kind of people has three boxes, and the file changes at once."""
     make(desk.docs, "run.txt")
+    file = desk.docs / "run.txt"
+    file.chmod(0o644)
     start(desk, desk.docs)
     pick(desk, 0)
     desk.keys("Alt_L", "Return")
-    i = wait_for(lambda: next((i for i in clients(desk) if i != desk.window.id), None), "the window")
-    wait_for(lambda: desk.active() == i, "it has the keyboard")
-    window = desk.dpy.create_resource_object("window", i)
-    where, size = window.translate_coords(desk.root, 0, 0), window.get_geometry()
-    desk.settled_pixels(-where.x, -where.y, size.width, size.height)
-    size = window.get_geometry()
-    desk.click(-where.x + 30, -where.y + size.height - 16 - 18)
-    wait_for(lambda: os.access(desk.docs / "run.txt", os.X_OK), "it may be run")
+    still = use_properties(desk)
+    click(desk, desk.window.get_geometry().width * 5 // 6, 16 + 18)  # General, Details, Access
+    still()
+    rows, columns = 16 + 36 + 16 + 6 * 34 + 12 + 16 + 18, (16 + 150 + 12, 16 + 150 + 126 + 12)
+    click(desk, columns[1], rows)
+    wait_for(lambda: file.stat().st_mode & 0o777 == 0o444, "the owner may no longer change it")
+    still()
+    click(desk, columns[1], rows + 2 * 36)
+    wait_for(lambda: file.stat().st_mode & 0o777 == 0o446, "but all others may")
+    still()
+    click(desk, columns[0] - 150, rows + 3 * 36 + 16)
+    wait_for(lambda: file.stat().st_mode & 0o777 == 0o557, "those who may read it may run it")
 
 
 def test_properties_of_folders(desk):

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:33+0100\n"
+"POT-Creation-Date: 2027-01-02 10:22+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,7 +110,7 @@ msgstr "Zakładki"
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/window.cpp:419 src/window.cpp:729
+#: src/window.cpp:419 src/window.cpp:729 src/properties.cpp:232
 msgid "File system"
 msgstr "System plików"
 
@@ -122,8 +122,9 @@ msgstr "Cała sieć"
 msgid "Add a network drive…"
 msgstr "Dodaj dysk sieciowy…"
 
-#: src/window.cpp:504 src/window_files.cpp:141 src/window_files.cpp:234
-#: src/window_files.cpp:255 src/choose_bar.cpp:27 src/actions.cpp:23
+#: src/window.cpp:504 src/properties.cpp:349 src/window_files.cpp:141
+#: src/window_files.cpp:234 src/window_files.cpp:255 src/choose_bar.cpp:27
+#: src/actions.cpp:23
 msgid "Open"
 msgstr "Otwórz"
 
@@ -156,7 +157,7 @@ msgstr "Odmontuj ten dysk"
 msgid "Information"
 msgstr "Informacje"
 
-#: src/window.cpp:521 src/properties.cpp:61 src/window_files.cpp:251
+#: src/window.cpp:521 src/properties.cpp:94 src/window_files.cpp:251
 #: src/actions.cpp:28
 msgid "Properties"
 msgstr "Właściwości"
@@ -288,7 +289,7 @@ msgstr[0] "%d element"
 msgstr[1] "%d elementy"
 msgstr[2] "%d elementów"
 
-#: src/file_view.cpp:121 src/properties.cpp:109 src/network_dialogs.cpp:28
+#: src/file_view.cpp:121 src/properties.cpp:193 src/network_dialogs.cpp:28
 msgid "Folder"
 msgstr "Folder"
 
@@ -296,11 +297,11 @@ msgstr "Folder"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: src/file_view.cpp:180 src/properties.cpp:115
+#: src/file_view.cpp:180 src/properties.cpp:206
 msgid "Changed"
 msgstr "Zmieniono"
 
-#: src/file_view.cpp:181 src/properties.cpp:113 src/window_files.cpp:179
+#: src/file_view.cpp:181 src/properties.cpp:199 src/window_files.cpp:179
 msgid "Size"
 msgstr "Rozmiar"
 
@@ -308,11 +309,11 @@ msgstr "Rozmiar"
 msgid "From"
 msgstr "Skąd"
 
-#: src/file_view.cpp:182 src/properties.cpp:108 src/window_files.cpp:179
+#: src/file_view.cpp:182 src/properties.cpp:192 src/window_files.cpp:179
 msgid "Type"
 msgstr "Typ"
 
-#: src/file_view.cpp:183 src/properties.cpp:107 src/network_dialogs.cpp:30
+#: src/file_view.cpp:183 src/properties.cpp:191 src/network_dialogs.cpp:30
 #: src/window_files.cpp:179
 msgid "Name"
 msgstr "Nazwa"
@@ -341,45 +342,329 @@ msgstr "Obrazy"
 msgid "Videos"
 msgstr "Wideo"
 
-#: src/properties.cpp:93
-msgid "Counting…"
-msgstr "Liczenie…"
+#: src/properties.cpp:57
+msgid "See and change what is in it"
+msgstr "Widzieć i zmieniać zawartość"
 
-#: src/properties.cpp:111
-msgid "Leads to"
-msgstr "Prowadzi do"
+#: src/properties.cpp:58
+msgid "Only see what is in it"
+msgstr "Tylko widzieć zawartość"
 
-#: src/properties.cpp:116
-msgid "Owner"
-msgstr "Właściciel"
+#: src/properties.cpp:59
+msgid "Only open things whose name they know"
+msgstr "Otwierać tylko to, czego nazwę znają"
 
-#: src/properties.cpp:117
+#: src/properties.cpp:60
+msgid "Almost nothing"
+msgstr "Prawie nic"
+
+#: src/properties.cpp:60 src/properties.cpp:64
+msgid "Nothing"
+msgstr "Nic"
+
+#: src/properties.cpp:62
+msgid "Read, change and run it"
+msgstr "Czytać, zmieniać i uruchamiać"
+
+#: src/properties.cpp:62
+msgid "Read and change it"
+msgstr "Czytać i zmieniać"
+
+#: src/properties.cpp:63
+msgid "Read and run it"
+msgstr "Czytać i uruchamiać"
+
+#: src/properties.cpp:63
+msgid "Only read it"
+msgstr "Tylko czytać"
+
+#: src/properties.cpp:64
+msgid "Only change it"
+msgstr "Tylko zmieniać"
+
+#: src/properties.cpp:64
+msgid "Only run it"
+msgstr "Tylko uruchamiać"
+
+#: src/properties.cpp:86
+#, c-format
+msgid "%s byte"
+msgid_plural "%s bytes"
+msgstr[0] "%s bajt"
+msgstr[1] "%s bajty"
+msgstr[2] "%s bajtów"
+
+#: src/properties.cpp:153
+msgid "General"
+msgstr "Ogólne"
+
+#: src/properties.cpp:154
+msgid "Details"
+msgstr "Szczegóły"
+
+#. TRANSLATORS: who may read and change a file
+#: src/properties.cpp:156
 msgid "Access"
 msgstr "Dostęp"
 
-#: src/properties.cpp:124
+#: src/properties.cpp:179 src/properties.cpp:199 src/properties.cpp:200
+#: src/properties.cpp:286 src/properties.cpp:312
+msgid "Counting…"
+msgstr "Liczenie…"
+
+#: src/properties.cpp:182
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d plik"
+msgstr[1] "%d pliki"
+msgstr[2] "%d plików"
+
+#: src/properties.cpp:183
+#, c-format
+msgid "%d folder"
+msgid_plural "%d folders"
+msgstr[0] "%d folder"
+msgstr[1] "%d foldery"
+msgstr[2] "%d folderów"
+
+#: src/properties.cpp:195
+msgid "Leads to"
+msgstr "Prowadzi do"
+
+#: src/properties.cpp:197
+msgid "Selected"
+msgstr "Zaznaczone"
+
+#: src/properties.cpp:200
+msgid "Takes on the disk"
+msgstr "Zajmuje na dysku"
+
+#: src/properties.cpp:201 src/properties.cpp:312
+msgid "In it"
+msgstr "W środku"
+
+#: src/properties.cpp:201
+msgid "With all in them"
+msgstr "Z całą zawartością"
+
+#: src/properties.cpp:205
+msgid "Created"
+msgstr "Utworzono"
+
+#: src/properties.cpp:207
+msgid "Last opened"
+msgstr "Ostatnio otwarto"
+
+#: src/properties.cpp:216
+msgid "Copy the path"
+msgstr "Kopiuj ścieżkę"
+
+#: src/properties.cpp:230
+msgid "Disk"
+msgstr "Dysk"
+
+#: src/properties.cpp:231
+msgid "Mounted at"
+msgstr "Zamontowany w"
+
+#: src/properties.cpp:235
+msgid "Free on the disk"
+msgstr "Wolne na dysku"
+
+#: src/properties.cpp:236
+msgid "Size of the disk"
+msgstr "Rozmiar dysku"
+
+#: src/properties.cpp:242
+msgid "Type for programs"
+msgstr "Typ dla programów"
+
+#: src/properties.cpp:245
+msgid "Width and height"
+msgstr "Szerokość i wysokość"
+
+#: src/properties.cpp:249
+msgid "Megapixels"
+msgstr "Megapiksele"
+
+#: src/properties.cpp:251
+msgid "Lines"
+msgstr "Wiersze"
+
+#: src/properties.cpp:252
+msgid "Made for processors"
+msgstr "Dla procesorów"
+
+#: src/properties.cpp:254
+msgid "Names of the same file"
+msgstr "Nazwy tego samego pliku"
+
+#: src/properties.cpp:261
+msgid "Title"
+msgstr "Tytuł"
+
+#: src/properties.cpp:262
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: src/properties.cpp:263
+msgid "Album"
+msgstr "Album"
+
+#: src/properties.cpp:264
+msgid "Date"
+msgstr "Data"
+
+#: src/properties.cpp:265
+msgid "Length"
+msgstr "Długość"
+
+#: src/properties.cpp:269
+msgid "Picture"
+msgstr "Obraz"
+
+#: src/properties.cpp:274
+msgid "Sound"
+msgstr "Dźwięk"
+
+#: src/properties.cpp:275
+#, c-format
+msgid "%d channel"
+msgid_plural "%d channels"
+msgstr[0] "%d kanał"
+msgstr[1] "%d kanały"
+msgstr[2] "%d kanałów"
+
+#: src/properties.cpp:277
+msgid "Data in a second"
+msgstr "Dane na sekundę"
+
+#: src/properties.cpp:286 src/actions.cpp:32
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: src/properties.cpp:287
+msgid "A sum that is the same only for the same contents"
+msgstr "Suma, która jest taka sama tylko dla takiej samej zawartości"
+
+#: src/properties.cpp:300
+#, c-format
+msgid "%s can't be read."
+msgstr "Nie można odczytać %s."
+
+#: src/properties.cpp:315
+msgid "Hidden things"
+msgstr "Ukryte elementy"
+
+#: src/properties.cpp:316
+msgid "Links"
+msgstr "Dowiązania"
+
+#: src/properties.cpp:317
+msgid "Folders you may not open"
+msgstr "Foldery bez dostępu"
+
+#: src/properties.cpp:321
+msgid "Most files are"
+msgstr "Najwięcej plików"
+
+#: src/properties.cpp:324
+msgid "Largest file"
+msgstr "Największy plik"
+
+#: src/properties.cpp:325
+msgid "Its size"
+msgstr "Jego rozmiar"
+
+#: src/properties.cpp:326
+msgid "Changed last"
+msgstr "Zmieniony ostatnio"
+
+#: src/properties.cpp:327
+msgid "When"
+msgstr "Kiedy"
+
+#: src/properties.cpp:328
+msgid "A file has on average"
+msgstr "Średni rozmiar pliku"
+
+#: src/properties.cpp:335
+msgid "Owner"
+msgstr "Właściciel"
+
+#: src/properties.cpp:336
+msgid "Group"
+msgstr "Grupa"
+
+#: src/properties.cpp:337
+msgid "The owner may"
+msgstr "Właściciel może"
+
+#: src/properties.cpp:338
+msgid "The group may"
+msgstr "Grupa może"
+
+#: src/properties.cpp:339
+msgid "All others may"
+msgstr "Pozostali mogą"
+
+#: src/properties.cpp:340
+msgid "In short"
+msgstr "W skrócie"
+
+#: src/properties.cpp:342
+msgid "Only the owner can change this"
+msgstr "Tylko właściciel może to zmienić"
+
+#: src/properties.cpp:347
+msgid "The owner"
+msgstr "Właściciel"
+
+#: src/properties.cpp:347
+msgid "The group"
+msgstr "Grupa"
+
+#: src/properties.cpp:347
+msgid "All others"
+msgstr "Pozostali"
+
+#. TRANSLATORS: "Open": go into a folder
+#: src/properties.cpp:349
+msgid "Read"
+msgstr "Czytanie"
+
+#: src/properties.cpp:349
+msgid "Change"
+msgstr "Zmienianie"
+
+#: src/properties.cpp:349 src/window_files.cpp:141 src/window_files.cpp:162
+msgid "Run"
+msgstr "Uruchom"
+
+#: src/properties.cpp:366
 msgid "May be run as a program"
 msgstr "Można uruchamiać jako program"
 
-#: src/properties.cpp:140
-#, c-format
-msgid "Opens with: %s"
-msgstr "Otwiera go: %s"
-
-#: src/properties.cpp:140
-msgid "No program opens it yet"
-msgstr "Żaden program go jeszcze nie otwiera"
-
-#: src/properties.cpp:143
-msgid "Change…"
-msgstr "Zmień…"
-
-#: src/properties.cpp:156 src/window_files.cpp:150 src/window_files.cpp:406
+#: src/properties.cpp:378 src/window_files.cpp:150 src/window_files.cpp:406
 #: src/window_files.cpp:414 src/window_files.cpp:445 src/window_files.cpp:553
 #: src/window_files.cpp:560 src/window_files.cpp:565
 #, c-format
 msgid "That didn't work with %s: %s"
 msgstr "Nie udało się to z %s: %s"
+
+#: src/properties.cpp:388
+#, c-format
+msgid "Opens with: %s"
+msgstr "Otwiera go: %s"
+
+#: src/properties.cpp:388
+msgid "No program opens it yet"
+msgstr "Żaden program go jeszcze nie otwiera"
+
+#: src/properties.cpp:391
+msgid "Change…"
+msgstr "Zmień…"
 
 #: src/network_dialogs.cpp:22
 msgid "Add a network drive"
@@ -489,10 +774,6 @@ msgstr "Na pewno otworzyć wszystko naraz (%d)?"
 #, c-format
 msgid "%s is a program. What is to be done with it?"
 msgstr "%s to program. Co z nim zrobić?"
-
-#: src/window_files.cpp:141 src/window_files.cpp:162
-msgid "Run"
-msgstr "Uruchom"
 
 #: src/window_files.cpp:160
 msgid "Among the programs"
@@ -932,10 +1213,6 @@ msgstr "Ponów"
 #: src/actions.cpp:31
 msgid "Cut"
 msgstr "Wytnij"
-
-#: src/actions.cpp:32
-msgid "Copy"
-msgstr "Kopiuj"
 
 #: src/actions.cpp:33
 msgid "Paste"
