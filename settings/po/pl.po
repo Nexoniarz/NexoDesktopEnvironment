@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:47+0100\n"
+"POT-Creation-Date: 2027-01-02 06:54+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -67,7 +67,7 @@ msgstr "Tło"
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:86 src/taskbar_pages.cpp:127 src/about_page.cpp:192
+#: src/window.cpp:86 src/taskbar_pages.cpp:128 src/about_page.cpp:192
 msgid "Weather"
 msgstr "Pogoda"
 
@@ -1995,23 +1995,28 @@ msgid "Workspaces on Start"
 msgstr "Obszary robocze w Starcie"
 
 #: src/taskbar_pages.cpp:100
+msgid "Live tiles: what plays, notifications, the date and the weather"
+msgstr "Żywe kafelki: co gra, powiadomienia, data i pogoda"
+
+#: src/taskbar_pages.cpp:101
 msgid "The search on Start also finds files"
 msgstr "Wyszukiwanie w Starcie znajduje też pliki"
 
-#: src/taskbar_pages.cpp:101
+#: src/taskbar_pages.cpp:102
 msgid "The search on Start also finds programs to install (Flatpak)"
-msgstr "Wyszukiwanie w Starcie znajduje też programy do zainstalowania (Flatpak)"
+msgstr ""
+"Wyszukiwanie w Starcie znajduje też programy do zainstalowania (Flatpak)"
 
-#: src/taskbar_pages.cpp:132
+#: src/taskbar_pages.cpp:133
 #, c-format
 msgid "The taskbar shows the weather in: %s"
 msgstr "Pasek zadań pokazuje pogodę dla miejsca: %s"
 
-#: src/taskbar_pages.cpp:133
+#: src/taskbar_pages.cpp:134
 msgid "No weather"
 msgstr "Bez pogody"
 
-#: src/taskbar_pages.cpp:136
+#: src/taskbar_pages.cpp:137
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
@@ -2019,31 +2024,31 @@ msgstr ""
 "Wybierz miejsce, a pasek zadań pokaże jego pogodę. Do tego czasu nic nie "
 "jest pobierane z internetu."
 
-#: src/taskbar_pages.cpp:139
+#: src/taskbar_pages.cpp:140
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
 msgstr "Miasto, wieś albo przysiółek, lub współrzędne, np. 49.75, 19.97"
 
-#: src/taskbar_pages.cpp:142
+#: src/taskbar_pages.cpp:143
 msgid "Search"
 msgstr "Szukaj"
 
-#: src/taskbar_pages.cpp:145
+#: src/taskbar_pages.cpp:146
 msgid "Searching…"
 msgstr "Szukanie…"
 
-#: src/taskbar_pages.cpp:147
+#: src/taskbar_pages.cpp:148
 msgid "The search didn't work. Is there a connection to the internet?"
 msgstr "Szukanie się nie udało. Czy jest połączenie z internetem?"
 
-#: src/taskbar_pages.cpp:157
+#: src/taskbar_pages.cpp:158
 msgid "There is no such place."
 msgstr "Nie ma takiego miejsca."
 
-#: src/taskbar_pages.cpp:161
+#: src/taskbar_pages.cpp:162
 msgid "Temperature"
 msgstr "Temperatura"
 
-#: src/taskbar_pages.cpp:167
+#: src/taskbar_pages.cpp:168
 msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "

@@ -96,6 +96,15 @@ void AppTile::picture(const IconPixels &whole, double scale) {
   picture_->scale(w(), h(), 0, 1);
 }
 
+void AppTile::live(const std::optional<LiveText> &what) {
+  if (what == live_) return;
+  live_ = what;
+  // For screen readers, which don't see what is drawn.
+  copy_label(live_ ? (name_ + ": " + live_->title + " " + live_->text).c_str() : name_.c_str());
+  labeltype(NTK_NO_LABEL);
+  redraw();
+}
+
 void AppTile::editing(bool on) {
   editing_ = on;
   redraw();
@@ -146,12 +155,53 @@ void AppTile::draw() {
     return;
   }
   const int text = text_height();
-  if (icon_ && !picture_) icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
+  const bool lives = live_ && !picture_ && h() > kTileUnit;
+  if (lives) draw_live(sink);
+  else if (icon_ && !picture_) icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
   if (text > 0) {
     const int room = w() - 2 * kInset - (editing_ ? kSign : 0);
     n_draw(shortened(name_, room).c_str(), x() + kInset, y() + h() - text - 8 + sink, room, text, kText, nullptr, 0);
   }
   if (editing_) draw_signs();
+}
+
+void AppTile::draw_live(int sink) const {
+  constexpr int kSmallIcon = 28, kLarge = 40, kGap = 6, kBadge = 22;
+  const int room = w() - 2 * kInset, bottom = y() + h() - text_height() - 8;
+  int at = y() + kInset + sink;
+  N_Image *icon = live_->icon ? live_->icon : find_icon(icon_name_, kSmallIcon);
+  if (!icon) icon = generic_icon(kSmallIcon);
+  icon->draw(x() + kInset, at);
+  n_color(text_);
+  if (live_->count > 0) {
+    constexpr int kMost = 99;
+    const std::string number = live_->count > kMost ? std::to_string(kMost) + "+" : std::to_string(live_->count);
+    n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
+    const int wide = std::max(kBadge, static_cast<int>(n_width(number.c_str())) + 2 * kGap);
+    const int left = x() + w() - kInset - wide;
+    N_Theme::fill_rounded(left, at, wide, kBadge, kBadge / 2.0, text_);
+    n_color(color());
+    n_draw(number.c_str(), left, at, wide, kBadge, NTK_ALIGN_CENTER, nullptr, 0);
+    n_color(text_);
+  }
+  constexpr N_Align kLeft = NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP;
+  // A number is beside the icon, and a text below it.
+  if (live_->large) {
+    n_font(NTK_HELVETICA_BOLD, kLarge);
+    n_draw(live_->title.c_str(), x() + kInset + kSmallIcon + kGap, at - kGap, room - kSmallIcon - kGap, kSmallIcon + 2 * kGap, kLeft, nullptr, 0);
+    at += kSmallIcon + kGap;
+  } else {
+    at += kSmallIcon + kGap;
+    n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
+    const int line = n_height() + 2;
+    n_draw(shortened(live_->title, room).c_str(), x() + kInset, at, room, line, kLeft, nullptr, 0);
+    at += line;
+  }
+  n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
+  if (bottom - at < n_height()) return;
+  const int lines = (bottom - at) / n_height();  // whole ones only
+  n_draw(live_->text.c_str(), x() + kInset, at, room, lines * n_height(), kLeft | NTK_ALIGN_TOP | NTK_ALIGN_WRAP, nullptr, 0);
+  n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LABEL).size);  // for the name
 }
 
 void AppTile::draw_picture(int sink) const {

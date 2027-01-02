@@ -135,6 +135,11 @@ Bar::Bar(std::function<void()> quit)
           .reload = [this] { load_apps(); update(); },
           .desks = [this] { return desks(); },
           .go_to_desk = [this](std::size_t number) { tasks_.go_to_workspace(number); },
+          .live = [this](const App &app) { return live(app); },
+          .open_weather = [this] {
+            if (weather_.place()) open_weather();
+            else open_settings_program("weather");
+          },
           .wants = [this](const char *setting) { return !sources_ || !sources_->settings.available() || sources_->settings.on(setting); },
           .motion = [this] { return sources_ && sources_->settings.available() ? sources_->settings.text(kStartMotion) : std::string(); }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
@@ -457,6 +462,39 @@ void Bar::open_context(TaskButton &button) {
   show_menu(menu, button);
 }
 
+std::optional<LiveText> Bar::live(const App &app) const {
+  constexpr int kLiveIcon = 28;
+  if (app.id == StartSettings::kWeather) {
+    const Forecast *forecast = weather_.forecast();
+    if (!weather_.place()) return LiveText{.title = _("No place yet"), .text = _("Press here to choose one.")};
+    if (!forecast) return std::nullopt;
+    const bool fahrenheit = sources_ && sources_->settings.on(kWeatherFahrenheit);
+    LiveText out{.title = temperature_text(forecast->now.temperature, fahrenheit), .text = weather_text(forecast->now.code), .large = true};
+    if (weather_.place()) out.text += "\n" + printable(weather_.place()->name);
+    for (const char *name : weather_icons(forecast->now.code, forecast->now.day))
+      if (!out.icon) out.icon = find_icon(name, kLiveIcon);
+    return out;
+  }
+  const auto is_of = [&app](const std::string &entry) { return !entry.empty() && app.id == entry + ".desktop"; };
+  if (const Player *player = sources_ ? sources_->players.current() : nullptr; player && !player->stopped && is_of(player->entry))
+    return LiveText{.title = player->title.empty() ? player->name : player->title, .text = player->artist + "\n" + player->album};
+  LiveText news;
+  for (const Missed &m : missed_ ? missed_->all() : std::vector<Missed>()) {
+    if (!is_of(m.entry)) continue;
+    if (news.count++ == 0) {
+      news.title = printable(m.title);
+      news.text = printable(m.text);
+    }
+  }
+  if (news.count > 0) return news;
+  if (std::ranges::find(app.categories, "Calendar") == app.categories.end()) return std::nullopt;
+  const std::time_t now = std::time(nullptr);
+  std::tm local{};
+  if (!localtime_r(&now, &local)) return std::nullopt;
+  // TRANSLATORS: a day for strftime(3) below its number: "Sunday, December"
+  return LiveText{.title = std::to_string(local.tm_mday), .text = format_time(_("%A, %B"), local), .large = true};
+}
+
 std::vector<Desk> Bar::desks() {
   constexpr int kSmall = 16;
   std::vector<Desk> out;
@@ -605,6 +643,7 @@ void Bar::missed_changed() {
     put_beside(*calendar_, *clock_);
   }
   light_clock(missed_->has_new());
+  if (start_screen_) start_screen_->look_at_live();
 }
 
 // NTK opens popovers below or above a widget; beside a bar that stands is ours.
@@ -668,6 +707,7 @@ void Bar::weather_changed() {
     if (weather_.place()) weather_view_->refresh(fahrenheit, most_beside());
     else weather_view_->close();
   }
+  if (start_screen_) start_screen_->look_at_live();
   arrange();
   redraw();
 }
@@ -789,7 +829,10 @@ void Bar::tick() {
     return;
   }
   if (quick_) quick_->refresh();
-  if (start_screen_) start_screen_->tick();
+  if (start_screen_) {
+    start_screen_->tick();
+    start_screen_->look_at_live();
+  }
   clock_->copy_label(text.c_str());
   // TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
   clock_->copy_tooltip(format_time(_("%A, %B %e, %Y"), local).c_str());

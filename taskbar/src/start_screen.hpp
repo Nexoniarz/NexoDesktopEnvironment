@@ -51,6 +51,9 @@ class StartScreen : public N_Shell_Window {
     std::function<void()> reload;                          // reads the programs again
     std::function<std::vector<Desk>()> desks;              // the workspaces; empty: they aren't shown
     std::function<void(std::size_t)> go_to_desk;
+    // What is new about a program, for its tile.
+    std::function<std::optional<LiveText>(const App &)> live;
+    std::function<void()> open_weather;                    // the forecast, or where to choose a place
     std::function<bool(const char *setting)> wants;        // a setting that is on or off
     std::function<std::string()> motion;                   // kStartMotion, as it is set
   };
@@ -63,6 +66,7 @@ class StartScreen : public N_Shell_Window {
   void toggle();
   void refresh();  // the programs were read again
   void tick();     // the time is another one
+  void look_at_live();   // something may be new
   void look_at_desks();  // other windows, or another workspace
   // The window in use, as the window manager says: when another one is
   // chosen, the start screen goes.
@@ -86,7 +90,9 @@ class StartScreen : public N_Shell_Window {
   void fill_list(const std::vector<std::pair<std::string, std::vector<const App *>>> &groups);
   void add_heading(const std::string &text, int x, int y, int w);
   AppTile &add_app(const App &app);
-  const App *app_of(const std::string &id) const;  // or what stands for the desktop
+  const App *app_of(const std::string &id) const;  // or what stands for the desktop or the weather
+  std::optional<LiveText> live_of(const Tile &tile) const;
+  void keep_menu(Menu &menu, const char *id, const char *text, const char *symbol);
   void arrange();
   void scroll_to(int offset);
   void glide_to(int offset);  // the same, but not at once
@@ -156,7 +162,7 @@ class StartScreen : public N_Shell_Window {
 
   const Apps &apps_;
   StartSettings settings_;
-  App desktop_;            // for its tile
+  App desktop_, weather_;  // for their tiles
   IconPixels screen_;      // what was seen before this came
   Host host_;
   View view_ = View::Tiles;

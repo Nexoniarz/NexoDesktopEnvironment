@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:53+0100\n"
+"POT-Creation-Date: 2027-01-02 06:56+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -406,7 +406,7 @@ msgstr "Na środku"
 msgid "Stretch"
 msgstr "Rozciągnij"
 
-#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:799
+#: desktop/src/screen.cpp:559 taskbar/src/start_screen.cpp:826
 msgid "Tiles"
 msgstr "Kafelki"
 
@@ -469,11 +469,11 @@ msgid "Taskbar"
 msgstr "Pasek zadań"
 
 #: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:204
-#: taskbar/src/start_screen.cpp:483
+#: taskbar/src/start_screen.cpp:498
 msgid "Start"
 msgstr "Start"
 
-#: taskbar/src/bar.cpp:109 taskbar/src/bar.cpp:499 taskbar/src/bar.cpp:687
+#: taskbar/src/bar.cpp:109 taskbar/src/bar.cpp:537 taskbar/src/bar.cpp:727
 msgid "Show the desktop"
 msgstr "Pokaż pulpit"
 
@@ -481,104 +481,117 @@ msgstr "Pokaż pulpit"
 msgid "Account settings…"
 msgstr "Ustawienia konta…"
 
-#: taskbar/src/bar.cpp:437
+#: taskbar/src/bar.cpp:442
 msgid "Remove from the taskbar"
 msgstr "Usuń z paska zadań"
 
-#: taskbar/src/bar.cpp:437
+#: taskbar/src/bar.cpp:442
 msgid "Keep on the taskbar"
 msgstr "Zachowaj na pasku zadań"
 
-#: taskbar/src/bar.cpp:452
+#: taskbar/src/bar.cpp:457
 msgid "Close the window"
 msgstr "Zamknij okno"
 
-#: taskbar/src/bar.cpp:452
+#: taskbar/src/bar.cpp:457
 msgid "Close all windows"
 msgstr "Zamknij wszystkie okna"
 
-#: taskbar/src/bar.cpp:682
+#: taskbar/src/bar.cpp:469
+msgid "No place yet"
+msgstr "Brak miejsca"
+
+#: taskbar/src/bar.cpp:469
+msgid "Press here to choose one."
+msgstr "Naciśnij, żeby je wybrać."
+
+#. TRANSLATORS: a day for strftime(3) below its number: "Sunday, December"
+#: taskbar/src/bar.cpp:495
+msgid "%A, %B"
+msgstr "%A, %B"
+
+#: taskbar/src/bar.cpp:722
 msgid "Cascade windows"
 msgstr "Ułóż okna kaskadowo"
 
-#: taskbar/src/bar.cpp:684
+#: taskbar/src/bar.cpp:724
 msgid "Stack windows"
 msgstr "Ułóż okna jedno pod drugim"
 
-#: taskbar/src/bar.cpp:685
+#: taskbar/src/bar.cpp:725
 msgid "Windows side by side"
 msgstr "Ułóż okna obok siebie"
 
-#: taskbar/src/bar.cpp:698
+#: taskbar/src/bar.cpp:738
 msgid "Taskbar settings…"
 msgstr "Ustawienia paska zadań…"
 
-#: taskbar/src/bar.cpp:714
+#: taskbar/src/bar.cpp:754
 msgid "Place on the screen"
 msgstr "Miejsce na ekranie"
 
-#: taskbar/src/bar.cpp:715
+#: taskbar/src/bar.cpp:755
 msgid "Bottom"
 msgstr "Dół"
 
-#: taskbar/src/bar.cpp:715
+#: taskbar/src/bar.cpp:755
 msgid "Top"
 msgstr "Góra"
 
-#: taskbar/src/bar.cpp:715
+#: taskbar/src/bar.cpp:755
 msgid "Left"
 msgstr "Lewa strona"
 
-#: taskbar/src/bar.cpp:715
+#: taskbar/src/bar.cpp:755
 msgid "Right"
 msgstr "Prawa strona"
 
-#: taskbar/src/bar.cpp:716
+#: taskbar/src/bar.cpp:756
 msgid "Hiding"
 msgstr "Ukrywanie"
 
-#: taskbar/src/bar.cpp:717
+#: taskbar/src/bar.cpp:757
 msgid "Always shown"
 msgstr "Zawsze widoczny"
 
-#: taskbar/src/bar.cpp:717
+#: taskbar/src/bar.cpp:757
 msgid "Hide when a window needs the room"
 msgstr "Ukrywaj, gdy okno potrzebuje miejsca"
 
-#: taskbar/src/bar.cpp:718
+#: taskbar/src/bar.cpp:758
 msgid "Hide when not in use"
 msgstr "Ukrywaj, gdy nieużywany"
 
-#: taskbar/src/bar.cpp:719
+#: taskbar/src/bar.cpp:759
 msgid "Small taskbar"
 msgstr "Mały pasek zadań"
 
-#: taskbar/src/bar.cpp:721
+#: taskbar/src/bar.cpp:761
 msgid "Floating taskbar"
 msgstr "Pływający pasek zadań"
 
-#: taskbar/src/bar.cpp:723
+#: taskbar/src/bar.cpp:763
 msgid "Seconds on the clock"
 msgstr "Sekundy na zegarze"
 
-#: taskbar/src/bar.cpp:745 common/run_app.cpp:20
+#: taskbar/src/bar.cpp:785 common/run_app.cpp:20
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr "Nie ma terminala, w którym można uruchomić %s."
 
-#: taskbar/src/bar.cpp:752 common/run_app.cpp:26 common/keep_appimage.cpp:107
+#: taskbar/src/bar.cpp:792 common/run_app.cpp:26 common/keep_appimage.cpp:107
 #, c-format
 msgid "%s could not be started: %s"
 msgstr "Nie udało się uruchomić programu %s: %s"
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:775 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:815 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr "%e %b"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:795
+#: taskbar/src/bar.cpp:838
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
@@ -681,7 +694,7 @@ msgstr "Teraz"
 msgid "Today"
 msgstr "Dzisiaj"
 
-#: taskbar/src/weather_view.cpp:205
+#: taskbar/src/weather_view.cpp:205 taskbar/src/start_screen.cpp:267
 msgid "Weather"
 msgstr "Pogoda"
 
@@ -907,7 +920,7 @@ msgstr "%d km/h"
 msgid "%a, %b %e"
 msgstr "%a, %e %b"
 
-#: taskbar/src/start_screen.cpp:219 taskbar/src/start_screen.cpp:491
+#: taskbar/src/start_screen.cpp:219 taskbar/src/start_screen.cpp:506
 #: monitor/src/window.cpp:109
 msgid "Search"
 msgstr "Szukaj"
@@ -917,94 +930,102 @@ msgstr "Szukaj"
 msgid "Power"
 msgstr "Zasilanie"
 
-#: taskbar/src/start_screen.cpp:237 taskbar/src/start_screen.cpp:812
+#: taskbar/src/start_screen.cpp:237 taskbar/src/start_screen.cpp:839
 msgid "Pattern and colour"
 msgstr "Wzór i kolor"
 
-#: taskbar/src/start_screen.cpp:387
+#: taskbar/src/start_screen.cpp:390
 msgid "Done"
 msgstr "Gotowe"
 
-#: taskbar/src/start_screen.cpp:387
+#: taskbar/src/start_screen.cpp:390
 msgid "All programs  ↓"
 msgstr "Wszystkie programy  ↓"
 
-#: taskbar/src/start_screen.cpp:387
+#: taskbar/src/start_screen.cpp:390
 msgid "Tiles  ↑"
 msgstr "Kafelki  ↑"
 
-#: taskbar/src/start_screen.cpp:483 taskbar/src/start_screen.cpp:803
+#: taskbar/src/start_screen.cpp:498 taskbar/src/start_screen.cpp:830
 #: taskbar/src/start_editing.cpp:42
 msgid "Move the tiles"
 msgstr "Przesuwanie kafelków"
 
-#: taskbar/src/start_screen.cpp:487
+#: taskbar/src/start_screen.cpp:502
 msgid "Programs"
 msgstr "Programy"
 
-#: taskbar/src/start_screen.cpp:729
+#: taskbar/src/start_screen.cpp:750
 msgid "Remove from Start"
 msgstr "Usuń ze Startu"
 
-#: taskbar/src/start_screen.cpp:729
+#: taskbar/src/start_screen.cpp:750
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:735 monitor/src/performance.cpp:352
+#: taskbar/src/start_screen.cpp:756 monitor/src/performance.cpp:352
 msgid "Size"
 msgstr "Rozmiar"
 
-#: taskbar/src/start_screen.cpp:738
+#: taskbar/src/start_screen.cpp:759
 msgid "Small"
 msgstr "Mały"
 
-#: taskbar/src/start_screen.cpp:738
+#: taskbar/src/start_screen.cpp:759
 msgid "Medium"
 msgstr "Średni"
 
-#: taskbar/src/start_screen.cpp:739
+#: taskbar/src/start_screen.cpp:760
 msgid "Wide"
 msgstr "Szeroki"
 
-#: taskbar/src/start_screen.cpp:739
+#: taskbar/src/start_screen.cpp:760
 msgid "Large"
 msgstr "Duży"
 
-#: taskbar/src/start_screen.cpp:745 common/style_picker.cpp:134
+#: taskbar/src/start_screen.cpp:766 common/style_picker.cpp:134
 msgid "Colour"
 msgstr "Kolor"
 
-#: taskbar/src/start_screen.cpp:746
+#: taskbar/src/start_screen.cpp:767
 msgid "Like its icon"
 msgstr "Jak ikona"
 
-#: taskbar/src/start_screen.cpp:766
+#: taskbar/src/start_screen.cpp:779
+msgid "Shows what is new"
+msgstr "Pokazuje, co nowego"
+
+#: taskbar/src/start_screen.cpp:793
 msgid "Edit…"
 msgstr "Edytuj…"
 
-#: taskbar/src/start_screen.cpp:799
+#: taskbar/src/start_screen.cpp:826
 msgid "All programs"
 msgstr "Wszystkie programy"
 
-#: taskbar/src/start_screen.cpp:805
+#: taskbar/src/start_screen.cpp:832
 msgid "New bookmark"
 msgstr "Nowa zakładka"
 
-#: taskbar/src/start_screen.cpp:806
+#: taskbar/src/start_screen.cpp:833
 msgid "Of a folder…"
 msgstr "Do folderu…"
 
-#: taskbar/src/start_screen.cpp:807
+#: taskbar/src/start_screen.cpp:834
 msgid "Of an address…"
 msgstr "Do adresu…"
 
-#: taskbar/src/start_screen.cpp:810
+#: taskbar/src/start_screen.cpp:837
 msgid "New program…"
 msgstr "Nowy program…"
 
-#: taskbar/src/start_screen.cpp:814
+#: taskbar/src/start_screen.cpp:840
 msgid "Keep the desktop on Start"
 msgstr "Zatrzymaj pulpit w menu Start"
+
+#: taskbar/src/start_screen.cpp:841
+msgid "Keep the weather on Start"
+msgstr "Trzymaj pogodę w Starcie"
 
 #: taskbar/src/start_groups.cpp:39
 msgid "Without a name"

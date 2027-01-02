@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:52+0100\n"
+"POT-Creation-Date: 2027-01-02 06:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -65,7 +65,7 @@ msgstr ""
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:86 src/taskbar_pages.cpp:127 src/about_page.cpp:192
+#: src/window.cpp:86 src/taskbar_pages.cpp:128 src/about_page.cpp:192
 msgid "Weather"
 msgstr ""
 
@@ -1951,53 +1951,57 @@ msgid "Workspaces on Start"
 msgstr ""
 
 #: src/taskbar_pages.cpp:100
-msgid "The search on Start also finds files"
+msgid "Live tiles: what plays, notifications, the date and the weather"
 msgstr ""
 
 #: src/taskbar_pages.cpp:101
+msgid "The search on Start also finds files"
+msgstr ""
+
+#: src/taskbar_pages.cpp:102
 msgid "The search on Start also finds programs to install (Flatpak)"
 msgstr ""
 
-#: src/taskbar_pages.cpp:132
+#: src/taskbar_pages.cpp:133
 #, c-format
 msgid "The taskbar shows the weather in: %s"
 msgstr ""
 
-#: src/taskbar_pages.cpp:133
+#: src/taskbar_pages.cpp:134
 msgid "No weather"
 msgstr ""
 
-#: src/taskbar_pages.cpp:136
+#: src/taskbar_pages.cpp:137
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
 msgstr ""
 
-#: src/taskbar_pages.cpp:139
+#: src/taskbar_pages.cpp:140
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
 msgstr ""
 
-#: src/taskbar_pages.cpp:142
+#: src/taskbar_pages.cpp:143
 msgid "Search"
 msgstr ""
 
-#: src/taskbar_pages.cpp:145
+#: src/taskbar_pages.cpp:146
 msgid "Searching…"
 msgstr ""
 
-#: src/taskbar_pages.cpp:147
+#: src/taskbar_pages.cpp:148
 msgid "The search didn't work. Is there a connection to the internet?"
 msgstr ""
 
-#: src/taskbar_pages.cpp:157
+#: src/taskbar_pages.cpp:158
 msgid "There is no such place."
 msgstr ""
 
-#: src/taskbar_pages.cpp:161
+#: src/taskbar_pages.cpp:162
 msgid "Temperature"
 msgstr ""
 
-#: src/taskbar_pages.cpp:167
+#: src/taskbar_pages.cpp:168
 msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "

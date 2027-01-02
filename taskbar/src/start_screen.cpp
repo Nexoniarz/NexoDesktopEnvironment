@@ -263,6 +263,9 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   desktop_.id = StartSettings::kDesktop;
   desktop_.name = _("Desktop");
   desktop_.icon = "user-desktop";
+  weather_.id = StartSettings::kWeather;
+  weather_.name = _("Weather");
+  weather_.icon = "weather-few-clouds";
   if (!settings_.load()) choose_first_tiles();
   if (settings_.offer_desktop()) settings_.save();  // when it can't be written, it is there all the same
   color(ground_colour(settings_.background));
@@ -447,6 +450,18 @@ void StartScreen::end_slide() {
   redraw();
 }
 
+std::optional<LiveText> StartScreen::live_of(const Tile &tile) const {
+  const App *app = app_of(tile.id);
+  const bool wanted = app && !tile.still && tile.size != TileSize::Small && (host_.wants(kStartLive) || app == &weather_);
+  return wanted ? host_.live(*app) : std::nullopt;
+}
+
+void StartScreen::look_at_live() {
+  if (!shown() || view_ != View::Tiles) return;
+  for (AppTile *tile : tiles_)
+    if (const Tile *kept = settings_.find(tile->id); kept && tile->id != StartSettings::kDesktop) tile->live(live_of(*kept));
+}
+
 void StartScreen::look_at_desks() {
   if (!shown() || !desks_->set(host_.wants(kStartWorkspaces) ? host_.desks() : std::vector<Desk>())) return;
   arrange();
@@ -500,6 +515,7 @@ void StartScreen::fill() {
 
 const App *StartScreen::app_of(const std::string &id) const {
   if (id == StartSettings::kDesktop) return &desktop_;
+  if (id == StartSettings::kWeather) return &weather_;
   const App *app = apps_.get(id);
   return app ? app : found(id);
 }
@@ -540,6 +556,7 @@ void StartScreen::fill_tiles() {
     tile.icon_size(p.height == 1 ? 32 : p.height == 2 ? 56 : 128);
     if (desktop) tile.picture(screen_, Ntk::screen_scale(screen_num()));
     left_[&tile] = tile.goal_x;
+    if (!desktop) tile.live(live_of(tiles[i]));
     board_width_ = std::max(board_width_, tile.goal_x + tile.w() + kMargin);
   }
 }
@@ -710,6 +727,10 @@ void StartScreen::press(const std::string &id, AppTile &tile) {
   if (Ntk::event() == NTK_RELEASE && Ntk::event_button() == NTK_RIGHT_MOUSE)
     return open_context(id, tile);
   if (found(id)) return open_found(id);
+  if (id == StartSettings::kWeather) {
+    close();
+    return host_.open_weather();
+  }
   const App *app = apps_.get(id);
   close();
   if (app) host_.start(*app);
@@ -754,9 +775,15 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
       });
     menu.end();
     add_group_menu(menu, id, keep);
+    if (app != &desktop_ && app != &weather_ && now.size != TileSize::Small)
+      menu.add_check(_("Shows what is new"), !now.still, [&] {
+        Tile *kept = settings_.find(id);
+        kept->still = !kept->still;
+        keep();
+      });
   }
   std::string to_edit;
-  if (app != &desktop_) {
+  if (app != &desktop_ && app != &weather_) {
     menu.divider();
     if (!is_bookmark(id)) {
       host_.add_actions(*app, menu);
@@ -810,17 +837,23 @@ void StartScreen::open_own_menu() {
   menu.add(_("New program…"), "list-add-symbolic", [this] { make_app(); });
   add_hidden_menu(menu);
   menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
-  if (!settings_.contains(StartSettings::kDesktop))
-    menu.add(_("Keep the desktop on Start"), "user-desktop-symbolic", [this] {
-      settings_.toggle(StartSettings::kDesktop);
-      store();
-      fill();
-    });
+  keep_menu(menu, StartSettings::kDesktop, _("Keep the desktop on Start"), "user-desktop-symbolic");
+  keep_menu(menu, StartSettings::kWeather, _("Keep the weather on Start"), "weather-few-clouds-symbolic");
   menu.divider();
   host_.add_power(menu);
   menu_open_ = true;
   menu.show_at(Ntk::event_x(), Ntk::event_y(), 1, 1);
   menu_open_ = false;
+}
+
+// The tiles that are no programs, unless they are there.
+void StartScreen::keep_menu(Menu &menu, const char *id, const char *text, const char *symbol) {
+  if (settings_.contains(id)) return;
+  menu.add(text, symbol, [this, id] {
+    settings_.toggle(id);
+    store();
+    fill();
+  });
 }
 
 void StartScreen::open_menu(Menu &menu, const N_Widget &at) {

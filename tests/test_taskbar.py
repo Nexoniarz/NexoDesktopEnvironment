@@ -646,7 +646,7 @@ def test_all_programs_and_escape(start):
 def test_unpin_and_resize_tiles(start):
     conf = start.tmp_path / "nexo/start.conf"
     start.click(64 + 70, 128 + 156 + 70, number=3)
-    choose(start, 0, 8)  # remove, size, colour, group, the program, taskbar, with the desktop, edit
+    choose(start, 0, 9)  # remove, size, colour, group, what is new, the program, taskbar, with the desktop, edit
     wait_for(lambda: "two" not in conf.read_text(encoding="utf-8"), "the tile removed")
     wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "gone")
     assert start_open(start), "it stays for more"
@@ -717,7 +717,7 @@ def test_bookmark_of_an_address(start):
     assert 'Exec=xdg-open "https://nexo.test/a"' in text and "Name=nexo.test/a" in text
     start.settled_pixels(0, 0, *SCREEN)
     start.click(64 + 156 + 70, 128 + 156 + 70, number=3)
-    choose(start, 0, 5)  # remove, size, colour, group, edit
+    choose(start, 0, 6)  # remove, size, colour, group, what is new, edit
     wait_for(lambda: not entry.exists(), "gone")
 
 
@@ -754,7 +754,7 @@ def test_edit_a_program(start):
     leave_the_bar(start)
     wait_for(lambda: start_open(start), "the start screen")
     two = 64 + 70, 128 + 156 + 70
-    x, y, w, h = edit_form(start, *two, 7, 8)
+    x, y, w, h = edit_form(start, *two, 8, 9)
     editor = start.active()
     start.type("Zwei")
     start.type_key("Tab")
@@ -776,7 +776,7 @@ def test_edit_a_program(start):
     assert system.read_text(encoding="utf-8") == before
     wait_for(lambda: start_open(start), "the start screen again")
     wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "the other picture")
-    x, y, w, h = edit_form(start, *two, 7, 8)
+    x, y, w, h = edit_form(start, *two, 8, 9)
     start.click(x + w // 2, y + h - 110)  # the key for going back is above the last ones
     wait_for(lambda: not ours.exists(), "the changes gone")
     wait_for(lambda: start_open(start) and "00ff00" in start.pixels(64, 128 + 156, 148, 148), "as before")
@@ -785,7 +785,7 @@ def test_edit_a_program(start):
 def test_hide_a_program_and_show_it_again(start):
     entry = Path(start.env["XDG_DATA_HOME"]) / "applications/two.desktop"
     before = entry.read_text(encoding="utf-8")
-    x, y, w, h = edit_form(start, 64 + 70, 128 + 156 + 70, 7, 8)
+    x, y, w, h = edit_form(start, 64 + 70, 128 + 156 + 70, 8, 9)
     start.click(x + 40, y + h - 110)  # the last switch
     start.click(x + w - 50, y + h - 40)
     wait_for(lambda: "NoDisplay=true" in entry.read_text(encoding="utf-8"), "hidden")
@@ -818,7 +818,7 @@ def test_new_program(start):
 
 
 def test_ends_while_a_program_is_edited(start):
-    edit_form(start, 64 + 70, 128 + 156 + 70, 7, 8)
+    edit_form(start, 64 + 70, 128 + 156 + 70, 8, 9)
     start.program.terminate()
     assert start.program.wait(5) == 0
 
@@ -995,3 +995,49 @@ def test_workspaces_on_start(bar):
     bar.click(left + wide + 8 + wide // 2, SCREEN[1] - 40)
     wait_for(lambda: current() == 1, "the second workspace")
     wait_for(lambda: not start_open(bar), "the start screen gone")
+
+
+def icon_width(d, colour, x, y, w, h):
+    """How wide the icon in this colour is there."""
+    return sum(colour in d.pixels(at, y, 1, h) for at in range(x, x + w, 2)) * 2
+
+
+def test_live_tiles(bar):
+    """The tile of a player shows what it plays; another stays as it was, and so does one that is told to."""
+    from test_music import Player
+    player = Player(bar.env["DBUS_SESSION_BUS_ADDRESS"], entry="one")
+    try:
+        bar.click(*START)
+        leave_the_bar(bar)
+        wait_for(lambda: start_open(bar), "the start screen")
+        wide = 64, 128, 304, 148
+        wait_for(lambda: 20 < icon_width(bar, "ff0000", *wide) < 36, "a small icon, for the song beside it")
+        assert icon_width(bar, "00ff00", 64, 128 + 156, 148, 148) > 48, "nothing new here"
+        player.set_status("Stopped")
+        wait_for(lambda: icon_width(bar, "ff0000", *wide) > 48, "the large icon again")
+        player.set_status("Playing")
+        wait_for(lambda: icon_width(bar, "ff0000", *wide) < 36, "and the song")
+        bar.settled_pixels(0, 0, *SCREEN)
+        bar.click(64 + 40, 128 + 60, number=3)
+        choose(bar, 4, 9)  # remove, size, colour, group, what is new
+        wait_for(lambda: icon_width(bar, "ff0000", *wide) > 48, "never any more")
+        assert "one.desktop wide still" in order(bar)
+    finally:
+        player.close()
+
+
+def test_weather_tile(bar):
+    """Without a place it says so, and a press on it does no harm."""
+    (bar.tmp_path / "nexo/start.conf").write_text(
+        "pattern=plain\ndesktop-offered=yes\ntile=nexo:weather.desktop wide\n", encoding="utf-8")
+    bar.program.terminate()
+    bar.stop(bar.program)
+    bar.start_taskbar()
+    bar.click(*START)
+    leave_the_bar(bar)
+    wait_for(lambda: start_open(bar), "the start screen")
+    bar.settled_pixels(0, 0, *SCREEN)
+    assert len(bar.pixels(64 + 8, 128 + 44, 200, 30)) > 3, "its text"
+    bar.click(64 + 150, 128 + 60)
+    wait_for(lambda: not start_open(bar), "it goes")
+    assert bar.program.poll() is None

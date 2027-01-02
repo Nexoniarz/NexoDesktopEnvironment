@@ -284,6 +284,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `StartMotion`           | `s`  | All programs come from `below`, the `side` or `nowhere` |
 | `StartWorkspaces`       | `b`  | Start shows the workspaces, to go there        |
 | `StartFiles`, `StartStore` | `b` | The search on Start finds files; programs from Flatpak |
+| `StartLive`             | `b`  | Tiles show what is new: songs, notifications, the date |
 | `TaskbarMusic`          | `b`  | What plays is on the bar, to wind in           |
 | `TaskbarHiding`         | `s`  | `never`, `smart`, `always`                     |
 | `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |

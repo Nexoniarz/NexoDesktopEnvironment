@@ -37,6 +37,7 @@ struct Tile {
   TileSize size = TileSize::Medium;
   std::optional<Hue> hue{};  // none chosen: one that goes with its icon
   std::size_t group = 0;     // its number among the groups
+  bool still = false;        // it only shows its icon
   bool operator==(const Tile &) const = default;
 };
 
@@ -57,6 +58,7 @@ class StartSettings {
 
   // Not a program: it goes back to the desktop. Written like the others.
   static constexpr const char *kDesktop = "nexo:show.desktop";
+  static constexpr const char *kWeather = "nexo:weather.desktop";  // the forecast
   bool offer_desktop();  // puts it first, once; true if that has changed something
 
   std::vector<Tile> tiles;  // those of a group stand together

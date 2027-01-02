@@ -14,6 +14,7 @@ namespace nde {
 
 namespace {
 
+constexpr std::string_view kStill = "still";
 constexpr std::size_t kMaxEntries = 200, kMaxGroups = 50;
 constexpr std::string_view kIdEnd = ".desktop ";  // IDs themselves may have spaces
 constexpr std::array<std::pair<std::string_view, TileSize>, 4> kSizes{
@@ -70,6 +71,7 @@ bool StartSettings::load() {
       for (const auto &[size_name, size] : kSizes)
         if (word == size_name) tile.size = size;
       if (const auto hue = hue_by_name(word)) tile.hue = hue;
+      if (word == kStill) tile.still = true;
     }
     tile.group = groups.size() - 1;
     if (!tile.id.empty() && !contains(tile.id)) tiles.push_back(std::move(tile));
@@ -81,8 +83,8 @@ bool StartSettings::load() {
 bool StartSettings::save() const {
   std::string text =
       "# The start screen: its pattern and colour, and its tiles. A tile is a program, its size\n"
-      "# (small, medium, wide or large) and, unless it goes with its icon, a colour. A group\n"
-      "# has the tiles that follow.\n";
+      "# (small, medium, wide or large) and, unless it goes with its icon, a colour; \"still\" if it\n"
+      "# never shows what is new. A group has the tiles that follow.\n";
   for (const auto &[value, name] : kPatterns)
     if (value == pattern) text.append("pattern=").append(name).append("\n");
   text.append("background=").append(info(background).name).append("\n");
@@ -95,6 +97,7 @@ bool StartSettings::save() const {
     for (const auto &[word, size] : kSizes)
       if (size == tile.size) text.append(" ").append(word);
     if (tile.hue) text.append(" ").append(info(*tile.hue).name);
+    if (tile.still) text.append(" ").append(kStill);
     text += "\n";
   }
   return write_file(file_, text);

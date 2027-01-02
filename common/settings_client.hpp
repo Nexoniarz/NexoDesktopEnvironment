@@ -53,6 +53,7 @@ constexpr const char *kStartMotion = "StartMotion";  // all programs come from: 
 constexpr const char *kStartWorkspaces = "StartWorkspaces";  // are shown there
 constexpr const char *kStartFiles = "StartFiles";  // its search finds the user's files
 constexpr const char *kStartStore = "StartStore";  // and programs that Flatpak has
+constexpr const char *kStartLive = "StartLive";  // tiles show what is new
 constexpr const char *kTaskbarMusic = "TaskbarMusic";  // what plays is on it
 constexpr const char *kTaskbarHiding = "TaskbarHiding";  // never, smart, always
 constexpr const char *kWeatherPlace = "WeatherPlace";    // see weather.hpp; empty: no weather

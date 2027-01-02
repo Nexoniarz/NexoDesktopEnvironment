@@ -10,6 +10,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "apps.hpp"
@@ -21,6 +22,15 @@ namespace nde {
 
 constexpr int kTileUnit = 78, kTileGap = 8;  // a small tile with the gap after it
 
+// What a tile shows besides its name and icon.
+struct LiveText {
+  std::string title, text;
+  N_Image *icon = nullptr;  // instead of its own; kept by find_icon()
+  int count = 0;            // of new things; 0: nothing to count
+  bool large = false;       // the title is a number, such as a day
+  bool operator==(const LiveText &) const = default;
+};
+
 class AppTile : public N_Button {
  public:
   AppTile(const App &app, bool line, const Backdrop &behind);
@@ -30,6 +40,9 @@ class AppTile : public N_Button {
   void resize(int x, int y, int w, int h) override;
   // Shows this on all of the tile instead of its icon, as much of the middle as fits.
   void picture(const IconPixels &whole, double scale);
+
+  // Nothing takes it back to the icon. Small tiles have no room for it.
+  void live(const std::optional<LiveText> &what);
 
   // While the tiles are being changed: signs to remove this one and to give it another size.
   enum class Sign { Nowhere, Remove, Resize };
@@ -51,6 +64,7 @@ class AppTile : public N_Button {
  private:
   void draw_picture(int sink) const;
   void draw_signs() const;
+  void draw_live(int sink) const;
   int text_height() const;
   int sign_x() const;
   int remove_y() const;
@@ -66,6 +80,7 @@ class AppTile : public N_Button {
   N_Color text_ = N_Relief::color(RELIEF_TEXT);
   N_Image *icon_ = nullptr;  // kept by find_icon()
   int size_ = 0;
+  std::optional<LiveText> live_;
 };
 
 }  // namespace nde

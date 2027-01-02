@@ -97,6 +97,7 @@ void SettingsWindow::fill_taskbar() {
   });
   y_ += kKey + kGap;
   add_setting_switch(_("Workspaces on Start"), nde::kStartWorkspaces);
+  add_setting_switch(_("Live tiles: what plays, notifications, the date and the weather"), nde::kStartLive);
   add_setting_switch(_("The search on Start also finds files"), nde::kStartFiles);
   if (nde::has_flatpak()) add_setting_switch(_("The search on Start also finds programs to install (Flatpak)"), nde::kStartStore);
 }

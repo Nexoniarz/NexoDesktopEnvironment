@@ -123,6 +123,7 @@ class Bar : public N_Shell_Window {
   void start(const App &app, const std::vector<std::string> &command);
   void start_id(const std::string &id);
   std::vector<Desk> desks();  // for Start
+  std::optional<LiveText> live(const App &app) const;  // the same
   void tick();
   static void on_tick(void *self);
   static int on_event(int event);
