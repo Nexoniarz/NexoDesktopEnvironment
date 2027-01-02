@@ -76,7 +76,7 @@ class Card : public N_Widget {
   void draw() override {
     n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
     if (is_under_ || is_active_)
-      N_Theme::fill_rounded(x(), y(), w(), h(), kCardRadius, N_Relief::color(is_under_ ? RELIEF_LINE : RELIEF_WELL));
+      N_Theme::fill_rounded(x(), y(), w(), h(), corner_of(2 * kCardRadius), N_Relief::color(is_under_ ? RELIEF_LINE : RELIEF_WELL));
     const int middle = y() + kInside + (kTitle - kGap) / 2;
     int left = x() + kInside;
     if (icon_) {

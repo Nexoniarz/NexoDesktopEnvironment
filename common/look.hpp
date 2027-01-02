@@ -42,6 +42,10 @@ bool composited();  // whether windows can be see-through now
 // else in whole pixels. After it is shown, and whenever its size changes.
 void round_window(N_Window &window, int radius, Height height);
 
+// How round something this high is in the style in use: as a pill where the style is round, and
+// with the corners of its keys at most. For bars, marks and small cards that we draw ourselves.
+double corner_of(double height);
+
 // Paints over the corners of what was drawn in this rectangle.
 void round_off(int x, int y, int w, int h, int radius, unsigned colour);
 

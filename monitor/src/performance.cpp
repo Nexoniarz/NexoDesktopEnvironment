@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "look.hpp"
 #include "i18n.hpp"
 #include "text.hpp"
 
@@ -119,7 +120,7 @@ class Performance::PartCard : public N_Widget {
     const int kPlot = w() < kLeastForPlot ? 0 : 70;  // the words need the room first
     constexpr int kStripe = 4;
     if (kPlot > 0) draw_plot(x() + kInset, y() + kInset, kPlot, h() - 2 * kInset, part.curves[0], part.hue, false);
-    else N_Theme::fill_rounded(x() + kInset, y() + kInset + 4, kStripe, h() - 2 * kInset - 8, kStripe / 2.0, colour_of(part.hue));
+    else N_Theme::fill_rounded(x() + kInset, y() + kInset + 4, kStripe, h() - 2 * kInset - 8, nde::corner_of(kStripe), colour_of(part.hue));
     const int before = kPlot > 0 ? kPlot : kStripe;
     const int left = x() + 2 * kInset + before, room = w() - 3 * kInset - before;
     draw_words(part.title, left, y() + kInset + 2, room, kLine, RELIEF_TYPE_STRONG, RELIEF_TEXT);

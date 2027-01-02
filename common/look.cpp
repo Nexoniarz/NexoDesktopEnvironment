@@ -175,6 +175,13 @@ void round_window(N_Window &window, int radius, Height height) {
                           ShapeSet, Unsorted);
 }
 
+double corner_of(double height) {
+  const N_Part_Style &key = N_Theme::current().style(N_PART_KEY);
+  if (key.drawing == N_Part_Style::BEVEL) return 0;
+  const double own = key.drawing == N_Part_Style::FLAT && key.radius >= 0 ? key.radius : N_Relief::radius(RELIEF_RADIUS_KEY);
+  return std::min(own, height / 2);
+}
+
 void round_off(int x, int y, int w, int h, int radius, unsigned colour) {
   const double r = std::min({radius, w / 2, h / 2});
   n_color(colour);

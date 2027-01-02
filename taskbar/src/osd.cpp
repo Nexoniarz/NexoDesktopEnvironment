@@ -105,10 +105,10 @@ void Osd::draw_level() const {
   constexpr int kMeterHeight = 6, kFull = 100;
   if (icon_) icon_->draw((kSide - icon_->w()) / 2, (h() - icon_->h()) / 2);
   const int width = w() - 2 * kSide, y = (h() - kMeterHeight) / 2;
-  N_Theme::fill_rounded(kSide, y, width, kMeterHeight, kMeterHeight / 2.0, N_Relief::color(RELIEF_LINE));
+  N_Theme::fill_rounded(kSide, y, width, kMeterHeight, corner_of(kMeterHeight), N_Relief::color(RELIEF_LINE));
   const int part = width * std::clamp(percent_, 0, kFull) / kFull;
   if (part > 0)
-    N_Theme::fill_rounded(kSide, y, std::max(part, kMeterHeight), kMeterHeight, kMeterHeight / 2.0,
+    N_Theme::fill_rounded(kSide, y, std::max(part, kMeterHeight), kMeterHeight, corner_of(kMeterHeight),
                           N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_ACCENT));
   n_color(N_Relief::color(off_ ? RELIEF_TEXT_MUTED : RELIEF_TEXT));
   n_draw((std::to_string(percent_) + "%").c_str(), w() - kSide, 0, kSide, h(), NTK_ALIGN_CENTER, nullptr, 0);

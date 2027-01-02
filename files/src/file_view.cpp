@@ -18,6 +18,7 @@
 #include <map>
 #include <utility>
 
+#include "look.hpp"
 #include "file_work.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
@@ -411,10 +412,10 @@ void FileView::draw_use(const Item &of, int px, int py, int pw) {
   constexpr double kNearlyFull = 0.9;
   // On the ground of a chosen one as well as on the usual one the empty part has to be seen.
   const N_Color ground = n_color_average(N_Relief::color(RELIEF_TEXT), N_Relief::color(RELIEF_PLANE), 0.28F);
-  N_Theme::fill_rounded(px, py, pw, kHigh, kHigh / 2.0, ground);
+  N_Theme::fill_rounded(px, py, pw, kHigh, nde::corner_of(kHigh), ground);
   const double used = std::clamp(of.used, 0.0, 1.0);
   if (used > 0)
-    N_Theme::fill_rounded(px, py, std::max(used * pw, static_cast<double>(kHigh)), kHigh, kHigh / 2.0,
+    N_Theme::fill_rounded(px, py, std::max(used * pw, static_cast<double>(kHigh)), kHigh, nde::corner_of(kHigh),
                           N_Relief::color(used > kNearlyFull ? RELIEF_DANGER : RELIEF_ACCENT));
 }
 

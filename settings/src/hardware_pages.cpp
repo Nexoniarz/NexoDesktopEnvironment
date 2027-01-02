@@ -17,6 +17,7 @@
 #include <utility>
 
 #include "display_map.hpp"
+#include "look.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "keyboard_layouts.hpp"
@@ -40,10 +41,10 @@ class Meter : public N_Widget {
  protected:
   void draw() override {
     n_rectf(x(), y(), w(), h(), parent()->color());
-    N_Theme::fill_rounded(x(), y(), w(), h(), h() / 2.0, N_Relief::color(RELIEF_LINE));
+    N_Theme::fill_rounded(x(), y(), w(), h(), nde::corner_of(h()), N_Relief::color(RELIEF_LINE));
     constexpr double kWhole = 100;
     if (percent_ > 0)
-      N_Theme::fill_rounded(x(), y(), std::max(w() * percent_ / kWhole, static_cast<double>(h())), h(), h() / 2.0,
+      N_Theme::fill_rounded(x(), y(), std::max(w() * percent_ / kWhole, static_cast<double>(h())), h(), nde::corner_of(h()),
                             N_Relief::color(low_ ? RELIEF_DANGER : RELIEF_ACCENT));
   }
 

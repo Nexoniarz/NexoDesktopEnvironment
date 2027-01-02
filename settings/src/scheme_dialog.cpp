@@ -67,8 +67,8 @@ class ColourKey : public N_Button {
     N_Button::draw();
     constexpr int kInset = 8;
     const int side = h() - 2 * kInset;
-    N_Theme::fill_rounded(x() + kInset, y() + kInset, 2 * side, side, 4, N_Relief::color(RELIEF_LINE));
-    N_Theme::fill_rounded(x() + kInset + 1, y() + kInset + 1, 2 * side - 2, side - 2, 3, static_cast<N_Color>(rgb_ << 8));
+    N_Theme::fill_rounded(x() + kInset, y() + kInset, 2 * side, side, nde::corner_of(8), N_Relief::color(RELIEF_LINE));
+    N_Theme::fill_rounded(x() + kInset + 1, y() + kInset + 1, 2 * side - 2, side - 2, nde::corner_of(6), static_cast<N_Color>(rgb_ << 8));
     n_font(NTK_COURIER, labelsize());
     n_color(N_Relief::color(RELIEF_TEXT));
     const int left = x() + 2 * kInset + 2 * side;

@@ -14,6 +14,7 @@
 #include <cmath>
 #include <utility>
 
+#include "look.hpp"
 #include "icons.hpp"
 #include "text.hpp"
 
@@ -61,11 +62,11 @@ class Place : public N_Button {
     if (current_)
       N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::rgb(RELIEF_CHOSEN));
     else if (over)
-      N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_WELL));
+      N_Theme::fill_rounded(x(), y(), w(), h(), N_Relief::radius(RELIEF_RADIUS_KEY), N_Relief::color(RELIEF_HOVER));
     constexpr int kMark = 4;
     const int text_at = kIconAt + size_ + kIconGap;
     if (current_)
-      N_Theme::fill_rounded(x() + 4, y() + h() / 4.0, kMark, h() / 2.0, kMark / 2.0, N_Relief::rgb(RELIEF_ACCENT));
+      N_Theme::fill_rounded(x() + 4, y() + h() / 4.0, kMark, h() / 2.0, corner_of(kMark), N_Relief::rgb(RELIEF_ACCENT));
     N_Image *icon = nullptr;  // each time, as its colour goes with the theme's
     for (const std::string &name : icons_)
       if (!icon) icon = find_icon(name, size_);

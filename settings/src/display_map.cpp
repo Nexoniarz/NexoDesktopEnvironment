@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <utility>
 
+#include "look.hpp"
 #include "text.hpp"
 
 namespace nexo {
@@ -56,13 +57,14 @@ void DisplayMap::draw() {
       b.x += off_x_;
       b.y += off_y_;
     }
-    constexpr int kSpace = 2, kRound = 8, kBar = 6;
+    constexpr int kSpace = 2, kBar = 6;
+    const double round = nde::corner_of(b.h);
     const N_Color ground = N_Relief::color(chosen ? RELIEF_ACCENT : RELIEF_LINE);
-    N_Theme::fill_rounded(b.x + kSpace, b.y + kSpace, b.w - 2 * kSpace, b.h - 2 * kSpace, kRound, ground);
-    N_Theme::fill_rounded(b.x + kSpace + 2, b.y + kSpace + 2, b.w - 2 * kSpace - 4, b.h - 2 * kSpace - 4, kRound - 2,
+    N_Theme::fill_rounded(b.x + kSpace, b.y + kSpace, b.w - 2 * kSpace, b.h - 2 * kSpace, round, ground);
+    N_Theme::fill_rounded(b.x + kSpace + 2, b.y + kSpace + 2, b.w - 2 * kSpace - 4, b.h - 2 * kSpace - 4, std::max(round - 2, 0.0),
                           N_Relief::color(RELIEF_PLANE));
     if (d.primary)  // the one with the taskbar
-      N_Theme::fill_rounded(b.x + 12, b.y + b.h - kBar - 9, b.w - 24, kBar, kBar / 2.0,
+      N_Theme::fill_rounded(b.x + 12, b.y + b.h - kBar - 9, b.w - 24, kBar, nde::corner_of(kBar),
                             N_Relief::color(RELIEF_ACCENT));
     n_font(NTK_HELVETICA_BOLD, N_Relief::type(RELIEF_TYPE_LABEL).size);
     n_color(N_Relief::color(RELIEF_TEXT));
