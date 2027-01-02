@@ -2,7 +2,7 @@
 # Copyright 2026-2027 Nexoniarz
 
 # Neither display nor toolkit in here, so the unit tests need none.
-add_library(screenshot_logic STATIC src/shot.cpp src/effects.cpp src/drawing.cpp)
+add_library(screenshot_logic STATIC src/shot.cpp src/selection.cpp src/effects.cpp src/drawing.cpp)
 target_include_directories(screenshot_logic PUBLIC src)
 
 pkg_check_modules(XTEST REQUIRED IMPORTED_TARGET xcb-xtest)

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <optional>
+#include <vector>
 
 #include "shot.hpp"
 
@@ -16,5 +17,7 @@ std::optional<Shot> grab_screen();
 void close_menus();
 // The active window with its frame; nullopt if there is none.
 std::optional<Area> active_window();
+// Those that can be seen, with their frames; the upper ones first.
+std::vector<Area> windows_on_screen();
 
 }  // namespace nde

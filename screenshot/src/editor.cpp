@@ -45,7 +45,7 @@ constexpr double kStep = 1.25;
 
 }  // namespace
 
-std::optional<Shot> shoot(What what) {
+std::optional<Shot> shoot(What what, Wishes *wishes) {
   std::optional<Shot> shot = grab_screen();
   if (!shot) {
     std::fputs(_("nexo-screenshot: the X server doesn't give a picture of the screen\n"), stderr);
@@ -65,7 +65,14 @@ std::optional<Shot> shoot(What what) {
     area = Area{pixels(x), pixels(y), pixels(w), pixels(h)};
   } else if (what == What::Part) {
     close_menus();  // they are in the picture already
-    area = AreaWindow(*shot).choose();
+    const auto choice = AreaWindow(*shot, windows_on_screen(), wishes && wishes->at_once).choose();
+    area = choice ? std::optional(choice->area) : std::nullopt;
+    if (choice && wishes) wishes->edit = choice->edit;
+    if (choice && choice->delay > 0) {  // the same place, as it is then
+      count_down(choice->delay);
+      shot = grab_screen();
+      if (!shot) return std::nullopt;
+    }
   }
   if (!area) return std::nullopt;
   Shot picture = cut(*shot, *area);

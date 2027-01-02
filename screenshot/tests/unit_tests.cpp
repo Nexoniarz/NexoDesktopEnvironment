@@ -6,6 +6,7 @@
 
 #include "drawing.hpp"
 #include "effects.hpp"
+#include "selection.hpp"
 
 namespace {
 
@@ -219,7 +220,34 @@ void test_trying() {
 
 }  // namespace
 
+namespace {
+
+void test_selection() {
+  nde::Selection s(200, 100);
+  const auto draw = [&s](int x, int y, int to_x, int to_y) {
+    s.begin(x, y);
+    s.drag(to_x, to_y);
+    return s.end();
+  };
+  CHECK(!draw(10, 10, 11, 11) && s.area().empty());        // a click
+  CHECK(draw(60, 50, 20, 10) && s.area() == Area(20, 10, 40, 40));
+  CHECK(draw(40, 30, 50, 35) && s.area() == Area(30, 15, 40, 40));  // moved
+  CHECK(draw(50, 35, 500, 500) && s.area() == Area(160, 60, 40, 40));  // no further than the screen
+  CHECK(draw(160, 80, 140, 80) && s.area() == Area(140, 60, 60, 40));  // the left edge
+  CHECK(draw(200, 100, 190, 90) && s.area() == Area(140, 60, 50, 30));  // the corner
+  CHECK(draw(140, 75, 199, 75) && s.area() == Area(190, 60, 9, 30));  // over the other edge
+  CHECK(!draw(195, 62, 195, 62) && s.area() == Area(190, 60, 9, 30));
+  CHECK(draw(10, 10, 50, 50) && s.area() == Area(10, 10, 40, 40));  // beside it: a new one
+  s.move(-50, 1);
+  s.grow(1000, -1000);
+  CHECK(s.area() == Area(0, 11, 200, nde::Selection::kLeast));
+  CHECK(s.grip_at(100, 90).none());
+}
+
+}  // namespace
+
 int main() {
+  test_selection();
   test_lines();
   test_marker_covers_once();
   test_pixels_hide();

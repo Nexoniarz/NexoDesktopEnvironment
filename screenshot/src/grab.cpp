@@ -12,6 +12,8 @@
 #include <chrono>
 #include <cstdint>
 #include <memory>
+#include <ranges>
+#include <span>
 #include <thread>
 
 #include "x11.hpp"
@@ -112,6 +114,27 @@ std::optional<Area> active_window() {
   if (!place) return std::nullopt;
   const int border = 2 * place->border_width;
   return Area{place->x, place->y, place->width + border, place->height + border};
+}
+
+std::vector<Area> windows_on_screen() {
+  std::vector<Area> out;
+  const X11 x;
+  if (!x.ok()) return out;
+  const Reply<xcb_query_tree_reply_t> tree(xcb_query_tree_reply(x.conn(), xcb_query_tree(x.conn(), x.root()), nullptr));
+  if (!tree) return out;
+  const std::span<const xcb_window_t> all(xcb_query_tree_children(tree.get()), static_cast<std::size_t>(xcb_query_tree_children_length(tree.get())));
+  const int wide = DisplayWidth(n_display, n_screen), high = DisplayHeight(n_display, n_screen);
+  constexpr int kLeast = 16;  // smaller ones are helpers that nobody sees
+  for (const xcb_window_t window : std::views::reverse(all)) {
+    const auto asked = xcb_get_window_attributes(x.conn(), window);
+    const Reply<xcb_get_geometry_reply_t> place(xcb_get_geometry_reply(x.conn(), xcb_get_geometry(x.conn(), window), nullptr));
+    const Reply<xcb_get_window_attributes_reply_t> about(xcb_get_window_attributes_reply(x.conn(), asked, nullptr));
+    if (!place || !about || about->map_state != XCB_MAP_STATE_VIEWABLE || about->_class != XCB_WINDOW_CLASS_INPUT_OUTPUT) continue;
+    const int border = 2 * place->border_width;
+    const Area seen = common({place->x, place->y, place->width + border, place->height + border}, {0, 0, wide, high});
+    if (seen.w >= kLeast && seen.h >= kLeast) out.push_back(seen);
+  }
+  return out;
 }
 
 }  // namespace nde

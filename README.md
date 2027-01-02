@@ -114,7 +114,12 @@ open it, and so does Super+A; the wheel over them changes the volume.
   pieces (INCR). Ctrl+S saves it among the pictures, Ctrl+Shift+S elsewhere, as PNG.
 - "New picture" takes another one: the screen, one monitor, the active window or a part, at once or after some seconds.
 
-With `--screen`, `--monitor`, `--window` or `--area` (a part that is drawn with the mouse) there is no window: the picture
+With `--area` the screen gets darker, and a rectangle is drawn over the part that is wanted; a click takes the window there.
+The rectangle stays to be moved and resized, with the mouse or the arrows (Shift resizes, Ctrl goes further), until Enter, a
+double click or the key "Take it". The keys below it also begin again, open the editor, or wait for some seconds and take the
+same place as it is then. Taking it at once is a setting.
+
+With `--screen`, `--monitor`, `--window` or `--area` there is no window: the picture
 goes to a file in the folder `Screenshots` of the user's pictures (`--output=FILE`: to another one) and onto the clipboard,
 and a notification opens or edits it. NexoWM does that with Super+Print, Alt+Print and Shift+Print. `--delay=SECONDS` waits
 first, and `--edit=FILE` draws on a picture that there is already, as nexo-viewer's menu does.
@@ -292,6 +297,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `ScreenshotShow`        | `s`  | In a window to draw on: `usual` (Print alone), `always`, `never` |
 | `ScreenshotDelay`       | `u`  | Seconds until the picture is taken, up to 60   |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
+| `ScreenshotAdjust`      | `b`  | A part of the screen can be moved and resized before it is taken |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `LockBackground`        | `s`  | Behind the time and the password: `desktop` (the wallpaper), `picture` or `colour` |
 | `LockPicture`           | `s`  | The file for `picture`                         |

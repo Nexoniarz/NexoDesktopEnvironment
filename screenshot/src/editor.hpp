@@ -27,7 +27,11 @@ namespace nde {
 
 enum class What { Screen, Monitor, Window, Part };
 
-std::optional<Shot> shoot(What what);  // nullopt if there is nothing, or the user wanted nothing
+struct Wishes {
+  bool at_once = false;  // the part that was drawn isn't changed any more
+  bool edit = false;     // set when the user wants to draw on it
+};
+std::optional<Shot> shoot(What what, Wishes *wishes = nullptr);  // nullopt if there is nothing, or the user wanted nothing
 
 class Editor : public N_Double_Window {
  public:

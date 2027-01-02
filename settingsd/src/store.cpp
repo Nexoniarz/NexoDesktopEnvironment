@@ -135,6 +135,7 @@ Store::Store(std::filesystem::path file)
                 {"ViewerGround", "viewer-ground", std::string("theme"), 0, 0, {"theme", "light", "dark", "checks"}},
                 {"ScreenshotShow", "screenshot-show", std::string("usual"), 0, 0, {"usual", "always", "never"}},
                 {"ScreenshotDelay", "screenshot-delay", std::uint32_t{0}, 0, kLongestDelay},
+                {"ScreenshotAdjust", "screenshot-adjust", true},
                 {"LockAfter", "lock-after", kLockAfter, 0, kLongestLockAfter},
                 {"LockOnSleep", "lock-on-sleep", true},
                 {"LockBackground", "lock-background", std::string("desktop"), 0, 0, {"desktop", "picture", "colour"}},

@@ -11,6 +11,7 @@ namespace nde {
 struct Area {
   int x = 0, y = 0, w = 0, h = 0;
   bool empty() const { return w <= 0 || h <= 0; }
+  bool operator==(const Area &) const = default;
 };
 
 Area common(const Area &a, const Area &b);    // what lies in both

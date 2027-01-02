@@ -159,6 +159,7 @@ void SettingsWindow::fill_screenshots() {
   y_ += kKey + kGap;
   add_text(_("Without the window it goes into the folder with your pictures and to the clipboard at once. A click on the notification opens it."));
   y_ += kGap;
+  add_setting_switch(_("A part of the screen can be changed before it is taken"), nde::kScreenshotAdjust);
   constexpr int kMost = 30;  // seconds
   add_setting_slider(_("Wait before"), nde::kScreenshotDelay, {0, kMost, 1}, [](int seconds) {
     return seconds == 0 ? std::string(_("At once")) : nde::format(ngettext("%d second", "%d seconds", static_cast<unsigned long>(seconds)), seconds);

@@ -130,23 +130,111 @@ def test_window(desk):
     assert colour(width // 2, height // 2) == WORK
 
 
+class Part:
+    """nexo-screenshot --area, with a rectangle of 30 x 40 drawn into the window of the tests."""
+    def __init__(self, desk, *options):
+        self.desk = desk
+        self.window = desk.window()
+        place = desk.root.translate_coords(self.window, 0, 0)
+        self.left, self.top = abs(place.x) + 10, abs(place.y) + 10
+        self.file = desk.tmp_path / "area.png"
+        desk.move(2, 2)  # the window below the pointer is as bright as it was
+        self.program = shoot(desk, "--area", f"--output={self.file}", *options)
+        wait_for(lambda: desk.pixels(self.left, self.top, 1, 1) != {WORK}, "the darker screen")
+        desk.settled_pixels(0, 0, 200, 200)
+        self.drag((30, 40), (10, 5), (0, 0))  # from the lower right to the upper left
+
+    def drag(self, start, *points):
+        self.desk.move(self.left + start[0], self.top + start[1])
+        self.desk.press_button(True)
+        for x, y in points:
+            self.desk.move(self.left + x, self.top + y)
+        self.desk.press_button(False)
+        time.sleep(0.2)
+
+    def size(self):
+        wait_for(lambda: has_clipboard(self.desk), "the picture")
+        return read_png(self.file)[:2]
+
+
 def test_area(desk):
+    """It is taken when the user says so, and is as bright as it was."""
+    part = Part(desk)
+    time.sleep(0.5)
+    assert part.program.poll() is None and not part.file.exists(), "nothing is taken yet"
+    desk.type_key("Return")
+    assert part.size() == (30, 40)
+    _, _, colour = read_png(part.file)
+    assert colour(0, 0) == colour(29, 39) == WORK, "as bright as it was"
+
+
+def test_area_is_changed(desk):
+    """Larger by its edge, moved by its middle and with the arrows, and begun again."""
+    part = Part(desk)
+    part.drag((0, 20), (-20, 20))  # the left edge: 50 x 40
+    desk.click(part.left + 5, part.top + 20, number=3)  # away with it
+    time.sleep(0.2)
+    part.drag((10, 10), (20, 30), (110, 90))
+    part.drag((110, 90), (120, 100))  # the corner: 110 x 90
+    part.drag((60, 50), (70, 60))  # moved
+    desk.type_key("Left")
+    desk.type_key("Return")
+    assert part.size() == (110, 90)
+
+
+def test_area_with_a_double_click(desk):
+    part = Part(desk)
+    part.drag((30, 40), (130, 140))
+    for _ in range(2):
+        desk.click(part.left + 60, part.top + 70)
+    assert part.size() == (130, 140)
+
+
+def test_area_of_a_window(desk):
+    """A click takes the window there, with its frame."""
     window = desk.window()
+    own = window.get_geometry()
     place = desk.root.translate_coords(window, 0, 0)
-    left, top = abs(place.x) + 10, abs(place.y) + 10
-    file = desk.tmp_path / "area.png"
+    file = desk.tmp_path / "window.png"
+    desk.move(2, 2)
     shoot(desk, "--area", f"--output={file}")
-    wait_for(lambda: desk.pixels(left, top, 1, 1) != {WORK}, "the darker screen")
-    desk.settled_pixels(0, 0, 200, 200)
-    desk.move(left + 30, top + 40)  # from the lower right to the upper left
-    desk.press_button(True)
-    desk.move(left + 10, top + 5)
-    desk.move(left, top)
-    desk.press_button(False)
+    x, y = abs(place.x) + 20, abs(place.y) + 20
+    wait_for(lambda: desk.pixels(x, y, 1, 1) != {WORK}, "the darker screen")
+    desk.click(x, y)
+    time.sleep(0.3)
+    desk.type_key("Return")
     wait_for(lambda: has_clipboard(desk), "the picture")
     width, height, colour = read_png(file)
-    assert (width, height) == (30, 40)
-    assert colour(0, 0) == colour(29, 39) == WORK, "as bright as it was"
+    assert own.width <= width < own.width + 40 and own.height < height < own.height + 60
+    assert colour(width // 2, height // 2) == WORK
+
+
+def test_area_at_once(desk):
+    """As the user may have it in the settings: letting go takes it."""
+    desk.start_settings()
+    desk.setting("ScreenshotAdjust", ("b", False))
+    assert Part(desk).size() == (30, 40)
+
+
+def test_area_later(desk):
+    """With the delay the place is taken as it is then, without the number that counts."""
+    part = Part(desk)
+    part.drag((30, 40), (330, 140))
+    row = part.top + 140 + 12 + 32 + 12 + 8 + 18
+    wait_for(lambda: len(desk.pixels(part.left, row - 18, 300, 36)) > 3, "the keys")
+    keys = [x for x in range(SCREEN[0]) if desk.pixels(x, row - 24, 1, 1) != desk.pixels(0, row - 24, 1, 1)]
+    desk.click(keys[0] + 8 + 90, row)  # the second: 3 seconds
+    time.sleep(0.2)
+    before = time.monotonic()
+    desk.type_key("Return")
+    wait_for(lambda: desk.pixels(part.left, part.top, 1, 1) == {WORK}, "the screen as it is")
+    part.window.change_attributes(background_pixel=0x993366)
+    part.window.clear_area(0, 0, 0, 0)
+    desk.dpy.sync()
+    wait_for(lambda: has_clipboard(desk), "the picture")
+    assert time.monotonic() - before >= 2.9
+    _, _, colour = read_png(part.file)
+    assert colour(5, 5) == "993366"
 
 
 def test_area_with_an_open_menu(desk):

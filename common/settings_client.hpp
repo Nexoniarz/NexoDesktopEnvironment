@@ -78,6 +78,7 @@ constexpr const char *kScreensaverPictures = "ScreensaverPictures";  // a folder
 constexpr const char *kViewerGround = "ViewerGround";      // behind pictures: theme, light, dark, checks
 constexpr const char *kScreenshotShow = "ScreenshotShow";  // in a window: usual (Print alone), always, never
 constexpr const char *kScreenshotDelay = "ScreenshotDelay";  // seconds
+constexpr const char *kScreenshotAdjust = "ScreenshotAdjust";  // a part can be changed before it is taken
 constexpr const char *kLockAfter = "LockAfter";      // minutes without anybody; 0: never
 // What is behind the time and the password: the wallpaper, a picture of its own, or a colour.
 constexpr const char *kLockBackground = "LockBackground";  // desktop, picture, colour
