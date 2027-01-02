@@ -17,6 +17,7 @@
 #include <thread>
 
 #include "i18n.hpp"
+#include "look.hpp"
 
 namespace nde {
 
@@ -87,7 +88,7 @@ void AreaWindow::draw() {
   const auto label = [](const std::string &text, int middle, int top, int most) {
     const int wide = static_cast<int>(n_width(text.c_str())) + 2 * kPad;
     const int left = std::clamp(middle - wide / 2, 0, std::max(most - wide, 0));
-    N_Theme::fill_rounded(left, top, wide, kHigh, kHigh / 2.0, N_Relief::color(RELIEF_PLANE));
+    N_Theme::fill_rounded(left, top, wide, kHigh, nde::corner_of(kHigh), N_Relief::color(RELIEF_PLANE));
     n_color(N_Relief::color(RELIEF_TEXT));
     n_draw(text.c_str(), left, top, wide, kHigh, NTK_ALIGN_CENTER);
   };

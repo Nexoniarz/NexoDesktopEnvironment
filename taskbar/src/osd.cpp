@@ -50,7 +50,7 @@ void Osd::present(int width, double seconds) {
   }
   if (!shown()) {
     show();
-    round_window(*this, kHeight / 2, Height::Window);
+    round_window(*this, static_cast<int>(corner_of(kHeight)), Height::Window);
   }
   redraw();
 }

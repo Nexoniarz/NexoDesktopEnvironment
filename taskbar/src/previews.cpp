@@ -24,10 +24,10 @@ namespace nde {
 
 namespace {
 
-constexpr int kEdge = 8, kGap = 4, kRadius = 14;
+constexpr int kEdge = 8, kGap = 4;
 constexpr int kInside = 8, kTitle = 28, kPictureWidth = 208, kPictureHeight = 124;
 constexpr int kCardWidth = kPictureWidth + 2 * kInside, kCardHeight = kTitle + kPictureHeight + 2 * kInside;
-constexpr int kCardRadius = 10, kPictureRadius = 6;
+constexpr double kMostPictureRadius = 6;  // the corners of a window this small
 constexpr int kIcon = 18, kLargeIcon = 48, kCross = 24, kCrossIcon = 14;
 constexpr double kEvery = 1.0;  // seconds between two pictures
 
@@ -41,7 +41,7 @@ class Card : public N_Widget {
   void look(double scale) {
     IconPixels now = host_.picture(window, static_cast<int>(kPictureWidth * scale), static_cast<int>(kPictureHeight * scale));
     if (now.pixels.empty()) return;  // the last one, or the icon
-    round_corners(now, kPictureRadius * scale);
+    round_corners(now, std::min(corner_of(kPictureHeight), kMostPictureRadius) * scale);
     const N_RGB_Image borrowed(now.pixels.data(), now.width, now.height, 4);
     picture_.reset(static_cast<N_RGB_Image *>(borrowed.copy()));  // with pixels of its own
     picture_->scale(static_cast<int>(now.width / scale), static_cast<int>(now.height / scale), 1, 1);
@@ -76,7 +76,7 @@ class Card : public N_Widget {
   void draw() override {
     n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
     if (is_under_ || is_active_)
-      N_Theme::fill_rounded(x(), y(), w(), h(), corner_of(2 * kCardRadius), N_Relief::color(is_under_ ? RELIEF_LINE : RELIEF_WELL));
+      N_Theme::fill_rounded(x(), y(), w(), h(), corner_of(h()), N_Relief::color(is_under_ ? RELIEF_HOVER : RELIEF_CHOSEN));
     const int middle = y() + kInside + (kTitle - kGap) / 2;
     int left = x() + kInside;
     if (icon_) {
@@ -87,7 +87,7 @@ class Card : public N_Widget {
     n_color(N_Relief::color(RELIEF_TEXT));
     const int room = cross_x() - kGap - left;
     n_draw(shortened(label(), room).c_str(), left, middle - kCross / 2, room, kCross, NTK_ALIGN_LEFT, nullptr, 0);
-    if (is_on_cross_) N_Theme::fill_rounded(cross_x(), cross_y(), kCross, kCross, kCross / 2.0, N_Relief::color(RELIEF_DANGER));
+    if (is_on_cross_) N_Theme::fill_rounded(cross_x(), cross_y(), kCross, kCross, corner_of(kCross), N_Relief::color(RELIEF_DANGER));
     if (N_Image *cross = first_icon({"window-close-symbolic"}, kCrossIcon))
       cross->draw(cross_x() + (kCross - cross->w()) / 2, cross_y() + (kCross - cross->h()) / 2);
     N_Image *shown = picture_ ? picture_.get() : first_large();
@@ -162,7 +162,7 @@ bool Previews::shows(const std::vector<Task> &windows, xcb_window_t active) {
 void Previews::present() {
   N_Tooltip::enter(static_cast<N_Widget *>(nullptr));
   show();
-  round_window(*this, kRadius, Height::Window);
+  round_window(*this, N_Relief::radius(RELIEF_RADIUS_PLANE), Height::Window);
   Ntk::remove_timeout(on_look, this);
   Ntk::add_timeout(kEvery, on_look, this);
 }
