@@ -201,6 +201,26 @@ def test_previews_of_windows(bar):
     wait_for(lambda: not menus(bar), "it goes with the pointer")
 
 
+@pytest.mark.parametrize("moves", [False, True], ids=["resting", "moved"])
+def test_no_previews_over_a_game(bar, moves):
+    """A game in full screen covers the taskbar with the pointer on its button; nobody tells the bar that it is gone."""
+    game = bar.window("game", "One")
+    button_x, button_y = button(0)
+    xtest.fake_input(bar.dpy, X.MotionNotify, x=button_x, y=button_y)
+    bar.dpy.sync()
+    still_menus(bar, 1)  # they were there before
+    state = bar.dpy.intern_atom("_NET_WM_STATE")
+    bar.root.send_event(event.ClientMessage(window=game, client_type=state, data=(32, [1, bar.dpy.intern_atom("_NET_WM_STATE_FULLSCREEN"), 0, 2, 0])),
+                        event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+    wait_for(lambda: bar.root.query_pointer().child.get_geometry().height == SCREEN[1], "over everything")
+    if moves:
+        game.warp_pointer(SCREEN[0] // 2, SCREEN[1] // 3)
+    bar.dpy.sync()
+    wait_for(lambda: not menus(bar), "they go with the taskbar")
+    time.sleep(0.6)  # longer than it takes them to come
+    assert not menus(bar), "and don't come back"
+
+
 def test_skip_taskbar(bar):
     w = bar.root.create_window(0, 0, 300, 200, 0, X.CopyFromParent)
     w.set_wm_class("three", "three")

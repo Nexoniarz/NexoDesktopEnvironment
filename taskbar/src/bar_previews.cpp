@@ -3,6 +3,8 @@
 //
 // When the pictures of a program's windows come beside the taskbar, and when they go.
 #include <NTK/Ntk.H>
+#include <NTK/platform.H>
+#include <X11/Xlib.h>
 
 #include <algorithm>
 
@@ -18,6 +20,26 @@ constexpr double kLook = 0.1;        // between two looks where the pointer is
 constexpr int kLinger = 4;           // so many looks, for the way from the button to the pictures
 
 }  // namespace
+
+// Asks the X server: when a game covers the bar, or takes the pointer, nobody tells the bar that
+// the pointer has left it.
+bool Bar::is_under_pointer() const {
+  const Window root = RootWindow(n_display, n_screen);
+  Window none = None, top = None;
+  int x = 0, y = 0;
+  unsigned buttons = 0;
+  if (!XQueryPointer(n_display, root, &none, &top, &x, &y, &x, &y, &buttons) || top == None) return false;
+  // The window manager may have put a frame around the bar.
+  for (Window w = n_xid(this); w != None && w != root;) {
+    if (w == top) return true;
+    Window parent = None, *children = nullptr;
+    unsigned count = 0;
+    if (!XQueryTree(n_display, w, &none, &parent, &children, &count)) return false;
+    if (children) XFree(children);
+    w = parent;
+  }
+  return false;
+}
 
 TaskButton *Bar::button_of(const std::string &key) const {
   const auto it = std::ranges::find(buttons_, key, &TaskButton::key);
@@ -44,7 +66,7 @@ void Bar::hovered(TaskButton &button, bool on) {
 void Bar::on_hover(void *data) {
   auto *self = static_cast<Bar *>(data);
   TaskButton *button = self->button_of(self->hovered_);
-  if (button && !button->windows.empty() && !self->menu_open_ && !Ntk::pushed()) self->show_previews(*button);
+  if (button && !button->windows.empty() && !self->menu_open_ && !Ntk::pushed() && self->is_under_pointer()) self->show_previews(*button);
 }
 
 bool Bar::show_previews(TaskButton &button) {
@@ -89,7 +111,7 @@ void Bar::hide_previews() {
 
 void Bar::on_preview(void *data) {
   auto *self = static_cast<Bar *>(data);
-  if (self->previews_->under_pointer() || self->hovered_ == self->previews_of_) self->preview_lingers_ = kLinger;
+  if (self->previews_->under_pointer() || (self->hovered_ == self->previews_of_ && self->is_under_pointer())) self->preview_lingers_ = kLinger;
   else if (--self->preview_lingers_ <= 0) return self->hide_previews();
   Ntk::repeat_timeout(kLook, on_preview, data);
 }

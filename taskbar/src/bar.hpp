@@ -74,6 +74,7 @@ class Bar : public N_Shell_Window {
   // Hiding: see bar_hiding.cpp.
   void set_hiding(Hiding hiding);
   bool pointer_is_here() const;
+  bool is_under_pointer() const;  // and no window is over it there
   bool has_to_stay() const;
   bool is_open_beside() const;  // something that belongs to it
   bool is_used() const;  // or the pointer is on it
