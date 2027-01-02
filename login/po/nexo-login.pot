@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-login\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 19:08+0100\n"
+"POT-Creation-Date: 2027-01-02 04:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,7 +37,7 @@ msgid ""
 "nexo-login: only the system can let people in; this has to run as root\n"
 msgstr ""
 
-#: src/greeter/main.cpp:83 src/lock/lock_window.cpp:39
+#: src/greeter/main.cpp:83 src/lock/lock_window.cpp:41
 msgid "The system refused to do that."
 msgstr ""
 
@@ -80,11 +80,11 @@ msgstr ""
 msgid "nexo-lock: there is no X server\n"
 msgstr ""
 
-#: src/lock/lock_window.cpp:40
+#: src/lock/lock_window.cpp:42
 msgid "Locked"
 msgstr ""
 
-#: src/lock/lock_window.cpp:123 src/lock/lock_window.cpp:130
+#: src/lock/lock_window.cpp:131 src/lock/lock_window.cpp:138
 msgid "Nobody else can log in now."
 msgstr ""
 

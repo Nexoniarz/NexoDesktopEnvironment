@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:43+0100\n"
+"POT-Creation-Date: 2027-01-02 04:55+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -556,25 +556,25 @@ msgstr "%e %b"
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
-#: taskbar/src/bar_buttons.cpp:101 taskbar/src/quick_panel.cpp:109
+#: taskbar/src/bar_buttons.cpp:97 taskbar/src/quick_panel.cpp:109
 msgid "Quick settings"
 msgstr "Szybkie ustawienia"
 
-#: taskbar/src/bar_buttons.cpp:123
+#: taskbar/src/bar_buttons.cpp:119
 #, c-format
 msgid "Uses the camera: %s"
 msgstr "Kamery używa: %s"
 
-#: taskbar/src/bar_buttons.cpp:128
+#: taskbar/src/bar_buttons.cpp:124
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr "Mikrofonu używa: %s"
 
-#: taskbar/src/bar_buttons.cpp:138 taskbar/src/quick_panel.cpp:357
+#: taskbar/src/bar_buttons.cpp:134 taskbar/src/quick_panel.cpp:357
 msgid "Sound (muted)"
 msgstr "Dźwięk (wyciszony)"
 
-#: taskbar/src/bar_buttons.cpp:139
+#: taskbar/src/bar_buttons.cpp:135
 #, c-format
 msgid "Sound: %d%%"
 msgstr "Dźwięk: %d%%"
@@ -900,7 +900,7 @@ msgstr "Gładki"
 msgid "Waves"
 msgstr "Fale"
 
-#: common/style_picker.cpp:35
+#: common/style_picker.cpp:35 screensaver/src/scenes.cpp:286
 msgid "Ribbons"
 msgstr "Wstęgi"
 
@@ -1034,6 +1034,75 @@ msgstr "Nie udało się zapisać stylu: %s"
 #: common/style_files.cpp:107
 msgid "The style can't be saved in your home folder."
 msgstr "Nie udało się zapisać stylu w katalogu domowym."
+
+#: screensaver/src/main.cpp:67
+msgid ""
+"Usage: nexo-screensaver [OPTION]\n"
+"Shows the screensaver until somebody presses a key or moves the mouse.\n"
+"\n"
+"  --style=NAME   this one, and not the one of the settings\n"
+"  --list         show the names of all that there are and exit\n"
+"  --version      show the version and exit\n"
+"  --help         show this help and exit\n"
+msgstr ""
+"Użycie: nexo-screensaver [OPCJA]\n"
+"Pokazuje wygaszacz ekranu, aż ktoś naciśnie klawisz albo poruszy myszą.\n"
+"\n"
+"  --style=NAZWA  ten wygaszacz, a nie ten z ustawień\n"
+"  --list         wypisz nazwy wszystkich dostępnych i zakończ\n"
+"  --version      wypisz wersję i zakończ\n"
+"  --help         wypisz tę pomoc i zakończ\n"
+
+#: screensaver/src/main.cpp:76
+#, c-format
+msgid "nexo-screensaver: unknown option \"%s\"\n"
+msgstr "nexo-screensaver: nieznana opcja „%s”\n"
+
+#. TRANSLATORS: the time of day, for strftime(); "%I:%M %p" where a day has twice twelve hours
+#: screensaver/src/scenes.cpp:210
+msgid "%H:%M"
+msgstr "%H:%M"
+
+#. TRANSLATORS: a day, for strftime(), such as "Monday, 3 May"
+#: screensaver/src/scenes.cpp:212
+msgid "%A, %e %B"
+msgstr "%A, %e %B"
+
+#: screensaver/src/scenes.cpp:258
+msgid "There are no pictures in the folder."
+msgstr "W tym folderze nie ma obrazów."
+
+#: screensaver/src/scenes.cpp:287
+msgid "Bubbles"
+msgstr "Bańki"
+
+#: screensaver/src/scenes.cpp:288
+msgid "Stars"
+msgstr "Gwiazdy"
+
+#: screensaver/src/scenes.cpp:289
+msgid "Fireworks"
+msgstr "Fajerwerki"
+
+#: screensaver/src/scenes.cpp:290
+msgid "Coloured tiles"
+msgstr "Kolorowe kafelki"
+
+#: screensaver/src/scenes.cpp:291
+msgid "Logo"
+msgstr "Logo"
+
+#: screensaver/src/scenes.cpp:292
+msgid "Clock"
+msgstr "Zegar"
+
+#: screensaver/src/scenes.cpp:293
+msgid "My pictures"
+msgstr "Moje obrazy"
+
+#: screensaver/src/scenes.cpp:294
+msgid "Only black"
+msgstr "Tylko czerń"
 
 #: screenshot/src/main.cpp:54
 #, c-format

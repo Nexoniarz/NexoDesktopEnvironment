@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:43+0100\n"
+"POT-Creation-Date: 2027-01-02 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -511,25 +511,25 @@ msgstr ""
 msgid "%A, %B %e, %Y"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:101 taskbar/src/quick_panel.cpp:109
+#: taskbar/src/bar_buttons.cpp:97 taskbar/src/quick_panel.cpp:109
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:123
+#: taskbar/src/bar_buttons.cpp:119
 #, c-format
 msgid "Uses the camera: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:128
+#: taskbar/src/bar_buttons.cpp:124
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:138 taskbar/src/quick_panel.cpp:357
+#: taskbar/src/bar_buttons.cpp:134 taskbar/src/quick_panel.cpp:357
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:139
+#: taskbar/src/bar_buttons.cpp:135
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
@@ -855,7 +855,7 @@ msgstr ""
 msgid "Waves"
 msgstr ""
 
-#: common/style_picker.cpp:35
+#: common/style_picker.cpp:35 screensaver/src/scenes.cpp:286
 msgid "Ribbons"
 msgstr ""
 
@@ -986,6 +986,68 @@ msgstr ""
 
 #: common/style_files.cpp:107
 msgid "The style can't be saved in your home folder."
+msgstr ""
+
+#: screensaver/src/main.cpp:67
+msgid ""
+"Usage: nexo-screensaver [OPTION]\n"
+"Shows the screensaver until somebody presses a key or moves the mouse.\n"
+"\n"
+"  --style=NAME   this one, and not the one of the settings\n"
+"  --list         show the names of all that there are and exit\n"
+"  --version      show the version and exit\n"
+"  --help         show this help and exit\n"
+msgstr ""
+
+#: screensaver/src/main.cpp:76
+#, c-format
+msgid "nexo-screensaver: unknown option \"%s\"\n"
+msgstr ""
+
+#. TRANSLATORS: the time of day, for strftime(); "%I:%M %p" where a day has twice twelve hours
+#: screensaver/src/scenes.cpp:210
+msgid "%H:%M"
+msgstr ""
+
+#. TRANSLATORS: a day, for strftime(), such as "Monday, 3 May"
+#: screensaver/src/scenes.cpp:212
+msgid "%A, %e %B"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:258
+msgid "There are no pictures in the folder."
+msgstr ""
+
+#: screensaver/src/scenes.cpp:287
+msgid "Bubbles"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:288
+msgid "Stars"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:289
+msgid "Fireworks"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:290
+msgid "Coloured tiles"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:291
+msgid "Logo"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:292
+msgid "Clock"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:293
+msgid "My pictures"
+msgstr ""
+
+#: screensaver/src/scenes.cpp:294
+msgid "Only black"
 msgstr ""
 
 #: screenshot/src/main.cpp:54
