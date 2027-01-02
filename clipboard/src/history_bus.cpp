@@ -33,8 +33,10 @@ bool HistoryBus::handle(DBusMessage *m) {
     bus_.send(picture(m, id));
     return true;
   }
-  if (asks("Choose", "uu") && dbus_message_get_args(m, nullptr, DBUS_TYPE_UINT32, &id, DBUS_TYPE_UINT32, &time, DBUS_TYPE_INVALID)) {
-    const dbus_bool_t done = handlers_.choose(id, time) ? 1 : 0;
+  const bool locations = asks("ChooseLocations", "uu");
+  if ((locations || asks("Choose", "uu")) &&
+      dbus_message_get_args(m, nullptr, DBUS_TYPE_UINT32, &id, DBUS_TYPE_UINT32, &time, DBUS_TYPE_INVALID)) {
+    const dbus_bool_t done = (locations ? handlers_.choose_locations(id, time) : handlers_.choose(id, time)) ? 1 : 0;
     Message answer(dbus_message_new_method_return(m));
     if (answer) dbus_message_append_args(answer.get(), DBUS_TYPE_BOOLEAN, &done, DBUS_TYPE_INVALID);
     bus_.send(std::move(answer));

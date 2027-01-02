@@ -26,6 +26,17 @@ std::string shortened(const std::string &text, int width) {
   return part + kMore;
 }
 
+std::string shortened_in_front(const std::string &text, int width) {
+  constexpr const char *kMore = "…";
+  if (n_width(text.c_str()) <= width) return text;
+  std::size_t from = 0;
+  do {
+    ++from;
+    while (from < text.size() && (static_cast<unsigned char>(text[from]) & 0xC0) == 0x80) ++from;  // within a letter
+  } while (from < text.size() && n_width((kMore + text.substr(from)).c_str()) > width);
+  return kMore + text.substr(std::min(from, text.size()));
+}
+
 std::string printable(const std::string &text) {
   std::string out;
   const char *end = text.data() + text.size();

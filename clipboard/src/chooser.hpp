@@ -39,14 +39,18 @@ class Chooser : public N_Double_Window {
     std::string kind, text;
     std::int64_t ago = 0;
     std::shared_ptr<N_RGB_Image> picture;
-    bool asked = false;  // for the picture
+    bool asked = false;  // for the picture, or about the files
+    // Of files:
+    std::vector<std::string> icons;  // names for the picture of the first one, best first
+    bool gone = false;               // the first isn't there any more
   };
 
   void load();
   void read(DBusMessage *answer);
   void refill();
   void look_for_pictures();
-  void choose(std::size_t index);
+  void look_at_files();
+  void choose(std::size_t index, const char *method);
   void forget(std::size_t index);
   void step(int by);
   bool press_key();

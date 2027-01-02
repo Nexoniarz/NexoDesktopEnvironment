@@ -8,6 +8,7 @@
 //                           copied, the start of the text; the newest first
 //   Picture(u id) -> ay     the PNG file; empty if there is none
 //   Choose(u id, u time) -> b   puts it on the clipboard again
+//   ChooseLocations(u id, u time) -> b   where the files of it are, as text
 //   Forget(u id), Clear()
 //   signal Changed()
 #pragma once

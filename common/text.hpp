@@ -10,6 +10,8 @@ namespace nde {
 
 // The text, or as much of it as fits, in the font in use.
 std::string shortened(const std::string &text, int width);
+// The same without its start: of a long way to a folder, the end says more.
+std::string shortened_in_front(const std::string &text, int width);
 
 // Names from outside may have any bytes; only what can be shown.
 std::string printable(const std::string &text);

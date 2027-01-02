@@ -14,12 +14,16 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <stdexcept>
 
+#include "apps.hpp"
 #include "file_work.hpp"
 #include "history_names.hpp"
 #include "i18n.hpp"
+#include "icons.hpp"
 #include "look.hpp"
+#include "mime.hpp"
 #include "text.hpp"
 #include "x11.hpp"
 
@@ -28,7 +32,7 @@ namespace nde {
 namespace {
 
 constexpr int kWidth = 400, kHeight = 520, kEdge = 12, kGap = 8, kKey = 34, kBar = 16;
-constexpr int kPad = 12, kLine = 20, kFoot = 20, kPictureHeight = 110, kCross = 24;
+constexpr int kPad = 12, kLine = 20, kFoot = 20, kPictureHeight = 110, kCross = 24, kIcon = 32;
 constexpr const char *kWindowSelection = "_NEXO_CLIPBOARD_WINDOW";  // owned by the one that is open
 constexpr std::size_t kMostLines = 3, kMostEntries = 100;
 
@@ -67,9 +71,8 @@ std::vector<std::string> lines_of(const std::string &text) {
   return out;
 }
 
-std::vector<std::string> names_of_files(const std::string &addresses) {
+std::vector<std::string> names_of_files(const std::vector<std::filesystem::path> &files) {
   std::vector<std::string> out;
-  const auto files = files_from_addresses(addresses);
   for (const auto &file : files) {
     if (out.size() + 1 == kMostLines && files.size() > kMostLines) {
       const auto more = static_cast<int>(files.size() - out.size());
@@ -81,15 +84,40 @@ std::vector<std::string> names_of_files(const std::string &addresses) {
   return out;
 }
 
+// The folder they are in, with "~" for that of the user.
+std::string place_of_files(const std::vector<std::filesystem::path> &files) {
+  if (files.empty()) return {};
+  const std::filesystem::path folder = files.front().parent_path();
+  if (std::ranges::any_of(files, [&folder](const auto &file) { return file.parent_path() != folder; })) return _("In several folders");
+  std::string text = folder.string();
+  if (const char *home = std::getenv("HOME"); home && home[0] == '/' && home[1] != '\0') {
+    const std::string whole(home);
+    if (text == whole || text.starts_with(whole + '/')) text.replace(0, whole.size(), "~");
+  }
+  return printable(text);
+}
+
+// Says what it is, as a text with the name of a file looks like the file.
+std::string kind_text(const std::string &kind, std::size_t files) {
+  if (kind == kKindPicture) return _("Picture");
+  if (kind != kKindFiles) return _("Text");
+  const auto count = static_cast<int>(files);
+  return format(ngettext("%d file or folder", "%d files and folders", files), count);
+}
+
 }  // namespace
 
 class Chooser::Card : public N_Widget {
  public:
   Card(int x, int y, int w, Chooser &owner, std::size_t index) : N_Widget(x, y, w, 10), owner_(owner), index_(index) {
     const Entry &e = entry();
-    if (e.kind != kKindPicture) lines_ = e.kind == kKindFiles ? names_of_files(e.text) : lines_of(e.text);
+    const auto files = e.kind == kKindFiles ? files_from_addresses(e.text) : std::vector<std::filesystem::path>();
+    files_ = !files.empty();
+    if (e.kind != kKindPicture) lines_ = files_ ? names_of_files(files) : lines_of(e.text);
+    place_ = place_of_files(files);
+    kind_ = kind_text(files_ || e.kind != kKindFiles ? e.kind : kKindText, files.size());
     if (lines_.empty() && e.kind != kKindPicture) lines_.push_back(printable(e.text));
-    size(w, 2 * kPad + kFoot + (e.kind == kKindPicture ? kPictureHeight : static_cast<int>(lines_.size()) * kLine));
+    size(w, 2 * kPad + kFoot + (e.kind == kKindPicture ? kPictureHeight : (static_cast<int>(lines_.size()) + (files_ ? 1 : 0)) * kLine));
     copy_label((lines_.empty() ? std::string(_("Picture")) : lines_[0]).c_str());  // what screen readers say
   }
 
@@ -100,7 +128,7 @@ class Chooser::Card : public N_Widget {
       case NTK_RELEASE:
         if (!Ntk::event_inside(this)) return 1;
         if (on_cross()) owner_.forget(index_);
-        else owner_.choose(index_);
+        else owner_.choose(index_, on_places() ? "ChooseLocations" : "Choose");
         return 1;
       default: return N_Widget::handle(event);
     }
@@ -113,8 +141,10 @@ class Chooser::Card : public N_Widget {
     n_rectf(x(), y(), w(), h(), N_Relief::color(RELIEF_PLANE));
     const int radius = N_Relief::radius(RELIEF_RADIUS_KEY);
     N_Theme::fill_rounded(x(), y(), w(), h(), radius, N_Relief::color(owner_.current_ == index_ ? RELIEF_CHOSEN : over ? RELIEF_KEY_HOVER : RELIEF_KEY));
-    const int room = w() - 2 * kPad;
+    const int indent = files_ ? kIcon + kPad : 0;
+    const int left = x() + kPad + indent, room = w() - 2 * kPad - indent;
     int at = y() + kPad;
+    if (files_) draw_icon(e);
     if (e.kind == kKindPicture) {
       if (e.picture) {
         e.picture->scale(room, kPictureHeight, 1, 1);
@@ -123,15 +153,23 @@ class Chooser::Card : public N_Widget {
       at += kPictureHeight;
     }
     n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_BODY).size);
-    n_color(N_Relief::color(RELIEF_TEXT));
+    n_color(N_Relief::color(e.gone ? RELIEF_TEXT_SECONDARY : RELIEF_TEXT));
     for (const std::string &line : lines_) {
-      n_draw(shortened(line, room).c_str(), x() + kPad, at, room, kLine, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+      n_draw(shortened(line, room).c_str(), left, at, room, kLine, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
       at += kLine;
     }
     n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
     n_color(N_Relief::color(RELIEF_TEXT_SECONDARY));
-    n_draw(ago_text(e.ago).c_str(), x() + kPad, at + 2, room, kFoot, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+    if (files_) {
+      // The end of a long one says more than its start.
+      n_draw(shortened_in_front(place_, room).c_str(), left, at, room, kLine, NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE, nullptr, 0);
+      at += kLine;
+    }
+    const std::string foot = kind_ + " · " + (e.gone ? std::string(_("no longer there")) : ago_text(e.ago));
+    n_draw(foot.c_str(), left, at + 2, over && files_ ? places_x() - kGap - left : room, kFoot,
+           NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP, nullptr, 0);
     if (!over) return;
+    if (files_) draw_places();
     if (on_cross()) N_Theme::fill_rounded(cross_x(), cross_y(), kCross, kCross, kCross / 4.0, N_Relief::color(RELIEF_WELL));
     n_color(N_Relief::color(on_cross() ? RELIEF_TEXT_DANGER : RELIEF_TEXT_SECONDARY));
     n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_LG).size);
@@ -140,6 +178,23 @@ class Chooser::Card : public N_Widget {
 
  private:
   const Entry &entry() const { return owner_.all_[index_]; }
+  void draw_icon(const Entry &e) const {
+    for (const std::string &name : e.icons)
+      if (N_Image *icon = find_icon(name, kIcon)) return icon->draw(x() + kPad + (kIcon - icon->w()) / 2, y() + kPad + (kIcon - icon->h()) / 2);
+  }
+  // The button for where they are, as text.
+  void draw_places() const {
+    if (on_places()) N_Theme::fill_rounded(places_x(), cross_y(), places_width(), kCross, kCross / 4.0, N_Relief::color(RELIEF_WELL));
+    n_color(N_Relief::color(on_places() ? RELIEF_TEXT : RELIEF_TEXT_SECONDARY));
+    n_draw(places_text(), places_x(), cross_y(), places_width(), kCross, NTK_ALIGN_CENTER, nullptr, 0);
+  }
+  static const char *places_text() { return _("Location as text"); }
+  static int places_width() {
+    n_font(NTK_HELVETICA, N_Relief::type(RELIEF_TYPE_CAPTION).size);
+    return static_cast<int>(n_width(places_text())) + 2 * kGap;
+  }
+  int places_x() const { return cross_x() - 4 - places_width(); }
+  bool on_places() const { return files_ && Ntk::event_inside(places_x(), cross_y(), places_width(), kCross) != 0; }
   int cross_x() const { return x() + w() - kCross - 4; }
   int cross_y() const { return y() + h() - kCross - 4; }
   bool on_cross() const { return Ntk::event_inside(cross_x(), cross_y(), kCross, kCross) != 0; }
@@ -147,6 +202,8 @@ class Chooser::Card : public N_Widget {
   Chooser &owner_;
   std::size_t index_;
   std::vector<std::string> lines_;
+  std::string place_, kind_;
+  bool files_ = false;
 };
 
 Chooser::Chooser()
@@ -263,12 +320,15 @@ void Chooser::read(DBusMessage *answer) {
       if (const auto was = std::ranges::find(before, e.id, &Entry::id); was != before.end()) {
         e.picture = was->picture;
         e.asked = was->asked;
+        e.icons = was->icons;
+        e.gone = was->gone;
       }
       all_.push_back(std::move(e));
     }
   }
   refill();
   look_for_pictures();
+  look_at_files();
 }
 
 void Chooser::refill() {
@@ -329,9 +389,48 @@ void Chooser::look_for_pictures() {
   }
 }
 
-void Chooser::choose(std::size_t index) {
+// On another thread: a disk may be slow, or a server gone.
+void Chooser::look_at_files() {
+  struct Seen {
+    std::uint32_t id = 0;
+    std::filesystem::path file;
+    std::vector<std::string> icons;
+    bool gone = false;
+  };
+  std::vector<Seen> wanted;
+  for (Entry &e : all_) {
+    if (e.kind != kKindFiles || e.asked) continue;
+    e.asked = true;
+    if (auto files = files_from_addresses(e.text); !files.empty()) wanted.push_back({.id = e.id, .file = std::move(files.front()), .icons = {}});
+  }
+  if (wanted.empty()) return;
+  tasks_.push_back(N_Task::run(
+      [wanted = std::move(wanted)]() mutable {
+        MimeTypes mime;
+        mime.load(data_folders());
+        for (Seen &seen : wanted) {
+          std::error_code error;
+          const auto status = std::filesystem::status(seen.file, error);
+          seen.gone = status.type() == std::filesystem::file_type::not_found;
+          seen.icons = mime.icons_of(std::filesystem::is_directory(status) ? "inode/directory" : mime.type_by_name(seen.file));
+        }
+        return wanted;
+      },
+      [this](const std::vector<Seen> &all) {
+        for (const Seen &seen : all) {
+          const auto it = std::ranges::find(all_, seen.id, &Entry::id);
+          if (it == all_.end()) continue;
+          it->icons = seen.icons;
+          it->gone = seen.gone;
+        }
+        redraw();
+      },
+      this));
+}
+
+void Chooser::choose(std::size_t index, const char *method) {
   if (index >= all_.size() || !bus_) return;
-  Message m = question("Choose");
+  Message m = question(method);
   const dbus_uint32_t id = all_[index].id, time = static_cast<dbus_uint32_t>(n_event_time);
   if (m) dbus_message_append_args(m.get(), DBUS_TYPE_UINT32, &id, DBUS_TYPE_UINT32, &time, DBUS_TYPE_INVALID);
   bus_->call(std::move(m), [this](DBusMessage *) { hide(); });
@@ -361,7 +460,7 @@ bool Chooser::press_key() {
     case NTK_Page_Down: step(kPage); return true;
     case NTK_Home: step(-kAll); return true;
     case NTK_End: step(kAll); return true;
-    case NTK_Enter: case NTK_KP_Enter: choose(current_); return true;
+    case NTK_Enter: case NTK_KP_Enter: choose(current_, Ntk::event_shift() && current_ < all_.size() && all_[current_].kind == kKindFiles ? "ChooseLocations" : "Choose"); return true;
     case NTK_Delete: forget(current_); return true;
     default: return false;
   }

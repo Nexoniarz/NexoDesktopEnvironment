@@ -4,6 +4,7 @@
 
 import os
 import time
+from urllib.parse import quote
 
 import pytest
 from conftest import Desktop, wait_for
@@ -265,6 +266,43 @@ def test_history_of_files_and_wrong_bytes(full):
     p.serve(lambda: "UTF8_STRING" in p.asked)
     wait_for(lambda: texts(full)[0] == "a\ufffd\ufffd b", "only what can be shown")
     p.end()
+
+
+def copy_files(d, *files):
+    addresses = "".join(f"file://{quote(str(f))}\r\n" for f in files)
+    p = Program(d, {"text/uri-list": addresses.encode()})
+    p.serve(lambda: "text/uri-list" in p.asked)
+    wait_for(lambda: ask(d, "List")[0][1] == "files", "the files")
+    p.end()
+
+
+def test_locations_of_files_as_text(full, tmp_path):
+    files = [tmp_path / "a ż.txt", tmp_path / "b.png"]
+    copy_files(full, *files)
+    number = ask(full, "List")[0][0]
+    assert ask(full, "ChooseLocations", "uu", number, 0)
+    assert paste(full, "UTF8_STRING").decode() == "\n".join(map(str, files))
+    assert paste(full, "text/uri-list") is None, "it is text now, and no files"
+    wait_for(lambda: ask(full, "List")[0][1] == "text", "the locations are remembered as what they are")
+    text = ask(full, "List")[0][0]
+    assert not ask(full, "ChooseLocations", "uu", text, 0), "a text has no location"
+    assert ask(full, "Choose", "uu", number, 0), "the files are there as well"
+    assert quote(str(files[0])) in paste(full, "text/uri-list").decode()
+
+
+def test_history_window_gives_locations(full, tmp_path):
+    (tmp_path / "file.txt").write_text("")
+    copy_files(full, tmp_path / "file.txt")
+    program, _ = open_window(full)
+    full.type_key("Return", shift=True)
+    assert program.wait(5) == 0
+    assert paste(full, "UTF8_STRING").decode() == str(tmp_path / "file.txt")
+
+
+def test_many_files_are_all_counted(full, tmp_path):
+    files = [tmp_path / f"{i:03}-{'x' * 60}" for i in range(200)]
+    copy_files(full, *files)
+    assert len(texts(full)[0].split()) == len(files)
 
 
 def test_history_can_be_switched_off(full):

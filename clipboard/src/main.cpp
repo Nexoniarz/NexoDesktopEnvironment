@@ -16,6 +16,7 @@
 #include <string_view>
 
 #include "chooser.hpp"
+#include "file_work.hpp"
 #include "history.hpp"
 #include "history_bus.hpp"
 #include "i18n.hpp"
@@ -42,6 +43,24 @@ int show_history() {
   nde::Chooser chooser;
   chooser.open();
   return Ntk::run();
+}
+
+// Where the files are, a line for each, in every format that programs take text in.
+nde::Items locations_of(const nde::Item &files, const nde::Targets &targets) {
+  std::string text;
+  for (const auto &file : nde::files_from_addresses(std::string(files.bytes.begin(), files.bytes.end()))) {
+    if (!text.empty()) text += '\n';
+    text += file.string();
+  }
+  nde::Items out;
+  if (text.empty()) return out;
+  for (const xcb_atom_t target : targets.texts) {
+    nde::Item item;
+    item.target = item.type = target;
+    item.bytes.assign(text.begin(), text.end());
+    out.push_back(std::make_shared<const nde::Item>(std::move(item)));
+  }
+  return out;
 }
 
 // Milliseconds until something ends by itself, or -1.
@@ -71,15 +90,21 @@ int keep() {
   const auto tell = [&bus](bool changed) {
     if (changed && bus) bus->send_changed();
   };
+  const auto offer = [&](const nde::Items &items, std::uint32_t time) {
+    if (!keeper.offer(items, time)) return false;
+    tell(history.add(items, nde::History::Clock::now()));
+    return true;
+  };
   try {
     bus = std::make_unique<nde::HistoryBus>(
         history, nde::HistoryBus::Handlers{.choose = [&](std::uint32_t id, std::uint32_t time) {
                                              const nde::Copy *copy = history.find(id);
-                                             if (!copy) return false;
-                                             const nde::Items items = copy->items;  // adding it again moves it
-                                             if (!keeper.offer(items, time)) return false;
-                                             tell(history.add(items, nde::History::Clock::now()));
-                                             return true;
+                                             return copy && offer(nde::Items(copy->items), time);  // adding it again moves it
+                                           },
+                                           .choose_locations = [&](std::uint32_t id, std::uint32_t time) {
+                                             const nde::Copy *copy = history.find(id);
+                                             const nde::Item *files = copy ? copy->item(history.targets().files) : nullptr;
+                                             return files && offer(locations_of(*files, history.targets()), time);
                                            },
                                            .forget = [&](std::uint32_t id) { tell(history.forget(id)); },
                                            .clear = [&] { tell(history.clear()); }});

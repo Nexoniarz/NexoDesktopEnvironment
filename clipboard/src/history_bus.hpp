@@ -14,7 +14,7 @@ namespace nde {
 class HistoryBus {
  public:
   struct Handlers {
-    std::function<bool(std::uint32_t id, std::uint32_t time)> choose;
+    std::function<bool(std::uint32_t id, std::uint32_t time)> choose, choose_locations;
     std::function<void(std::uint32_t)> forget;
     std::function<void()> clear;
   };

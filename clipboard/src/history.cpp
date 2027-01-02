@@ -10,6 +10,7 @@ namespace nde {
 namespace {
 
 constexpr std::size_t kShown = 1000;  // bytes of a text; nobody reads more in a list
+constexpr std::size_t kShownFiles = 64U * 1024;  // of addresses, as all of the files are counted
 
 std::size_t bytes_of(const Items &items) {
   return std::accumulate(items.begin(), items.end(), std::size_t{0}, [](std::size_t sum, const auto &i) { return sum + i->bytes.size(); });
@@ -21,10 +22,10 @@ const Item *find_item(const Items &items, xcb_atom_t target) {
 }
 
 // Not in the middle of a letter, and without what ends a text in C.
-std::string start_of(const Item &item) {
-  std::string text(item.bytes.begin(), item.bytes.begin() + static_cast<std::ptrdiff_t>(std::min(item.bytes.size(), kShown)));
+std::string start_of(const Item &item, std::size_t most) {
+  std::string text(item.bytes.begin(), item.bytes.begin() + static_cast<std::ptrdiff_t>(std::min(item.bytes.size(), most)));
   text.resize(std::min(text.find('\0'), text.size()));
-  if (item.bytes.size() <= kShown) return text;
+  if (item.bytes.size() <= most) return text;
   constexpr unsigned kMask = 0xC0, kInside = 0x80;
   while (!text.empty() && (static_cast<unsigned char>(text.back()) & kMask) == kInside) text.pop_back();
   if (!text.empty() && (static_cast<unsigned char>(text.back()) & kInside) != 0) text.pop_back();
@@ -67,10 +68,10 @@ bool History::add(const Items &items, Clock::time_point now) {
   copy.when = now;
   if (const Item *files = find_item(items, targets_.files)) {
     copy.kind = CopyKind::Files;
-    copy.text = start_of(*files);
+    copy.text = start_of(*files, kShownFiles);
   } else {
     const auto text = std::ranges::find_if(targets_.texts, [&items](xcb_atom_t t) { return find_item(items, t) != nullptr; });
-    if (text != targets_.texts.end()) copy.text = start_of(*find_item(items, *text));
+    if (text != targets_.texts.end()) copy.text = start_of(*find_item(items, *text), kShown);
     else if (find_item(items, targets_.picture)) copy.kind = CopyKind::Picture;
     else return false;  // nothing we could show
   }
