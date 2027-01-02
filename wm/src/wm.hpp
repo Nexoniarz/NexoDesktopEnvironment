@@ -110,6 +110,7 @@ class Wm {
   void layout(Client &c);
   void layout_all();
   void update_shape(Client &c);
+  void update_input_shape(Client &c);
   void update_corner_lines(Client &c, bool wanted);
   void write_look(Client &c);
   void watch_compositor();
@@ -294,8 +295,10 @@ class Wm {
     bool max_horz = false, max_vert = false;
     Tile tile = Tile::None;
     Rect floating;
+    std::optional<Rect> goal;  // of an outline, where the window goes at the end
   };
   std::optional<Drag> drag_;
+  void drag_to(Client &c, const Rect &floating);
   xcb_window_t outline_ = XCB_WINDOW_NONE;
 
   struct Switch {

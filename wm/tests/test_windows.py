@@ -58,6 +58,33 @@ def test_maximize_and_back(wm):
     wm.eventually(lambda: wm.rect(w) == before, "the old geometry")
 
 
+@pytest.mark.parametrize("says", [True, False], ids=["input shape", "extents only"])
+def test_clicks_go_through_a_shadow(wm, says):
+    """As around Firefox: what is below the shadow that a program draws itself gets the clicks."""
+    below = wm.window("below")
+    wm.message(below, "_NET_WM_STATE", ADD, *(wm.atom(f"_NET_WM_STATE_MAXIMIZED_{way}") for way in ("HORZ", "VERT")))
+    wm.eventually(lambda: wm.frame_rect(below) == (0, 0, *SCREEN), "below everywhere")
+    w = wm.root.create_window(100, 100, 400, 300, 0, X.CopyFromParent)
+    w.change_property(wm.atom("_MOTIF_WM_HINTS"), wm.atom("_MOTIF_WM_HINTS"), 32, [2, 0, 0, 0, 0])
+    w.change_property(wm.atom("_GTK_FRAME_EXTENTS"), Xatom.CARDINAL, 32, [40, 40, 40, 40])
+    if says:
+        w.shape_rectangles(shape.SO.Set, shape.SK.Input, 0, 0, 0, [(40, 40, 320, 220)])
+    w.map()
+    wm.eventually(lambda: wm.visible(w), "the program")
+    x, y, width, height = wm.rect(w)
+
+    def window_at(px, py):
+        wm.root.warp_pointer(px, py)
+        wm.dpy.sync()
+        return wm.root.query_pointer().child.id
+    wm.eventually(lambda: window_at(x + 5, y + 5) != window_at(x + width // 2, y + height // 2), "through the shadow")
+    frame = window_at(x + width // 2, y + height // 2)
+    assert window_at(x + width - 5, y + height - 5) != frame
+    w.delete_property(wm.atom("_GTK_FRAME_EXTENTS"))
+    w.shape_mask(shape.SO.Set, shape.SK.Input, 0, 0, X.NONE)
+    wm.eventually(lambda: window_at(x + 5, y + 5) == frame, "without a shadow it is all its own")
+
+
 def test_fullscreen_covers_everything_only_while_active(wm):
     other = wm.window("other")
     w = wm.window()

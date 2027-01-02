@@ -85,6 +85,10 @@ Outcome set_general(Config &c, std::string_view key, std::string_view value) {
         {{"click", FocusMode::Click}, {"sloppy", FocusMode::Sloppy}}};
     return checked(assign_choice(c.focus, value, kModes));
   }
+  if (key == "moving") {
+    constexpr std::array<std::pair<std::string_view, Moving>, 2> kWays{{{"whole", Moving::Whole}, {"outline", Moving::Outline}}};
+    return checked(assign_choice(c.moving, value, kWays));
+  }
   if (key == "font") {
     if (value.empty()) return Outcome::BadValue;
     c.font = value;

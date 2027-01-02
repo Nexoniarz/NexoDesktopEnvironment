@@ -224,8 +224,28 @@ void Wm::compositor_changed() {
   for (const auto &c : clients_) update_shape(*c);
 }
 
+// Where the frame takes clicks. Programs that draw their own shadow, such as Firefox, let clicks
+// through there, and so has the frame around them, or it would keep them from the windows below.
+void Wm::update_input_shape(Client &c) {
+  if (c.decorated()) {
+    if (c.frame_lets_through) xcb_shape_mask(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_INPUT, c.frame, 0, 0, XCB_PIXMAP_NONE);
+    c.frame_lets_through = false;
+    return;
+  }
+  xcb_shape_combine(x_, XCB_SHAPE_SO_SET, XCB_SHAPE_SK_INPUT, XCB_SHAPE_SK_INPUT, c.frame, 0, 0, c.window);
+  c.frame_lets_through = true;
+  if (c.csd == Extents{}) return;
+  // Also when the program hasn't said so itself. Its edges for resizing are in the shadow.
+  constexpr int kEdge = 10;  // pixels, as in GTK
+  const auto outside = [](int shadow) { return std::max(shadow - kEdge, 0); };
+  const Extents e{outside(c.csd.left), outside(c.csd.right), outside(c.csd.top), outside(c.csd.bottom)};
+  const xcb_rectangle_t used = to_xcb(shrink({0, 0, c.frame_rect.w, c.frame_rect.h}, e));
+  xcb_shape_rectangles(x_, XCB_SHAPE_SO_INTERSECT, XCB_SHAPE_SK_INPUT, XCB_CLIP_ORDERING_UNSORTED, c.frame, 0, 0, 1, &used);
+}
+
 void Wm::update_shape(Client &c) {
   if (!has_shape_) return;
+  update_input_shape(c);
   // A compositor has smoother corners than whole pixels can make.
   const bool rounded_corners = c.decorated() && c.is_floating() && !composited_;
   update_corner_lines(c, rounded_corners && !c.shaped);

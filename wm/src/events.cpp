@@ -144,6 +144,7 @@ void Wm::dispatch(const xcb_generic_event_t &event) {
   } else if (has_shape_ && type == shape_event_ + XCB_SHAPE_NOTIFY) {
     const auto &e = as<xcb_shape_notify_event_t>(event);
     Client *c = find(e.affected_window);
+    if (c && c->window == e.affected_window && e.shape_kind == XCB_SHAPE_SK_INPUT) update_input_shape(*c);
     if (c && c->window == e.affected_window && e.shape_kind == XCB_SHAPE_SK_BOUNDING) {
       c->shaped = e.shaped != 0;
       update_shape(*c);
@@ -504,6 +505,7 @@ void Wm::on_property(const xcb_property_notify_event_t &e) {
     pass_opacity(*c);
   } else if (e.atom == a._GTK_FRAME_EXTENTS) {
     read_csd(*c);
+    if (has_shape_) update_input_shape(*c);
     if (!c->is_floating()) layout(*c);
   }
 }

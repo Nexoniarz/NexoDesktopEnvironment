@@ -48,6 +48,19 @@ def test_drag_title_bar(wm):
     wm.eventually(lambda: wm.frame_rect(w)[:2] == (400, 360), "the window moved")
 
 
+@pytest.mark.config("[general]\nmoving = outline\n")
+def test_only_an_outline_follows(wm):
+    """The window stays where it is until the button is released, for moving and for resizing."""
+    w = wm.window()
+    before = wm.rect(w)
+    x, y = title(wm, w)
+    wm.drag((x, y), (x + 50, y + 20), (x + 100, y + 60), release=False)
+    time.sleep(0.2)
+    assert wm.rect(w) == before, "it waits"
+    wm.button(False)
+    wm.eventually(lambda: wm.rect(w) == (before[0] + 100, before[1] + 60, *before[2:]), "it goes there at the end")
+
+
 def test_drag_sticks_to_the_edge(wm):
     w = wm.window(at=(300, 300))
     x, y = title(wm, w)

@@ -9,6 +9,8 @@ theme = oled
 accent = mono
 # click, or sloppy (the window under the pointer)
 focus = click
+# whole, or outline (only a frame follows the mouse while a window is moved or resized)
+moving = whole
 font = IBM Plex Sans, Inter, sans-serif
 workspaces = 4
 # Pixels from an edge at which a moved window sticks to it; 0 turns it off.

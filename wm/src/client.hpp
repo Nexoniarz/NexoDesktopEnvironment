@@ -77,6 +77,7 @@ struct Client {
 
   bool shaped = false;
   bool frame_shaped = false;
+  bool frame_lets_through = false;  // clicks, where the program does
   std::vector<std::uint32_t> own_look;  // _NEXO_LOOK of a panel: it knows best
   std::vector<std::uint32_t> look;      // likewise of the frame, as last sent
 

@@ -282,7 +282,17 @@ void Wm::drag_move() {
   } else {
     show_outline(tile_rect(d.zone.tile, workareas_[monitor]));
   }
-  c.floating = shrink(frame, c.extents);
+  drag_to(c, shrink(frame, c.extents));
+}
+
+// Puts the window there, or only its outline until the mouse lets go.
+void Wm::drag_to(Client &c, const Rect &floating) {
+  if (config_.moving == Moving::Outline && !drag_->keys) {
+    drag_->goal = floating;
+    if (drag_->zone == DropZone{}) show_outline(grow(floating, c.extents));
+    return;
+  }
+  c.floating = floating;
   layout(c);
 }
 
@@ -301,6 +311,7 @@ void Wm::drag_resize() {
   Rect r{start.x, start.y, size.w, size.h};
   if (d.edges & kLeft) r.x = start.right() - size.w;
   if (d.edges & kTop) r.y = start.bottom() - size.h;
+  if (config_.moving == Moving::Outline && !d.keys) return drag_to(c, r);
   if (r == c.floating) return;
   if (r.w != c.client_rect.w || r.h != c.client_rect.h) ask_for_drawing(c);
   c.floating = r;
@@ -316,6 +327,10 @@ void Wm::end_drag() {
   xcb_ungrab_pointer(x_, XCB_CURRENT_TIME);
   if (d.keys) xcb_ungrab_keyboard(x_, XCB_CURRENT_TIME);
   if (!d.client || !d.moved) return;
+  if (d.goal) {
+    d.client->floating = *d.goal;
+    layout(*d.client);
+  }
   last_click_window_ = XCB_WINDOW_NONE;  // it wasn't a click
   if (d.zone.maximize) set_maximized(*d.client, true, true);
   else if (d.zone.tile != Tile::None) set_tile(*d.client, d.zone.tile);
