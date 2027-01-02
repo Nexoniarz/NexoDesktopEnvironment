@@ -5,6 +5,7 @@
 #include "window_pictures.hpp"
 
 #include <NTK/Ntk.H>
+#include <NTK/platform.H>
 
 #include <algorithm>
 #include <utility>
@@ -56,7 +57,10 @@ Tasks::Tasks(std::function<void()> changed, std::function<void()> lost,
         .workspace = x_.atom("_NET_WM_DESKTOP"),
         .current_workspace = x_.atom("_NET_CURRENT_DESKTOP"),
         .extents = x_.atom("_NET_FRAME_EXTENTS"),
-        .move_resize = x_.atom("_NET_MOVERESIZE_WINDOW")};
+        .move_resize = x_.atom("_NET_MOVERESIZE_WINDOW"),
+        .workspace_count = x_.atom("_NET_NUMBER_OF_DESKTOPS"),
+        .workspace_names = x_.atom("_NET_DESKTOP_NAMES"),
+        .stacking = x_.atom("_NET_CLIENT_LIST_STACKING")};
   const std::uint32_t mask = XCB_EVENT_MASK_PROPERTY_CHANGE;
   xcb_change_window_attributes(x_.conn(), x_.root(), XCB_CW_EVENT_MASK, &mask);
   // NexoWM sends the key to whoever owns this.
@@ -109,7 +113,7 @@ void Tasks::drain() {
 void Tasks::handle(const xcb_property_notify_event_t &event) {
   if (event.window == x_.root()) {
     if (event.atom == a_.client_list || event.atom == a_.active) read_list();
-    if (follows_places_ && (event.atom == a_.current_workspace || event.atom == a_.showing)) announce();
+    if (event.atom == a_.current_workspace || event.atom == a_.workspace_count || (follows_places_ && event.atom == a_.showing)) announce();
     return;
   }
   const auto it = std::ranges::find(tasks_, event.window, &Task::window);
@@ -326,6 +330,53 @@ void Tasks::arrange(Arrangement arrangement, const Area &area) const {
             static_cast<std::uint32_t>(r.y) + frame[2], inner(r.w, 0, 1), inner(r.h, 2, 3)});
     if (arrangement == Arrangement::Cascade) x_.activate(w);  // so that they lie in order
   }
+}
+
+std::vector<Tasks::Workspace> Tasks::workspaces() {
+  constexpr std::uint32_t kMost = 32;  // as many as anybody can tell apart; others count no further
+  const auto number = [this](xcb_atom_t what, std::uint32_t otherwise) {
+    const auto values = x_.values(x_.root(), what, XCB_ATOM_CARDINAL, 1);
+    return values.empty() ? otherwise : values[0];
+  };
+  std::vector<Workspace> out(std::clamp(number(a_.workspace_count, 1), 1U, kMost));
+  if (const std::uint32_t now = number(a_.current_workspace, 0); now < out.size()) out[now].current = true;
+  // One after the other, with a NUL after each.
+  const std::string names = x_.text(x_.root(), a_.workspace_names);
+  for (std::size_t i = 0, at = 0; i < out.size() && at < names.size(); ++i) {
+    const std::size_t end = std::min(names.find('\0', at), names.size());
+    out[i].name = names.substr(at, end - at);
+    at = end + 1;
+  }
+  xcb_connection_t *c = x_.conn();
+  const Reply<xcb_get_geometry_reply_t> screen{xcb_get_geometry_reply(c, xcb_get_geometry(c, x_.root()), nullptr)};
+  if (!screen || screen->width == 0 || screen->height == 0) return out;
+  struct Asked {
+    const Task *task;
+    xcb_get_geometry_cookie_t geometry;
+    xcb_translate_coordinates_cookie_t place;
+  };
+  std::vector<Asked> asked;
+  for (const xcb_window_t w : x_.values(x_.root(), a_.stacking, XCB_ATOM_WINDOW, kMaxWindows)) {
+    const auto it = std::ranges::find(tasks_, w, &Task::window);
+    if (it != tasks_.end() && !it->skip && !it->hidden)
+      asked.push_back({&*it, xcb_get_geometry(c, w), xcb_translate_coordinates(c, w, x_.root(), 0, 0)});
+  }
+  for (const Asked &q : asked) {
+    const Reply<xcb_get_geometry_reply_t> size{xcb_get_geometry_reply(c, q.geometry, nullptr)};
+    const Reply<xcb_translate_coordinates_reply_t> at{xcb_translate_coordinates_reply(c, q.place, nullptr)};
+    const auto on = x_.values(q.task->window, a_.workspace, XCB_ATOM_CARDINAL, 1);
+    if (!size || !at) continue;
+    const double width = screen->width, height = screen->height;
+    for (std::size_t i = 0; i < out.size(); ++i)  // one without a number is on all of them
+      if (on.empty() || on[0] == i || on[0] >= out.size())
+        out[i].windows.push_back({q.task, at->dst_x / width, at->dst_y / height, size->width / width, size->height / height});
+  }
+  drain();
+  return out;
+}
+
+void Tasks::go_to_workspace(std::size_t number) const {
+  x_.ask(x_.root(), a_.current_workspace, {static_cast<std::uint32_t>(number), static_cast<std::uint32_t>(n_event_time), 0, 0, 0});
 }
 
 void Tasks::toggle_desktop() const {

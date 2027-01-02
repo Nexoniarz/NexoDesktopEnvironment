@@ -50,6 +50,7 @@ constexpr const char *kTaskbarEdge = "TaskbarEdge";      // bottom, top, left, r
 constexpr const char *kTaskbarSmall = "TaskbarSmall";
 constexpr const char *kTaskbarSeconds = "TaskbarSeconds";  // on its clock
 constexpr const char *kStartMotion = "StartMotion";  // all programs come from: below, side, nowhere
+constexpr const char *kStartWorkspaces = "StartWorkspaces";  // are shown there
 constexpr const char *kTaskbarMusic = "TaskbarMusic";  // what plays is on it
 constexpr const char *kTaskbarHiding = "TaskbarHiding";  // never, smart, always
 constexpr const char *kWeatherPlace = "WeatherPlace";    // see weather.hpp; empty: no weather

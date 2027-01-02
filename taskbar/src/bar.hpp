@@ -122,6 +122,7 @@ class Bar : public N_Shell_Window {
   void show_menu_at(Menu &menu, int along);
   void start(const App &app, const std::vector<std::string> &command);
   void start_id(const std::string &id);
+  std::vector<Desk> desks();  // for Start
   void tick();
   static void on_tick(void *self);
   static int on_event(int event);

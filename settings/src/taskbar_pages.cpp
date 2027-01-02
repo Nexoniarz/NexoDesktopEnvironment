@@ -95,6 +95,7 @@ void SettingsWindow::fill_taskbar() {
     if (at < kMotion.size()) settings_.set(nde::kStartMotion, std::string(kMotion[at]));
   });
   y_ += kKey + kGap;
+  add_setting_switch(_("Workspaces on Start"), nde::kStartWorkspaces);
 }
 
 void SettingsWindow::use_place(const nde::WeatherPlace &place) {

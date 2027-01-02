@@ -62,6 +62,20 @@ class Tasks {
 
   IconPixels screen_picture(const Area &area, int most_width, int most_height);  // of what is seen there
 
+  // The workspaces, with their windows from the lowest to the highest. Places are parts of
+  // the whole screen, so the edges of it are at 0 and 1.
+  struct Workspace {
+    struct Window {
+      const Task *task;  // until the next change
+      double x, y, w, h;
+    };
+    std::string name;  // may be empty
+    bool current = false;
+    std::vector<Window> windows;
+  };
+  std::vector<Workspace> workspaces();
+  void go_to_workspace(std::size_t number) const;
+
   // Whether windows that are seen reach into `area`, in pixels too. `changed`
   // also comes when they move or are shown, if that has been asked for.
   bool any_within(const Area &area);
@@ -88,7 +102,7 @@ class Tasks {
     xcb_atom_t client_list, active, state, type, name, utf8, desktop_file, gtk_id, icon,
         change_state, close, showing, skip, attention, hidden, dock, desktop, notification,
         start, fullscreen, in_front, maximized_x, maximized_y, workspace, current_workspace, extents,
-        move_resize;
+        move_resize, workspace_count, workspace_names, stacking;
   } a_{};
   std::vector<Task> tasks_;
   xcb_window_t active_ = XCB_WINDOW_NONE;

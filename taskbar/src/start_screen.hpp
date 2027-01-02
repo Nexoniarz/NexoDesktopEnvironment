@@ -18,6 +18,7 @@
 #include "apps.hpp"
 #include "backdrop.hpp"
 #include "command.hpp"
+#include "desks.hpp"
 #include "settings.hpp"
 #include "tasks.hpp"
 
@@ -46,6 +47,8 @@ class StartScreen : public N_Shell_Window {
     std::function<IconPixels(int width, int height)> picture;  // of the screen as it is now
     std::function<void()> shown;                           // it is on the screen now
     std::function<void()> reload;                          // reads the programs again
+    std::function<std::vector<Desk>()> desks;              // the workspaces; empty: they aren't shown
+    std::function<void(std::size_t)> go_to_desk;
     std::function<std::string()> motion;                   // kStartMotion, as it is set
   };
 
@@ -57,6 +60,7 @@ class StartScreen : public N_Shell_Window {
   void toggle();
   void refresh();  // the programs were read again
   void tick();     // the time is another one
+  void look_at_desks();  // other windows, or another workspace
   // The window in use, as the window manager says: when another one is
   // chosen, the start screen goes.
   void active_window(unsigned long window);
@@ -165,6 +169,7 @@ class StartScreen : public N_Shell_Window {
   std::chrono::steady_clock::time_point slid_;   // since when
   int goal_offset_ = 0;                          // where the wheel has turned to
   N_Scrollbar *bar_ = nullptr;
+  DeskStrip *desks_ = nullptr;
   Backdrop backdrop_;
   std::unique_ptr<StylePicker> picker_;
   std::map<const N_Widget *, int> left_;  // of each child of the board, when not scrolled

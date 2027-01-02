@@ -282,6 +282,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `TaskbarEdge`           | `s`  | `bottom`, `top`, `left`, `right`               |
 | `TaskbarSeconds`        | `b`  | The clock shows seconds                        |
 | `StartMotion`           | `s`  | All programs come from `below`, the `side` or `nowhere` |
+| `StartWorkspaces`       | `b`  | Start shows the workspaces, to go there        |
 | `TaskbarMusic`          | `b`  | What plays is on the bar, to wind in           |
 | `TaskbarHiding`         | `s`  | `never`, `smart`, `always`                     |
 | `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |

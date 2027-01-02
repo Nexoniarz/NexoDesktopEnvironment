@@ -976,3 +976,22 @@ def test_all_programs_at_once(start):
     start.settled_pixels(0, 0, *SCREEN)
     start.click(*ALL_PROGRAMS)
     assert len(moving(start)) <= 3
+
+
+def test_workspaces_on_start(bar):
+    """They are shown with their windows, and a click goes there."""
+    def current():
+        return bar.prop(bar.root, "_NET_CURRENT_DESKTOP")[0]
+    bar.window("one")
+    count = bar.prop(bar.root, "_NET_NUMBER_OF_DESKTOPS")[0]
+    bar.click(*START)
+    leave_the_bar(bar)
+    wait_for(lambda: start_open(bar), "the start screen")
+    bar.settled_pixels(0, 0, *SCREEN)
+    wide = 52 * SCREEN[0] // SCREEN[1]
+    left = SCREEN[0] - 64 - count * (wide + 8) + 8
+    assert "ff0000" in bar.pixels(left, SCREEN[1] - 66, wide, 52), "the window with its icon"
+    assert "ff0000" not in bar.pixels(left + wide + 8, SCREEN[1] - 66, wide, 52), "not on the next one"
+    bar.click(left + wide + 8 + wide // 2, SCREEN[1] - 40)
+    wait_for(lambda: current() == 1, "the second workspace")
+    wait_for(lambda: not start_open(bar), "the start screen gone")

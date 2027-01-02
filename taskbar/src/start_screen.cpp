@@ -248,6 +248,10 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   });
 
   board_ = new Board;
+  desks_ = new DeskStrip(backdrop_, [this](std::size_t number) {
+    close();
+    host_.go_to_desk(number);
+  });
   bar_ = new ScrollLine(backdrop_);
   bar_->on([this] { scroll_to(static_cast<int>(bar_->value())); });
   end();
@@ -288,6 +292,7 @@ void StartScreen::open() {
   search_->value("");
   user_->look();
   time_->look();
+  desks_->set(host_.desks());
   view_ = View::Tiles;
   editing_ = false;
   offset_ = 0;
@@ -381,8 +386,10 @@ void StartScreen::arrange() {
   n_measure(more_->label(), more, height, 0);
   more_->resize(kMargin - 12, h() - kFoot + 20, more + 32, kKey);
   board_->place(w(), h() - kHead - kFoot);
-  bar_->resize(more_->x() + more_->w() + kMargin, h() - kFoot + 36,
-               std::max(right - more_->x() - more_->w() - kMargin, 10), 12);
+  const int desks = desks_->wanted_width(right - more_->x() - more_->w() - 2 * kMargin);
+  desks_->place(right - desks, h() - kFoot + (kFoot - DeskStrip::kHigh) / 2, desks);
+  const int end = desks > 0 ? right - desks - kMargin : right;
+  bar_->resize(more_->x() + more_->w() + kMargin, h() - kFoot + 36, std::max(end - more_->x() - more_->w() - kMargin, 10), 12);
 }
 
 void StartScreen::show_view(View view) {
@@ -433,6 +440,12 @@ void StartScreen::end_slide() {
   N_Group::remove(leaving_);
   Ntk::delete_widget(std::exchange(leaving_, nullptr));  // later: one of it may have called us
   board_->position(0, kHead);
+  redraw();
+}
+
+void StartScreen::look_at_desks() {
+  if (!shown() || !desks_->set(host_.desks())) return;
+  arrange();
   redraw();
 }
 

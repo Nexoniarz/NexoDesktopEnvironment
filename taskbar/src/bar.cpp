@@ -133,6 +133,8 @@ Bar::Bar(std::function<void()> quit)
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
           },
           .reload = [this] { load_apps(); update(); },
+          .desks = [this] { return desks(); },
+          .go_to_desk = [this](std::size_t number) { tasks_.go_to_workspace(number); },
           .motion = [this] { return sources_ && sources_->settings.available() ? sources_->settings.text(kStartMotion) : std::string(); }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
     if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
@@ -199,7 +201,10 @@ void Bar::save_settings() const {
 }
 
 void Bar::update() {
-  if (start_screen_) start_screen_->active_window(tasks_.active());
+  if (start_screen_) {
+    start_screen_->active_window(tasks_.active());
+    start_screen_->look_at_desks();
+  }
   if (menu_open_) {
     update_later_ = true;
     return;
@@ -449,6 +454,23 @@ void Bar::open_context(TaskButton &button) {
              });
   }
   show_menu(menu, button);
+}
+
+std::vector<Desk> Bar::desks() {
+  const bool wanted = !sources_ || !sources_->settings.available() || sources_->settings.on(kStartWorkspaces);
+  if (!wanted) return {};
+  constexpr int kSmall = 16;
+  std::vector<Desk> out;
+  for (const Tasks::Workspace &workspace : tasks_.workspaces()) {
+    Desk desk{.name = printable(workspace.name), .current = workspace.current, .windows = {}};
+    for (const auto &w : workspace.windows) {
+      const App *app = apps_.of_window(w.task->names);
+      N_Image *icon = app ? find_icon(app->icon, kSmall) : nullptr;
+      desk.windows.push_back({w.x, w.y, w.w, w.h, icon ? icon : generic_icon(kSmall)});
+    }
+    out.push_back(std::move(desk));
+  }
+  return out;
 }
 
 void Bar::open_start() {
