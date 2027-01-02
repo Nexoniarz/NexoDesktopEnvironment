@@ -14,6 +14,7 @@
 #include <system_error>
 #include <vector>
 
+#include "colour_schemes.hpp"
 #include "apps.hpp"
 #include "gtk_theme.hpp"
 #include "lines.hpp"
@@ -76,8 +77,9 @@ void OtherToolkits::show_gtk() {
   XSettingsValues values;
   const bool ours = wanted.empty();
   if (ours && home_.is_absolute()) {
-    const bool own = store_.text(kStyle) == kOwnStyle;
-    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), store_.text(own ? kCorners : kStyle));
+    const std::string style = store_.text(kStyle), corners = store_.text(kCorners);
+    const bool own = style == kOwnStyle;
+    const std::string name = gtk_theme_name(store_.text(kTheme), store_.text(kAccent), own ? corners : is_scheme_id(style) ? style + "-" + corners : style);
     // Not in XDG_DATA_HOME, where GTK 2 doesn't look.
     if (write_gtk_theme(home_ / ".themes", name)) values["Net/ThemeName"] = name;
     else complain("a theme for GTK");

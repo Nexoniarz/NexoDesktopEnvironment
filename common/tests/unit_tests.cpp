@@ -7,12 +7,16 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <sstream>
 #include <span>
 #include <cstdint>
 #include <vector>
 #include <string>
 
+#include <NTK/N_Theme.H>
+
+#include "colour_schemes.hpp"
 #include "appimage.hpp"
 #include "apps.hpp"
 #include "batteries.hpp"
@@ -810,6 +814,42 @@ void test_appimages(const fs::path &dir) {
   CHECK(found.icon.filename() == "krita.png");
 }
 
+void test_colour_schemes(const fs::path &dir) {
+  for (const ColourScheme &scheme : ready_schemes()) {
+    CHECK(scheme.readable());
+    CHECK(read_scheme(scheme_text(scheme)) == scheme);
+    std::string why;
+    const std::unique_ptr<N_Theme> theme(N_Theme::parse(scheme_text(scheme).c_str(), &why));
+    CHECK(theme && why.empty());
+    if (!theme) continue;
+    CHECK(theme->role(RELIEF_GROUND, scheme.is_dark() ? RELIEF_DARK : RELIEF_LIGHT, false, 0) == scheme.window);
+  }
+  ColourScheme mine{"Moje \"kolory\" ą", 0x101010, 0x202020, 0x000000, 0x303030, 0xffffff, 0xff8800};
+  CHECK(mine.is_dark() && mine.readable());
+  const std::string id = scheme_id(mine);
+  CHECK(is_scheme_id(id) && id.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") == std::string::npos);
+  CHECK(read_scheme(scheme_text(mine))->name == "Moje  kolory  ą");
+  const fs::path folder = dir / "schemes";
+  CHECK(save_scheme(folder, mine) && schemes_in(folder).size() == 1 && schemes_in(folder)[0].id == id);
+  write(folder / "colours-broken.theme.json", "{");
+  write(folder / "other.theme.json", "{}");
+  CHECK(schemes_in(folder).size() == 1);
+  remove_scheme(folder, "other");
+  CHECK(fs::exists(folder / "other.theme.json"));
+  remove_scheme(folder, id);
+  CHECK(schemes_in(folder).empty());
+  mine.accent = 1;
+  CHECK(scheme_id(mine) != id);  // programs look again
+  mine.text = 0x333333;
+  CHECK(!mine.readable());
+  CHECK(!read_scheme("") && !read_scheme("{\"name\": \"a\"}"));
+  const auto kde = read_kde_scheme("[General]\r\nName=Breeze\n[Colors:Button]\nBackgroundNormal=252, 252,252\n[Colors:Window]\nBackgroundNormal=239,240,241\n"
+                                   "ForegroundNormal=#232629\n[Colors:View]\nBackgroundNormal=255,255,255,255\n[Colors:Selection]\nBackgroundNormal=61,174,233\n");
+  CHECK(kde && kde->name == "Breeze" && kde->window == 0xeff0f1 && kde->text == 0x232629 && kde->field == 0xffffff && kde->accent == 0x3daee9);
+  CHECK(kde && kde->panel == 0xf5f6f6);
+  CHECK(!read_kde_scheme("[Colors:Window]\nBackgroundNormal=1,2,3\n") && !read_kde_scheme("[Colors:View]\nBackgroundNormal=999,2,3\n"));
+}
+
 }  // namespace
 
 int main() {
@@ -830,6 +870,7 @@ int main() {
   test_themes_to_import(name);
   test_backgrounds(name);
   test_entries(name);
+  test_colour_schemes(name);
   test_appimages(name);
   test_mounted_folders();
   test_layouts();

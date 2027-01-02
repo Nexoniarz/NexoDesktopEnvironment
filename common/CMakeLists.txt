@@ -12,7 +12,7 @@ target_include_directories(nde_x11 PUBLIC .)
 target_link_libraries(nde_x11 PUBLIC nde_options PkgConfig::XCB)
 
 # The installed programs, types of files, names of colours.
-add_library(nde_programs STATIC apps.cpp appimage.cpp mounts.cpp launch.cpp mime.cpp colours.cpp file_work.cpp file_question.cpp
+add_library(nde_programs STATIC apps.cpp appimage.cpp mounts.cpp launch.cpp mime.cpp colours.cpp colour_schemes.cpp file_work.cpp file_question.cpp
   entries.cpp keyboard_layouts.cpp themes.cpp cursor_file.cpp wallpaper_list.cpp senders.cpp colour_profile.cpp)
 target_link_libraries(nde_programs PUBLIC nde_lines Intl::Intl)
 # How the system tells what is mounted.

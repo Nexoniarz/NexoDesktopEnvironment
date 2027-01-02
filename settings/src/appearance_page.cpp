@@ -9,6 +9,7 @@
 #include <NTK/N_Relief.H>
 #include <NTK/N_Segmented.H>
 #include <NTK/Ntk.H>
+#include <NTK/n_ask.H>
 #include <NTK/n_draw.H>
 
 #include <algorithm>
@@ -16,12 +17,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <memory>
+#include <optional>
 #include <system_error>
 #include <utility>
 
+#include "colour_schemes.hpp"
 #include "colours.hpp"
 #include "i18n.hpp"
 #include "look.hpp"
+#include "scheme_dialog.hpp"
 #include "style_files.hpp"
 #include "style_picker.hpp"
 #include "text.hpp"
@@ -29,6 +36,8 @@
 #include "window.hpp"
 
 namespace nexo {
+
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -56,55 +65,6 @@ void draw_theme(Relief_Theme theme, int x, int y, int w, int h) {
   N_Theme::fill_rounded(wx + 10, wy + 20, ww / 2.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
   N_Theme::fill_rounded(wx + 10, wy + wh - 18, ww / 4.0, 9, 4, colour(RELIEF_ACCENT));
   N_Theme::fill_rounded(x + 6, y + h - kBar - 5, w - 12, kBar, 5, colour(RELIEF_PLANE));
-}
-
-// A small window in that style: its bar, a field, a key and the main one.
-void draw_style(N_Theme &theme, Relief_Theme base, int x, int y, int w, int h) {
-  if (theme.base() >= 0) base = static_cast<Relief_Theme>(theme.base());
-  std::array<unsigned, RELIEF_ROLE_COUNT> made{};
-  const int own_accent = theme.accent_in(base);
-  N_Relief::roles_for(base, own_accent >= 0 ? static_cast<unsigned>(own_accent) : N_Relief::accent(), false, made.data());
-  const auto colour = [&](Relief_Role role) {
-    return static_cast<N_Color>((theme.role(role, base, false, made[role]) & 0xFFFFFFU) << 8);
-  };
-  const auto corner = [&theme](N_Part part, Relief_Radius usual, int height) {
-    const int own = theme.style(part).radius, made_so = usual == RELIEF_RADIUS_PLANE ? 12 : 8;
-    return std::min(own >= 0 ? own : theme.radius_px(usual, made_so), height / 2);
-  };
-  // Its own drawing of keys and fields: with a lip, flat, or with light and shade.
-  const auto part = [&](N_Part which, int px, int py, int pw, int ph, Relief_Role face) {
-    const N_Part_Style::Drawing drawing = theme.style(which).drawing;
-    const int r = corner(which, RELIEF_RADIUS_KEY, ph);
-    if (drawing == N_Part_Style::BEVEL) {
-      const bool sunk = which == N_PART_WELL;
-      n_rectf(px, py, pw, ph, colour(face));
-      n_color(colour(sunk ? RELIEF_KEY_LIP : RELIEF_KEY_HIGHLIGHT));
-      n_xyline(px, py, px + pw - 1);
-      n_yxline(px, py, py + ph - 1);
-      n_color(colour(sunk ? RELIEF_KEY_HIGHLIGHT : RELIEF_KEY_EDGE));
-      n_xyline(px, py + ph - 1, px + pw - 1);
-      n_yxline(px + pw - 1, py, py + ph - 1);
-      return;
-    }
-    constexpr int kLip = 2;
-    if (drawing == N_Part_Style::RELIEF && which != N_PART_WELL) {
-      N_Theme::fill_rounded(px, py + kLip, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT_LIP : RELIEF_KEY_LIP));
-    }
-    N_Theme::fill_rounded(px, py, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT : RELIEF_KEY_EDGE));
-    if (which != N_PART_ACCENT_KEY) N_Theme::fill_rounded(px + 1, py + 1, pw - 2, ph - 2, std::max(r - 1, 0), colour(face));
-  };
-  constexpr int kEdge = 12, kBar = 18, kLineHeight = 4, kControl = 18;
-  n_rectf(x, y, w, h, colour(RELIEF_WELL));
-  const int wx = x + kEdge, wy = y + kEdge, ww = w - 2 * kEdge, wh = h - 2 * kEdge;
-  const int round = std::min(corner(N_PART_PLANE, RELIEF_RADIUS_PLANE, kBar * 2), 16);
-  N_Theme::fill_rounded(wx, wy, ww, wh, round, colour(RELIEF_LINE));
-  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, std::max(round - 1, 0), colour(RELIEF_PLANE));
-  N_Theme::fill_rounded(wx + kEdge, wy + 9, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
-  const int inside = wx + kEdge, room = ww - 2 * kEdge, half = (room - 8) / 2;
-  part(N_PART_WELL, inside, wy + kBar + 4, room, kControl, RELIEF_WELL);
-  N_Theme::fill_rounded(inside + 8, wy + kBar + 11, room / 3.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
-  part(N_PART_KEY, inside, wy + wh - kControl - 10, half, kControl, RELIEF_KEY);
-  part(N_PART_ACCENT_KEY, inside + half + 8, wy + wh - kControl - 10, half, kControl, RELIEF_ACCENT);
 }
 
 // As the toolkit wants it: a pointer's colours are multiplied with their opacity.
@@ -149,6 +109,54 @@ void draw_cursors(const std::string &name, const std::vector<std::shared_ptr<N_R
 
 }  // namespace
 
+void draw_style(N_Theme &theme, Relief_Theme base, int x, int y, int w, int h, std::optional<unsigned> accent) {
+  if (theme.base() >= 0) base = static_cast<Relief_Theme>(theme.base());
+  std::array<unsigned, RELIEF_ROLE_COUNT> made{};
+  const int own_accent = theme.accent_in(base);
+  N_Relief::roles_for(base, accent ? *accent : own_accent >= 0 ? static_cast<unsigned>(own_accent) : N_Relief::accent(), false, made.data());
+  const auto colour = [&](Relief_Role role) {
+    return static_cast<N_Color>((theme.role(role, base, false, made[role]) & 0xFFFFFFU) << 8);
+  };
+  const auto corner = [&theme](N_Part part, Relief_Radius usual, int height) {
+    const int own = theme.style(part).radius, made_so = usual == RELIEF_RADIUS_PLANE ? 12 : 8;
+    return std::min(own >= 0 ? own : theme.radius_px(usual, made_so), height / 2);
+  };
+  // Its own drawing of keys and fields: with a lip, flat, or with light and shade.
+  const auto part = [&](N_Part which, int px, int py, int pw, int ph, Relief_Role face) {
+    const N_Part_Style::Drawing drawing = theme.style(which).drawing;
+    const int r = corner(which, RELIEF_RADIUS_KEY, ph);
+    if (drawing == N_Part_Style::BEVEL) {
+      const bool sunk = which == N_PART_WELL;
+      n_rectf(px, py, pw, ph, colour(face));
+      n_color(colour(sunk ? RELIEF_KEY_LIP : RELIEF_KEY_HIGHLIGHT));
+      n_xyline(px, py, px + pw - 1);
+      n_yxline(px, py, py + ph - 1);
+      n_color(colour(sunk ? RELIEF_KEY_HIGHLIGHT : RELIEF_KEY_EDGE));
+      n_xyline(px, py + ph - 1, px + pw - 1);
+      n_yxline(px + pw - 1, py, py + ph - 1);
+      return;
+    }
+    constexpr int kLip = 2;
+    if (drawing == N_Part_Style::RELIEF && which != N_PART_WELL) {
+      N_Theme::fill_rounded(px, py + kLip, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT_LIP : RELIEF_KEY_LIP));
+    }
+    N_Theme::fill_rounded(px, py, pw, ph, r, colour(which == N_PART_ACCENT_KEY ? RELIEF_ACCENT : RELIEF_KEY_EDGE));
+    if (which != N_PART_ACCENT_KEY) N_Theme::fill_rounded(px + 1, py + 1, pw - 2, ph - 2, std::max(r - 1, 0), colour(face));
+  };
+  constexpr int kEdge = 12, kBar = 18, kLineHeight = 4, kControl = 18;
+  n_rectf(x, y, w, h, colour(RELIEF_WELL));
+  const int wx = x + kEdge, wy = y + kEdge, ww = w - 2 * kEdge, wh = h - 2 * kEdge;
+  const int round = std::min(corner(N_PART_PLANE, RELIEF_RADIUS_PLANE, kBar * 2), 16);
+  N_Theme::fill_rounded(wx, wy, ww, wh, round, colour(RELIEF_LINE));
+  N_Theme::fill_rounded(wx + 1, wy + 1, ww - 2, wh - 2, std::max(round - 1, 0), colour(RELIEF_PLANE));
+  N_Theme::fill_rounded(wx + kEdge, wy + 9, ww / 3.0, kLineHeight, 2, colour(RELIEF_TEXT));
+  const int inside = wx + kEdge, room = ww - 2 * kEdge, half = (room - 8) / 2;
+  part(N_PART_WELL, inside, wy + kBar + 4, room, kControl, RELIEF_WELL);
+  N_Theme::fill_rounded(inside + 8, wy + kBar + 11, room / 3.0, kLineHeight, 2, colour(RELIEF_TEXT_MUTED));
+  part(N_PART_KEY, inside, wy + wh - kControl - 10, half, kControl, RELIEF_KEY);
+  part(N_PART_ACCENT_KEY, inside + half + 8, wy + wh - kControl - 10, half, kControl, RELIEF_ACCENT);
+}
+
 void SettingsWindow::choose_own_accent() {
   constexpr unsigned kByte = 0xFF;
   const unsigned now = N_Relief::accent();
@@ -165,7 +173,7 @@ void SettingsWindow::fill_appearance() {
   if (!has_settings()) return;
   auto *tabs = new N_Segmented(left(), y_, room(), kKey);
   // TRANSLATORS: the parts of the page about the look; short, as they are side by side
-  for (const char *name : {_("Colours"), _("Programs"), _("Icons"), _("Cursors")}) tabs->add(name);
+  for (const char *name : {_("Colours"), _("Palettes"), _("Programs"), _("Icons"), _("Cursors")}) tabs->add(name);
   tabs->value(static_cast<int>(look_part_));
   tabs->on([this, tabs] {
     look_part_ = static_cast<LookPart>(tabs->value());
@@ -175,6 +183,7 @@ void SettingsWindow::fill_appearance() {
   y_ += kKey + 2 * kGap;
   switch (look_part_) {
     case LookPart::Colours: return fill_colours();
+    case LookPart::Palettes: return fill_palettes();
     case LookPart::Programs: return fill_programs_look();
     case LookPart::Icons: return fill_icons();
     case LookPart::Cursors: return fill_cursors();
@@ -199,9 +208,14 @@ void SettingsWindow::fill_colours() {
   const int width = std::min((room() - (kCount - 1) * kGap) / kCount, 190), height = width * 5 / 8;
   int x = left();
   for (const Theme &t : themes) {
-    nde::add_choice(x, y_, width, height, t.label, chosen(nde::kTheme, t.name),
+    nde::add_choice(x, y_, width, height, t.label, [this, name = t.name] { return settings_.text(nde::kTheme) == name && !nde::is_scheme_id(settings_.text(nde::kStyle)); },
                     [theme = t.theme](int px, int py, int pw, int ph) { draw_theme(theme, px, py, pw, ph); })
-        ->on([this, name = t.name] { settings_.set(nde::kTheme, std::string(name)); });
+        ->on([this, name = t.name] {
+          // A set of colours has its own light or dark, so it goes.
+          if (nde::is_scheme_id(settings_.text(nde::kStyle))) settings_.set(nde::kStyle, std::string(nde::kOwnStyle));
+          settings_.set(nde::kTheme, std::string(name));
+          refresh();
+        });
     auto *label = new N_Box(x, y_ + height + 2, width, kLine);
     label->copy_label(t.label.c_str());
     x += width + kGap;
@@ -247,10 +261,105 @@ void SettingsWindow::fill_colours() {
     const auto at = static_cast<std::size_t>(corners->value());
     if (at < kCorners.size()) settings_.set(nde::kCorners, std::string(kCorners[at]));
   });
-  if (settings_.text(nde::kStyle) != nde::kOwnStyle) corners->deactivate();  // the others have their own
+  if (const std::string style = settings_.text(nde::kStyle); style != nde::kOwnStyle && !nde::is_scheme_id(style)) corners->deactivate();  // the others have their own
   y_ += kKey + 2 * kGap;
 
   add_styles();
+}
+
+void SettingsWindow::fill_palettes() {
+  const fs::path folder = nde::own_styles_folder();
+  const std::string chosen = settings_.text(nde::kStyle);
+  std::vector<nde::SavedScheme> own = nde::schemes_in(folder);
+  std::erase_if(own, [](const nde::SavedScheme &one) { return std::ranges::find(nde::ready_schemes(), one.scheme) != nde::ready_schemes().end(); });
+  add_text(_("Colours for the whole desktop; programs with GTK and Qt get them too."));
+  y_ += kGap;
+  constexpr int kWidth = 130, kHeight = 104;
+  const int columns = std::max(1, (room() + kGap) / (kWidth + kGap)), width = (room() - (columns - 1) * kGap) / columns;
+  int column = 0;
+  const auto add = [&](const nde::ColourScheme &scheme, const std::string &id) {
+    const std::shared_ptr<N_Theme> theme = theme_of(scheme);
+    if (!theme) return;
+    const int x = left() + column * (width + kGap);
+    const std::string name = nde::printable(scheme.name);
+    nde::add_choice(x, y_, width, kHeight, name, [this, id] { return settings_.text(nde::kStyle) == id; },
+                    [theme, scheme](int px, int py, int pw, int ph) { draw_style(*theme, base_of(scheme), px, py, pw, ph, scheme.accent); })
+        ->on([this, scheme] { use_scheme(scheme); });
+    auto *label = new N_Box(x, y_ + kHeight + 2, width, kLine);
+    label->copy_label(nde::shortened(name, width).c_str());
+    if (++column < columns) return;
+    column = 0;
+    y_ += kHeight + kLine + kGap;
+  };
+  for (const nde::SavedScheme &one : own) add(one.scheme, one.id);
+  for (const nde::ColourScheme &one : nde::ready_schemes()) add(one, nde::scheme_id(one));
+  if (column > 0) y_ += kHeight + kLine + kGap;
+
+  const auto mine = std::ranges::find(own, chosen, &nde::SavedScheme::id);
+  int x = left();
+  const auto key = [&](const char *text, std::function<void()> press) {
+    N_Button *it = add_key(text, x);
+    it->on(std::move(press));
+    x += it->w() + kGap;
+  };
+  key(_("New palette…"), [this] {
+    nde::ColourScheme now = colours_now();
+    now.name = _("My colours");
+    if (const auto made = ask_scheme(now)) use_scheme(*made);
+  });
+  if (mine != own.end()) {
+    key(_("Change…"), [this, old = *mine] {
+      const auto made = ask_scheme(old.scheme);
+      if (!made || *made == old.scheme) return;
+      if (use_scheme(*made)) nde::remove_scheme(nde::own_styles_folder(), old.id);
+      refresh();
+    });
+    key(_("Remove"), [this, id = mine->id] {
+      settings_.set(nde::kStyle, std::string(nde::kOwnStyle));
+      nde::remove_scheme(nde::own_styles_folder(), id);
+      refresh();
+    });
+  }
+  key(_("From a file of KDE…"), [this] {
+    nde::FileQuestion question;
+    question.title = _("File with colours");
+    question.filters = {{_("Colours of KDE"), {"*.colors"}}};
+    ask_for_file(std::move(question), [this](const std::string &file) { import_scheme(file); });
+  });
+  y_ += kKey + kGap;
+}
+
+// What is in use now, to begin with.
+nde::ColourScheme SettingsWindow::colours_now() const {
+  constexpr int kShift = 8;
+  const auto rgb = [](Relief_Role role) { return static_cast<std::uint32_t>(N_Relief::rgb(role)) >> kShift; };
+  return {{}, rgb(RELIEF_GROUND), rgb(RELIEF_PLANE), rgb(RELIEF_WELL), rgb(RELIEF_KEY), rgb(RELIEF_TEXT), N_Relief::accent()};
+}
+
+bool SettingsWindow::use_scheme(const nde::ColourScheme &scheme) {
+  if (!nde::save_scheme(nde::own_styles_folder(), scheme)) {
+    n_alert("%s", _("The colours can't be saved in your home folder."));
+    return false;
+  }
+  settings_.set(nde::kTheme, std::string(scheme.is_dark() ? "dark" : "light"));
+  settings_.set(nde::kAccent, nde::rgb_text(scheme.accent));
+  settings_.set(nde::kStyle, nde::scheme_id(scheme));
+  themes_read_ = false;
+  refresh();
+  return true;
+}
+
+void SettingsWindow::import_scheme(const std::string &file) {
+  constexpr std::uintmax_t kLargest = 1U << 20;  // they have a few KiB
+  std::error_code error;
+  std::optional<nde::ColourScheme> scheme;
+  if (const auto size = fs::file_size(file, error); !error && size <= kLargest) {
+    std::ifstream in(file, std::ios::binary);
+    scheme = nde::read_kde_scheme(std::string(std::istreambuf_iterator<char>(in), {}));
+  }
+  if (!scheme) return n_alert("%s", _("There are no colours of KDE in this file."));
+  if (scheme->name.empty()) scheme->name = fs::path(file).stem().string();
+  use_scheme(*scheme);
 }
 
 void SettingsWindow::add_styles() {
@@ -316,7 +425,7 @@ void SettingsWindow::read_themes() {
   if (themes_read_) return;
   themes_read_ = true;
   styles_ = N_Theme::list();
-  std::erase_if(styles_, [](const N_Theme::Info &style) { return !style.error.empty(); });
+  std::erase_if(styles_, [](const N_Theme::Info &style) { return !style.error.empty() || nde::is_scheme_id(style.id); });
   gtk_themes_ = nde::gtk_themes(nde::theme_folders("themes"));
   icon_themes_ = nde::icon_themes(nde::theme_folders("icons"));
   cursor_themes_.clear();

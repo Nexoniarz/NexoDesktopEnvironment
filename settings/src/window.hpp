@@ -37,6 +37,7 @@
 #include "theme_import.hpp"
 #include "ask_for_files.hpp"
 #include "thumbnails.hpp"
+#include "colour_schemes.hpp"
 #include "wallpaper.hpp"
 #include "wallpaper_list.hpp"
 #include "weather.hpp"
@@ -165,6 +166,10 @@ class SettingsWindow : public N_Double_Window {
   void load_apps();
   // These are in appearance_page.cpp.
   void fill_colours();
+  void fill_palettes();
+  nde::ColourScheme colours_now() const;
+  bool use_scheme(const nde::ColourScheme &scheme);
+  void import_scheme(const std::string &file);
   void add_styles();
   void import_style(const std::string &file);
   void fill_programs_look();
@@ -241,7 +246,7 @@ class SettingsWindow : public N_Double_Window {
   std::vector<CursorSample> cursor_themes_;
   std::vector<N_Theme::Info> styles_;  // those that can be used
   bool themes_read_ = false;
-  enum class LookPart { Colours, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
+  enum class LookPart { Colours, Palettes, Programs, Icons, Cursors } look_part_ = LookPart::Colours;
   std::unique_ptr<nde::ThemeImport> import_;
   std::string import_trouble_;
 

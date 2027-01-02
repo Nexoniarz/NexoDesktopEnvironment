@@ -526,6 +526,62 @@ def test_appearance(desk):
     wait_for(lambda: shared().startswith("oled violet square plane="), "its colours for the title bars")
 
 
+def test_palettes(desk):
+    """A ready palette colours the desktop; our own theme puts it away."""
+    desk.start_settings()
+    open_page(desk, "appearance")
+    look_part(desk, 1)
+    look = desk.dpy.intern_atom("_NEXO_THEME")
+    click(desk, LEFT + 60, TOP + 60 + TEXT + 12 + 40)
+    wait_for(lambda: desk.setting("Style").startswith("colours-nexo-"), "the first palette")
+    wait_for(lambda: b"plane=1F1C40" in desk.root.get_full_property(look, X.AnyPropertyType).value, "for the title bars")
+    assert desk.setting("Theme") == "dark" and desk.setting("Accent") == "#8b5cf6"
+    assert len(list((desk.tmp_path / "data/ntk/themes").iterdir())) == 1
+    rest(desk)
+    look_part(desk, 0)
+    click(desk, LEFT + 60, TOP + 60 + 26 + 30)
+    wait_for(lambda: desk.setting("Style") == "reliefui" and desk.setting("Theme") == "light", "the light theme")
+
+
+PALETTE_KEYS = TOP + 60 + TEXT + 12 + 3 * (104 + 22 + 12) + 18  # below three rows of ready ones
+
+
+def open_palettes(d):
+    d.start_settings()
+    open_page(d, "appearance")
+    look_part(d, 1)
+
+
+def test_own_palette(desk):
+    """One that the user has made can be used at once, changed and removed."""
+    open_palettes(desk)
+    themes = desk.tmp_path / "data/ntk/themes"
+    click(desk, LEFT + 60, PALETTE_KEYS)
+    wait_for(lambda: desk.active() not in (None, 0, desk.window.id), "the window for colours")
+    time.sleep(0.3)
+    desk.type("Evening")
+    desk.type_key("Return")
+    wait_for(lambda: desk.setting("Style").startswith("colours-evening-"), "it is used")
+    assert json.loads((themes / f"{desk.setting('Style')}.theme.json").read_text().replace("  // Made by NexoSettings: only colours.\n", ""))["name"] == "Evening"
+    wait_for(lambda: desk.active() == desk.window.id, "back in the settings")
+    rest(desk)
+
+
+def test_palette_of_kde(desk):
+    file = desk.tmp_path / "Their.colors"
+    file.write_text("[General]\nName=Their Blue\n[Colors:Window]\nBackgroundNormal=16,32,64\nForegroundNormal=255,255,255\n"
+                    "[Colors:View]\nBackgroundNormal=8,16,32\n[Colors:Button]\nBackgroundNormal=32,64,96\n"
+                    "[Colors:Selection]\nBackgroundNormal=255,128,0\n", encoding="utf-8")
+    open_palettes(desk)
+    click(desk, LEFT + 260, PALETTE_KEYS)
+    wait_for(lambda: desk.active() not in (None, 0, desk.window.id), "the file chooser")
+    rest(desk)
+    desk.type(str(file))
+    desk.type_key("Return")
+    wait_for(lambda: desk.setting("Style").startswith("colours-their-blue-"), "its colours")
+    assert desk.setting("Accent") == "#ff8000" and desk.setting("Theme") == "dark"
+
+
 def add_style(d, name, text):
     file = d.tmp_path / name
     file.write_text(text, encoding="utf-8")
@@ -685,8 +741,8 @@ def test_shortcuts(desk):
 
 
 def look_part(d, number):
-    """Colours, programs, icons, cursors."""
-    click(d, LEFT + room(d) * (2 * number + 1) // 8, TOP + 18)
+    """Colours, palettes, programs, icons, cursors."""
+    click(d, LEFT + room(d) * (2 * number + 1) // 10, TOP + 18)
     rest(d)
 
 
@@ -711,7 +767,7 @@ def test_cursors(desk):
     (theme / "left_ptr").write_bytes(cursor(0xFF0000))
     desk.start_settings()
     open_page(desk, "appearance")
-    look_part(desk, 3)
+    look_part(desk, 4)
     x, y = corner(desk)
     first = TOP + 60 + 26 + TEXT + 48  # below the keys to add more
     step = (room(desk) + 12) // 2
@@ -730,7 +786,7 @@ def import_archive(d, archive):
     (old / "left_ptr").write_bytes(cursor(0x00FF00))
     d.start_settings()
     open_page(d, "appearance")
-    look_part(d, 3)
+    look_part(d, 4)
     click(d, LEFT + 80, TOP + 60 + 26 + TEXT + 18)
     wait_for(lambda: d.active() not in (None, 0, d.window.id), "the file chooser")
     rest(d)
@@ -834,10 +890,10 @@ def test_themes_of_programs(desk):
     open_page(desk, "appearance")
     first = TOP + 60 + 18
     gtk, qt = first, first + 48
-    look_part(desk, 2)
+    look_part(desk, 3)
     pick(desk, first, 1)
     wait_for(lambda: desk.setting("IconTheme") == "Pictures", "other icons")
-    look_part(desk, 1)
+    look_part(desk, 2)
     pick(desk, gtk, 2)
     wait_for(lambda: desk.setting("GtkTheme") == "Theirs", "another theme")
     click(desk, LEFT + 20, qt)

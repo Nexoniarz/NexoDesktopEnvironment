@@ -2,6 +2,7 @@
 // Copyright 2026 Nexoniarz
 #include "look.hpp"
 
+#include "colour_schemes.hpp"
 #include "colours.hpp"
 #include "send_cue.hpp"
 
@@ -24,7 +25,6 @@
 #include <numbers>
 #include <string_view>
 #include <utility>
-#include "colours.hpp"
 #include <vector>
 
 namespace nde {
@@ -69,16 +69,19 @@ bool composited() {
 
 namespace {
 
-// Our own style, with the corners that the user wants.
-N_Theme *with_corners(const std::string &name) {
+N_Theme &ours() {
   static N_Theme rounder("NDE");
+  return rounder;
+}
+
+// The corners that the user wants.
+void use_corners(N_Theme &rounder, const std::string &name) {
   const auto it = std::ranges::find(kCorners, name, &Corners::name);
   if (it != kCorners.end()) {
     rounder.radius(RELIEF_RADIUS_SMALL, it->small);
     rounder.radius(RELIEF_RADIUS_KEY, it->key);
     rounder.radius(RELIEF_RADIUS_PLANE, it->plane);
   }
-  return &rounder;
 }
 
 void use_shape(const std::string &style, const std::string &corners) {
@@ -92,7 +95,13 @@ void use_shape(const std::string &style, const std::string &corners) {
     theme = N_Theme::named(style.c_str(), &trouble);
     if (!theme) std::fprintf(stderr, "The style \"%s\" can't be used: %s\n", style.c_str(), trouble.c_str());
   }
-  N_Theme::use(theme ? theme : with_corners(corners));
+  // Sets of colours have no shape of their own.
+  if (theme && is_scheme_id(style)) use_corners(*theme, corners);
+  if (!theme) {
+    theme = &ours();
+    use_corners(*theme, corners);
+  }
+  N_Theme::use(theme);
 }
 
 }  // namespace

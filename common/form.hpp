@@ -21,6 +21,7 @@ class Form : public N_Double_Window {
 
   void add_text(const std::string &text);  // in bold
   void add_hint(const std::string &text);
+  void add_wide(N_Widget *field) { lines_.push_back({nullptr, field}); }  // without a name
   void hint(const std::string &text);      // instead of the last one's text
 
   template <class Field>

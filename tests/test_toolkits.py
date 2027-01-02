@@ -4,6 +4,7 @@
 
 import re
 import struct
+from pathlib import Path
 
 import pytest
 from conftest import SCREEN, Desktop, wait_for
@@ -251,6 +252,24 @@ def test_styles(desk):
     desk.setting("Style", ("s", "reliefui"))
     wait_for(lambda: words() == ["light", "blue", "round"], "nothing to add")
     assert desk.daemon.poll() is None
+
+
+def test_a_palette(desk):
+    """Colours that the user has made, for GTK, Qt and KDE too, with the corners that were chosen."""
+    themes = Path(desk.env["XDG_DATA_HOME"]) / "ntk/themes"
+    themes.mkdir(parents=True, exist_ok=True)
+    (themes / "colours-mine-1.theme.json").write_text(
+        '{"name": "Mine", "palette": {"window": "#203040", "ink": "#ddeeff"}, "colors": {"ground": "window", "text": "ink"}}', encoding="utf-8")
+    desk.setting("Theme", ("s", "dark"))
+    desk.setting("Corners", ("s", "square"))
+    desk.setting("Style", ("s", "colours-mine-1"))
+    wait_for(lambda: xsettings(desk)["Net/ThemeName"] == "NDE-dark-blue-colours-mine-1-square-dark", "the theme for GTK")
+    theme = desk.tmp_path / ".themes/NDE-dark-blue-colours-mine-1-square-dark"
+    assert "@define-color window_bg_color #203040;" in read(theme / "gtk-3.0/gtk.css")
+    assert 'bg[NORMAL] = "#203040"' in read(theme / "gtk-2.0/gtkrc")
+    assert "BackgroundNormal=32,48,64\n" in read(desk.tmp_path / "kdeglobals")
+    palette = next((desk.tmp_path / "nexo").glob("qt-NDE-*.conf"))
+    assert "203040" in read(palette).lower(), "Qt's"
 
 
 def cursor_file(colour):
