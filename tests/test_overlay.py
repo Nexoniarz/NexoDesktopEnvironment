@@ -257,7 +257,7 @@ def test_with_a_controller(desk):
     desk.tell(f"move {PAD} ly 1", f"move {PAD} ly 0")
     desk.tap("south")
     wait_for(lambda: desk.setting("NightLight") is True, "the switch")
-    place = (400, 170, 600, 250)
+    place = (440, 325, 360, 45)  # the two keys; the frame of what has the keyboard is elsewhere afterwards
     quick = desk.settled_pixels(*place) and desk.pixels(*place)
     desk.tap("right-trigger")
     wait_for(lambda: desk.pixels(*place) != quick, "the functions")
