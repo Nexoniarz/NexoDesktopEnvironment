@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: Apache-2.0 -->
+  <!-- Copyright 2026 Nexoniarz -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
+      <stop offset="0" stop-color="#c9f29b"/>
+      <stop offset="1" stop-color="#5fb84a"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#g)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#fff0f6" transform="rotate(0 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#ffffff" transform="rotate(45 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#fff0f6" transform="rotate(90 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#ffffff" transform="rotate(135 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#fff0f6" transform="rotate(180 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#ffffff" transform="rotate(225 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#fff0f6" transform="rotate(270 64 64)"/>
+  <ellipse cx="64" cy="35" rx="15" ry="21" fill="#ffffff" transform="rotate(315 64 64)"/>
+  <circle cx="64" cy="64" r="17" fill="#ffc53d"/>
+  <circle cx="64" cy="64" r="11" fill="#f5a623"/>
+  <circle cx="59" cy="62" r="2" fill="#6b3f12"/>
+  <circle cx="69" cy="62" r="2" fill="#6b3f12"/>
+  <path d="M59 68 q5 4 10 0" fill="none" stroke="#6b3f12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

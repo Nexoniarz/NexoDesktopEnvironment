@@ -41,6 +41,19 @@ def back(d):
     rest(d)
 
 
+FACE, FACES, COLUMNS = 84 + 12, 12, 6  # with the gap; how many; in a row
+
+
+def face_from_a_file(d, file):
+    """Past the pictures that are there to choose from."""
+    click(d, LEFT + 40, KEYS + 18)
+    rest(d)
+    click(d, LEFT + 40, KEYS + 48 + FACES // COLUMNS * FACE + 18)
+    dialog(d)
+    d.type(str(file))
+    d.type_key("Return")
+
+
 def test_change_the_own_name(desk, people):  # noqa: F811
     click(desk, LEFT + 40, KEYS + 48 + 18)
     dialog(desk)
@@ -56,10 +69,7 @@ def test_choose_a_picture(desk, people):  # noqa: F811
     file = desk.tmp_path / "wide.png"
     png(file, [["c81e3c"] * 90] * 60)
     left, top = LEFT + 6 + 20, TOP + 6 + 20
-    click(desk, LEFT + 40, KEYS + 18)
-    dialog(desk)
-    desk.type(str(file))
-    desk.type_key("Return")
+    face_from_a_file(desk, file)
     face = desk.tmp_path / ".face"
     wait_for(face.exists, "the picture")
     data = face.read_bytes()
@@ -77,15 +87,28 @@ def test_choose_a_picture(desk, people):  # noqa: F811
     wait_for(lambda: people.called("SetIconFile")[-1][1] == ("",), "there too")
 
 
+def test_choose_one_of_the_faces(desk, people):  # noqa: F811
+    click(desk, LEFT + 40, KEYS + 18)
+    rest(desk)
+    x, y = corner(desk)
+    row = desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE)
+    assert len(row) > 100, "pictures"
+    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the fox
+    face = desk.tmp_path / ".face"
+    wait_for(face.exists, "the picture")
+    assert face.read_bytes()[16:24] == (384).to_bytes(4, "big") * 2
+    wait_for(lambda: people.called("SetIconFile"), "the service gets it too")
+    rest(desk)
+    wait_for(lambda: "f2703a" in desk.pixels(x + LEFT + 6, y + TOP + 6, 112, 112), "it is shown")
+    assert "ffd36b" not in desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE), "the others are gone"
+
+
 def test_no_picture_at_all(desk, people):  # noqa: F811
     file = desk.tmp_path / "broken.png"
     file.write_bytes(b"\x89PNG\r\n\x1a\nnothing")
     png(desk.tmp_path / ".face", [["0000ff"] * 10] * 10)
     before = (desk.tmp_path / ".face").read_bytes()
-    click(desk, LEFT + 40, KEYS + 18)
-    dialog(desk)
-    desk.type(str(file))
-    desk.type_key("Return")
+    face_from_a_file(desk, file)
     back(desk)
     assert (desk.tmp_path / ".face").read_bytes() == before, "the old one stays"
     assert not people.called("SetIconFile")
@@ -178,10 +201,7 @@ def test_without_the_service(desk, passwd):  # noqa: F811
     open_page(desk, "accounts")
     file = desk.tmp_path / "blue.png"
     png(file, [["0000ff"] * 10] * 10)
-    click(desk, LEFT + 40, KEYS + 18)
-    dialog(desk)
-    desk.type(str(file))
-    desk.type_key("Return")
+    face_from_a_file(desk, file)
     wait_for((desk.tmp_path / ".face").exists, "the picture")
     back(desk)
     click(desk, LEFT + 40, KEYS + 48 + 18)  # nobody could change the name

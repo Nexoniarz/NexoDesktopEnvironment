@@ -6,6 +6,7 @@
 #include <NTK/N_Button.H>
 #include <NTK/N_PNG_Image.H>
 #include <NTK/N_Relief.H>
+#include <NTK/N_SVG_Image.H>
 #include <NTK/n_ask.H>
 #include <NTK/n_draw.H>
 #include <unistd.h>
@@ -18,6 +19,7 @@
 
 #include "account_dialogs.hpp"
 #include "accounts.hpp"
+#include "faces.hpp"
 #include "i18n.hpp"
 #include "passwords.hpp"
 #include "picture.hpp"
@@ -64,6 +66,30 @@ class PersonRow : public N_Button {
   const std::string name_, kind_;
 };
 
+// One of the pictures to choose from.
+class FaceKey : public N_Button {
+ public:
+  FaceKey(int x, int y, int side, const nde::Portrait &portrait) : N_Button(x, y, side, side), portrait_(portrait) { N_Relief::style(this, RELIEF_STYLE_QUIET); }
+
+ protected:
+  void draw() override {
+    N_Button::draw();
+    portrait_.draw(x() + kInset, y() + kInset, w() - 2 * kInset);
+  }
+
+ private:
+  static constexpr int kInset = 6;
+  const nde::Portrait &portrait_;
+};
+
+// In the size in which it is saved.
+std::unique_ptr<N_RGB_Image> drawn_face(const char *svg) {
+  auto drawing = std::make_unique<N_SVG_Image>(nullptr, svg);
+  if (drawing->fail()) return nullptr;
+  drawing->resize(kSavedSide, kSavedSide);
+  return drawing;
+}
+
 // "zofia, administrator"
 std::string kind_text(const std::string &login, bool administrator) {
   // TRANSLATORS: %s is the name to log in with
@@ -87,8 +113,7 @@ std::unique_ptr<N_RGB_Image> square_of(const N_RGB_Image &image) {
 // Where login managers and other desktops look for it.
 fs::path own_picture() { return nde::myself().home / ".face"; }
 
-bool save_picture(const fs::path &from) {
-  const std::unique_ptr<N_RGB_Image> whole = Picture::first(from);
+bool save_picture(const std::unique_ptr<N_RGB_Image> &whole) {
   const std::unique_ptr<N_RGB_Image> square = whole && whole->data_w() > 0 && whole->data_h() > 0 ? square_of(*whole) : nullptr;
   if (!square) return false;
   // Beside it first, so that a full disk doesn't cost the old one.
@@ -139,16 +164,21 @@ void SettingsWindow::add_own_account() {
   const std::string shown = account ? account->shown : self.shown, picture = nde::picture_of(self.home, self.name);
   // Without the service nobody says which kind it is.
   N_Button *row = add_person(shown, picture, account ? kind_text(self.name, account->administrator) : nde::printable(self.name), kOwnPicture, kOwnPicture + kGap);
-  row->on([this] { choose_picture(); });
+  const auto choose = [this] {
+    choosing_face_ = !choosing_face_;
+    refresh();
+  };
+  row->on(choose);
   y_ += kGap / 2;
   const auto key = [this](const std::string &text, int column, std::function<void()> press) {
     N_Button *it = add_key(text, left() + column * (kWideKey + kGap));
     it->size(kWideKey, kKey);
     it->on(std::move(press));
   };
-  key(_("Choose a picture…"), 0, [this] { choose_picture(); });
+  key(_("Choose a picture…"), 0, choose);
   if (!picture.empty()) key(_("Without a picture"), 1, [this] { remove_picture(); });
   y_ += kKey + kGap;
+  if (choosing_face_) add_faces();
   if (account) key(_("Change the name…"), 0, [this, account] {
     if (const auto name = ask_shown_name(account->shown)) accounts_.set_shown(*account, *name, account_changed());
     refresh();
@@ -157,20 +187,45 @@ void SettingsWindow::add_own_account() {
   y_ += kKey + 2 * kGap;
 }
 
+void SettingsWindow::add_faces() {
+  constexpr int kSide = 84;
+  const int columns = std::max((room() + kGap) / (kSide + kGap), 1);
+  int column = 0;
+  for (const char *svg : kFaces) {
+    auto face = drawn_face(svg);
+    if (!face) continue;
+    portraits_.push_back(std::make_unique<nde::Portrait>(std::move(face)));
+    auto *key = new FaceKey(left() + column * (kSide + kGap), y_, kSide, *portraits_.back());
+    key->on([this, svg] { use_picture(save_picture(drawn_face(svg))); });
+    if (++column == columns) {
+      column = 0;
+      y_ += kSide + kGap;
+    }
+  }
+  if (column > 0) y_ += kSide + kGap;
+  N_Button *file = add_key(_("From a file…"), left());
+  file->size(kWideKey, kKey);
+  file->on([this] { choose_picture(); });
+  y_ += kKey + 2 * kGap;
+}
+
 void SettingsWindow::choose_picture() {
   nde::FileQuestion question = nde::background_question({});
   question.title = _("Your picture");
-  ask_for_file(std::move(question), [this](const std::string &file) {
-    const auto done = account_changed();
-    if (!save_picture(file)) {
-      page_trouble_ = _("This picture can't be used.");
-      refresh();
-      return;
-    }
-    // For login screens that can't look into a home folder. Ours can, so nobody has to hear if this doesn't work.
-    if (const auto account = accounts_.with_id(getuid())) accounts_.set_picture(*account, own_picture().string(), [this](bool) { refresh(); });
-    done(true);
-  });
+  ask_for_file(std::move(question), [this](const std::string &file) { use_picture(save_picture(Picture::first(file))); });
+}
+
+void SettingsWindow::use_picture(bool saved) {
+  const auto done = account_changed();
+  if (!saved) {
+    page_trouble_ = _("This picture can't be used.");
+    refresh();
+    return;
+  }
+  choosing_face_ = false;
+  // For login screens that can't look into a home folder. Ours can, so nobody has to hear if this doesn't work.
+  if (const auto account = accounts_.with_id(getuid())) accounts_.set_picture(*account, own_picture().string(), [this](bool) { refresh(); });
+  done(true);
 }
 
 void SettingsWindow::remove_picture() {

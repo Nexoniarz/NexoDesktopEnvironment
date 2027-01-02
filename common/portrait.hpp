@@ -31,6 +31,7 @@ class Portrait {
  public:
   // `file` is a PNG or JPEG; "" for none. One that can't be shown is as good as none.
   Portrait(const std::string &shown, const std::string &file);
+  explicit Portrait(std::unique_ptr<N_RGB_Image> image);
   void draw(int x, int y, int side) const;
 
  private:

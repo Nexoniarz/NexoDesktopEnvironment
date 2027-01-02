@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <system_error>
+#include <utility>
 
 #include "picture_size.hpp"
 #include "text.hpp"
@@ -42,7 +43,9 @@ std::unique_ptr<N_RGB_Image> scaled(const N_RGB_Image &image, int w, int h) {
   std::unique_ptr<N_Image> out(image.copy(image.w(), image.h()));
   while (out->w() > 2 * w && out->h() > 2 * h) out.reset(out->copy(out->w() / 2, out->h() / 2));
   if (out->w() != w || out->h() != h) out.reset(out->copy(w, h));
-  return std::unique_ptr<N_RGB_Image>(dynamic_cast<N_RGB_Image *>(out.release()));
+  std::unique_ptr<N_RGB_Image> pixels(dynamic_cast<N_RGB_Image *>(out.release()));
+  if (pixels) pixels->normalize();  // a drawing has none before
+  return pixels;
 }
 
 // How much of the pixel is inside of a square with round corners, from 0 to 1.
@@ -119,6 +122,8 @@ Self myself() {
 
 Portrait::Portrait(const std::string &shown, const std::string &file)
     : letter_(first_letter(printable(shown))), image_(read_picture(file)) {}
+
+Portrait::Portrait(std::unique_ptr<N_RGB_Image> image) : image_(std::move(image)) {}
 
 void Portrait::draw(int x, int y, int side) const {
   const int radius = std::min(N_Relief::radius(RELIEF_RADIUS_PLANE), side / 4);

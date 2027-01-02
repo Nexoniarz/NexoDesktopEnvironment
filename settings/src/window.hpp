@@ -107,7 +107,9 @@ class SettingsWindow : public N_Double_Window {
   N_Button *add_person(const std::string &shown, const std::string &picture, const std::string &kind, int side, int height);
   void add_person_keys(const Account &account);
   std::function<void(bool)> account_changed();
-  void choose_picture();
+  void add_faces();  // pictures to choose from
+  void choose_picture();  // from a file
+  void use_picture(bool saved);
   void remove_picture();
   void change_own_password();
   void add_account();
@@ -225,6 +227,7 @@ class SettingsWindow : public N_Double_Window {
   nde::SettingsClient settings_;
   Accounts accounts_;
   std::vector<std::unique_ptr<nde::Portrait>> portraits_;  // of the rows on the page
+  bool choosing_face_ = false;
   std::string person_;                                     // whose keys are shown
   std::vector<std::string> gtk_themes_, icon_themes_;
   struct CursorSample {

@@ -241,6 +241,7 @@ void SettingsWindow::show_page(Page page) {
   stop_catching();
   asked_.reset();
   page_trouble_.clear();
+  choosing_face_ = false;
   ask_for_page();
   scanned_ = false;
   if (page == Page::DefaultApps || page == Page::Startup || page == Page::Notifications) load_apps();

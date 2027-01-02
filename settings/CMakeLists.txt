@@ -26,11 +26,24 @@ endif()
 target_include_directories(settings_answers PUBLIC src)
 target_link_libraries(settings_answers PUBLIC nde_options)
 
+# Pictures for people, inside of the program.
+set(faces "")
+set(count 0)
+foreach(face IN ITEMS cat fox bear panda penguin frog owl robot astronaut planet mountains flower)
+  set(file ${CMAKE_CURRENT_SOURCE_DIR}/portraits/${face}.svg)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+  file(READ ${file} drawing)
+  string(APPEND faces "    R\"svg(${drawing})svg\",\n")
+  math(EXPR count "${count} + 1")
+endforeach()
+configure_file(src/faces.hpp.in faces.hpp @ONLY)
+
 add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/appearance_page.cpp src/background_page.cpp
   src/computer_pages.cpp src/shortcuts_page.cpp
   src/hardware_pages.cpp src/system_pages.cpp src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp
   src/about_page.cpp src/display_map.cpp src/accounts.cpp src/accounts_page.cpp src/account_dialogs.cpp)
 target_link_libraries(nexo-settings PRIVATE settings_answers nexo_pictures nde_devices nde_displays nde_programs nde_weather nde_system)
+target_include_directories(nexo-settings PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_definitions(nexo-settings PRIVATE
   NDE_TEXT_DOMAIN="nexo-settings" NEXO_SETTINGS_VERSION="${NDE_VERSION}"
   NDE_VERSION="${NDE_VERSION}"

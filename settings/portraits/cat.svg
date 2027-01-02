@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: Apache-2.0 -->
+  <!-- Copyright 2026 Nexoniarz -->
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
+      <stop offset="0" stop-color="#8f7bff"/>
+      <stop offset="1" stop-color="#5a3fe0"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#g)"/>
+  <path d="M28 72 L29 27 Q30 22 35 26 L58 48 Z" fill="#ffb55a"/>
+  <path d="M33 52 L34 35 L47 48 Z" fill="#ff8fa3"/>
+  <path d="M100 72 L99 27 Q98 22 93 26 L70 48 Z" fill="#ffb55a"/>
+  <path d="M95 52 L94 35 L81 48 Z" fill="#ff8fa3"/>
+  <ellipse cx="64" cy="76" rx="40" ry="34" fill="#ffb55a"/>
+  <path d="M58 43 h12 l-3 15 h-6 Z" fill="#f08a33"/>
+  <path d="M46 46 l7 -2 l1 12 h-5 Z" fill="#f08a33"/>
+  <path d="M82 46 l-7 -2 l-1 12 h5 Z" fill="#f08a33"/>
+  <ellipse cx="64" cy="90" rx="17" ry="12" fill="#fff3e0"/>
+  <circle cx="47" cy="73" r="5.5" fill="#2a2438"/>
+  <circle cx="48.8" cy="71.2" r="1.8150000000000002" fill="#ffffff"/>
+  <circle cx="81" cy="73" r="5.5" fill="#2a2438"/>
+  <circle cx="82.8" cy="71.2" r="1.8150000000000002" fill="#ffffff"/>
+  <path d="M58.500 83 h11 l-5.500 6 Z" fill="#e8607a"/>
+  <path d="M64 89 v3 q-6 6 -11 1 M64 92 q6 6 11 1" fill="none" stroke="#6b3a2a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 86 l-17 -4 M36 92 l-17 2" fill="none" stroke="#fff3e0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 86 l17 -4 M92 92 l17 2" fill="none" stroke="#fff3e0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
