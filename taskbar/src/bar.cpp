@@ -118,10 +118,10 @@ Bar::Bar(std::function<void()> quit)
       StartScreen::Host{
           .start = [this](const App &app) { start(app, app.command); },
           .add_actions = [this](const App &app, Menu &menu) { add_actions(app, menu); },
-          .add_power = [this](Menu &menu) { power_.add_to(menu); },
+          .add_power = [this](Menu &menu) { Power::add_to(menu, power_.all()); },
           .add_user = [this](Menu &menu) {
             if (apps_.get(kSettingsProgram)) menu.add(_("Account settings…"), [this] { open_settings_program("accounts"); }, first_icon({"preferences-system-symbolic"}, kMenuIcon));
-            power_.add_session(menu);
+            Power::add_to(menu, power_.session());
           },
           .picture = [this](int width, int height) {
             const Rect r = screen_rect();
@@ -536,7 +536,7 @@ void Bar::open_start_menu() {
   menu.divider();
   menu.add(_("Show the desktop"), "user-desktop-symbolic", [this] { tasks_.toggle_desktop(); });
   menu.divider();
-  power_.add_to(menu);
+  Power::add_to(menu, power_.all());
   show_menu(menu, *start_);
 }
 
@@ -550,7 +550,7 @@ void Bar::open_quick() {
       settings = [this](const std::string &page) { open_settings_program(page); };
     quick_ = std::make_unique<QuickPanel>(
         *sources_, QuickPanel::Host{.open_settings = std::move(settings),
-                                    .add_power = [this](Menu &menu) { power_.add_to(menu); }});
+                                    .add_power = [this](Menu &menu) { Power::add_to(menu, power_.all()); }});
     quick_->closed.connect([this] { pass_click(status_); });
   }
   if (!quick_->shown() && Ntk::grab()) return;  // a menu is open

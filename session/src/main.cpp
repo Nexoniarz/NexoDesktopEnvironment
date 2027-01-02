@@ -206,7 +206,7 @@ int main(int argc, char **argv) {
   for (int i = 0; i < kStepsForLook && x.ok() && !has_compositor(x); ++i) std::this_thread::sleep_for(kStep);
   // The settings first, as the rest shows them.
   for (const char *part : {"nexo-settingsd", "nexo-clipboard", "nexo-desktop", "nexo-taskbar", "nexo-notify", "nexo-lock-watch",
-                           "nexo-polkit-agent"})
+                           "nexo-polkit-agent", "nexo-pads"})
     parts.start(part, false);
   autostart();
   const int result = run_until_end(parts, x);

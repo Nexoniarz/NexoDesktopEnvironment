@@ -40,7 +40,7 @@ add_library(nde_idle STATIC idle.cpp)
 target_link_libraries(nde_idle PUBLIC nde_x11 PkgConfig::XCB_SAVER)
 
 # What several programs of the desktop need.
-add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp)
+add_library(nde_common STATIC dbus.cpp objects.cpp settings_client.cpp quit_signals.cpp look.cpp cues.cpp send_cue.cpp notify.cpp)
 target_link_libraries(nde_common PUBLIC nde_lines nde_x11 PkgConfig::DBUS ntk::ntk ntk::images Intl::Intl)
 
 # The logos of the desktop and its programs: installed for others, and inside of the programs themselves.
@@ -95,11 +95,11 @@ target_link_libraries(nde_weather PUBLIC nde_common PRIVATE PkgConfig::CURL nloh
 # Networks, Bluetooth and sound.
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 add_library(nde_devices STATIC network.cpp bluetooth.cpp pairing.cpp sound.cpp device_lists.cpp
-  batteries.cpp kernel_batteries.cpp hidpp.cpp receiver_batteries.cpp camera.cpp players.cpp)
+  batteries.cpp kernel_batteries.cpp hidpp.cpp receiver_batteries.cpp camera.cpp players.cpp power.cpp brightness.cpp)
 target_link_libraries(nde_devices PUBLIC nde_ui PRIVATE PkgConfig::PULSE)
 # Optional: without it nothing is told about USB devices other than disks, nor
 # about devices that UPower forgets while they are charged.
-pkg_check_modules(UDEV IMPORTED_TARGET libudev)
+pkg_check_modules(UDEV IMPORTED_TARGET GLOBAL libudev)
 if(UDEV_FOUND)
   target_link_libraries(nde_devices PUBLIC PkgConfig::UDEV)
   target_compile_definitions(nde_devices PUBLIC NDE_HAS_UDEV)

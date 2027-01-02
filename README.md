@@ -186,7 +186,7 @@ The wallpaper, and the files and disks on the desktop.
 The whole desktop: what a display manager runs ("Nexo Desktop Environment" in its list), or `startx`
 with `exec nexo-session` in `~/.xinitrc`.
 
-- Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-clipboard, nexo-desktop, nexo-taskbar, nexo-notify and nexo-polkit-agent, and what the system and
+- Starts NexoWM, nexo-compositor, nexo-settingsd, nexo-clipboard, nexo-desktop, nexo-taskbar, nexo-notify, nexo-polkit-agent and nexo-pads, and what the system and
   the user want started with it (`autostart` folders).
 - What crashes is started again; what keeps crashing stays off. Without a window manager the
   session ends. "Log out" ends everything in order.
@@ -194,6 +194,22 @@ with `exec nexo-session` in `~/.xinitrc`.
   `fastfetch --logo /usr/share/nde/NDE.txt --logo-color-1 blue --logo-color-2 magenta --logo-color-3 red`.
 - It starts a session bus when there is none, and refuses to start on a display where another
   desktop runs.
+
+## nexo-pads
+
+Controllers for games (Xbox, PlayStation, Nintendo and others that the kernel knows as gamepads).
+
+- Home twice makes one a mouse, and a game controller again: the left stick moves the pointer, the
+  right one scrolls. What its keys do is in profiles, one for each controller, on the page
+  Controllers of the settings; they are kept in `~/.config/nexo/pads.conf`.
+- A keyboard on the screen for the mouse, a finger or a controller (the key at the top, or
+  "On-screen keyboard" among the programs). It has the letters of the layout in use.
+- While one is a mouse, games don't hear it, except for those that read it past the kernel's
+  input devices. Otherwise nexo-pads only listens to Home. Keys aren't changed for games.
+- Playing counts as being there: no screensaver, no locked screen.
+- Batteries of controllers are always on the taskbar.
+- Needs libudev and the kernel's input devices (Linux, FreeBSD); elsewhere there are no controllers,
+  only the keyboard.
 
 ## nexo-screensaver
 

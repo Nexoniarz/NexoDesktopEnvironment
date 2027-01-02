@@ -53,6 +53,7 @@ const std::vector<PageInfo> &pages() {
       {Page::Sound, Hardware, "sound", {"audio-volume-high-symbolic"}},
       {Page::Mouse, Hardware, "mouse", {"input-mouse-symbolic"}},
       {Page::Keyboard, Hardware, "keyboard", {"input-keyboard-symbolic"}},
+      {Page::Controllers, Hardware, "controllers", {"input-gaming-symbolic", "applications-games-symbolic"}},
       {Page::Devices, Hardware, "devices", {"battery-symbolic", "battery-full-symbolic", "input-gaming-symbolic"}},
       {Page::Network, Hardware, "network", {"network-wireless-symbolic", "network-wired-symbolic"}},
       {Page::Bluetooth, Hardware, "bluetooth", {"bluetooth-symbolic", "bluetooth-active-symbolic"}},
@@ -95,6 +96,7 @@ std::string page_label(Page page) {
     case Page::Sound: return _("Sound");
     case Page::Mouse: return _("Mouse and touchpad");
     case Page::Keyboard: return _("Keyboard");
+    case Page::Controllers: return _("Controllers");
     case Page::Devices: return _("Devices");
     case Page::Network: return _("Network");
     case Page::Bluetooth: return _("Bluetooth");
@@ -123,7 +125,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
       bluetooth_([this] { refresh(); }),
       pairing_([this] { refresh(); }),
       sound_([this] { if (page_ == Page::Sound || page_ == Page::Devices) refresh(); }),
-      batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power) refresh(); }),
+      batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power || page_ == Page::Controllers) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
       accounts_([this] { if (page_ == Page::Accounts) refresh(); }),
@@ -238,6 +240,7 @@ void SettingsWindow::show_page(Page page) {
     pairing_.cancel();
   }
   page_ = page;
+  pad_devices_.reset();  // the page opens them again
   themes_read_ = gallery_read_ = false;  // there may be more by now
   networks_.stop_asking();
   vpns_.stop_asking();
@@ -262,6 +265,7 @@ void SettingsWindow::fill() {
   const int focus = Ntk::focus() && Ntk::focus()->parent() == page_group_
                         ? page_group_->find(Ntk::focus()) : -1;
   page_group_->scroll_to(0, 0);
+  pad_heard_ = nullptr;
   // Later: one of them may have called us. The scrollbars are children too.
   for (int i = page_group_->children() - 1; i >= 0; --i) {
     N_Widget *old = page_group_->child(i);
@@ -302,6 +306,7 @@ void SettingsWindow::fill() {
     case Page::Displays: fill_displays(); break;
     case Page::Mouse: fill_mouse(); break;
     case Page::Keyboard: fill_keyboard(); break;
+    case Page::Controllers: fill_controllers(); break;
     case Page::Devices: fill_devices(); break;
   }
   page_group_->end();

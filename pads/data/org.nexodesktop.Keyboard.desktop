@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=On-screen keyboard
+Name[pl]=Klawiatura ekranowa
+Comment=Type with the mouse, a finger or a controller
+Comment[pl]=Pisanie myszką, palcem albo kontrolerem
+Exec=nexo-pads --keyboard
+Icon=input-keyboard
+Categories=Utility;Accessibility;
+Keywords=touch;controller;gamepad;osk;
+Keywords[pl]=dotyk;kontroler;pad;
+StartupNotify=false

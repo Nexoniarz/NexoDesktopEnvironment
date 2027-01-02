@@ -16,7 +16,7 @@ constexpr const char *kService = "org.freedesktop.Notifications";
 void notify(const std::string &title, const std::string &body, const char *icon, Urgency urgency) {
   Message message = method_call(kService, "/org/freedesktop/Notifications", kService, "Notify");
   if (!message) return;
-  const char *app = "nexo-taskbar", *title_text = title.c_str(), *body_text = body.c_str();
+  const char *app = "NDE", *title_text = title.c_str(), *body_text = body.c_str();
   const dbus_uint32_t replaces = 0;
   DBusMessageIter it, list, entry, value;
   dbus_message_iter_init_append(message.get(), &it);
@@ -43,7 +43,7 @@ void notify(const std::string &title, const std::string &body, const char *icon,
     static DBus bus(DBUS_BUS_SESSION, [](DBusMessage *) { return false; });
     bus.send(std::move(message));
   } catch (const std::runtime_error &error) {
-    std::fprintf(stderr, "nexo-taskbar: cannot send a notification: %s\n", error.what());
+    std::fprintf(stderr, "nde: cannot send a notification: %s\n", error.what());
   }
 }
 

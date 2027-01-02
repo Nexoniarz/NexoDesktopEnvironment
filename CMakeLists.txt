@@ -46,7 +46,7 @@ endif()
 
 add_subdirectory(common)
 # The desktop
-foreach(part wm notifications settingsd clipboard polkit portal taskbar desktop screenshot viewer session screensaver login)
+foreach(part wm notifications settingsd clipboard polkit portal pads taskbar desktop screenshot viewer session screensaver login)
   add_subdirectory(${part})
 endforeach()
 # Its programs
@@ -62,9 +62,10 @@ nde_translations(nde
   taskbar/src/bar_buttons.cpp common/menus.cpp taskbar/src/weather_view.cpp taskbar/src/music_view.cpp taskbar/src/desks.cpp taskbar/src/store_window.cpp taskbar/src/start_finding.cpp common/weather.cpp
   taskbar/src/start_screen.cpp taskbar/src/start_editing.cpp taskbar/src/start_groups.cpp common/style_picker.cpp common/ask_for_files.cpp common/theme_import.cpp common/style_files.cpp
   screensaver/src/main.cpp screensaver/src/scenes.cpp
-  screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp taskbar/src/power.cpp
+  screenshot/src/main.cpp screenshot/src/area.cpp screenshot/src/editor.cpp screenshot/src/tools.cpp screenshot/src/output.cpp screenshot/src/notice.cpp common/device_lists.cpp common/power.cpp
   common/run_app.cpp common/open_with.cpp common/keep_appimage.cpp common/drives.cpp common/open_drive.cpp common/drive_info.cpp taskbar/src/previews.cpp taskbar/src/quick_panel.cpp taskbar/src/tray.cpp taskbar/src/osd.cpp taskbar/src/changes.cpp taskbar/src/usb_watch.cpp
   taskbar/src/battery_alert.cpp taskbar/src/bluetooth_watch.cpp taskbar/src/clock_panel.cpp common/batteries.cpp common/tabs.cpp common/options_window.cpp
+  pads/src/main.cpp pads/src/pad.cpp pads/src/pad_settings.cpp pads/src/screen_keyboard.cpp
   common/form.cpp common/program_editor.cpp viewer/src/main.cpp viewer/src/window.cpp viewer/src/gallery.cpp
   monitor/src/main.cpp monitor/src/window.cpp monitor/src/performance.cpp
   calculator/src/main.cpp calculator/src/window.cpp calculator/src/parts.cpp calculator/src/calculator_page.cpp

@@ -658,6 +658,25 @@ def test_lock(desk):
     wait_for(lambda: desk.setting("LockBackground") == "colour", "only a colour")
 
 
+def test_controllers(desk):
+    """Which there are, what they press, and what their keys do. Without devices, see NDE_PADS_SCRIPT."""
+    script = desk.tmp_path / "script"
+    script.write_text("pad aa:bb playstation DualSense Wireless Controller\n", encoding="utf-8")
+    desk.env["NDE_PADS_SCRIPT"] = str(script)
+    conf = desk.tmp_path / "nexo" / "pads.conf"
+    open_page(desk, "controllers")
+    before = desk.pixels(*corner(desk), 800, 260)
+    with script.open("a", encoding="utf-8") as lines:
+        lines.write("press aa:bb south\n")
+    wait_for(lambda: desk.pixels(*corner(desk), 800, 260) != before, "the page says what was pressed")
+    click(desk, 300, 198)  # a mouse at once
+    wait_for(lambda: conf.exists() and "mouse-at-once=yes" in conf.read_text(encoding="utf-8"), "it is kept")
+    assert "profile=Standard\n" in conf.read_text(encoding="utf-8")
+    click(desk, 700, 148)  # its profile: the next one
+    press(desk, "Down", "Return")
+    wait_for(lambda: "pad=aa:bb\nuses=Media\nmouse-at-once=yes\n" in conf.read_text(encoding="utf-8"), "another profile")
+
+
 def programs(d, **scripts):
     """Programs of the system that note how they were called, and answer as told."""
     folder = d.tmp_path / "bin"

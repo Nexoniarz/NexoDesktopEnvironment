@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:58+0100\n"
+"POT-Creation-Date: 2027-01-02 07:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,7 +33,9 @@ msgstr ""
 msgid "nexo-notify: unknown option \"%s\"\n"
 msgstr ""
 
+#. TRANSLATORS: a key of the keyboard on the screen, which closes it
 #: notifications/src/popup.cpp:116 taskbar/src/store_window.cpp:111
+#: pads/src/screen_keyboard.cpp:99
 msgid "Close"
 msgstr ""
 
@@ -423,11 +425,12 @@ msgid "Taskbar"
 msgstr ""
 
 #: taskbar/src/bar.cpp:82 taskbar/src/start_screen.cpp:204
-#: taskbar/src/start_screen.cpp:498
+#: taskbar/src/start_screen.cpp:498 pads/src/pad_settings.cpp:52
 msgid "Start"
 msgstr ""
 
 #: taskbar/src/bar.cpp:109 taskbar/src/bar.cpp:537 taskbar/src/bar.cpp:727
+#: pads/src/pad_settings.cpp:56
 msgid "Show the desktop"
 msgstr ""
 
@@ -443,7 +446,7 @@ msgstr ""
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:457
+#: taskbar/src/bar.cpp:457 pads/src/pad_settings.cpp:55
 msgid "Close the window"
 msgstr ""
 
@@ -550,24 +553,25 @@ msgid "%A, %B %e, %Y"
 msgstr ""
 
 #: taskbar/src/bar_buttons.cpp:97 taskbar/src/quick_panel.cpp:169
+#: pads/src/pad_settings.cpp:53
 msgid "Quick settings"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:119
+#: taskbar/src/bar_buttons.cpp:121
 #, c-format
 msgid "Uses the camera: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:124
+#: taskbar/src/bar_buttons.cpp:126
 #, c-format
 msgid "Uses the microphone: %s"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:134 taskbar/src/quick_panel.cpp:452
+#: taskbar/src/bar_buttons.cpp:136 taskbar/src/quick_panel.cpp:452
 msgid "Sound (muted)"
 msgstr ""
 
-#: taskbar/src/bar_buttons.cpp:135
+#: taskbar/src/bar_buttons.cpp:137
 #, c-format
 msgid "Sound: %d%%"
 msgstr ""
@@ -664,7 +668,7 @@ msgstr ""
 msgid "The one before"
 msgstr ""
 
-#: taskbar/src/music_view.cpp:256
+#: taskbar/src/music_view.cpp:256 pads/src/pad_settings.cpp:60
 msgid "Play or pause"
 msgstr ""
 
@@ -1329,7 +1333,7 @@ msgstr ""
 msgid "Cut to the chosen part"
 msgstr ""
 
-#: screenshot/src/editor.cpp:110
+#: screenshot/src/editor.cpp:110 pads/src/pad_settings.cpp:50
 msgid "Copy"
 msgstr ""
 
@@ -1484,8 +1488,8 @@ msgstr ""
 msgid "%s can't be shown as a picture."
 msgstr ""
 
-#: screenshot/src/editor.cpp:418 taskbar/src/power.cpp:33
-#: common/open_with.cpp:101 common/keep_appimage.cpp:101 common/form.cpp:82
+#: screenshot/src/editor.cpp:418 common/power.cpp:79 common/open_with.cpp:101
+#: common/keep_appimage.cpp:101 common/form.cpp:82
 #: common/program_editor.cpp:261 common/program_editor.cpp:487
 #: monitor/src/window.cpp:467 monitor/src/window.cpp:490
 msgid "Cancel"
@@ -1627,7 +1631,7 @@ msgstr ""
 msgid "Screenshot %s.png"
 msgstr ""
 
-#: screenshot/src/notice.cpp:42
+#: screenshot/src/notice.cpp:42 pads/src/pad_settings.cpp:66
 msgid "Picture of the screen"
 msgstr ""
 
@@ -1705,47 +1709,47 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: taskbar/src/power.cpp:67
+#: common/power.cpp:86
 msgid "Lock"
 msgstr ""
 
-#: taskbar/src/power.cpp:68 taskbar/src/power.cpp:73
+#: common/power.cpp:87 common/power.cpp:92
 msgid "The screen can't be locked."
 msgstr ""
 
-#: taskbar/src/power.cpp:72
+#: common/power.cpp:91
 msgid "Switch user"
 msgstr ""
 
-#: taskbar/src/power.cpp:79 taskbar/src/power.cpp:80
+#: common/power.cpp:99
 msgid "Log out"
 msgstr ""
 
-#: taskbar/src/power.cpp:80
+#: common/power.cpp:99
 msgid "Log out? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:85
+#: common/power.cpp:103
 msgid "Sleep"
 msgstr ""
 
-#: taskbar/src/power.cpp:86 taskbar/src/power.cpp:87
+#: common/power.cpp:104
 msgid "Restart"
 msgstr ""
 
-#: taskbar/src/power.cpp:87
+#: common/power.cpp:104
 msgid "Restart the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:90 taskbar/src/power.cpp:91
+#: common/power.cpp:105
 msgid "Shut down"
 msgstr ""
 
-#: taskbar/src/power.cpp:91
+#: common/power.cpp:105
 msgid "Shut down the computer? Programs lose what isn't saved."
 msgstr ""
 
-#: taskbar/src/power.cpp:103
+#: common/power.cpp:115
 msgid "The system refused to do that."
 msgstr ""
 
@@ -2266,6 +2270,221 @@ msgstr ""
 
 #: common/options_window.cpp:229
 msgid "Reset"
+msgstr ""
+
+#: pads/src/main.cpp:123
+#, c-format
+msgid "%s is a mouse now"
+msgstr ""
+
+#: pads/src/main.cpp:123
+#, c-format
+msgid "%s is for games again"
+msgstr ""
+
+#: pads/src/main.cpp:124
+msgid "Press Home twice to go back."
+msgstr ""
+
+#: pads/src/main.cpp:207
+msgid ""
+"Usage: nexo-pads [OPTION]\n"
+"Controllers for games in the desktop: as a mouse, and for the overlay with "
+"the settings.\n"
+"\n"
+"  --keyboard   show the keyboard on the screen, or hide it\n"
+"  --mouse      controllers are a mouse, or not any more\n"
+"  --overlay    show the overlay, or hide it\n"
+"  --reload     read the settings again\n"
+"  --version    show the version and exit\n"
+"  --help       show this help and exit\n"
+msgstr ""
+
+#: pads/src/main.cpp:221
+#, c-format
+msgid "nexo-pads: unknown option \"%s\"\n"
+msgstr ""
+
+#. TRANSLATORS: the sign on a key of a PlayStation controller
+#: pads/src/pad.cpp:48
+msgid "Cross"
+msgstr ""
+
+#. TRANSLATORS: the sign on a key of a PlayStation controller
+#: pads/src/pad.cpp:50
+msgid "Circle"
+msgstr ""
+
+#. TRANSLATORS: the sign on a key of a PlayStation controller
+#: pads/src/pad.cpp:52
+msgid "Square"
+msgstr ""
+
+#. TRANSLATORS: the sign on a key of a PlayStation controller
+#: pads/src/pad.cpp:54
+msgid "Triangle"
+msgstr ""
+
+#: pads/src/pad.cpp:62
+msgid "Left stick, pressed"
+msgstr ""
+
+#: pads/src/pad.cpp:63
+msgid "Right stick, pressed"
+msgstr ""
+
+#: pads/src/pad.cpp:64
+msgid "Cross up"
+msgstr ""
+
+#: pads/src/pad.cpp:65
+msgid "Cross down"
+msgstr ""
+
+#: pads/src/pad.cpp:66
+msgid "Cross left"
+msgstr ""
+
+#: pads/src/pad.cpp:67
+msgid "Cross right"
+msgstr ""
+
+#: pads/src/pad.cpp:68
+msgid "Touchpad, pressed"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:32
+msgid "Nothing"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:33
+msgid "Click"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:34
+msgid "Right click"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:35
+msgid "Middle click"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:36
+msgid "Back, as in a browser"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:37
+msgid "Forward, as in a browser"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:38
+msgid "Slow pointer while it is held"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:39
+msgid "Enter"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:40
+msgid "Escape"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:41
+msgid "Tab"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:42
+msgid "Space"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:43
+msgid "Backspace"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:44
+msgid "Arrow up"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:45
+msgid "Arrow down"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:46
+msgid "Arrow left"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:47
+msgid "Arrow right"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:48
+msgid "Page up"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:49
+msgid "Page down"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:51
+msgid "Paste"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:54
+msgid "Next window"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:57 pads/src/screen_keyboard.cpp:44
+msgid "On-screen keyboard"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:58
+msgid "Overlay with the settings"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:59
+msgid "Mouse on or off"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:61
+msgid "Next song"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:62
+msgid "Previous song"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:63
+msgid "Louder"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:64
+msgid "Quieter"
+msgstr ""
+
+#: pads/src/pad_settings.cpp:65
+msgid "Mute"
+msgstr ""
+
+#. TRANSLATORS: what a key of a controller does; %s is such as "Ctrl+C"
+#: pads/src/pad_settings.cpp:75
+#, c-format
+msgid "Keys: %s"
+msgstr ""
+
+#. TRANSLATORS: what a key of a controller does; %s is a command
+#: pads/src/pad_settings.cpp:77
+#, c-format
+msgid "Program: %s"
+msgstr ""
+
+#. TRANSLATORS: a profile for controllers, with the usual keys
+#: pads/src/pad_settings.cpp:110
+msgid "Standard"
+msgstr ""
+
+#. TRANSLATORS: a profile for controllers, for music and films
+#: pads/src/pad_settings.cpp:112
+msgid "Music and films"
 msgstr ""
 
 #: common/program_editor.cpp:49

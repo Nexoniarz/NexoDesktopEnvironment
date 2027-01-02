@@ -107,10 +107,12 @@ void StatusButton::refresh() {
         }
     };
     constexpr std::size_t kMostBatteries = 2;  // all of them are in the panel
+    // One of a controller that runs out in a game is worst, so those are always there.
+    const auto shown = [](std::size_t i, const Battery &b) { return i < kMostBatteries || b.kind == Battery::Kind::Gamepad; };
     const std::vector<Battery> batteries = s->batteries.all();
     for (std::size_t i = 0; i < batteries.size(); ++i) {
       const Battery &b = batteries[i];
-      if (i < kMostBatteries)
+      if (shown(i, b))
         add_first(battery_icons(b), b.low ? N_Relief::color(RELIEF_DANGER) : 0, std::to_string(b.percent) + "%");
       tip += "\n" + battery_name(b) + ": " + battery_text(b);
     }

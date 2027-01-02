@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 07:01+0100\n"
+"POT-Creation-Date: 2027-01-02 07:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,8 +26,8 @@ msgid ""
 "  --page=PAGE  open a page: appearance, background, taskbar, weather, "
 "windows,\n"
 "               notifications, clipboard, displays, night-light, sound, "
-"mouse, keyboard, devices,\n"
-"               network, bluetooth, default-apps, startup or about\n"
+"mouse, keyboard, controllers,\n"
+"               devices, network, bluetooth, default-apps, startup or about\n"
 "  --version    show the version and exit\n"
 "  --help       show this help and exit\n"
 msgstr ""
@@ -37,127 +37,131 @@ msgstr ""
 msgid "nexo-settings: unknown option \"%s\"\n"
 msgstr ""
 
-#: src/window.cpp:73
+#: src/window.cpp:74
 msgid "Personal"
 msgstr ""
 
-#: src/window.cpp:74 src/about_page.cpp:177
+#: src/window.cpp:75 src/about_page.cpp:177
 msgid "Hardware"
 msgstr ""
 
-#: src/window.cpp:75 src/about_page.cpp:137
+#: src/window.cpp:76 src/about_page.cpp:137
 msgid "System"
 msgstr ""
 
-#: src/window.cpp:82 src/accounts_page.cpp:160
+#: src/window.cpp:83 src/accounts_page.cpp:160
 msgid "Accounts"
 msgstr ""
 
-#: src/window.cpp:83 src/appearance_page.cpp:154
+#: src/window.cpp:84 src/appearance_page.cpp:154
 msgid "Appearance"
 msgstr ""
 
-#: src/window.cpp:84 src/background_page.cpp:104
+#: src/window.cpp:85 src/background_page.cpp:104
 msgid "Background"
 msgstr ""
 
-#: src/window.cpp:85 src/taskbar_pages.cpp:50
+#: src/window.cpp:86 src/taskbar_pages.cpp:50
 msgid "Taskbar"
 msgstr ""
 
-#: src/window.cpp:86 src/taskbar_pages.cpp:128 src/about_page.cpp:192
+#: src/window.cpp:87 src/taskbar_pages.cpp:128 src/about_page.cpp:192
 msgid "Weather"
 msgstr ""
 
-#: src/window.cpp:87 src/scheme_dialog.cpp:99 src/system_pages.cpp:118
+#: src/window.cpp:88 src/scheme_dialog.cpp:99 src/system_pages.cpp:118
 msgid "Windows"
 msgstr ""
 
-#: src/window.cpp:88 src/pages.cpp:233
+#: src/window.cpp:89 src/pages.cpp:233
 msgid "Notifications"
 msgstr ""
 
-#: src/window.cpp:89 src/system_pages.cpp:147
+#: src/window.cpp:90 src/system_pages.cpp:147
 msgid "Screenshots"
 msgstr ""
 
-#: src/window.cpp:90 src/screensaver_page.cpp:71
+#: src/window.cpp:91 src/screensaver_page.cpp:71
 msgid "Screensaver"
 msgstr ""
 
-#: src/window.cpp:91 src/pages.cpp:289
+#: src/window.cpp:92 src/pages.cpp:289
 msgid "Lock screen"
 msgstr ""
 
-#: src/window.cpp:92 src/pages.cpp:278
+#: src/window.cpp:93 src/pages.cpp:278
 msgid "Clipboard"
 msgstr ""
 
-#: src/window.cpp:93 src/hardware_pages.cpp:84
+#: src/window.cpp:94 src/hardware_pages.cpp:84
 msgid "Displays"
 msgstr ""
 
-#: src/window.cpp:94 src/pages.cpp:218 src/pages.cpp:221
+#: src/window.cpp:95 src/pages.cpp:218 src/pages.cpp:221
 msgid "Night light"
 msgstr ""
 
-#: src/window.cpp:95 src/device_pages.cpp:140 src/about_page.cpp:191
+#: src/window.cpp:96 src/device_pages.cpp:140 src/about_page.cpp:191
 msgid "Sound"
 msgstr ""
 
-#: src/window.cpp:96 src/hardware_pages.cpp:298
+#: src/window.cpp:97 src/hardware_pages.cpp:298
 msgid "Mouse and touchpad"
 msgstr ""
 
-#: src/window.cpp:97 src/hardware_pages.cpp:313
+#: src/window.cpp:98 src/hardware_pages.cpp:313
 msgid "Keyboard"
 msgstr ""
 
-#: src/window.cpp:98 src/hardware_pages.cpp:340
+#: src/window.cpp:99 src/controllers_page.cpp:50
+msgid "Controllers"
+msgstr ""
+
+#: src/window.cpp:100 src/hardware_pages.cpp:340
 msgid "Devices"
 msgstr ""
 
-#: src/window.cpp:99 src/network_page.cpp:65 src/network_dialogs.cpp:85
+#: src/window.cpp:101 src/network_page.cpp:65 src/network_dialogs.cpp:85
 msgid "Network"
 msgstr ""
 
-#: src/window.cpp:100 src/device_pages.cpp:34 src/device_pages.cpp:36
+#: src/window.cpp:102 src/device_pages.cpp:34 src/device_pages.cpp:36
 msgid "Bluetooth"
 msgstr ""
 
-#: src/window.cpp:101 src/shortcuts_page.cpp:174
+#: src/window.cpp:103 src/shortcuts_page.cpp:174
 msgid "Shortcuts"
 msgstr ""
 
-#: src/window.cpp:102 src/computer_pages.cpp:218
+#: src/window.cpp:104 src/computer_pages.cpp:218
 msgid "Printers"
 msgstr ""
 
-#: src/window.cpp:103 src/computer_pages.cpp:136
+#: src/window.cpp:105 src/computer_pages.cpp:136
 msgid "Power"
 msgstr ""
 
-#: src/window.cpp:104 src/computer_pages.cpp:162
+#: src/window.cpp:106 src/computer_pages.cpp:162
 msgid "Date and time"
 msgstr ""
 
-#: src/window.cpp:105 src/system_pages.cpp:169
+#: src/window.cpp:107 src/system_pages.cpp:169
 msgid "Default programs"
 msgstr ""
 
-#: src/window.cpp:106 src/system_pages.cpp:215
+#: src/window.cpp:108 src/system_pages.cpp:215
 msgid "Startup"
 msgstr ""
 
-#: src/window.cpp:107
+#: src/window.cpp:109
 msgid "About"
 msgstr ""
 
-#: src/window.cpp:138
+#: src/window.cpp:140
 msgid "Settings"
 msgstr ""
 
-#: src/window.cpp:166
+#: src/window.cpp:168
 msgid "The file manager can't be started."
 msgstr ""
 
@@ -1247,7 +1251,7 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/hardware_pages.cpp:301
+#: src/hardware_pages.cpp:301 src/controllers_page.cpp:164
 msgid "Speed of the pointer"
 msgstr ""
 
@@ -1346,6 +1350,122 @@ msgstr ""
 #: src/hardware_pages.cpp:367
 msgid ""
 "Whether a program looks at the screen can't be told: X11 has no record of it."
+msgstr ""
+
+#: src/controllers_page.cpp:32
+msgid "As on an Xbox"
+msgstr ""
+
+#: src/controllers_page.cpp:33
+msgid "As on a PlayStation"
+msgstr ""
+
+#: src/controllers_page.cpp:34
+msgid "As on a Nintendo"
+msgstr ""
+
+#: src/controllers_page.cpp:37
+msgid "Another kind"
+msgstr ""
+
+#: src/controllers_page.cpp:61
+msgid ""
+"No controller is connected. Plug one in, or add it on the page Bluetooth."
+msgstr ""
+
+#: src/controllers_page.cpp:66
+msgid "Press a key on it to see that it works."
+msgstr ""
+
+#: src/controllers_page.cpp:70
+msgid "The key Home"
+msgstr ""
+
+#: src/controllers_page.cpp:71
+msgid "Twice: a mouse; held down: the overlay with the settings"
+msgstr ""
+
+#: src/controllers_page.cpp:75
+msgid "Mouse on or off"
+msgstr ""
+
+#: src/controllers_page.cpp:76 src/controllers_page.cpp:78
+msgid "The program for controllers, nexo-pads, doesn't run."
+msgstr ""
+
+#: src/controllers_page.cpp:77
+msgid "On-screen keyboard"
+msgstr ""
+
+#: src/controllers_page.cpp:121
+msgid "Profile"
+msgstr ""
+
+#: src/controllers_page.cpp:128
+msgid "A mouse as soon as it is connected"
+msgstr ""
+
+#: src/controllers_page.cpp:142
+msgid "Profiles: what the keys do while it is a mouse"
+msgstr ""
+
+#: src/controllers_page.cpp:150
+msgid "Profile to change"
+msgstr ""
+
+#: src/controllers_page.cpp:165
+msgid "Speed of scrolling"
+msgstr ""
+
+#: src/controllers_page.cpp:166
+msgid "Sticks count from"
+msgstr ""
+
+#: src/controllers_page.cpp:167
+msgid "The right stick moves the pointer"
+msgstr ""
+
+#: src/controllers_page.cpp:174
+msgid "Name for a copy of this profile"
+msgstr ""
+
+#: src/controllers_page.cpp:190
+msgid "Copy"
+msgstr ""
+
+#: src/controllers_page.cpp:191
+msgid "Remove this one"
+msgstr ""
+
+#: src/controllers_page.cpp:214
+msgid "Keys of the keyboard…"
+msgstr ""
+
+#: src/controllers_page.cpp:216
+msgid "A program…"
+msgstr ""
+
+#: src/controllers_page.cpp:224
+msgid "Which keys? Such as Ctrl+c, Alt+F4 or space."
+msgstr ""
+
+#: src/controllers_page.cpp:228
+#, c-format
+msgid "The keyboard doesn't have these keys: %s"
+msgstr ""
+
+#: src/controllers_page.cpp:233
+msgid "Which program? Its command:"
+msgstr ""
+
+#: src/controllers_page.cpp:244
+msgid "The settings can't be saved."
+msgstr ""
+
+#. TRANSLATORS: %s is a key of a controller, such as "A" or "Left trigger"
+#: src/controllers_page.cpp:252
+#, c-format
+msgid "Pressed: %s"
 msgstr ""
 
 #: src/system_pages.cpp:49

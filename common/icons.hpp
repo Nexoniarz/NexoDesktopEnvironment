@@ -7,6 +7,7 @@
 #include <initializer_list>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "colours.hpp"
 
@@ -20,6 +21,7 @@ N_Image *find_icon(const std::string &name, int size);
 
 // The first of these symbols that the icon theme has; colour 0 is that of text.
 N_Image *first_icon(std::initializer_list<const char *> names, int size, unsigned colour = 0);
+N_Image *first_icon(const std::vector<const char *> &names, int size, unsigned colour = 0);
 
 // What stands for a program without a picture.
 N_Image *generic_icon(int size);

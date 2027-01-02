@@ -29,6 +29,8 @@
 #include "displays.hpp"
 #include "facts.hpp"
 #include "download.hpp"
+#include "pad_devices.hpp"
+#include "pad_settings.hpp"
 #include "pairing.hpp"
 #include "portrait.hpp"
 #include "settings_client.hpp"
@@ -43,6 +45,7 @@
 #include "wallpaper_list.hpp"
 #include "weather.hpp"
 
+class N_Box;
 class N_Button;
 class N_Input;
 class N_Scroll;
@@ -54,7 +57,7 @@ struct FixedAddress;
 
 enum class Page {
   Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screenshots, Screensaver, Lock, Clipboard,
-  Displays, NightLight, Sound, Mouse, Keyboard, Devices, Network, Bluetooth,
+  Displays, NightLight, Sound, Mouse, Keyboard, Controllers, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
 };
 
@@ -131,6 +134,14 @@ class SettingsWindow : public N_Double_Window {
   void fill_mouse();
   void fill_keyboard();
   void fill_devices();
+  void fill_controllers();  // these are in controllers_page.cpp
+  void add_controller(const nde::PadInfo &pad);
+  void add_profile();
+  void add_profile_key(nde::PadProfile &profile, nde::PadKey key);
+  void choose_action(const std::string &profile, nde::PadKey key, std::string action);
+  void save_pads();
+  void hear_pad(const nde::PadInfo &pad, const nde::PadEvent &event);
+  nde::PadKind kind_shown() const;  // whose letters the keys have
 
   void add_volume();
   void add_microphone();
@@ -297,6 +308,13 @@ class SettingsWindow : public N_Double_Window {
   PrinterAnswer printers_;
   std::optional<KeyLines> keys_;
   std::string keys_for_;  // the action that gets the next keys that are pressed
+
+  std::unique_ptr<nde::PadDevices> pad_devices_;  // while its page is open
+  nde::PadSettings pads_;
+  std::string profile_shown_;
+  N_Box *pad_heard_ = nullptr;  // on the page: the key that was pressed last
+  std::string pad_heard_text_;
+  Typing profile_typed_;
 
   Typing place_typed_, code_typed_, time_typed_, command_typed_, device_name_typed_;
   std::optional<Typing> own_name_typed_;  // for Bluetooth; empty until it was asked for
