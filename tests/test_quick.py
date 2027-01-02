@@ -20,6 +20,8 @@ from Xlib.ext import xtest
 MARGIN = 8
 LEFT, BOTTOM = SCREEN[0] - 360 - MARGIN, TOP - MARGIN
 LIST_TOP = BOTTOM - 560
+LEVEL = 116 + 6 + 20  # the middle of the first one, from the top of the panel; on a card
+PROGRAMS = 116 + 6 + 40 + 6 + 8  # the next card
 BLUE, VIOLET, AMBER, ROSE = "1d8cf0", "8b5cf6", "ffad1f", "ee2b7f"
 WIDTH, HEIGHT, GAP = 160, 84, 8  # of the keys that are on or off
 
@@ -309,7 +311,7 @@ def test_sound(sound):
     sound.start_taskbar()
     open_panel(sound)
     sound.settled_pixels(LEFT, 200, 340, 540)
-    line = top(sound) + 116 + GAP + 20
+    line = top(sound) + LEVEL
     sound.click(LEFT + 16 + 20, line)
     wait_for(lambda: "yes" in pactl(sound, "get-sink-mute", "test"), "silence")
     sound.click(LEFT + 16 + 48 + 214, line)  # near the end
@@ -337,19 +339,31 @@ def test_sound_of_programs(sound):
     sound.settled_pixels(LEFT, 200, 340, 540)
     folded = top(sound)
     assert folded > SCREEN[1] - 48 - 420, "not as high as with the levels"
-    sound.click(LEFT + 100, folded + 116 + 40 + GAP + 16)
+    sound.click(LEFT + 100, folded + PROGRAMS + 6 + 18)
     wait_for(lambda: top(sound) < folded, "unfolded")
     sound.settled_pixels(LEFT, 200, 340, 540)
-    line = top(sound) + 116 + 40 + GAP + 32 + GAP + 20 + 20
+    line = top(sound) + PROGRAMS + 6 + 36 + 4 + 20 + 12
 
     def state():
         return pactl(sound, "list", "sink-inputs")
     sound.click(LEFT + 16 + 20, line)
     wait_for(lambda: "Mute: yes" in state(), "silence")
     sound.settled_pixels(LEFT, 200, 340, 540)
-    sound.click(LEFT + 16 + 48 + 110, line)  # in the middle
+    sound.click(LEFT + 202, line)  # in the middle
     wait_for(lambda: any(f" {i}%" in state() for i in range(40, 62)), "quieter")
     assert "50%" in pactl(sound, "get-sink-volume", "test"), "the others stay as they were"
+
+
+def test_choose_where_it_plays(sound):
+    pactl(sound, "load-module", "module-null-sink", "sink_name=other", "sink_properties=device.description=Other")
+    pactl(sound, "set-default-sink", "test")
+    sound.start_taskbar()
+    open_panel(sound)
+    sound.settled_pixels(LEFT, 200, 340, 540)
+    sound.click(LEFT + 150, top(sound) + LEVEL + 20 + 18)
+    x, y, w, h = still_menus(sound, 2)[1]
+    sound.click(x + w // 2, y + h * 3 // 4)
+    wait_for(lambda: pactl(sound, "get-default-sink").strip() == "other", "the other one")
 
 
 def test_sound_server_comes_back(sound):

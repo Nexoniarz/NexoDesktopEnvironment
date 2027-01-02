@@ -63,8 +63,19 @@ class QuickPanel : public N_Popover {
   void show_page(Page page);
   int add_title(const std::string &text);  // with the way back; returns what is below
   int add_sliders(int y);  // returns what is below
-  // One line: a key with the icon, how much of it, and its number.
-  int add_slider(int y, const std::string &name, N_Image *icon, int value, std::function<void()> press, std::function<void(int)> moved);
+  // How much of something: a key with its icon, a slider and its number. A line higher than
+  // the key has the name above the slider.
+  struct Level {
+    int y = 0, h = 0;
+    std::string name;
+    N_Image *icon = nullptr;
+    int percent = 0;
+    bool quiet = false;            // it is muted
+    std::function<void()> press;   // on the key; empty if it does nothing
+    std::function<void(int)> moved;
+  };
+  void add_level(const Level &level);
+  void add_outputs(int y);  // which loudspeakers or headphones play
   int add_programs(int y);  // a line that unfolds how loud each one is that plays
   int add_batteries(int y);
   void fit(int height);    // as high as that, if there is room

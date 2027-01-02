@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 04:31+0100\n"
+"POT-Creation-Date: 2027-01-02 05:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,7 +86,7 @@ msgid "Computer"
 msgstr ""
 
 #: src/window.cpp:238 src/window.cpp:262 src/window.cpp:425
-#: src/file_view.cpp:119
+#: src/file_view.cpp:120
 msgid "Network"
 msgstr ""
 
@@ -254,59 +254,59 @@ msgid "The bookmark can't be saved."
 msgstr ""
 
 #. TRANSLATORS: the next three are times, for strftime()
-#: src/file_view.cpp:101
+#: src/file_view.cpp:102
 #, no-c-format
 msgid "Today %H:%M"
 msgstr ""
 
-#: src/file_view.cpp:103
+#: src/file_view.cpp:104
 #, no-c-format
 msgid "Yesterday %H:%M"
 msgstr ""
 
-#: src/file_view.cpp:105
+#: src/file_view.cpp:106
 #, no-c-format
 msgid "%A %H:%M"
 msgstr ""
 
 #. TRANSLATORS: a date and a time, for strftime()
-#: src/file_view.cpp:109
+#: src/file_view.cpp:110
 #, no-c-format
 msgid "%Y-%m-%d %H:%M"
 msgstr ""
 
-#: src/file_view.cpp:115
+#: src/file_view.cpp:116
 #, c-format
 msgid "%d thing"
 msgid_plural "%d things"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/file_view.cpp:120 src/properties.cpp:109 src/network_dialogs.cpp:28
+#: src/file_view.cpp:121 src/properties.cpp:109 src/network_dialogs.cpp:28
 msgid "Folder"
 msgstr ""
 
-#: src/file_view.cpp:179
+#: src/file_view.cpp:180
 msgid "Deleted"
 msgstr ""
 
-#: src/file_view.cpp:179 src/properties.cpp:115
+#: src/file_view.cpp:180 src/properties.cpp:115
 msgid "Changed"
 msgstr ""
 
-#: src/file_view.cpp:180 src/properties.cpp:113 src/window_files.cpp:179
+#: src/file_view.cpp:181 src/properties.cpp:113 src/window_files.cpp:179
 msgid "Size"
 msgstr ""
 
-#: src/file_view.cpp:181
+#: src/file_view.cpp:182
 msgid "From"
 msgstr ""
 
-#: src/file_view.cpp:181 src/properties.cpp:108 src/window_files.cpp:179
+#: src/file_view.cpp:182 src/properties.cpp:108 src/window_files.cpp:179
 msgid "Type"
 msgstr ""
 
-#: src/file_view.cpp:182 src/properties.cpp:107 src/network_dialogs.cpp:30
+#: src/file_view.cpp:183 src/properties.cpp:107 src/network_dialogs.cpp:30
 #: src/window_files.cpp:179
 msgid "Name"
 msgstr ""

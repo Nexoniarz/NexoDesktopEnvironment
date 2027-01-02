@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:20+0100\n"
+"POT-Creation-Date: 2027-01-02 05:34+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -388,7 +388,7 @@ msgstr "Kafelki"
 msgid "Pattern and colour…"
 msgstr "Wzór i kolor…"
 
-#: desktop/src/screen.cpp:570 taskbar/src/quick_panel.cpp:401
+#: desktop/src/screen.cpp:570 taskbar/src/quick_panel.cpp:510
 msgid "All settings"
 msgstr "Wszystkie ustawienia"
 
@@ -556,7 +556,7 @@ msgstr "%e %b"
 msgid "%A, %B %e, %Y"
 msgstr "%A, %e %B %Y"
 
-#: taskbar/src/bar_buttons.cpp:97 taskbar/src/quick_panel.cpp:109
+#: taskbar/src/bar_buttons.cpp:97 taskbar/src/quick_panel.cpp:169
 msgid "Quick settings"
 msgstr "Szybkie ustawienia"
 
@@ -570,7 +570,7 @@ msgstr "Kamery używa: %s"
 msgid "Uses the microphone: %s"
 msgstr "Mikrofonu używa: %s"
 
-#: taskbar/src/bar_buttons.cpp:134 taskbar/src/quick_panel.cpp:357
+#: taskbar/src/bar_buttons.cpp:134 taskbar/src/quick_panel.cpp:452
 msgid "Sound (muted)"
 msgstr "Dźwięk (wyciszony)"
 
@@ -744,8 +744,8 @@ msgstr "%d km/h"
 msgid "Search programs"
 msgstr "Szukaj programów"
 
-#: taskbar/src/start_screen.cpp:170 taskbar/src/quick_panel.cpp:408
-#: monitor/src/performance.cpp:383
+#: taskbar/src/start_screen.cpp:170 taskbar/src/quick_panel.cpp:517
+#: monitor/src/performance.cpp:384
 msgid "Power"
 msgstr "Zasilanie"
 
@@ -770,7 +770,7 @@ msgstr "Kafelki  ↑"
 msgid "Move the tiles"
 msgstr "Przesuwanie kafelków"
 
-#: taskbar/src/start_screen.cpp:358 taskbar/src/quick_panel.cpp:326
+#: taskbar/src/start_screen.cpp:358
 msgid "Programs"
 msgstr "Programy"
 
@@ -790,7 +790,7 @@ msgstr "Usuń ze Startu"
 msgid "Keep on Start"
 msgstr "Przypnij do Startu"
 
-#: taskbar/src/start_screen.cpp:592 monitor/src/performance.cpp:351
+#: taskbar/src/start_screen.cpp:592 monitor/src/performance.cpp:352
 msgid "Size"
 msgstr "Rozmiar"
 
@@ -1282,7 +1282,7 @@ msgstr "To za duży rozmiar."
 msgid "Brightness and colours"
 msgstr "Jasność i kolory"
 
-#: screenshot/src/editor.cpp:323 taskbar/src/quick_panel.cpp:371
+#: screenshot/src/editor.cpp:323 taskbar/src/quick_panel.cpp:475
 msgid "Brightness"
 msgstr "Jasność"
 
@@ -1836,7 +1836,7 @@ msgstr "Oprogramowanie układowe"
 msgid "Size of the whole disk"
 msgstr "Rozmiar całego dysku"
 
-#: common/drive_info.cpp:197 monitor/src/performance.cpp:308
+#: common/drive_info.cpp:197 monitor/src/performance.cpp:309
 #: calculator/src/units.cpp:61
 msgid "Speed"
 msgstr "Szybkość"
@@ -1858,8 +1858,8 @@ msgstr "Dobry"
 msgid "Failing: save what is on it"
 msgstr "Psuje się: zapisz jego zawartość"
 
-#: common/drive_info.cpp:199 monitor/src/performance.cpp:309
-#: monitor/src/performance.cpp:382 calculator/src/units.cpp:60
+#: common/drive_info.cpp:199 monitor/src/performance.cpp:310
+#: monitor/src/performance.cpp:383 calculator/src/units.cpp:60
 msgid "Temperature"
 msgstr "Temperatura"
 
@@ -1896,70 +1896,82 @@ msgid "Windows"
 msgstr "Okna"
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27"
-#: taskbar/src/quick_panel.cpp:232
+#: taskbar/src/quick_panel.cpp:291
 msgid "%A, %B %e"
 msgstr "%A, %e %B"
 
-#: taskbar/src/quick_panel.cpp:244
+#: taskbar/src/quick_panel.cpp:303
 msgid "On"
 msgstr "Włączone"
 
-#: taskbar/src/quick_panel.cpp:244
+#: taskbar/src/quick_panel.cpp:303
 msgid "Off"
 msgstr "Wyłączone"
 
-#: taskbar/src/quick_panel.cpp:250 taskbar/src/quick_panel.cpp:436
+#: taskbar/src/quick_panel.cpp:309 taskbar/src/quick_panel.cpp:545
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: taskbar/src/quick_panel.cpp:250 monitor/src/performance.cpp:355
+#: taskbar/src/quick_panel.cpp:309 monitor/src/performance.cpp:356
 msgid "Network"
 msgstr "Sieć"
 
-#: taskbar/src/quick_panel.cpp:269 taskbar/src/quick_panel.cpp:446
+#: taskbar/src/quick_panel.cpp:328 taskbar/src/quick_panel.cpp:555
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: taskbar/src/quick_panel.cpp:285
+#: taskbar/src/quick_panel.cpp:344
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: taskbar/src/quick_panel.cpp:287
+#: taskbar/src/quick_panel.cpp:346
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
+#: taskbar/src/quick_panel.cpp:398
+msgid "Choose where it plays"
+msgstr "Wybierz, gdzie ma grać"
+
+#: taskbar/src/quick_panel.cpp:403
+msgid "Where the sound plays"
+msgstr "Gdzie gra dźwięk"
+
+#: taskbar/src/quick_panel.cpp:417
+msgid "Programs that play"
+msgstr "Grające programy"
+
 #. TRANSLATORS: %s is a program, and what it plays
-#: taskbar/src/quick_panel.cpp:341
+#: taskbar/src/quick_panel.cpp:431
 #, c-format
 msgid "%s (muted)"
 msgstr "%s (wyciszone)"
 
-#: taskbar/src/quick_panel.cpp:357
+#: taskbar/src/quick_panel.cpp:452
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: taskbar/src/quick_panel.cpp:362
+#: taskbar/src/quick_panel.cpp:468
 msgid "Microphone (muted)"
 msgstr "Mikrofon (wyciszony)"
 
-#: taskbar/src/quick_panel.cpp:362
+#: taskbar/src/quick_panel.cpp:468
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: taskbar/src/quick_panel.cpp:418 taskbar/src/quick_panel.cpp:420
+#: taskbar/src/quick_panel.cpp:527 taskbar/src/quick_panel.cpp:529
 #: viewer/src/gallery.cpp:80
 msgid "Back"
 msgstr "Wstecz"
 
-#: taskbar/src/quick_panel.cpp:441
+#: taskbar/src/quick_panel.cpp:550
 msgid "Looking for networks…"
 msgstr "Szukanie sieci…"
 
-#: taskbar/src/quick_panel.cpp:441
+#: taskbar/src/quick_panel.cpp:550
 msgid "Wi-Fi is off"
 msgstr "Wi-Fi jest wyłączone"
 
-#: taskbar/src/quick_panel.cpp:449
+#: taskbar/src/quick_panel.cpp:558
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 
@@ -2320,7 +2332,7 @@ msgstr "Niski priorytet"
 msgid "Task Manager"
 msgstr "Menedżer zadań"
 
-#: monitor/src/window.cpp:103 monitor/src/performance.cpp:310
+#: monitor/src/window.cpp:103 monitor/src/performance.cpp:311
 msgid "Processes"
 msgstr "Procesy"
 
@@ -2361,12 +2373,12 @@ msgid "State"
 msgstr "Stan"
 
 #: monitor/src/window.cpp:329 monitor/src/window.cpp:390
-#: monitor/src/performance.cpp:294
+#: monitor/src/performance.cpp:295
 msgid "Processor"
 msgstr "Procesor"
 
 #: monitor/src/window.cpp:330 monitor/src/window.cpp:390
-#: monitor/src/performance.cpp:321
+#: monitor/src/performance.cpp:322
 msgid "Memory"
 msgstr "Pamięć"
 
@@ -2485,113 +2497,113 @@ msgid "Always on top"
 msgstr "Zawsze na wierzchu"
 
 #. TRANSLATORS: so much in a second, such as "3.2 MiB/s"
-#: monitor/src/performance.cpp:93
+#: monitor/src/performance.cpp:94
 #, c-format
 msgid "%s/s"
 msgstr "%s/s"
 
-#: monitor/src/performance.cpp:183
+#: monitor/src/performance.cpp:184
 msgid "Use of each processor"
 msgstr "Użycie każdego procesora"
 
-#: monitor/src/performance.cpp:189
+#: monitor/src/performance.cpp:190
 msgid "The last minute"
 msgstr "Ostatnia minuta"
 
-#: monitor/src/performance.cpp:227
+#: monitor/src/performance.cpp:228
 msgid "Each processor"
 msgstr "Każdy procesor"
 
-#: monitor/src/performance.cpp:297 monitor/src/performance.cpp:307
-#: monitor/src/performance.cpp:374 monitor/src/performance.cpp:376
+#: monitor/src/performance.cpp:298 monitor/src/performance.cpp:308
+#: monitor/src/performance.cpp:375 monitor/src/performance.cpp:377
 msgid "Use"
 msgstr "Użycie"
 
-#: monitor/src/performance.cpp:309 monitor/src/performance.cpp:372
-#: monitor/src/performance.cpp:382
+#: monitor/src/performance.cpp:310 monitor/src/performance.cpp:373
+#: monitor/src/performance.cpp:383
 #, c-format
 msgid "%d °C"
 msgstr "%d °C"
 
-#: monitor/src/performance.cpp:311
+#: monitor/src/performance.cpp:312
 msgid "Threads"
 msgstr "Wątki"
 
-#: monitor/src/performance.cpp:312
+#: monitor/src/performance.cpp:313
 msgid "Logical processors"
 msgstr "Procesory logiczne"
 
-#: monitor/src/performance.cpp:313
+#: monitor/src/performance.cpp:314
 msgid "Time since the start"
 msgstr "Czas pracy"
 
-#: monitor/src/performance.cpp:325
+#: monitor/src/performance.cpp:326
 msgid "Memory in use"
 msgstr "Pamięć w użyciu"
 
-#: monitor/src/performance.cpp:328
+#: monitor/src/performance.cpp:329
 msgid "In use"
 msgstr "W użyciu"
 
-#: monitor/src/performance.cpp:328
+#: monitor/src/performance.cpp:329
 msgid "Available"
 msgstr "Dostępna"
 
-#: monitor/src/performance.cpp:328
+#: monitor/src/performance.cpp:329
 msgid "Files kept in it"
 msgstr "Pamięć podręczna"
 
-#: monitor/src/performance.cpp:329
+#: monitor/src/performance.cpp:330
 msgid "Swapped out"
 msgstr "Plik wymiany"
 
-#: monitor/src/performance.cpp:339
+#: monitor/src/performance.cpp:340
 #, c-format
 msgid "Drive %d"
 msgstr "Dysk %d"
 
-#: monitor/src/performance.cpp:344 monitor/src/performance.cpp:350
+#: monitor/src/performance.cpp:345 monitor/src/performance.cpp:351
 msgid "Time it is busy"
 msgstr "Czas aktywności"
 
-#: monitor/src/performance.cpp:346
+#: monitor/src/performance.cpp:347
 msgid "Reading, and writing as a thin line"
 msgstr "Odczyt, a cienką linią zapis"
 
-#: monitor/src/performance.cpp:350
+#: monitor/src/performance.cpp:351
 msgid "Reading"
 msgstr "Odczyt"
 
-#: monitor/src/performance.cpp:350
+#: monitor/src/performance.cpp:351
 msgid "Writing"
 msgstr "Zapis"
 
-#: monitor/src/performance.cpp:360
+#: monitor/src/performance.cpp:361
 msgid "Receiving, and sending as a thin line"
 msgstr "Odbieranie, a cienką linią wysyłanie"
 
-#: monitor/src/performance.cpp:364
+#: monitor/src/performance.cpp:365
 msgid "Receiving"
 msgstr "Odbieranie"
 
-#: monitor/src/performance.cpp:364
+#: monitor/src/performance.cpp:365
 msgid "Sending"
 msgstr "Wysyłanie"
 
-#: monitor/src/performance.cpp:369
+#: monitor/src/performance.cpp:370
 #, c-format
 msgid "Graphics %d"
 msgstr "Karta graficzna %d"
 
-#: monitor/src/performance.cpp:378
+#: monitor/src/performance.cpp:379
 msgid "Its memory in use"
 msgstr "Jej pamięć w użyciu"
 
-#: monitor/src/performance.cpp:380
+#: monitor/src/performance.cpp:381
 msgid "Its memory"
 msgstr "Jej pamięć"
 
-#: monitor/src/performance.cpp:383
+#: monitor/src/performance.cpp:384
 #, c-format
 msgid "%d W"
 msgstr "%d W"
