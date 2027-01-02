@@ -51,9 +51,9 @@ N_Image *find_icon(const std::string &name, int size) {
   const auto [it, is_new] = files.try_emplace({name, size});
   if (is_new)
     if (N_Shared_Image *file = N_Shared_Image::get(name.c_str())) {
-      // A copy, as each size has a scale of its own.
-      if (file->w() > 0 && file->h() > 0) {
-        it->second.reset(file->copy());
+      // A copy, as each size has a scale of its own. That of the shared image itself would be the same one again.
+      if (file->image() && file->w() > 0 && file->h() > 0) {
+        it->second.reset(file->image()->copy());
         it->second->scale(size, size, 1, 1);
       }
       file->release();

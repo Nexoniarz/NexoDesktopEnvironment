@@ -15,6 +15,7 @@
 #include <vector>
 #include <string>
 
+#include <NTK/N_Shared_Image.H>
 #include <NTK/N_Theme.H>
 
 #include "flatpak.hpp"
@@ -24,6 +25,7 @@
 #include "batteries.hpp"
 #include "colours.hpp"
 #include "hidpp.hpp"
+#include "icons.hpp"
 #include "cues.hpp"
 #include "cursor_file.hpp"
 #include "colour_profile.hpp"
@@ -968,6 +970,18 @@ void test_flatpak() {
   CHECK(!details.contains("Empty"));
 }
 
+// An entry may name a picture by its path. Each size is one of its own.
+void test_icons_from_files(const fs::path &dir) {
+  constexpr int kSide = 8, kSmall = 20, kLarge = 48;
+  const fs::path file = dir / "icon.ppm";
+  write(file, "P6\n8 8\n255\n" + std::string(static_cast<std::size_t>(kSide * kSide * 3), 'x'));
+  N_Image *const small = find_icon(file.string(), kSmall), *const large = find_icon(file.string(), kLarge);
+  CHECK(small && large && small != large);
+  CHECK(small && small->w() == kSmall && small->h() == kSmall);
+  CHECK(large && large->w() == kLarge && large->h() == kLarge);
+  CHECK(find_icon(file.string(), kSmall) == small);
+}
+
 int main() {
   test_flatpak();
   // The user's own choices of programs must not matter here.
@@ -975,6 +989,8 @@ int main() {
   if (!mkdtemp(name.data())) return 1;
   for (const char *variable : {"XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_DATA_HOME", "XDG_DATA_DIRS"})
     setenv(variable, (name + "/none").c_str(), 1);
+  n_register_images();
+  test_icons_from_files(name);
   test_files_to_open();
   test_questions_for_files();
   test_addresses(name);
