@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:05+0100\n"
+"POT-Creation-Date: 2027-01-02 06:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,11 +58,11 @@ msgstr ""
 msgid "nexo-settingsd: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:62
+#: clipboard/src/main.cpp:81
 msgid "nexo-clipboard: there is no X server\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:128
+#: clipboard/src/main.cpp:153
 msgid ""
 "Usage: nexo-clipboard [OPTION]\n"
 "Keeps what was copied when the program it is from ends.\n"
@@ -72,62 +72,85 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: clipboard/src/main.cpp:137
+#: clipboard/src/main.cpp:162
 #, c-format
 msgid "nexo-clipboard: unknown option \"%s\"\n"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:48
+#: clipboard/src/chooser.cpp:52
 msgid "Just now"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:51
+#: clipboard/src/chooser.cpp:55
 #, c-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:54
+#: clipboard/src/chooser.cpp:58
 #, c-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:76
+#: clipboard/src/chooser.cpp:79
 #, c-format
 msgid "and %d more"
 msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clipboard/src/chooser.cpp:93 screenshot/src/editor.cpp:108
-#: common/program_editor.cpp:409
+#: clipboard/src/chooser.cpp:91
+msgid "In several folders"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:102 clipboard/src/chooser.cpp:121
+#: screenshot/src/editor.cpp:108 common/program_editor.cpp:409
 msgid "Picture"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:158 clipboard/src/chooser.cpp:162
+#: clipboard/src/chooser.cpp:103 screenshot/src/tools.cpp:98
+msgid "Text"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:105
+#, c-format
+msgid "%d file or folder"
+msgid_plural "%d files and folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clipboard/src/chooser.cpp:168
+msgid "no longer there"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:191
+msgid "Location as text"
+msgstr ""
+
+#: clipboard/src/chooser.cpp:215 clipboard/src/chooser.cpp:219
 msgid "Clipboard"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:168 calculator/src/calculator_page.cpp:129
+#: clipboard/src/chooser.cpp:225 calculator/src/calculator_page.cpp:129
 msgid "Forget all"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:183
+#: clipboard/src/chooser.cpp:240
 msgid "Switch it on"
 msgstr ""
 
-#: clipboard/src/chooser.cpp:289
+#: clipboard/src/chooser.cpp:349
 msgid "The history of the clipboard is switched off."
 msgstr ""
 
-#: clipboard/src/chooser.cpp:290
+#: clipboard/src/chooser.cpp:350
 msgid "The program that keeps the clipboard doesn't answer."
 msgstr ""
 
-#: clipboard/src/chooser.cpp:291
+#: clipboard/src/chooser.cpp:351
 msgid "What you copy will be here. Passwords from password managers never are."
 msgstr ""
 
@@ -403,112 +426,112 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: taskbar/src/bar.cpp:105 taskbar/src/bar.cpp:467 taskbar/src/bar.cpp:633
+#: taskbar/src/bar.cpp:109 taskbar/src/bar.cpp:477 taskbar/src/bar.cpp:665
 msgid "Show the desktop"
 msgstr ""
 
-#: taskbar/src/bar.cpp:119
+#: taskbar/src/bar.cpp:123
 msgid "Account settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:420
+#: taskbar/src/bar.cpp:430
 msgid "Remove from the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:420
+#: taskbar/src/bar.cpp:430
 msgid "Keep on the taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:435
+#: taskbar/src/bar.cpp:445
 msgid "Close the window"
 msgstr ""
 
-#: taskbar/src/bar.cpp:435
+#: taskbar/src/bar.cpp:445
 msgid "Close all windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:628
+#: taskbar/src/bar.cpp:660
 msgid "Cascade windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:630
+#: taskbar/src/bar.cpp:662
 msgid "Stack windows"
 msgstr ""
 
-#: taskbar/src/bar.cpp:631
+#: taskbar/src/bar.cpp:663
 msgid "Windows side by side"
 msgstr ""
 
-#: taskbar/src/bar.cpp:644
+#: taskbar/src/bar.cpp:676
 msgid "Taskbar settings…"
 msgstr ""
 
-#: taskbar/src/bar.cpp:660
+#: taskbar/src/bar.cpp:692
 msgid "Place on the screen"
 msgstr ""
 
-#: taskbar/src/bar.cpp:661
+#: taskbar/src/bar.cpp:693
 msgid "Bottom"
 msgstr ""
 
-#: taskbar/src/bar.cpp:661
+#: taskbar/src/bar.cpp:693
 msgid "Top"
 msgstr ""
 
-#: taskbar/src/bar.cpp:661
+#: taskbar/src/bar.cpp:693
 msgid "Left"
 msgstr ""
 
-#: taskbar/src/bar.cpp:661
+#: taskbar/src/bar.cpp:693
 msgid "Right"
 msgstr ""
 
-#: taskbar/src/bar.cpp:662
+#: taskbar/src/bar.cpp:694
 msgid "Hiding"
 msgstr ""
 
-#: taskbar/src/bar.cpp:663
+#: taskbar/src/bar.cpp:695
 msgid "Always shown"
 msgstr ""
 
-#: taskbar/src/bar.cpp:663
+#: taskbar/src/bar.cpp:695
 msgid "Hide when a window needs the room"
 msgstr ""
 
-#: taskbar/src/bar.cpp:664
+#: taskbar/src/bar.cpp:696
 msgid "Hide when not in use"
 msgstr ""
 
-#: taskbar/src/bar.cpp:665
+#: taskbar/src/bar.cpp:697
 msgid "Small taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:667
+#: taskbar/src/bar.cpp:699
 msgid "Floating taskbar"
 msgstr ""
 
-#: taskbar/src/bar.cpp:669
+#: taskbar/src/bar.cpp:701
 msgid "Seconds on the clock"
 msgstr ""
 
-#: taskbar/src/bar.cpp:691 common/run_app.cpp:20
+#: taskbar/src/bar.cpp:723 common/run_app.cpp:20
 #, c-format
 msgid "There is no terminal to run %s in."
 msgstr ""
 
-#: taskbar/src/bar.cpp:698 common/run_app.cpp:26 common/keep_appimage.cpp:107
+#: taskbar/src/bar.cpp:730 common/run_app.cpp:26 common/keep_appimage.cpp:107
 #, c-format
 msgid "%s could not be started: %s"
 msgstr ""
 
 #. TRANSLATORS: a short date for strftime(3) that fits into 40 pixels, such as "Dec 27"
-#: taskbar/src/bar.cpp:721 taskbar/src/clock_panel.cpp:37
+#: taskbar/src/bar.cpp:753 taskbar/src/clock_panel.cpp:37
 #, no-c-format
 msgid "%b %e"
 msgstr ""
 
 #. TRANSLATORS: a date for strftime(3), such as "Sunday, December 27, 2026"
-#: taskbar/src/bar.cpp:740
+#: taskbar/src/bar.cpp:772
 msgid "%A, %B %e, %Y"
 msgstr ""
 
@@ -613,6 +636,26 @@ msgstr ""
 
 #: taskbar/src/weather_view.cpp:205
 msgid "Weather"
+msgstr ""
+
+#: taskbar/src/music_view.cpp:213
+msgid "What plays"
+msgstr ""
+
+#: taskbar/src/music_view.cpp:232
+msgid "Where it is"
+msgstr ""
+
+#: taskbar/src/music_view.cpp:255
+msgid "The one before"
+msgstr ""
+
+#: taskbar/src/music_view.cpp:256
+msgid "Play or pause"
+msgstr ""
+
+#: taskbar/src/music_view.cpp:257
+msgid "The next one"
 msgstr ""
 
 #: common/weather.cpp:231
@@ -1413,10 +1456,6 @@ msgstr ""
 
 #: screenshot/src/tools.cpp:97
 msgid "Ellipse"
-msgstr ""
-
-#: screenshot/src/tools.cpp:98
-msgid "Text"
 msgstr ""
 
 #: screenshot/src/tools.cpp:99
