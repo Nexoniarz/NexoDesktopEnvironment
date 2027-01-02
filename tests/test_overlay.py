@@ -169,6 +169,7 @@ def test_log_out_asks(desk):
     desk.keys("Right")  # from "Cancel"
     desk.keys("space")
     wait_for(ended.exists, "the end")
+    assert desk.program.wait(TIMEOUT) == 0
 
 
 def test_with_a_controller(desk):
