@@ -4,9 +4,9 @@
 // The page about the user and the other people of this computer.
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_JPEG_Image.H>
 #include <NTK/N_PNG_Image.H>
 #include <NTK/N_Relief.H>
-#include <NTK/N_SVG_Image.H>
 #include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_ask.H>
@@ -98,12 +98,10 @@ class FaceKey : public N_Button {
   const bool can_go_;
 };
 
-// In the size in which it is saved.
-std::unique_ptr<N_RGB_Image> drawn_face(const char *svg) {
-  auto drawing = std::make_unique<N_SVG_Image>(nullptr, svg);
-  if (drawing->fail()) return nullptr;
-  drawing->resize(kSavedSide, kSavedSide);
-  return drawing;
+// They have the size in which they are saved.
+std::unique_ptr<N_RGB_Image> own_face(std::span<const unsigned char> jpeg) {
+  auto picture = std::make_unique<N_JPEG_Image>(nullptr, jpeg.data(), static_cast<int>(jpeg.size()));
+  return picture->fail() ? nullptr : std::move(picture);
 }
 
 // "zofia, administrator"
@@ -225,9 +223,9 @@ void SettingsWindow::add_faces() {
     if (column > 0) y_ += kSide + kGap;
     column = 0;
   };
-  for (const char *svg : kFaces)
-    if (auto face = drawn_face(svg))
-      add(std::make_unique<nde::Portrait>(std::move(face)), false)->on([this, svg] { use_picture(save_picture(drawn_face(svg))); });
+  for (const std::span<const unsigned char> jpeg : kFaces)
+    if (auto face = own_face(jpeg))
+      add(std::make_unique<nde::Portrait>(std::move(face)), false)->on([this, jpeg] { use_picture(save_picture(own_face(jpeg))); });
   end_line();
   const std::vector<fs::path> former = former_pictures();
   if (!former.empty()) add_heading(_("Pictures you had before"));

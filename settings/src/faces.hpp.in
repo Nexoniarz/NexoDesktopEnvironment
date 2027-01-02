@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026-2027 Nexoniarz
 //
-// Made by CMake from the drawings in settings/portraits: pictures for people who have none of their own.
+// Made by CMake from the JPEG files in settings/portraits: pictures for people who have none of their own.
 #pragma once
 
 #include <array>
+#include <span>
 
 namespace nexo {
 
-inline constexpr std::array<const char *, @count@> kFaces{{
-@faces@}};
+@faces@
+inline constexpr std::array<std::span<const unsigned char>, @count@> kFaces{{
+@names@}};
 
 }  // namespace nexo

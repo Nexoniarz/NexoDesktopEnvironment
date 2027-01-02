@@ -41,14 +41,15 @@ def back(d):
     rest(d)
 
 
-FACE, FACES, COLUMNS = 84 + 12, 12, 6  # with the gap; how many; in a row
+FACE, FACES, COLUMNS = 84 + 12, 15, 6  # with the gap; how many; in a row
+FACE_ROWS = -(-FACES // COLUMNS)
 
 
 def face_from_a_file(d, file):
     """Past the pictures that are there to choose from."""
     click(d, LEFT + 40, KEYS + 18)
     rest(d)
-    click(d, LEFT + 40, KEYS + 48 + FACES // COLUMNS * FACE + 18)
+    click(d, LEFT + 40, KEYS + 48 + FACE_ROWS * FACE + 18)
     dialog(d)
     d.type(str(file))
     d.type_key("Return")
@@ -93,14 +94,14 @@ def test_choose_one_of_the_faces(desk, people):  # noqa: F811
     x, y = corner(desk)
     row = desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE)
     assert len(row) > 100, "pictures"
-    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the fox
+    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the penguin
     face = desk.tmp_path / ".face"
     wait_for(face.exists, "the picture")
     assert face.read_bytes()[16:24] == (384).to_bytes(4, "big") * 2
     wait_for(lambda: people.called("SetIconFile"), "the service gets it too")
     rest(desk)
-    wait_for(lambda: "f2703a" in desk.pixels(x + LEFT + 6, y + TOP + 6, 112, 112), "it is shown")
-    assert "ffd36b" not in desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE), "the others are gone"
+    wait_for(lambda: len(desk.pixels(x + LEFT + 6, y + TOP + 6, 112, 112)) > 1000, "it is shown")
+    assert len(desk.pixels(x + LEFT, y + KEYS + 48, COLUMNS * FACE, FACE)) < len(row) / 10, "the others are gone"
 
 
 def test_former_pictures(desk, people):  # noqa: F811
@@ -110,13 +111,13 @@ def test_former_pictures(desk, people):  # noqa: F811
     first = face.read_bytes()
     click(desk, LEFT + 40, KEYS + 18)
     rest(desk)
-    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the fox
+    click(desk, LEFT + FACE + 42, KEYS + 48 + 42)  # the penguin
     wait_for(lambda: face.read_bytes() != first, "another picture")
     assert [f.read_bytes() for f in kept.iterdir()] == [first], "the old one is kept"
     rest(desk)
     click(desk, LEFT + 40, KEYS + 18)
     rest(desk)
-    former = KEYS + 48 + FACES // COLUMNS * FACE + 26
+    former = KEYS + 48 + FACE_ROWS * FACE + 26
     x, y = corner(desk)
     assert "0000ff" in desk.pixels(x + LEFT, y + former, FACE, FACE), "it is shown"
     click(desk, LEFT + 30, former + 42)
