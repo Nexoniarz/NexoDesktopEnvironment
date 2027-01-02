@@ -44,12 +44,11 @@ std::optional<std::pair<unsigned, unsigned>> picture_size(std::string_view bytes
   return std::nullopt;
 }
 
-bool good_picture(const char *file) {
+bool good_picture(const char *file, unsigned largest) {
   std::ifstream in(file, std::ios::binary);
   const std::string bytes{std::istreambuf_iterator<char>(in), {}};
-  constexpr unsigned kMostSide = 4096;
   const auto size = picture_size(bytes);
-  return size && size->first > 0 && size->second > 0 && size->first <= kMostSide && size->second <= kMostSide;
+  return size && size->first > 0 && size->second > 0 && size->first <= largest && size->second <= largest;
 }
 
 }  // namespace nde

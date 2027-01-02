@@ -100,17 +100,10 @@ class LockWindow : public N_Double_Window {
     account.name = user;
     account.shown = nde::real_name(person ? person->pw_gecos : nullptr, user);
     account.picture = nde::picture_of(person && person->pw_dir ? person->pw_dir : "/", user);
-    const fs::path settings = nde::config_file("settings.conf");
-    std::ifstream in(settings);
-    account.look = look_of_settings({std::istreambuf_iterator<char>(in), {}});
-    nde::WallpaperStyle style;
-    nde::read_lines(settings, [&style](std::string_view name, const std::string &value) {
-      if (name == "wallpaper") style.picture = value;
-      if (name == "wallpaper-fit") style.fit = value;
-      if (name == "wallpaper-pattern") style.pattern = nde::pattern_by_name(value).value_or(style.pattern);
-      if (name == "wallpaper-colour") style.hue = nde::hue_by_name(value).value_or(style.hue);
-    });
-    view_->set_wallpaper(std::move(style));
+    std::ifstream in(nde::config_file("settings.conf"));
+    const std::string text{std::istreambuf_iterator<char>(in), {}};
+    account.look = look_of_settings(text);
+    account.wallpaper = picture_of_settings(text);
     view_->set_people({std::move(account)}, {}, user);
   }
 

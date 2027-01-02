@@ -11,7 +11,8 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import PASSWORD, PROGRAMS, SCREEN, SERVER, Screen, alive, no_cores, wait_for
+from conftest import (LEFT, PASSWORD, PROGRAMS, RIGHT, SCREEN, SERVER, TIMEOUT, Screen, alive, no_cores, wait_for,
+                      write_picture, write_settings)
 from jeepney import DBusAddress, HeaderFields, MessageType, new_error, new_method_return, new_signal
 from jeepney.io.blocking import open_dbus_connection
 from Xlib import X
@@ -126,6 +127,31 @@ def test_the_password_opens_it(place):
     assert lock.wait(10) == 0, place.output()
     assert place.shows(RED)
     assert place.typed() == 0, "the password has reached a program"
+
+
+@pytest.mark.parametrize("own", [True, False], ids=["own", "of-the-desktop"])
+@pytest.mark.parametrize("blur", ["yes", "no"])
+def test_the_picture_behind_it(place, own, blur):
+    """Sharp behind the time, and darker behind the password; blurred if that is wanted."""
+    picture = place.folder / "picture"
+    write_picture(picture)
+    if own:
+        write_settings(lock_background="picture", lock_picture=picture, wallpaper="/none", lock_blur=blur)
+    else:
+        write_settings(wallpaper=picture, lock_picture="/none", lock_blur=blur)
+    lock = place.lock()
+    line = (SCREEN[0] // 2 - 60, 20, 120, 1)
+    left, right = (bytes(c).hex() for c in (LEFT, RIGHT))
+    assert place.screen.pixels(*line) == {left, right}, "as it is"
+    place.screen.key("space")
+    time.sleep(0.5)
+    place.screen.settled()
+    behind = place.screen.pixels(*line)
+    assert left not in behind and right not in behind, "darker"
+    assert len(behind) > 10 if blur == "yes" else len(behind) == 2, behind
+    place.screen.type(PASSWORD)
+    place.screen.key("Return")
+    assert lock.wait(TIMEOUT) == 0
 
 
 @pytest.mark.parametrize("password", ["wrong", "", "x" * 600])

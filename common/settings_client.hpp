@@ -78,6 +78,11 @@ constexpr const char *kViewerGround = "ViewerGround";      // behind pictures: t
 constexpr const char *kScreenshotShow = "ScreenshotShow";  // in a window: usual (Print alone), always, never
 constexpr const char *kScreenshotDelay = "ScreenshotDelay";  // seconds
 constexpr const char *kLockAfter = "LockAfter";      // minutes without anybody; 0: never
+// What is behind the time and the password: the wallpaper, a picture of its own, or a colour.
+constexpr const char *kLockBackground = "LockBackground";  // desktop, picture, colour
+constexpr const char *kLockPicture = "LockPicture";        // a file
+constexpr const char *kLockBlur = "LockBlur";              // blurred behind the password
+constexpr const char *kLockAtLogin = "LockAtLogin";        // also for the login screen, where all see it
 constexpr const char *kLockOnSleep = "LockOnSleep";
 constexpr const char *kMutedPrograms = "MutedPrograms";  // see senders.hpp
 constexpr const char *kClipboardHistory = "ClipboardHistory";

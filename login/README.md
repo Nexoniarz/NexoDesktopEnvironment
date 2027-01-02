@@ -10,7 +10,10 @@ The login manager and the locked screen of the Nexo Desktop Environment. Made by
   while the programs of the first one go on. Who logs in again there comes back to them, and past the lock.
 - Sleep, restart and shut down, as far as the system allows it.
 - High contrast and larger texts, before anybody is in.
-- `nexo-lock` locks the screen: the time over the wallpaper, then the password. `nexo-lock-watch` runs with
+- Before both there is the time over a picture: the wallpaper of the last one who was here, or another (settings,
+  *Lock screen*). A key or a click opens it, and the picture is blurred behind the rest. The login screen gets a
+  copy of it (PNG or JPEG, at most 24 MB), read as its owner, unless they don't want it to be seen there.
+- `nexo-lock` locks the screen: the time, then the password. `nexo-lock-watch` runs with
   the desktop and locks when nobody has been there for a while, before sleeping, and when the system
   asks for it (`loginctl lock-session`). It also lets the computer sleep by itself. The times are set in the settings.
 

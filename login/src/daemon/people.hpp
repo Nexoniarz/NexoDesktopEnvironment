@@ -21,12 +21,13 @@ struct PersonInfo {
   uid_t user = 0;
   gid_t group = 0;
   std::filesystem::path picture;  // a copy that the greeter can read; empty: none
-  std::string look;               // "dark blue round violet": theme, accent, corners, background
+  std::filesystem::path wallpaper;  // the same
+  std::string look;               // see look_of_settings()
 };
 
 std::vector<PersonInfo> find_people(const Config &config);
 
-// Reads the pictures and looks out of the home folders and puts copies into
+// Reads the pictures, wallpapers and looks out of the home folders and puts copies into
 // `folder`. Done as each user: what is in a home may be a link to anywhere.
 void read_homes(std::vector<PersonInfo> &people, const std::filesystem::path &folder, gid_t greeter_group);
 

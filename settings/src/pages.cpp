@@ -297,6 +297,37 @@ void SettingsWindow::fill_lock() {
     else redraw();
   });
   y_ += kKey + kGap;
+  add_heading(_("Look of the lock screen and the login screen"));
+  static constexpr std::array<const char *, 3> kBackgrounds{"desktop", "picture", "colour"};
+  auto *background = new N_Segmented(left(), y_, room(), kKey);
+  for (const char *name : {_("Like the desktop"), _("Another picture"), _("Only a colour")}) background->add(name);
+  const std::string now = settings_.text(nde::kLockBackground);
+  background->value(static_cast<int>(std::ranges::find(kBackgrounds, now) - kBackgrounds.begin()));
+  const auto choose = [this] {
+    ask_for_file(nde::background_question(settings_.text(nde::kLockPicture)), [this](const std::string &file) {
+      settings_.set(nde::kLockPicture, file);
+      settings_.set(nde::kLockBackground, std::string("picture"));
+      refresh();
+    });
+    refresh();  // nothing chosen: what was there before
+  };
+  background->on([this, background, choose] {
+    const auto chosen = static_cast<std::size_t>(background->value());
+    if (chosen >= kBackgrounds.size()) return;
+    if (chosen == 1 && settings_.text(nde::kLockPicture).empty()) return choose();
+    settings_.set(nde::kLockBackground, std::string(kBackgrounds[chosen]));
+    refresh();
+  });
+  y_ += kKey + kGap;
+  if (now == "picture") {
+    const std::string file = settings_.text(nde::kLockPicture);
+    N_Button *key = add_key(_("Choose a picture…"), left());
+    key->copy_tooltip(nde::printable(file).c_str());
+    key->on(choose);
+    y_ += kKey + kGap;
+  }
+  if (now != "colour") add_setting_switch(_("Blur it behind the password"), nde::kLockBlur);
+  add_setting_switch(_("The login screen shows it too, where everybody can see it"), nde::kLockAtLogin);
 }
 
 }  // namespace nexo

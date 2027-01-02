@@ -12,7 +12,8 @@ import time
 from pathlib import Path
 
 import pytest
-from conftest import PASSWORD, PROGRAMS, SCREEN, SERVER, alive, no_cores, wait_for
+from conftest import (LEFT, PASSWORD, PROGRAMS, SCREEN, SERVER, alive, no_cores, wait_for, write_picture,
+                      write_settings)
 
 HOME = Path("/run/home")
 FIRST = (SCREEN[0] // 2 - 130, SCREEN[1] // 2)  # Anna, left of jan
@@ -195,6 +196,26 @@ def test_the_look_and_picture_of_a_user(computer):
     assert plain.ground() != before, "each one has their own colour"
 
 
+@pytest.mark.parametrize("shown", ["yes", "no"])
+def test_the_wallpaper_of_a_user(computer, shown):
+    """Behind the time, unless its owner doesn't want everybody to see it."""
+    # Only its owner can read it: what the login screen gets is a copy.
+    picture = HOME / "anna" / "wall.png"
+    write_picture(picture)
+    picture.chmod(0o600)
+    os.chown(picture, 1000, 1000)
+    write_settings(wallpaper=picture, lock_at_login=shown)
+    screen = computer.start().screen(opened=False)
+    assert (computer.run / "faces" / "1000-wallpaper").exists() == (shown == "yes")
+    there = screen.pixels(20, 20, 1, 1) == {bytes(LEFT).hex()}
+    assert there == (shown == "yes")
+    screen.key("space")
+    time.sleep(0.5)
+    screen.settled()
+    log_in(screen)
+    computer.session("anna")
+
+
 # --- a login screen that somebody has taken over -----------------------------
 
 BAD_GREETER = """#!{python}
@@ -261,6 +282,7 @@ def test_the_session_is_one_of_the_list(computer):
 
 def test_words_can_be_read_under_the_mouse(computer):
     """White words on a white key: the colours of the theme aren't for the coloured ground."""
+    write_settings(lock_background="colour")
     computer.add_session("other", "Other", "exec sleep 1000")
     screen = computer.start().screen()
     screen.click(*FIRST)

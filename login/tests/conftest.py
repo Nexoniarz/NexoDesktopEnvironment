@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,30 @@ def wait_for(condition, what, timeout=TIMEOUT):
 
 def no_cores():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
+LEFT, RIGHT = (200, 40, 40), (40, 200, 40)
+
+
+def write_picture(file):
+    """Two halves, with a sharp edge in the middle."""
+    row = b"\0" + bytes(LEFT) * (SCREEN[0] // 2) + bytes(RIGHT) * (SCREEN[0] // 2)
+
+    def part(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    file.write_bytes(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", *SCREEN, 8, 2, 0, 0, 0))
+                     + part(b"IDAT", zlib.compress(row * SCREEN[1])) + part(b"IEND", b""))
+    file.chmod(0o644)
+
+
+def write_settings(**settings):
+    folder = Path(pwd.getpwnam("anna").pw_dir) / ".config/nexo"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "settings.conf").write_text(
+        "".join(f"{k.replace('_', '-')}={v}\n" for k, v in settings.items()), encoding="utf-8")
+    for path in (folder.parent, folder, folder / "settings.conf"):
+        os.chown(path, 1000, 1000)
 
 
 class Screen:
@@ -205,8 +230,8 @@ class Computer:
                 count += "(nexo-greeter)" in (text := stat.read_text()) and text.rpartition(")")[2].split()[0] != "Z"
         return count
 
-    def screen(self):
-        """The login screen, when it is there."""
+    def screen(self, opened=True):
+        """The login screen, when it is there, with everybody on it unless it still has the time."""
         why = []
 
         def there():
@@ -229,6 +254,10 @@ class Computer:
         except AssertionError as problem:
             raise AssertionError(f"{problem} {why} {self.output()}") from None
         screen.settled()
+        if opened:
+            screen.key("space")  # away with the time
+            time.sleep(0.1)
+            screen.settled()
         return screen
 
     def session(self, user, name="pid"):

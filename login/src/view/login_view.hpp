@@ -8,9 +8,14 @@
 
 #include <NTK/N_Group.H>
 
+#include <NTK/platform_types.h>
+
+#include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "channel.hpp"
@@ -25,9 +30,10 @@ namespace nexo {
 
 struct Account {
   std::string name, shown;
-  std::string look = "light blue round blue";  // theme, accent, corners, ground
+  std::string look;                            // see look_of_settings()
   std::string session;                         // the one of the last time
   std::string picture;                         // a file, or ""
+  std::string wallpaper;                       // the same; none: the pattern of the look
 };
 struct Session {
   std::string id, name;
@@ -35,6 +41,14 @@ struct Session {
 struct PowerKey {
   std::string name;
   std::function<void()> press;
+};
+
+// What is behind everything: a picture, made ready for words on it, or one colour.
+struct Backing {
+  const nde::Wallpaper *picture = nullptr;
+  int x = 0, y = 0;     // of the picture
+  unsigned colour = 0;  // also for words on the colour of the text
+  void draw(int at_x, int at_y, int w, int h) const;
 };
 
 class LoginView : public N_Group {
@@ -50,13 +64,12 @@ class LoginView : public N_Group {
     int x, y, w, h;  // the monitor for the keys; the ground is on all of them
   };
 
-  // With `locked` there is one account, and a page before it with the time.
+  // With `locked` there is one account, and nobody else to choose.
   LoginView(int w, int h, Place place, Handlers handlers, bool locked);
   ~LoginView() override;
 
   // `last` is the name of the one who gets the keyboard first.
   void set_people(std::vector<Account> accounts, std::vector<Session> sessions, const std::string &last);
-  void set_wallpaper(nde::WallpaperStyle style) { style_ = std::move(style); }  // behind the time
   void set_power(std::vector<PowerKey> keys);
   void set_place(int w, int h, Place place);
   void hear(const Message &message);  // from the side that knows PAM
@@ -74,7 +87,12 @@ class LoginView : public N_Group {
 
   void show_page(Page page);
   void fill();
-  void fill_curtain();
+  void prepare_pictures();
+  void draw_curtain(int x, int y) const;
+  void open_curtain();
+  void lift();               // the curtain, a little more
+  void stop_lifting();
+  void curtain_later();      // when nobody does anything
   void fill_people();
   void fill_password();
   void fill_corners();
@@ -90,6 +108,7 @@ class LoginView : public N_Group {
   void show_caps();
   static void on_minute(void *self);
   static void on_curtain(void *self);
+  static void on_lift(void *self);
   int s(int pixels) const { return large_ ? pixels * 5 / 4 : pixels; }
 
   Place place_;
@@ -107,8 +126,15 @@ class LoginView : public N_Group {
   bool asked_ = false;              // PAM wanted to know something since the last login
   bool waiting_ = true, plain_ = false;
   std::string prompt_, message_;
-  nde::WallpaperStyle style_;
-  std::unique_ptr<nde::Wallpaper> wallpaper_;
+  bool accepted_ = false;           // the session comes: no curtain any more
+  bool blurred_ = true;
+  nde::WallpaperStyle style_;       // wanted, and the one that the pictures are of:
+  std::optional<std::pair<nde::WallpaperStyle, bool>> made_;
+  int made_w_ = 0, made_h_ = 0;
+  std::unique_ptr<nde::Wallpaper> wallpaper_, soft_;
+  Backing backing_;
+  N_Offscreen lifted_{};            // the curtain while it goes up
+  std::chrono::steady_clock::time_point lifting_since_;
   nde::Hue ground_ = nde::Hue::Blue;
   unsigned text_ = 0;               // the colour of what is on the ground
   N_Input *field_ = nullptr;

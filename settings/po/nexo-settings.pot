@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:54+0100\n"
+"POT-Creation-Date: 2027-01-02 07:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -254,6 +254,34 @@ msgstr ""
 
 #: src/pages.cpp:296
 msgid "The screen can't be locked."
+msgstr ""
+
+#: src/pages.cpp:300
+msgid "Look of the lock screen and the login screen"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "Like the desktop"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "Another picture"
+msgstr ""
+
+#: src/pages.cpp:303
+msgid "Only a colour"
+msgstr ""
+
+#: src/pages.cpp:324 src/background_page.cpp:126 src/accounts_page.cpp:199
+msgid "Choose a picture…"
+msgstr ""
+
+#: src/pages.cpp:329
+msgid "Blur it behind the password"
+msgstr ""
+
+#: src/pages.cpp:330
+msgid "The login screen shows it too, where everybody can see it"
 msgstr ""
 
 #: src/appearance_page.cpp:147 src/appearance_page.cpp:228
@@ -544,10 +572,6 @@ msgstr ""
 #: src/background_page.cpp:80
 #, c-format
 msgid "Of the system: %s"
-msgstr ""
-
-#: src/background_page.cpp:126 src/accounts_page.cpp:199
-msgid "Choose a picture…"
 msgstr ""
 
 #: src/background_page.cpp:130 src/accounts_page.cpp:200

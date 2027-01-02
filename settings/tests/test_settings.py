@@ -653,6 +653,9 @@ def test_lock(desk):
     rest(desk)
     click(desk, LEFT + 80, TOP + TEXT + 96 + 18)
     wait_for(lambda: (desk.tmp_path / "locked").exists(), "locked")
+    # What is behind it: three choices below the heading.
+    click(desk, LEFT + 470, TOP + TEXT + 96 + 18 + 73)
+    wait_for(lambda: desk.setting("LockBackground") == "colour", "only a colour")
 
 
 def programs(d, **scripts):
@@ -1050,7 +1053,7 @@ def test_windows(desk):
     wait_for(lambda: "focus=sloppy" in conf.read_text(encoding="utf-8"), "the focus")
     click(desk, LEFT + room(desk) - 80, TOP + 26 + 60 + 26 + 18)
     wait_for(lambda: "moving=outline" in conf.read_text(encoding="utf-8"), "windows are moved as an outline")
-    click(desk, LEFT + 60, TOP + 2 * (26 + 60) + 26 + 14)
+    click(desk, LEFT + 60, TOP + 3 * (26 + 60) + 30 + 66)  # below how often it has to be shaken
     wait_for(lambda: desk.prop(desk.root, "_NET_NUMBER_OF_DESKTOPS")[0] == 2, "two workspaces")
     text = conf.read_text(encoding="utf-8")
     assert "# mine\n" in text and "xorg-warning = no\n" in text, "the rest stays"

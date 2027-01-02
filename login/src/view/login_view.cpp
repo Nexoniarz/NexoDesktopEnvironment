@@ -6,6 +6,7 @@
 #include <NTK/N_Button.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Secret_Input.H>
+#include <NTK/N_Shared_Image.H>
 #include <NTK/N_Theme.H>
 #include <NTK/N_Window.H>
 #include <NTK/Ntk.H>
@@ -21,6 +22,8 @@
 
 #include "i18n.hpp"
 #include "look.hpp"
+#include "look_words.hpp"
+#include "picture_size.hpp"
 #include "portrait.hpp"
 #include "text.hpp"
 
@@ -32,6 +35,8 @@ constexpr int kEdge = 40, kCorner = 48;                // of the keys in the cor
 constexpr int kPicture = 200, kName = 40, kGap = 48;   // on the page with everybody
 constexpr int kField = 300, kLine = 40;
 constexpr double kCurtainAgain = 30;                   // nobody types: the time again
+constexpr double kRefresh = 1.0 / 60;
+constexpr std::chrono::duration<double> kLifting{0.3};  // the curtain, all the way up
 
 N_Color full(nde::Hue hue) {
   return hue == nde::Hue::Plain ? N_Relief::rgb(RELIEF_GROUND) : static_cast<N_Color>(nde::info(hue).rgb << 8);
@@ -61,15 +66,15 @@ class ScreenKey : public N_Button {
 // Somebody with their name below, as a key.
 class PersonKey : public ScreenKey {
  public:
-  PersonKey(int x, int y, int side, int name, const Account &account, N_Color ground, N_Color text, int size)
-      : ScreenKey(x, y, side, side + name), portrait_(account.shown, account.picture), side_(side), ground_(ground), text_(text) {
+  PersonKey(int x, int y, int side, int name, const Account &account, const Backing &backing, N_Color text, int size)
+      : ScreenKey(x, y, side, side + name), portrait_(account.shown, account.picture), side_(side), backing_(backing), text_(text) {
     copy_label(nde::printable(account.shown).c_str());
     labelsize(size);
   }
 
  protected:
   void draw() override {
-    n_rectf(x(), y(), w(), h(), ground_);
+    backing_.draw(x(), y(), w(), h());
     constexpr int kFrame = 4;
     const bool marked = Ntk::belowmouse() == this || Ntk::focus() == this;
     if (marked)  // a frame, as those pictures had it then
@@ -84,7 +89,8 @@ class PersonKey : public ScreenKey {
  private:
   const nde::Portrait portrait_;
   const int side_;
-  const N_Color ground_, text_;
+  const Backing &backing_;  // of the view
+  const N_Color text_;
 };
 
 // Words on the ground. The toolkit's own keys have the colours of the theme,
@@ -92,8 +98,8 @@ class PersonKey : public ScreenKey {
 class TextKey : public ScreenKey {
  public:
   enum class Kind { Quiet, Choice, Chosen };
-  TextKey(int x, int y, int w, int h, Kind kind, const std::string &text, int size, N_Color ground, N_Color ink)
-      : ScreenKey(x, y, w, h), kind_(kind), ground_(ground), ink_(ink) {
+  TextKey(int x, int y, int w, int h, Kind kind, const std::string &text, int size, const Backing &backing, N_Color ink)
+      : ScreenKey(x, y, w, h), kind_(kind), backing_(backing), ink_(ink) {
     copy_label(text.c_str());
     labelsize(size);
   }
@@ -104,15 +110,15 @@ class TextKey : public ScreenKey {
     const bool marked = Ntk::belowmouse() == this || Ntk::focus() == this;
     const bool full = kind_ == Kind::Chosen || (marked && !value());
     const double radius = N_Relief::radius(RELIEF_RADIUS_KEY);
-    n_rectf(x(), y(), w(), h(), ground_);
-    if (full || marked || kind_ == Kind::Choice) N_Theme::fill_rounded(x(), y(), w(), h(), radius, ink_);
+    backing_.draw(x(), y(), w(), h());
+    if (full) N_Theme::fill_rounded(x(), y(), w(), h(), radius, ink_);
+    else if (marked || kind_ == Kind::Choice) N_Theme::line_rounded(x(), y(), w(), h(), radius, ink_, kThick);
     // The chosen one is always full, so a line inside shows the mark.
-    if (!full) N_Theme::fill_rounded(x() + kThick, y() + kThick, w() - 2 * kThick, h() - 2 * kThick, std::max(0.0, radius - kThick), ground_);
     if (full && marked && kind_ == Kind::Chosen) {
-      n_color(ground_);
+      n_color(backing_.colour);
       n_rectf(x() + kInside, y() + h() - 3 * kThick, w() - 2 * kInside, kThick);
     }
-    n_color(full ? ground_ : ink_);
+    n_color(full ? backing_.colour : ink_);
     n_font(labelfont(), labelsize());
     const int tick = kind_ == Kind::Chosen ? h() / 3 : 0;  // others are full too, under the mouse
     const int room = w() - 2 * kInside - (tick > 0 ? tick + kInside : 0);
@@ -127,7 +133,8 @@ class TextKey : public ScreenKey {
 
  private:
   const Kind kind_;
-  const N_Color ground_, ink_;
+  const Backing &backing_;
+  const N_Color ink_;
 };
 
 class PortraitBox : public N_Widget {
@@ -146,19 +153,20 @@ enum class Sign { Back, Go, Power, Access };
 // A round key with a sign that is drawn, as nobody knows which icons are there.
 class RoundKey : public ScreenKey {
  public:
-  RoundKey(int x, int y, int side, Sign sign, N_Color ground, N_Color text, const char *tip)
-      : ScreenKey(x, y, side, side), sign_(sign), ground_(ground), text_(text) {
+  RoundKey(int x, int y, int side, Sign sign, const Backing &backing, N_Color text, const char *tip)
+      : ScreenKey(x, y, side, side), sign_(sign), backing_(backing), text_(text) {
     copy_tooltip(tip);
   }
 
  protected:
   void draw() override {
     const bool marked = Ntk::belowmouse() == this || Ntk::focus() == this;
-    n_rectf(x(), y(), w(), h(), ground_);
-    N_Theme::fill_rounded(x(), y(), w(), h(), w() / 2.0, text_);
+    backing_.draw(x(), y(), w(), h());
     constexpr int kThick = 2;
-    if (!marked || value()) N_Theme::fill_rounded(x() + kThick, y() + kThick, w() - 2 * kThick, h() - 2 * kThick, w() / 2.0 - kThick, ground_);
-    n_color(marked && !value() ? ground_ : text_);
+    const bool full = marked && !value();
+    if (full) N_Theme::fill_rounded(x(), y(), w(), h(), w() / 2.0, text_);
+    else N_Theme::line_rounded(x(), y(), w(), h(), w() / 2.0, text_, kThick);
+    n_color(full ? backing_.colour : text_);
     n_line_style(NTK_SOLID | NTK_CAP_ROUND | NTK_JOIN_ROUND, std::max(2, w() / 16));
     const double cx = x() + w() / 2.0, cy = y() + h() / 2.0, r = w() / 4.5;
     const auto line = [](double x1, double y1, double x2, double y2) {
@@ -200,27 +208,19 @@ class RoundKey : public ScreenKey {
 
  private:
   const Sign sign_;
-  const N_Color ground_, text_;
+  const Backing &backing_;  // of the view
+  const N_Color text_;
 };
 
 // White with a shadow, which can be read on any picture.
-class TimeText : public N_Widget {
- public:
-  TimeText(int x, int y, int w, int h, const std::string &text, int size) : N_Widget(x, y, w, h) {
-    copy_label(text.c_str());
-    labelsize(size);
-  }
-
- protected:
-  void draw() override {
-    n_font(labelfont(), labelsize());
-    const int off = std::max(1, labelsize() / 48);
-    n_color(NTK_BLACK);
-    n_draw(label(), x() + off, y() + off, w(), h(), NTK_ALIGN_LEFT, nullptr, 0);
-    n_color(NTK_WHITE);
-    n_draw(label(), x(), y(), w(), h(), NTK_ALIGN_LEFT, nullptr, 0);
-  }
-};
+void draw_on_picture(const std::string &text, int x, int y, int w, int h, int size) {
+  n_font(NTK_HELVETICA, size);
+  const int off = std::max(1, size / 48);
+  n_color(NTK_BLACK);
+  n_draw(text.c_str(), x + off, y + off, w, h, NTK_ALIGN_RIGHT, nullptr, 0);
+  n_color(NTK_WHITE);
+  n_draw(text.c_str(), x, y, w, h, NTK_ALIGN_RIGHT, nullptr, 0);
+}
 
 // The usual question isn't worth a line of its own.
 bool is_usual(const std::string &prompt) {
@@ -238,13 +238,21 @@ std::string time_text(const char *format) {
 #pragma GCC diagnostic ignored "-Wformat-nonliteral"  // the format is a translation
   const std::size_t length = std::strftime(text.data(), text.size(), format, &local);
 #pragma GCC diagnostic pop
-  return {text.data(), length};
+  std::string out(text.data(), length);
+  if (const auto gap = out.find("  "); gap != std::string::npos) out.erase(gap, 1);  // "%e" of a day below ten
+  return out;
 }
 
 }  // namespace
 
+void Backing::draw(int at_x, int at_y, int w, int h) const {
+  if (picture) picture->draw_part(at_x, at_y, w, h, at_x - x, at_y - y);
+  else n_rectf(at_x, at_y, w, h, colour);
+}
+
 LoginView::LoginView(int w, int h, Place place, Handlers handlers, bool locked)
     : N_Group(0, 0, w, h), place_(place), handlers_(std::move(handlers)), locked_(locked) {
+  n_register_images();  // only PNG and JPEG get that far: see good_picture()
   end();
   box(NTK_NO_BOX);
 }
@@ -252,6 +260,7 @@ LoginView::LoginView(int w, int h, Place place, Handlers handlers, bool locked)
 LoginView::~LoginView() {
   Ntk::remove_timeout(on_minute, this);
   Ntk::remove_timeout(on_curtain, this);
+  stop_lifting();
 }
 
 void LoginView::set_people(std::vector<Account> accounts, std::vector<Session> sessions, const std::string &last) {
@@ -260,9 +269,7 @@ void LoginView::set_people(std::vector<Account> accounts, std::vector<Session> s
   const auto it = std::ranges::find(accounts_, last, &Account::name);
   chosen_ = it == accounts_.end() ? 0 : static_cast<std::size_t>(it - accounts_.begin());
   take_look();
-  if (locked_) return show_curtain();
-  if (accounts_.size() == 1) return choose(0);
-  show_page(Page::People);
+  show_curtain();
 }
 
 void LoginView::set_power(std::vector<PowerKey> keys) {
@@ -278,13 +285,19 @@ void LoginView::set_place(int w, int h, Place place) {
 
 void LoginView::take_look() {
   if (chosen_ >= accounts_.size()) return;
-  std::istringstream words(accounts_[chosen_].look);
+  std::istringstream words(look_of_words(accounts_[chosen_].look));
   // Without the style: its file could be one of the user's.
   nde::Look look;
-  std::string ground;
-  words >> look.theme >> look.accent >> look.corners >> ground;
+  std::string ground, pattern, blurred;
+  nde::WallpaperStyle style;
+  words >> look.theme >> look.accent >> look.corners >> ground >> pattern >> style.fit >> blurred;
   nde::use_look(look);
   ground_ = nde::hue_by_name(ground).value_or(nde::Hue::Blue);
+  style.hue = ground_;
+  style.pattern = nde::pattern_by_name(pattern).value_or(style.pattern);
+  if (const std::string &file = accounts_[chosen_].wallpaper; !file.empty() && nde::good_picture(file.c_str(), nde::kLargestWallpaper)) style.picture = file;
+  style_ = std::move(style);
+  blurred_ = blurred != "no";
 }
 
 void LoginView::show_page(Page page) {
@@ -292,12 +305,47 @@ void LoginView::show_page(Page page) {
   panel_ = Panel::Closed;
   options_ = false;
   fill();
+  curtain_later();
+}
+
+void LoginView::curtain_later() {
+  Ntk::remove_timeout(on_curtain, this);
+  if (page_ != Page::Curtain && page_ != Page::Nothing && !accepted_) Ntk::add_timeout(kCurtainAgain, on_curtain, this);
+}
+
+// Up it goes, and what is below is there already.
+void LoginView::open_curtain() {
+  if (!N_Relief::reduced_motion()) lifted_ = n_create_offscreen(place_.w, place_.h);
+  if (lifted_) {
+    n_begin_offscreen(lifted_);
+    draw_curtain(0, 0);
+    n_end_offscreen();
+    lifting_since_ = std::chrono::steady_clock::now();
+    Ntk::add_timeout(kRefresh, on_lift, this);
+  }
+  if (locked_ || accounts_.size() == 1) choose(0);
+  else show_page(Page::People);
+}
+
+void LoginView::lift() {
+  if (std::chrono::steady_clock::now() - lifting_since_ >= kLifting) stop_lifting();
+  else Ntk::repeat_timeout(kRefresh, on_lift, this);
+  redraw();
+}
+
+void LoginView::on_lift(void *self) { static_cast<LoginView *>(self)->lift(); }
+
+void LoginView::stop_lifting() {
+  Ntk::remove_timeout(on_lift, this);
+  if (lifted_) n_delete_offscreen(lifted_);
+  lifted_ = {};
 }
 
 void LoginView::show_curtain() {
   Ntk::remove_timeout(on_curtain, this);
-  if (!locked_ || page_ == Page::Curtain) return;
+  if (page_ == Page::Curtain || accepted_) return;
   if (page_ == Page::Password) handlers_.cancel();
+  stop_lifting();
   show_page(Page::Curtain);
 }
 
@@ -305,7 +353,30 @@ void LoginView::on_curtain(void *self) { static_cast<LoginView *>(self)->show_cu
 
 void LoginView::on_minute(void *data) {
   auto *self = static_cast<LoginView *>(data);
-  if (self->page_ == Page::Curtain) self->fill();
+  if (self->page_ != Page::Curtain) return;
+  constexpr int kMinute = 60;
+  Ntk::repeat_timeout(kMinute - static_cast<int>(std::time(nullptr) % kMinute), on_minute, self);
+  self->redraw();
+}
+
+// Only when they are others: reading a picture takes its time.
+void LoginView::prepare_pictures() {
+  const bool wanted = !contrast_ && (!style_.picture.empty() || style_.pattern != nde::Pattern::Plain);
+  const std::pair now(style_, blurred_);
+  if (wanted && (made_ != now || !wallpaper_ || wallpaper_->outdated() || made_w_ != place_.w || made_h_ != place_.h)) {
+    constexpr double kDarker = 0.35;  // white words can be read then on a white picture too, as they are large
+    wallpaper_ = std::make_unique<nde::Wallpaper>();
+    wallpaper_->prepare(style_, place_.w, place_.h);
+    soft_ = std::make_unique<nde::Wallpaper>();
+    soft_->prepare(style_, place_.w, place_.h);
+    soft_->soften(blurred_, kDarker);
+    made_ = now;
+    made_w_ = place_.w;
+    made_h_ = place_.h;
+  }
+  constexpr uchar kDark = 0x20;
+  backing_ = {.picture = wanted ? soft_.get() : nullptr, .x = place_.x, .y = place_.y,
+              .colour = wanted ? n_rgb_color(kDark) : ground_of(ground_, contrast_)};
 }
 
 void LoginView::fill() {
@@ -319,14 +390,17 @@ void LoginView::fill() {
     remove(old);
     Ntk::delete_widget(old);
   }
-  const N_Color ground = ground_of(ground_, contrast_);
+  prepare_pictures();
   const bool on_plain = contrast_ || ground_ == nde::Hue::Plain;
-  text_ = on_plain ? N_Relief::rgb(RELIEF_TEXT) : nde::info(ground_).dark_text && !N_Relief::is_dark() ? NTK_BLACK : NTK_WHITE;
-  color(ground);
+  text_ = backing_.picture ? NTK_WHITE : on_plain ? N_Relief::rgb(RELIEF_TEXT) : nde::info(ground_).dark_text && !N_Relief::is_dark() ? NTK_BLACK : NTK_WHITE;
+  color(backing_.colour);
   begin();
   switch (page_) {
     case Page::Nothing: break;
-    case Page::Curtain: fill_curtain(); break;
+    case Page::Curtain:
+      Ntk::remove_timeout(on_minute, this);
+      Ntk::add_timeout(0, on_minute, this);
+      break;
     case Page::People: fill_people(); break;
     case Page::Password: fill_password(); break;
   }
@@ -342,10 +416,31 @@ void LoginView::fill() {
 }
 
 void LoginView::draw() {
-  if ((damage() & ~NTK_DAMAGE_CHILD) == 0) return draw_children();
-  n_rectf(x(), y(), w(), h(), color());
-  if (page_ == Page::Curtain && wallpaper_) wallpaper_->draw(place_.x, place_.y, place_.w, place_.h);
+  if ((damage() & ~NTK_DAMAGE_CHILD) != 0) {
+    n_rectf(x(), y(), w(), h(), color());
+    if (page_ == Page::Curtain) draw_curtain(place_.x, place_.y);
+    else backing_.draw(place_.x, place_.y, place_.w, place_.h);
+  }
   draw_children();
+  if (!lifted_) return;
+  const double part = std::min(1.0, std::chrono::duration<double>(std::chrono::steady_clock::now() - lifting_since_) / kLifting);
+  n_push_clip(place_.x, place_.y, place_.w, place_.h);
+  n_copy_offscreen(place_.x, place_.y - static_cast<int>(part * part * place_.h), place_.w, place_.h, lifted_, 0, 0);
+  n_pop_clip();
+}
+
+// The time at the right end below, and the date under it.
+void LoginView::draw_curtain(int x, int y) const {
+  if (backing_.picture) wallpaper_->draw(x, y, place_.w, place_.h);
+  else n_rectf(x, y, place_.w, place_.h, backing_.colour);
+  constexpr int kTime = 120, kDate = 48;
+  const int below = y + place_.h - s(kEdge), left = x + s(kEdge), width = place_.w - 2 * s(kEdge);
+  // TRANSLATORS: the date with the year on the locked screen, for strftime()
+  // xgettext:no-c-format
+  draw_on_picture(time_text(_("%A, %B %e, %Y")), left, below - s(kDate), width, s(kDate), s(30));
+  // TRANSLATORS: the time on the locked screen, for strftime()
+  // xgettext:no-c-format
+  draw_on_picture(time_text(_("%H:%M")), left, below - s(kDate + kTime), width, s(kTime), s(110));
 }
 
 N_Box *LoginView::add_text(int x, int y, int w, int h, const std::string &text, int size, bool bold) {
@@ -356,24 +451,6 @@ N_Box *LoginView::add_text(int x, int y, int w, int h, const std::string &text, 
   box->labelcolor(text_);
   box->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_WRAP);
   return box;
-}
-
-void LoginView::fill_curtain() {
-  if (locked_) {
-    wallpaper_ = std::make_unique<nde::Wallpaper>();
-    wallpaper_->prepare(style_, place_.w, place_.h);
-  }
-  constexpr int kTime = 120, kDate = 48;
-  const int below = place_.y + place_.h - s(kEdge + 20), left = place_.x + s(kEdge + 20), width = place_.w - 2 * s(kEdge + 20);
-  // TRANSLATORS: the date on the locked screen, for strftime()
-  // xgettext:no-c-format
-  new TimeText(left, below - s(kDate), width, s(kDate), time_text(_("%A, %B %d")), s(32));
-  // TRANSLATORS: the time on the locked screen, for strftime()
-  // xgettext:no-c-format
-  new TimeText(left, below - s(kDate + kTime), width, s(kTime), time_text(_("%H:%M")), s(96));
-  Ntk::remove_timeout(on_minute, this);
-  constexpr int kMinute = 60;
-  Ntk::add_timeout(kMinute - static_cast<int>(std::time(nullptr) % kMinute), on_minute, this);
 }
 
 void LoginView::fill_people() {
@@ -396,7 +473,7 @@ void LoginView::fill_people() {
     const int row = i / columns, in_row = std::min(columns, count - row * columns);
     const int left = place_.x + (place_.w - in_row * cell_w + s(kGap)) / 2;
     const auto at = static_cast<std::size_t>(i);
-    auto *key = new PersonKey(left + (i % columns) * cell_w, top + row * cell_h, side, s(kName), accounts_[at], color(), text_, s(18));
+    auto *key = new PersonKey(left + (i % columns) * cell_w, top + row * cell_h, side, s(kName), accounts_[at], backing_, text_, s(18));
     key->on([this, at] { choose(at); });
     if (at == chosen_) key->take_focus();
   }
@@ -406,10 +483,8 @@ void LoginView::fill_password() {
   const Account &account = accounts_[chosen_];
   const int side = s(kPicture), beside = s(kGap * 3 / 4), width = s(kField + kLine + 12);
   const int left = place_.x + (place_.w - side - beside - width) / 2, top = place_.y + (place_.h - side) / 2;
-  if (accounts_.size() > 1 || locked_) {
-    auto *back = new RoundKey(std::max(place_.x + s(8), left - s(kCorner + 36)), top + (side - s(kCorner)) / 2, s(kCorner), Sign::Back, color(), text_, _("Back"));
-    back->on([this] { go_back(); });
-  }
+  auto *back = new RoundKey(std::max(place_.x + s(8), left - s(kCorner + 36)), top + (side - s(kCorner)) / 2, s(kCorner), Sign::Back, backing_, text_, _("Back"));
+  back->on([this] { go_back(); });
   new PortraitBox(left, top, side, account);
   const int x = left + side + beside;
   int y = top + s(20);
@@ -440,7 +515,7 @@ void LoginView::fill_password() {
   show_caps();
   if (locked_ && handlers_.switch_user) add_switch_key(x, y + s(70));
   if (locked_ || sessions_.size() < 2) return;
-  auto *options = new TextKey(x, y + s(70), s(180), s(32), TextKey::Kind::Quiet, _("Sign-in options"), s(15), color(), text_);
+  auto *options = new TextKey(x, y + s(70), s(180), s(32), TextKey::Kind::Quiet, _("Sign-in options"), s(15), backing_, text_);
   options->on([this] {
     options_ = !options_;
     fill();
@@ -450,7 +525,7 @@ void LoginView::fill_password() {
   for (const Session &one : sessions_) {
     if (below + s(36) > place_.y + place_.h) break;
     auto *key = new TextKey(x, below, s(kField), s(36), one.id == session_ ? TextKey::Kind::Chosen : TextKey::Kind::Choice,
-                            nde::printable(one.name), s(15), color(), text_);
+                            nde::printable(one.name), s(15), backing_, text_);
     key->on([this, id = one.id] {
       session_ = id;
       options_ = false;
@@ -461,7 +536,7 @@ void LoginView::fill_password() {
 }
 
 void LoginView::add_switch_key(int x, int y) {
-  auto *key = new TextKey(x, y, s(180), s(32), TextKey::Kind::Quiet, _("Switch user"), s(15), color(), text_);
+  auto *key = new TextKey(x, y, s(180), s(32), TextKey::Kind::Quiet, _("Switch user"), s(15), backing_, text_);
   key->on([this] { handlers_.switch_user(); });
 }
 
@@ -474,8 +549,8 @@ void LoginView::fill_corners() {
     };
   };
   const int left = place_.x + s(kEdge), right = place_.x + place_.w - s(kEdge) - side;
-  (new RoundKey(left, y, side, Sign::Access, color(), text_, _("Ease of access")))->on(toggle(Panel::Access));
-  if (!power_.empty()) (new RoundKey(right, y, side, Sign::Power, color(), text_, _("Power")))->on(toggle(Panel::Power));
+  (new RoundKey(left, y, side, Sign::Access, backing_, text_, _("Ease of access")))->on(toggle(Panel::Access));
+  if (!power_.empty()) (new RoundKey(right, y, side, Sign::Power, backing_, text_, _("Power")))->on(toggle(Panel::Power));
   if (panel_ == Panel::Power) add_panel(right + side, y, power_);
   if (panel_ == Panel::Access)
     add_panel(left, y, {{contrast_ ? _("Usual colours") : _("High contrast"), [this] {
@@ -522,8 +597,7 @@ void LoginView::choose(std::size_t account) {
 
 void LoginView::go_back() {
   handlers_.cancel();
-  if (locked_) return show_page(Page::Curtain);
-  if (accounts_.size() > 1) show_page(Page::People);
+  show_page(!locked_ && accounts_.size() > 1 ? Page::People : Page::Curtain);
 }
 
 void LoginView::wait() {
@@ -566,6 +640,8 @@ void LoginView::hear(const Message &message) {
   if (message.kind == kInfo || message.kind == kError) return say(nde::printable(message.text));
   if (message.kind == kAccepted) {
     wait();
+    accepted_ = true;
+    curtain_later();
     message_ = _("Welcome");
     fill();
     handlers_.let_in(session_);
@@ -588,13 +664,10 @@ void LoginView::show_caps() {
 int LoginView::handle(int event) {
   if (event == NTK_KEYBOARD || event == NTK_SHORTCUT || event == NTK_KEYUP || event == NTK_PUSH) {
     show_caps();
-    if (locked_ && page_ == Page::Password) {
-      Ntk::remove_timeout(on_curtain, this);
-      Ntk::add_timeout(kCurtainAgain, on_curtain, this);
-    }
+    curtain_later();
   }
   if (page_ == Page::Curtain && (event == NTK_KEYBOARD || event == NTK_SHORTCUT || event == NTK_PUSH)) {
-    if (event == NTK_PUSH || Ntk::event_key() != NTK_Escape) choose(0);  // Escape leads here, not away from it
+    if (event == NTK_PUSH || Ntk::event_key() != NTK_Escape) open_curtain();  // Escape leads here, not away from it
     return 1;
   }
   if (event == NTK_FOCUS && page_ == Page::Curtain) return 1;  // for the key that opens it

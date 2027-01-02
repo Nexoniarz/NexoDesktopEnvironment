@@ -123,10 +123,19 @@ void test_server_arguments() {
 }
 
 void test_look() {
-  CHECK(nexo::look_of_settings("") == "light blue round blue");
-  CHECK(nexo::look_of_settings("accent=#12abef") == "light #12abef round blue");
-  CHECK(nexo::look_of_settings("accent=#12abeg") == "light blue round blue");
-  CHECK(nexo::look_of_settings("theme=dark\naccent=violet\nwallpaper-colour=none\ncorners=x y\nother=1") == "dark violet round none");
+  CHECK(nexo::look_of_settings("") == "light blue round blue waves fill yes");
+  CHECK(nexo::look_of_settings("accent=#12abef") == "light #12abef round blue waves fill yes");
+  CHECK(nexo::look_of_settings("accent=#12abeg") == "light blue round blue waves fill yes");
+  CHECK(nexo::look_of_settings("theme=dark\naccent=violet\nwallpaper-colour=none\ncorners=x y\nother=1") == "dark violet round none waves fill yes");
+  const std::string own = "wallpaper=/a/b.png\nwallpaper-fit=tile\nwallpaper-pattern=rings\nlock-picture=/c d.png\nlock-blur=no\n";
+  CHECK(nexo::look_of_settings(own) == "light blue round blue rings tile no" && nexo::picture_of_settings(own) == "/a/b.png");
+  const std::string other = own + "lock-background=picture\n";
+  CHECK(nexo::look_of_settings(other) == "light blue round blue rings fill no" && nexo::picture_of_settings(other) == "/c d.png");
+  const std::string hidden = nexo::settings_for_login(other + "lock-at-login=no\n");
+  CHECK(nexo::look_of_settings(hidden) == "light blue round blue plain tile no" && nexo::picture_of_settings(hidden).empty());
+  CHECK(nexo::settings_for_login(own) == own && nexo::picture_of_settings("wallpaper=../x.png").empty());
+  CHECK(nexo::look_of_words("dark #010203 soft red rings tile no") == "dark #010203 soft red rings tile no");
+  CHECK(nexo::look_of_words("dark x soft /etc") == "dark blue soft blue waves fill yes");
 }
 
 void test_picture_size() {

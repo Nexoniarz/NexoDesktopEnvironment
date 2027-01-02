@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 06:54+0100\n"
+"POT-Creation-Date: 2027-01-02 07:01+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -266,6 +266,34 @@ msgstr "Zablokuj teraz"
 #: src/pages.cpp:296
 msgid "The screen can't be locked."
 msgstr "Nie udało się zablokować ekranu."
+
+#: src/pages.cpp:300
+msgid "Look of the lock screen and the login screen"
+msgstr "Wygląd ekranu blokady i ekranu logowania"
+
+#: src/pages.cpp:303
+msgid "Like the desktop"
+msgstr "Jak pulpit"
+
+#: src/pages.cpp:303
+msgid "Another picture"
+msgstr "Inny obraz"
+
+#: src/pages.cpp:303
+msgid "Only a colour"
+msgstr "Sam kolor"
+
+#: src/pages.cpp:324 src/background_page.cpp:126 src/accounts_page.cpp:199
+msgid "Choose a picture…"
+msgstr "Wybierz zdjęcie…"
+
+#: src/pages.cpp:329
+msgid "Blur it behind the password"
+msgstr "Rozmyj go za hasłem"
+
+#: src/pages.cpp:330
+msgid "The login screen shows it too, where everybody can see it"
+msgstr "Pokazuje go też ekran logowania, gdzie każdy może go zobaczyć"
 
 #: src/appearance_page.cpp:147 src/appearance_page.cpp:228
 msgid "Your own colour"
@@ -562,10 +590,6 @@ msgstr "Moje obrazy"
 #, c-format
 msgid "Of the system: %s"
 msgstr "Systemowe: %s"
-
-#: src/background_page.cpp:126 src/accounts_page.cpp:199
-msgid "Choose a picture…"
-msgstr "Wybierz zdjęcie…"
 
 #: src/background_page.cpp:130 src/accounts_page.cpp:200
 msgid "Without a picture"

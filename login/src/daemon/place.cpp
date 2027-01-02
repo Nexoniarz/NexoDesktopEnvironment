@@ -116,7 +116,7 @@ class Place {
       greeter.send(kind, text);
     };
     for (const PersonInfo &p : people)
-      say(kUser, {p.name, p.shown, p.look, session_for(p.name, sessions), p.picture.string()});
+      say(kUser, {p.name, p.shown, p.look, session_for(p.name, sessions), p.picture.string(), p.wallpaper.string()});
     for (const SessionInfo &s : sessions) say(kSession, {s.id, s.name});
     greeter.send(kLast, memory_.user());
     greeter.send(kReady);

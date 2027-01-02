@@ -273,6 +273,10 @@ ordinary D-Bus properties, with a signal for each change:
 | `ScreenshotDelay`       | `u`  | Seconds until the picture is taken, up to 60   |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
+| `LockBackground`        | `s`  | Behind the time and the password: `desktop` (the wallpaper), `picture` or `colour` |
+| `LockPicture`           | `s`  | The file for `picture`                         |
+| `LockBlur`              | `b`  | That picture is blurred behind the password    |
+| `LockAtLogin`           | `b`  | The login screen shows it too                  |
 | `ClipboardHistory`      | `b`  | Remembers what was copied                      |
 | `ClipboardForget`       | `u`  | Minutes until it is forgotten; 0: at the end of the session |
 | `WallpaperFit`          | `s`  | `fill`, `fit`, `center`, `stretch`, `tile`     |

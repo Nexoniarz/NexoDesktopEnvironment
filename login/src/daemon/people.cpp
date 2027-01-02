@@ -13,10 +13,10 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <fstream>
 #include <set>
-#include <sstream>
 #include <system_error>
 
 #include "look_words.hpp"
@@ -30,6 +30,7 @@ namespace {
 
 constexpr std::size_t kMostPeople = 100;
 constexpr std::size_t kMostPicture = 4 * 1024 * 1024, kMostSettings = 64 * 1024;
+constexpr std::size_t kMostWallpaper = 24 * 1024 * 1024, kMostWallpapers = 64 * 1024 * 1024;  // of one, and of all: they are kept in the memory
 constexpr auto kPatience = std::chrono::seconds(3);  // homes may be far away, or gone
 
 bool can_log_in(const passwd &entry, const Config &config) {
@@ -79,14 +80,16 @@ bool write_all(int fd, std::string_view text) {
   return true;
 }
 
-// The look in a line, and then the picture. Runs as the user, in a process of its own.
+// The look in a line, how long the picture is in another, and then the picture and the wallpaper. Runs as the user, in a process of its own.
 [[noreturn]] void send_home(const PersonInfo &person, int to) {
   if (!become(person.name, person.user, person.group)) _exit(1);
   const fs::path home = person.home;
   std::string picture = read_file(home / ".face", kMostPicture);
   if (picture.empty()) picture = read_file(home / ".face.icon", kMostPicture);
-  const std::string look = look_of_settings(read_file(home / ".config" / "nexo" / "settings.conf", kMostSettings));
-  _exit(write_all(to, look + "\n") && write_all(to, picture) ? 0 : 1);
+  const std::string settings = settings_for_login(read_file(home / ".config" / "nexo" / "settings.conf", kMostSettings));
+  const std::string file = picture_of_settings(settings);
+  const std::string head = look_of_settings(settings) + "\n" + std::to_string(picture.size()) + "\n";
+  _exit(write_all(to, head) && write_all(to, picture) && (file.empty() || write_all(to, read_file(file, kMostWallpaper))) ? 0 : 1);
 }
 
 std::string ask_home(const PersonInfo &person) {
@@ -101,7 +104,7 @@ std::string ask_home(const PersonInfo &person) {
   std::string out;
   const auto until = std::chrono::steady_clock::now() + kPatience;
   std::array<char, 16384> part{};
-  while (child > 0 && out.size() <= kMostPicture + kMostSettings) {
+  while (child > 0 && out.size() <= kMostPicture + kMostWallpaper + kMostSettings) {
     const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(until - std::chrono::steady_clock::now()).count();
     pollfd wait{ends[0], POLLIN, 0};
     const int came = left > 0 ? poll(&wait, 1, static_cast<int>(left)) : 0;
@@ -121,6 +124,33 @@ std::string ask_home(const PersonInfo &person) {
 bool is_picture(std::string_view bytes) {
   using namespace std::string_view_literals;
   return bytes.starts_with("\x89PNG\r\n\x1a\n"sv) || bytes.starts_with("\xff\xd8\xff"sv);
+}
+
+// What a process of the user has sent: not to be believed just because we have asked.
+struct Home {
+  std::string look = look_of_settings({}), picture, wallpaper;
+};
+Home read_home(const std::string &sent) {
+  Home out;
+  const auto line = sent.find('\n'), second = line == std::string::npos ? line : sent.find('\n', line + 1);
+  if (second == std::string::npos) return out;
+  out.look = look_of_words(sent.substr(0, line));
+  std::size_t length = 0;
+  const char *end = sent.data() + second;
+  const auto [stop, error] = std::from_chars(sent.data() + line + 1, end, length);
+  if (error != std::errc() || stop != end || length > sent.size() - second - 1) return out;
+  out.picture = sent.substr(second + 1, length);
+  out.wallpaper = sent.substr(second + 1 + length);
+  return out;
+}
+
+// A copy that the greeter can read, and nobody else.
+bool keep_for_greeter(const fs::path &file, const std::string &bytes, gid_t greeter_group) {
+  std::ofstream out(file, std::ios::binary | std::ios::trunc);
+  out << bytes;
+  out.close();
+  constexpr mode_t kForGroup = 0640;
+  return out && chown(file.c_str(), 0, greeter_group) == 0 && chmod(file.c_str(), kForGroup) == 0;
 }
 
 }  // namespace
@@ -146,29 +176,21 @@ std::vector<PersonInfo> find_people(const Config &config) {
 }
 
 void read_homes(std::vector<PersonInfo> &people, const fs::path &folder, gid_t greeter_group) {
+  std::size_t left = kMostWallpapers;
+  // What somebody showed before, and maybe doesn't any more.
+  std::error_code error;
+  for (const PersonInfo &person : people)
+    for (const char *end : {"", "-wallpaper"}) fs::remove(folder / (std::to_string(person.user) + end), error);
   for (PersonInfo &person : people) {
-    const std::string home = ask_home(person);
-    const auto line = home.find('\n');
-    person.look = look_of_settings({});
-    std::string picture;
-    if (line != std::string::npos) {
-      // Not to be believed just because we have asked: it is the user's process.
-      std::istringstream words(home.substr(0, line));
-      std::string theme, accent, corners, ground;
-      words >> theme >> accent >> corners >> ground;
-      person.look = look_of_settings("theme=" + theme + "\naccent=" + accent + "\ncorners=" + corners + "\nwallpaper-colour=" + ground);
-      picture = home.substr(line + 1);
-    }
+    Home home = read_home(ask_home(person));
+    person.look = home.look;
     // What the administrator, or the system's own settings, have for them.
-    if (!is_picture(picture)) picture = read_file(fs::path("/var/lib/AccountsService/icons") / person.name, kMostPicture);
-    if (!is_picture(picture)) continue;
-    const fs::path file = folder / std::to_string(person.user);
-    std::ofstream out(file, std::ios::binary | std::ios::trunc);
-    out << picture;
-    out.close();
-    constexpr mode_t kForGroup = 0640;
-    if (!out || chown(file.c_str(), 0, greeter_group) != 0 || chmod(file.c_str(), kForGroup) != 0) continue;
-    person.picture = file;
+    if (!is_picture(home.picture)) home.picture = read_file(fs::path("/var/lib/AccountsService/icons") / person.name, kMostPicture);
+    const std::string name = std::to_string(person.user);
+    if (is_picture(home.picture) && keep_for_greeter(folder / name, home.picture, greeter_group)) person.picture = folder / name;
+    if (!is_picture(home.wallpaper) || home.wallpaper.size() > left) continue;
+    left -= home.wallpaper.size();
+    if (keep_for_greeter(folder / (name + "-wallpaper"), home.wallpaper, greeter_group)) person.wallpaper = folder / (name + "-wallpaper");
   }
 }
 

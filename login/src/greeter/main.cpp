@@ -127,8 +127,8 @@ class Greeter {
       return;
     }
     const std::vector<std::string> parts = message->kind == kUser || message->kind == kSession ? parts_of(message->text) : std::vector<std::string>();
-    if (message->kind == kUser && parts.size() == 5) {
-      people_.push_back({.name = parts[0], .shown = parts[1], .look = parts[2], .session = parts[3], .picture = parts[4]});
+    if (message->kind == kUser && parts.size() == 6) {
+      people_.push_back({.name = parts[0], .shown = parts[1], .look = parts[2], .session = parts[3], .picture = parts[4], .wallpaper = parts[5]});
     } else if (message->kind == kSession && parts.size() == 2) {
       sessions_.push_back({parts[0], parts[1]});
     } else if (message->kind == kLast) {
