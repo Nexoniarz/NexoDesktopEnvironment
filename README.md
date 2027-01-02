@@ -70,7 +70,8 @@ The start screen covers the whole screen:
 - Tiles in four sizes, coloured like their icons or as you choose with a right click.
 - Typing searches at once, Enter starts the first one found. Below are all programs by category.
 - The button with the circles has patterns and colours for the background.
-- Hold or pull a tile with the mouse to move it; signs on the tiles remove them and change their
+- Hold or pull a tile with the mouse to move it. It stays where you put it, and free places stay free; only a tile
+  that is in its way changes places with it or goes to the nearest free one. Signs on the tiles remove them and change their
   size. A click beside them, "Done" or Escape ends that.
 - The tile of the desktop, Escape, Super or another window that comes up close it. All of it is in `~/.config/nexo/start.conf`.
 

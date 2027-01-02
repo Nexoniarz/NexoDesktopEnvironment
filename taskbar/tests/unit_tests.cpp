@@ -165,22 +165,6 @@ void test_settings(const fs::path &dir) {
   CHECK(desk.tiles.size() == 3 && desk.tiles[0] == (Tile{StartSettings::kDesktop, TileSize::Wide}));
   desk.toggle(StartSettings::kDesktop);
   CHECK(desk.save() && desk.load() && !desk.offer_desktop() && desk.tiles.size() == 2);  // removed for good
-  desk.toggle("c.desktop");
-  const auto order = [&desk] {
-    std::string ids;
-    for (const Tile &tile : desk.tiles) ids += tile.id[0];
-    return ids;
-  };
-  const std::string first = desk.tiles[0].id, second = desk.tiles[1].id, last = desk.tiles[2].id, before = order();
-  desk.move(first, last);
-  CHECK(order() == before.substr(1) + before[0]);
-  desk.move(first, second);
-  CHECK(order() == before);
-  desk.move(first, "");
-  CHECK(order() == before.substr(1) + before[0]);
-  desk.move("missing.desktop", first);
-  desk.move(first, "missing.desktop");
-  CHECK(desk.tiles.size() == 3 && desk.tiles[2].id == first);
   write(tiles, "pattern=none such\nbackground=\ntile=my app.desktop red small\ntile=\n");
   StartSettings odd(tiles);
   CHECK(odd.load() && odd.pattern == Pattern::Ribbons && odd.background == Hue::Violet);
@@ -194,7 +178,7 @@ void test_groups(const fs::path &dir) {
   StartSettings start(file);
   CHECK(start.load() && start.groups == std::vector<std::string>({"", "Gry"}));
   CHECK(start.tiles[0].group == 0 && start.tiles[2].group == 1);
-  start.move("a.desktop", "b.desktop");  // alone in its group, which goes
+  start.put("a.desktop", 1, {0, 0}, 8);  // alone in its group, which goes
   start.tidy();
   CHECK(start.groups == std::vector<std::string>({"Gry"}) && start.tiles.size() == 3);
   start.put_into("b.desktop", 1);
@@ -211,6 +195,65 @@ void test_groups(const fs::path &dir) {
   CHECK(again.groups.size() == 1);
   for (const char *id : {"a.desktop", "c.desktop"}) again.toggle(id);
   CHECK(again.tiles.empty() && again.groups.size() == 1);
+}
+
+void test_spots(const fs::path &dir) {
+  const fs::path file = dir / "spots/start.conf";
+  write(file, "tile=a.desktop medium at:0,0\ntile=b.desktop medium at:2,4\ntile=c.desktop wide at:4,2\ntile=new.desktop medium\n"
+              "group=Gry\ntile=d.desktop small at:3,1\ntile=e.desktop medium at:x,1\ntile=f.desktop at:-1,0\ntile=g.desktop at:2147483648,0\n");
+  StartSettings start(file);
+  CHECK(start.load() && start.find("b.desktop")->spot == Spot(2, 4) && start.find("d.desktop")->spot == Spot(3, 1));
+  for (const char *id : {"new.desktop", "e.desktop", "f.desktop", "g.desktop"}) CHECK(!start.find(id)->spot);
+  const auto spot_of = [&](const char *id, int rows) {
+    const auto places = place_tiles(start.tiles, rows);
+    return places[static_cast<std::size_t>(start.find(id) - start.tiles.data())].spot();
+  };
+  // What is free stays free, and a new one comes behind all of its group.
+  CHECK(spot_of("a.desktop", 8) == Spot(0, 0) && spot_of("b.desktop", 8) == Spot(2, 4) && spot_of("c.desktop", 8) == Spot(4, 2));
+  CHECK(spot_of("new.desktop", 8) == Spot(4, 4));
+  CHECK(place_tiles(start.tiles, 8)[4].column == 2 * kGroupColumns + 3);  // the second group, behind two pages
+  CHECK(spot_of("b.desktop", 4) != Spot(2, 4) && start.find("b.desktop")->spot == Spot(2, 4));  // not on a small screen, but later again
+  // To a free place: nobody else moves.
+  const std::vector<Tile> before = start.tiles;
+  start.put("a.desktop", 0, {2, 0}, 8);
+  CHECK(start.find("a.desktop")->spot == Spot(2, 0) && start.find("b.desktop")->spot == Spot(2, 4) && start.find("c.desktop")->spot == Spot(4, 2));
+  // On another one: they change places.
+  start.tiles = before;
+  start.put("a.desktop", 0, {2, 4}, 8);
+  CHECK(start.find("a.desktop")->spot == Spot(2, 4) && start.find("b.desktop")->spot == Spot(0, 0));
+  // So do those of another size, where there is room.
+  start.tiles = before;
+  start.put("c.desktop", 0, {0, 0}, 8);
+  CHECK(start.find("c.desktop")->spot == Spot(0, 0) && start.find("a.desktop")->spot == Spot(4, 2) && start.find("b.desktop")->spot == Spot(2, 4));
+  // Not below the screen, and to the grid of its size.
+  start.put("c.desktop", 0, {3, 99}, 8);
+  CHECK(start.find("c.desktop")->spot == Spot(0, 6));
+  start.put("none", 0, {0, 0}, 8);
+  start.put("a.desktop", 9, {0, 0}, 8);
+  // To another group, on one there: that goes to the nearest free place.
+  start.tiles = before;
+  start.put("a.desktop", 1, {2, 0}, 8);
+  CHECK(start.find("a.desktop")->group == 1 && start.find("d.desktop")->group == 1 && start.find("d.desktop")->spot == Spot(3, 2));
+  // A page more when there is no room.
+  StartSettings full(file);
+  full.tiles = {{.id = "large", .size = TileSize::Large, .spot = Spot{0, 0}}, {.id = "other", .size = TileSize::Large, .spot = Spot{4, 0}}, {.id = "third", .size = TileSize::Large, .group = 0}};
+  full.put("third", 0, {0, 0}, 4);
+  CHECK(full.find("large")->spot == Spot(8, 0) && full.find("other")->spot == Spot(4, 0));
+  // Joined they stay beside each other, and no empty page is before them.
+  start.tiles = before;
+  start.join(1);
+  CHECK(start.groups.size() == 1 && start.find("d.desktop")->spot == Spot(11, 1) && start.find("c.desktop")->spot == Spot(4, 2));
+  for (const char *id : {"a.desktop", "b.desktop"}) start.toggle(id);
+  CHECK(start.find("c.desktop")->spot == Spot(0, 2) && start.save());
+  const std::vector<Tile> kept = start.tiles;
+  CHECK(start.load() && start.tiles == kept);
+  // Which group a page belongs to.
+  const std::vector<Tile> three{{.id = "a", .spot = Spot{0, 0}}, {.id = "b", .spot = Spot{4, 0}}, {.id = "c", .group = 1}};
+  const auto places = place_tiles(three, 8);
+  CHECK(page_at(three, places, 0, false) == Page(0, 0) && page_at(three, places, 0, true) == Page(0, 0));
+  CHECK(page_at(three, places, 1, false) == Page(0, 1) && page_at(three, places, 1, true) == Page(0, 2));
+  CHECK(page_at(three, places, 2, false) == Page(1, 0) && page_at(three, places, 9, false) == Page(1, 1));
+  CHECK(page_at({}, {}, 3, true) == Page());
 }
 
 void test_bookmarks(const fs::path &dir) {
@@ -332,6 +375,7 @@ int main() {
   test_settings(dir);
   test_places();
   test_groups(dir);
+  test_spots(dir);
   test_bookmarks(dir);
   test_bar_places();
   test_colours();

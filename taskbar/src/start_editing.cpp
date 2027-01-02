@@ -2,7 +2,7 @@
 // Copyright 2026-2027 Nexoniarz
 //
 // The start screen while its tiles are changed with the mouse: one that is held for a moment, or
-// pulled, goes with the pointer, and the others make room.
+// pulled, goes with the pointer and stays where it is let go. Only those in its way make room.
 #include <NTK/N_Box.H>
 #include <NTK/N_Relief.H>
 #include <NTK/Ntk.H>
@@ -89,10 +89,10 @@ void StartScreen::use_sign(const std::string &id, AppTile::Sign sign) {
     remove(id);
   } else if (Tile *tile = settings_.find(id)) {
     switch (tile->size) {
-      case TileSize::Small: tile->size = TileSize::Medium; break;
-      case TileSize::Medium: tile->size = TileSize::Wide; break;
-      case TileSize::Wide: tile->size = TileSize::Large; break;
-      case TileSize::Large: tile->size = TileSize::Small; break;
+      case TileSize::Small: resize_tile(id, TileSize::Medium); break;
+      case TileSize::Medium: resize_tile(id, TileSize::Wide); break;
+      case TileSize::Wide: resize_tile(id, TileSize::Large); break;
+      case TileSize::Large: resize_tile(id, TileSize::Small); break;
     }
   }
   store();
@@ -107,7 +107,14 @@ void StartScreen::on_hold(void *self) {
 void StartScreen::pick() {
   Ntk::remove_timeout(on_hold, this);
   picked_ = held_;
-  over_ = picked_->id;
+  keep_places(true);
+  tiles_before_ = settings_.tiles;
+  shown_before_.clear();
+  for (const AppTile *tile : tiles_) shown_before_.push_back(*settings_.find(tile->id));
+  places_before_ = places_;
+  const auto own = static_cast<std::size_t>(std::ranges::find(tiles_, picked_) - tiles_.begin());
+  goal_ = places_[own].spot();
+  goal_page_ = {shown_before_[own].group, goal_.column / kGroupColumns};
   held_x_ -= picked_->x();  // from now on inside it
   held_y_ -= picked_->y();
   picked_->value(0);  // it was pressed, and isn't used by that
@@ -117,27 +124,47 @@ void StartScreen::pick() {
 }
 
 void StartScreen::drag() {
-  const int x = Ntk::event_x(), y = Ntk::event_y();
-  move_tile(*picked_, x - held_x_ + offset_, y - held_y_);
-  const auto under = std::ranges::find_if(tiles_, [&](const AppTile *t) {
-    const int left = t->goal_x - offset_;
-    return x >= left && x < left + t->w() && y >= t->goal_y && y < t->goal_y + t->h();
-  });
-  if (under != tiles_.end()) {
-    // Once for each: a larger one may still be under the pointer when it has made room.
-    if (std::exchange(over_, (*under)->id) != (*under)->id && *under != picked_) move_picked((*under)->id);
-  } else {
-    over_.clear();
-    const AppTile &last = *tiles_.back();
-    const int left = last.goal_x - offset_;
-    if (&last != picked_ && (x > left + last.w() || (x >= left && y > last.goal_y + last.h()))) move_picked("");
-  }
+  const int left = Ntk::event_x() - held_x_ + offset_, top = Ntk::event_y() - held_y_;
+  move_tile(*picked_, left, top);
   start_gliding();  // also for the edges
+
+  // The column of tiles below its middle; in the space behind a group it begins another one of that.
+  constexpr int kColumn = kGroupColumns * kTileUnit;
+  const int middle = std::max(left + picked_->w() / 2 - kStartMargin, 0);
+  const int page = middle / (kColumn + kGroupGap);
+  const bool behind = middle % (kColumn + kGroupGap) >= kColumn;
+  const Page goal_page = page_at(shown_before_, places_before_, page, behind);
+  // The nearest cell: for all but small ones, of the grid of medium ones.
+  const int step = (picked_->w() < 2 * kTileUnit - kTileGap ? 1 : 2), unit = step * kTileUnit;
+  const auto nearest = [&](int pixels) { return std::max(pixels + unit / 2, 0) / unit * step; };
+  const int column = behind ? 0 : std::min(nearest(left - page_x(page)), kGroupColumns - 1);
+  const Spot goal{goal_page.number * kGroupColumns + column, nearest(top - board_->y() - heads())};
+  if (std::exchange(goal_, goal) == goal && goal_page == goal_page_) return;
+  goal_page_ = goal_page;
+  settings_.tiles = tiles_before_;
+  settings_.put(picked_->id, goal_page.group, goal, rows());
+  place_again();
 }
 
-void StartScreen::move_picked(const std::string &to) {
-  settings_.move(picked_->id, to);
-  place_again();
+// They were only in an order as long as nobody had moved one.
+void StartScreen::keep_places(bool all) {
+  bool changed = false;
+  for (std::size_t i = 0; i < places_.size(); ++i) {
+    Tile *tile = settings_.find(tiles_[i]->id);
+    if (!tile || (tile->spot && !all)) continue;
+    changed = changed || tile->spot != places_[i].spot();
+    tile->spot = places_[i].spot();
+  }
+  if (changed) store();
+}
+
+void StartScreen::resize_tile(const std::string &id, TileSize size) {
+  keep_places(true);
+  Tile *tile = settings_.find(id);
+  if (!tile) return;
+  tile->size = size;
+  if (tile->spot) settings_.put(id, tile->group, *tile->spot, rows());
+  settings_.tidy();
 }
 
 void StartScreen::drop() {
@@ -145,7 +172,8 @@ void StartScreen::drop() {
   tile.lifted(false);
   settings_.tidy();  // its old group may be empty now
   store();
-  start_gliding();
+  place_again();
+  scroll_to(offset_);  // there may be less to scroll
 }
 
 void StartScreen::let_go() {
@@ -169,14 +197,15 @@ void StartScreen::place_again() {
     sorted.push_back(*it);
   }
   tiles_ = std::move(sorted);
-  const std::vector<Place> places = place_tiles(tiles, rows());
-  place_heads(tiles, places);
+  places_ = place_tiles(tiles, rows());
+  place_heads(tiles, places_);
   redraw();
   board_width_ = 0;
   for (std::size_t i = 0; i < tiles_.size(); ++i) {
-    set_goal(*tiles_[i], places[i]);
+    set_goal(*tiles_[i], places_[i]);
     board_width_ = std::max(board_width_, tiles_[i]->goal_x + tiles_[i]->w() + kStartMargin);
   }
+  if (picked_) board_width_ += kGroupColumns * kTileUnit + kGroupGap;  // one can go behind all
   start_gliding();
 }
 

@@ -66,9 +66,7 @@ void StartScreen::group_menu(std::size_t group, const N_Widget &at) {
   menu.add(_("Rename…"), "document-edit-symbolic", [this, group] { ask_group_name(group); });
   if (group > 0)
     menu.add(_("Join with the group before"), "go-previous-symbolic", [this, group] {
-      for (Tile &tile : settings_.tiles)
-        if (tile.group == group) tile.group = group - 1;
-      settings_.tidy();
+      settings_.join(group);
       store();
       fill();
     });

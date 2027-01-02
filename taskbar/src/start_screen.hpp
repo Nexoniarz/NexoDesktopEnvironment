@@ -37,6 +37,7 @@ class StylePicker;
 class UserKey;
 class TimeText;
 
+constexpr int kGroupGap = 32;     // between columns of tiles
 constexpr int kStartMargin = 64;  // at the left and the right
 
 class StartScreen : public N_Shell_Window {
@@ -139,7 +140,8 @@ class StartScreen : public N_Shell_Window {
   void use_sign(const std::string &id, AppTile::Sign sign);
   void pick();
   void drag();
-  void move_picked(const std::string &to);  // to the place of another tile, or to the end
+  void keep_places(bool all);  // where they are seen now: for all, or for those that have none yet
+  void resize_tile(const std::string &id, TileSize size);
   void drop();
   void let_go();  // of everything that is held, before the tiles go
   void place_again();
@@ -193,6 +195,7 @@ class StartScreen : public N_Shell_Window {
   std::unique_ptr<StylePicker> picker_;
   std::map<const N_Widget *, int> left_;  // of each child of the board, when not scrolled
   std::vector<AppTile *> tiles_;
+  std::vector<Place> places_;  // of those, when the view has tiles
   Finder finder_;
   std::vector<App> found_;  // what it has found, as if they were programs
   std::unique_ptr<StoreWindow> store_window_;
@@ -205,7 +208,11 @@ class StartScreen : public N_Shell_Window {
   AppTile *held_ = nullptr;    // the button was pressed on it
   AppTile *picked_ = nullptr;  // goes with the pointer
   AppTile::Sign sign_ = AppTile::Sign::Nowhere;  // pressed
-  std::string over_;           // the tile under the pointer
+  // Each move begins with these again, so those that made room come back when it goes on.
+  std::vector<Tile> tiles_before_, shown_before_;
+  std::vector<Place> places_before_;
+  Page goal_page_;             // where the picked one would go
+  Spot goal_;
   int held_x_ = 0, held_y_ = 0;  // where it was pressed; when picked, inside the tile
   int board_width_ = 0, offset_ = 0;
   int place_y_ = 0, rise_ = 0;  // where it is in the end, and from how far below it comes

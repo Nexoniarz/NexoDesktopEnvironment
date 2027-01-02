@@ -39,7 +39,6 @@ constexpr int kMargin = kStartMargin;
 constexpr int kHead = 128;           // the title's part at the top
 constexpr int kFoot = 80;
 constexpr int kUnit = kTileUnit, kGap = kTileGap;
-constexpr int kGroupGap = 32;
 constexpr int kRow = 48, kListWidth = 264, kHeading = 40;
 constexpr int kListIcon = 28;
 constexpr int kSearchWidth = 280;
@@ -311,6 +310,7 @@ void StartScreen::open() {
   const bool still = N_Relief::reduced_motion() || !composited();
   opacity(still ? 1 : 0);
   show();
+  keep_places(false);
   if (!still) {
     place_y_ = y();
     rise_ = kRise;
@@ -484,6 +484,7 @@ void StartScreen::fill() {
   }
   left_.clear();
   tiles_.clear();
+  places_.clear();
   heads_.clear();
   name_ = nullptr;  // it was one of them
   board_width_ = 0;
@@ -506,6 +507,7 @@ void StartScreen::fill() {
   }
   board_->end();
   N_Group::current(before);
+  if (shown()) keep_places(false);
   scroll_to(offset_);
   redraw();
 }
@@ -532,7 +534,7 @@ void StartScreen::fill_tiles() {
   std::vector<Tile> tiles;  // those whose program is there
   std::ranges::copy_if(settings_.tiles, std::back_inserter(tiles),
                        [this](const Tile &t) { return app_of(t.id) != nullptr; });
-  const std::vector<Place> places = place_tiles(tiles, rows());
+  places_ = place_tiles(tiles, rows());
   for (std::size_t i = 0; i < settings_.groups.size(); ++i) {
     auto *head = new QuietButton(backdrop_, kGroupColumns * kUnit - kGap, kHeading - kGap);
     head->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
@@ -540,9 +542,9 @@ void StartScreen::fill_tiles() {
     head->on([this, i, head] { group_menu(i, *head); });
     heads_.push_back(head);
   }
-  place_heads(tiles, places);
+  place_heads(tiles, places_);
   for (std::size_t i = 0; i < tiles.size(); ++i) {
-    const Place &p = places[i];
+    const Place &p = places_[i];
     const bool desktop = tiles[i].id == StartSettings::kDesktop;
     AppTile &tile = add_app(*app_of(tiles[i].id));
     set_goal(tile, p);
@@ -583,7 +585,7 @@ void StartScreen::place_heads(const std::vector<Tile> &tiles, const std::vector<
       continue;
     }
     head->copy_label(shortened(name, head->w() - 2 * kGap).c_str());
-    left_[head] = page_x(places[static_cast<std::size_t>(first - tiles.begin())].column / kGroupColumns);
+    left_[head] = page_x(places[static_cast<std::size_t>(first - tiles.begin())].first / kGroupColumns);
     head->position(left_[head] - offset_, board_->y());
     head->show();
   }
@@ -756,7 +758,7 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
          {std::pair{TileSize::Small, _("Small")}, std::pair{TileSize::Medium, _("Medium")},
           std::pair{TileSize::Wide, _("Wide")}, std::pair{TileSize::Large, _("Large")}})
       menu.add_check(name, size == now.size, [&, size] {
-        settings_.find(id)->size = size;
+        resize_tile(id, size);
         keep();
       });
     menu.end();

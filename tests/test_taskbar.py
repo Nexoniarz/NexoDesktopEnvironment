@@ -613,7 +613,7 @@ def test_hold_a_tile_to_move_it(start):
     time.sleep(0.3)
     assert start_open(start) and not started(start, "two"), "nor by a click meanwhile"
     start.click(64 + 148 - 18, 128 + 148 - 20)  # medium to wide
-    wait_for(lambda: order(start)[0] == "two.desktop wide", "the size")
+    wait_for(lambda: order(start)[0] == "two.desktop wide at:0,0", "the size")
     start.settled_pixels(0, 0, *SCREEN)
     start.click(64 + 304 - 18, 128 + 18)
     wait_for(lambda: ids() == ["one", "gone"], "removed")
@@ -641,6 +641,40 @@ def test_all_programs_and_escape(start):
     wait_for(lambda: start_open(start), "the start screen by the key")
     start.type_key("Super_L")
     wait_for(lambda: not start_open(start), "the start screen gone")
+
+
+def pull(d, start, end):
+    """A tile, in steps as a hand does."""
+    mouse(d, X.MotionNotify, *start)
+    mouse(d, X.ButtonPress)
+    for i in range(1, 16):
+        mouse(d, X.MotionNotify, *(a + (b - a) * i // 15 for a, b in zip(start, end, strict=True)))
+        time.sleep(0.02)
+    mouse(d, X.ButtonRelease)
+
+
+def test_tiles_stay_where_they_are_put(start):
+    """With free places between them, also when one goes and when the taskbar starts again."""
+    unit = 78
+    wait_for(lambda: sorted(order(start)) == ["gone.desktop medium", "one.desktop wide at:0,0", "two.desktop medium at:0,2"], "their places kept")
+    pull(start, (64 + 40, 128 + 2 * unit + 40), (64 + 2 * unit + 50, 128 + 4 * unit + 30))  # not quite there
+    wait_for(lambda: "two.desktop medium at:2,4" in order(start), "the new place")
+    place = (64 + 2 * unit, 128 + 4 * unit, 148, 148)
+    wait_for(lambda: "00ff00" in start.pixels(*place), "the tile in it")
+    assert "one.desktop wide at:0,0" in order(start), "the other one stays"
+    pull(start, (64 + 40, 128 + 40), (64 + 4 * unit + 32 + 40, 128 + 2 * unit + 40))  # to a column of its own
+    wait_for(lambda: "one.desktop wide at:4,2" in order(start), "the second column")
+    wait_for(lambda: "ff0000" in start.pixels(64 + 4 * unit + 32, 128 + 2 * unit, 304, 148), "the wide one in it")
+    start.settled_pixels(0, 0, *SCREEN)
+    assert "00ff00" in start.pixels(*place), "nothing fills what is free"
+    before = order(start)
+    start.program.terminate()
+    start.stop(start.program)
+    start.start_taskbar()
+    wait_for(lambda: icon_at(start, 0) == "ff0000", "the taskbar drawn")
+    start.click(*START)
+    wait_for(lambda: "00ff00" in start.pixels(*place), "the same place")
+    assert order(start) == before
 
 
 def test_unpin_and_resize_tiles(start):
@@ -695,7 +729,7 @@ def test_groups_of_tiles(start):
     start.click(second + 30, 128 + 16)
     choose(start, 1, 2)  # rename it, join it with the one before
     wait_for(lambda: "group=" not in conf.read_text(encoding="utf-8"), "one group again")
-    wait_for(lambda: "00ff00" in start.pixels(64, 128 + 156, 148, 148), "the tile where it was")
+    wait_for(lambda: "00ff00" in start.pixels(second, 128, 148, 148), "the tile stays in its column")
 
 
 def test_bookmark_of_an_address(start):
@@ -1093,7 +1127,7 @@ def test_live_tiles(bar):
         bar.click(64 + 40, 128 + 60, number=3)
         choose(bar, 4, 9)  # remove, size, colour, group, what is new
         wait_for(lambda: icon_width(bar, "ff0000", *wide) > 48, "never any more")
-        assert "one.desktop wide still" in order(bar)
+        assert "one.desktop wide still at:0,0" in order(bar)
     finally:
         player.close()
 
