@@ -105,6 +105,7 @@ Store::Store(std::filesystem::path file)
                 {"StartStore", "start-store", true},
                 {"StartLive", "start-live", true},
                 {"TaskbarMusic", "taskbar-music", true},
+                {"OverlayMusic", "overlay-music", true},
                 {"TaskbarHiding", "taskbar-hiding", std::string("never"), 0, 0, {"never", "smart", "always"}},
                 {"WeatherPlace", "weather-place", std::string(), 0, kLongestPlace},
                 {"WeatherFahrenheit", "weather-fahrenheit", false},

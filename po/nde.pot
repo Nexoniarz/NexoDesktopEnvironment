@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 07:28+0100\n"
+"POT-Creation-Date: 2027-01-02 07:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2272,21 +2272,21 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: pads/src/main.cpp:123
+#: pads/src/main.cpp:130
 #, c-format
 msgid "%s is a mouse now"
 msgstr ""
 
-#: pads/src/main.cpp:123
+#: pads/src/main.cpp:130
 #, c-format
 msgid "%s is for games again"
 msgstr ""
 
-#: pads/src/main.cpp:124
+#: pads/src/main.cpp:131
 msgid "Press Home twice to go back."
 msgstr ""
 
-#: pads/src/main.cpp:207
+#: pads/src/main.cpp:218
 msgid ""
 "Usage: nexo-pads [OPTION]\n"
 "Controllers for games in the desktop: as a mouse, and for the overlay with "
@@ -2300,7 +2300,7 @@ msgid ""
 "  --help       show this help and exit\n"
 msgstr ""
 
-#: pads/src/main.cpp:221
+#: pads/src/main.cpp:232
 #, c-format
 msgid "nexo-pads: unknown option \"%s\"\n"
 msgstr ""

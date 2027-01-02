@@ -139,7 +139,10 @@ class Pads {
     }
     if (locked()) return;
     keyboard_.hide();
-    overlay_ = std::make_unique<Command>(std::vector<std::string>{"nexo-settings", "--overlay"}, nullptr, [this](const Command::Result &result) {
+    std::vector<std::string> command{"nexo-settings", "--overlay"};
+    if (!known_.empty())  // for the names of its keys
+      command.push_back("--controller=" + std::string(std::ranges::find(kPadKinds, known_.front().kind, [](const auto &one) { return one.first; })->second));
+    overlay_ = std::make_unique<Command>(command, nullptr, [this](const Command::Result &result) {
       const auto old = std::move(overlay_);
       if (!result.worked && !result.errors.empty()) std::fprintf(stderr, "nexo-pads: the overlay: %s\n", result.errors.c_str());
       overlay_ended();

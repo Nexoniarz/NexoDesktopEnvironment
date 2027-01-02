@@ -204,6 +204,10 @@ Controllers for games (Xbox, PlayStation, Nintendo and others that the kernel kn
   Controllers of the settings; they are kept in `~/.config/nexo/pads.conf`.
 - A keyboard on the screen for the mouse, a finger or a controller (the key at the top, or
   "On-screen keyboard" among the programs). It has the letters of the layout in use.
+- Home held for two and a half seconds brings the overlay: `nexo-settings --overlay`. It comes down
+  from the top edge over the game, with the time, the batteries, quick settings, what plays (to
+  wind in) and the way out, and then the same pages as the settings have. The cross or the left
+  stick goes about, the shoulder keys go to the next page, and Home sends it away.
 - While one is a mouse, games don't hear it, except for those that read it past the kernel's
   input devices. Otherwise nexo-pads only listens to Home. Keys aren't changed for games.
 - Playing counts as being there: no screensaver, no locked screen.
@@ -306,6 +310,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `StartFiles`, `StartStore` | `b` | The search on Start finds files; programs from Flatpak |
 | `StartLive`             | `b`  | Tiles show what is new: songs, notifications, the date |
 | `TaskbarMusic`          | `b`  | What plays is on the bar, to wind in           |
+| `OverlayMusic`          | `b`  | What plays has a page in the overlay           |
 | `TaskbarHiding`         | `s`  | `never`, `smart`, `always`                     |
 | `TaskbarSmall`, `TaskbarFloats` | `b` | A thinner bar; with room around it      |
 | `WeatherPlace`          | `s`  | `49.75;19.97;Name;Region`; empty: no weather   |

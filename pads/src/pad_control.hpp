@@ -49,12 +49,15 @@ class PadControl {
     bool mouse = false, slow = false;
     std::optional<Clock::time_point> home_since, home_tapped;
     std::array<double, 4> sticks{};
+    std::optional<PadKey> tilted;  // as the cross
     std::map<PadKey, std::string> held;  // what each key has begun, to end the same
     double x = 0, y = 0, wheel_x = 0, wheel_y = 0;  // less than a whole pixel or step
     std::optional<std::pair<PadKey, Clock::time_point>> repeated;
   };
   void press(const std::string &id, Pad &pad, PadKey key, Clock::time_point now);
   void release(Pad &pad, PadKey key);
+  void tap(const std::string &keys);
+  void tilt(const std::string &id, Pad &pad, Clock::time_point now);
   void begin(const std::string &action, Pad &pad);
   void end(const std::string &action, Pad &pad);
   void let_go(Pad &pad);  // everything

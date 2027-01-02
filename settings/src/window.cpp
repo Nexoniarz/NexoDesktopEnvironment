@@ -9,6 +9,7 @@
 #include <NTK/n_ask.H>
 
 #include <algorithm>
+#include <array>
 #include <utility>
 #include <vector>
 
@@ -107,6 +108,9 @@ std::string page_label(Page page) {
     case Page::DefaultApps: return _("Default programs");
     case Page::Startup: return _("Startup");
     case Page::About: return _("About");
+    case Page::Quick: return _("Quick settings");
+    case Page::Music: return _("Music");
+    case Page::Session: return _("Leave");
   }
   return {};
 }
@@ -118,13 +122,27 @@ Page page_by_name(std::string_view name) {
   return it == pages().end() ? pages().front().page : it->page;
 }
 
-SettingsWindow::SettingsWindow(Page page, std::string program)
+std::vector<Place> overlay_places(bool with_music) {
+  std::vector<Place> out{{Page::Quick, page_label(Page::Quick), {"emblem-system-symbolic", "preferences-system-symbolic"}}};
+  if (with_music) out.push_back({Page::Music, page_label(Page::Music), {"folder-music-symbolic", "audio-x-generic-symbolic"}});
+  out.push_back({Page::Session, page_label(Page::Session), {"system-shutdown-symbolic"}});
+  // First what a controller and a game have to do with.
+  constexpr std::array kFirst{Page::Controllers, Page::Sound, Page::Displays, Page::Bluetooth, Page::Network};
+  const auto add = [&out](const PageInfo &info) { out.push_back({info.page, page_label(info.page), info.icons}); };
+  for (const Page page : kFirst) add(*std::ranges::find(pages(), page, &PageInfo::page));
+  for (const PageInfo &info : pages())
+    if (std::ranges::find(kFirst, info.page) == kFirst.end()) add(info);
+  return out;
+}
+
+SettingsWindow::SettingsWindow(Page page, std::string program, bool embedded)
     : N_Double_Window(kWidth, kHeight),
+      embedded_(embedded),
       page_(page),
       network_([this] { refresh(); }),
       bluetooth_([this] { refresh(); }),
       pairing_([this] { refresh(); }),
-      sound_([this] { if (page_ == Page::Sound || page_ == Page::Devices) refresh(); }),
+      sound_([this] { if (page_ == Page::Sound || page_ == Page::Devices || page_ == Page::Quick) refresh(); }),
       batteries_([this] { if (page_ == Page::Devices || page_ == Page::Power || page_ == Page::Controllers) refresh(); }),
       camera_([this] { if (page_ == Page::Devices) refresh(); }),
       settings_([this] { refresh(); }),
@@ -154,7 +172,13 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
   end();
   resizable(page_group_);
   size_range(kLeastWidth, kLeastHeight);
-  nde::fit_to_screen(*this);
+  if (embedded_) {
+    places_->hide();
+    page_group_->resize(0, 0, w(), h());
+    players_ = std::make_unique<nde::Players>([this] { if (page_ == Page::Music) refresh(); });
+  } else {
+    nde::fit_to_screen(*this);
+  }
   ready_ = true;
   if (page_ == Page::DefaultApps || page_ == Page::Startup || page_ == Page::Notifications) load_apps();
   ask_for_page();
@@ -162,7 +186,7 @@ SettingsWindow::SettingsWindow(Page page, std::string program)
 }
 
 void SettingsWindow::ask_for_file(nde::FileQuestion question, std::function<void(const std::string &)> then) {
-  question.parent = nde::id_of(*this);
+  question.parent = nde::id_of(*top_window());
   file_window_ = nde::ask_for_files(question, [this, then = std::move(then)](const nde::FileAnswer &answer, bool worked) {
     const auto old = std::move(file_window_);  // `then` may ask again
     if (!worked) n_alert("%s", _("The file manager can't be started."));
@@ -173,12 +197,14 @@ void SettingsWindow::ask_for_file(nde::FileQuestion question, std::function<void
 SettingsWindow::~SettingsWindow() {
   Ntk::remove_timeout(on_fill, this);
   Ntk::remove_timeout(on_second, this);
+  Ntk::remove_timeout(on_played, this);
   // Closed without an answer: nobody may be able to see anything.
   if (seconds_left_ > 0) displays_.apply(before_);
 }
 
 // The names are as long as the language makes them, and as wide as the font of the style.
 void SettingsWindow::fit_places() {
+  if (embedded_) return;
   const int width = std::clamp(places_->wanted_width(), kNavWidth, kWidestNav);
   if (width == places_->w()) return;
   places_->size(width, places_->h());
@@ -187,7 +213,9 @@ void SettingsWindow::fit_places() {
   init_sizes();
 }
 
-int SettingsWindow::left() const { return page_group_->x() + 2 * kGap; }
+int SettingsWindow::left() const {
+  return embedded_ ? page_group_->x() + (page_group_->w() - room()) / 2 : page_group_->x() + 2 * kGap;
+}
 
 int SettingsWindow::room() const {
   constexpr int kWidest = 640, kBar = 16;  // longer lines are hard to follow
@@ -202,6 +230,13 @@ void SettingsWindow::resize(int x, int y, int w, int h) {
   constexpr double kSoon = 0.03;
   Ntk::remove_timeout(on_fill, this);
   Ntk::add_timeout(kSoon, on_fill, this);
+}
+
+void SettingsWindow::take_keyboard() {
+  for (int i = 0; i < page_group_->children(); ++i) {
+    N_Widget *part = page_group_->child(i);
+    if (part != &page_group_->scrollbar && part != &page_group_->hscrollbar && part->take_focus()) return;
+  }
 }
 
 int SettingsWindow::handle(int event) {
@@ -240,6 +275,7 @@ void SettingsWindow::show_page(Page page) {
     pairing_.cancel();
   }
   page_ = page;
+  leaving_ = -1;
   pad_devices_.reset();  // the page opens them again
   themes_read_ = gallery_read_ = false;  // there may be more by now
   networks_.stop_asking();
@@ -266,6 +302,8 @@ void SettingsWindow::fill() {
                         ? page_group_->find(Ntk::focus()) : -1;
   page_group_->scroll_to(0, 0);
   pad_heard_ = nullptr;
+  played_ = nullptr;
+  Ntk::remove_timeout(on_played, this);
   // Later: one of them may have called us. The scrollbars are children too.
   for (int i = page_group_->children() - 1; i >= 0; --i) {
     N_Widget *old = page_group_->child(i);
@@ -294,6 +332,9 @@ void SettingsWindow::fill() {
     case Page::Lock: fill_lock(); break;
     case Page::Clipboard: fill_clipboard(); break;
     case Page::About: fill_about(); break;
+    case Page::Quick: fill_quick(); break;
+    case Page::Music: fill_music(); break;
+    case Page::Session: fill_session(); break;
     case Page::Taskbar: fill_taskbar(); break;
     case Page::Weather: fill_weather(); break;
     case Page::Windows: fill_windows(); break;
@@ -311,7 +352,8 @@ void SettingsWindow::fill() {
   }
   page_group_->end();
   N_Group::current(before);
-  if (!asking() && focus >= 0 && focus < page_group_->children())
+  if (std::exchange(from_first_, false)) take_keyboard();
+  else if (!asking() && focus >= 0 && focus < page_group_->children())
     page_group_->child(focus)->take_focus();
   // Last: what gets the keyboard is scrolled to, and the user may be somewhere else.
   page_group_->scroll_to(0, std::clamp(scrolled, 0, std::max(y_ - page_group_->y() - page_group_->h(), 0)));

@@ -106,6 +106,7 @@ void PadControl::hear(const std::string &id, const PadEvent &event, Clock::time_
   Pad &pad = it->second;
   if (const auto *move = std::get_if<PadMove>(&event)) {
     pad.sticks[static_cast<std::size_t>(move->axis)] = move->to;
+    tilt(id, pad, now);
     if (!last_ && busy()) last_ = now;
     return;
   }
@@ -134,8 +135,9 @@ void PadControl::home(const std::string &id, Pad &pad, bool down, Clock::time_po
 
 void PadControl::press(const std::string &id, Pad &pad, PadKey key, Clock::time_point now) {
   std::string action;
-  if (overlay_) {
-    if (const std::string keys = overlay_keys(key); !keys.empty()) action = std::string(kPadKeysAction) + keys;
+  if (overlay_ && !keyboard_) {
+    tap(overlay_keys(key));
+    if (key == PadKey::North) out_.toggle_keyboard();
   } else if (keyboard_) {
     const std::string usual = settings_.profile_of(id).action(key);
     // The one that has opened it closes it, whichever that is.
@@ -151,6 +153,26 @@ void PadControl::press(const std::string &id, Pad &pad, PadKey key, Clock::time_
   if (action.empty() || action == "nothing") return;
   pad.held[key] = action;
   begin(action, pad);
+}
+
+// Only for a moment: a key that stays down is repeated by the X server as well, and a switch
+// would go on and off.
+void PadControl::tap(const std::string &keys) {
+  if (keys.empty()) return;
+  out_.keys(keys, true);
+  out_.keys(keys, false);
+}
+
+// The left stick does in the overlay and on the keyboard what the cross does.
+void PadControl::tilt(const std::string &id, Pad &pad, Clock::time_point now) {
+  constexpr double kFrom = 0.6, kUntil = 0.4;
+  const double x = pad.sticks[0], y = pad.sticks[1], most = std::max(std::abs(x), std::abs(y));
+  std::optional<PadKey> to = pad.tilted;
+  if (most < kUntil || !(overlay_ || keyboard_)) to.reset();
+  else if (most > kFrom) to = std::abs(x) > std::abs(y) ? (x < 0 ? PadKey::Left : PadKey::Right) : (y < 0 ? PadKey::Up : PadKey::Down);
+  if (to == pad.tilted) return;
+  if (const auto before = std::exchange(pad.tilted, to)) release(pad, *before);
+  if (to) press(id, pad, *to, now);
 }
 
 void PadControl::release(Pad &pad, PadKey key) {
@@ -239,6 +261,8 @@ void PadControl::tick(Clock::time_point now) {
         begin(held->second, pad);
       } else if (keyboard_) {
         out_.type(pad.repeated->first);
+      } else if (overlay_) {
+        tap(overlay_keys(pad.repeated->first));
       }
     }
     if (pad.mouse && !overlay_) steer(id, pad, seconds);

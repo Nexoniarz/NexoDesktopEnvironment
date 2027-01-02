@@ -72,6 +72,7 @@ void SettingsWindow::fill_controllers() {
     pads_.home = on;
     save_pads();
   });
+  if (settings_.available()) add_setting_switch(_("What plays is in the overlay, to wind in"), nde::kOverlayMusic);
   N_Button *mouse = add_key(_("Mouse on or off"), left());
   mouse->on([] { if (!nde::tell_pads(nde::PadWord::Mouse)) n_alert("%s", _("The program for controllers, nexo-pads, doesn't run.")); });
   N_Button *keyboard = add_key(_("On-screen keyboard"), left() + mouse->w() + kGap);

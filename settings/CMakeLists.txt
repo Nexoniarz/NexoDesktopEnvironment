@@ -40,7 +40,7 @@ configure_file(src/faces.hpp.in faces.hpp @ONLY)
 
 add_executable(nexo-settings src/main.cpp src/window.cpp src/pages.cpp src/appearance_page.cpp src/background_page.cpp src/screensaver_page.cpp src/scheme_dialog.cpp
   src/computer_pages.cpp src/shortcuts_page.cpp
-  src/hardware_pages.cpp src/controllers_page.cpp src/system_pages.cpp src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp
+  src/hardware_pages.cpp src/controllers_page.cpp src/overlay.cpp src/overlay_pages.cpp src/system_pages.cpp src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp
   src/about_page.cpp src/display_map.cpp src/accounts.cpp src/accounts_page.cpp src/account_dialogs.cpp src/former_pictures.cpp src/font_list.cpp)
 target_link_libraries(nexo-settings PRIVATE settings_answers nde_savers nexo_pictures nde_devices nde_displays nde_programs nde_weather nde_system nde_pads)
 # Which fonts there are.
@@ -64,6 +64,6 @@ if(BUILD_TESTING)
 endif()
 nde_translations(nexo-settings
   src/main.cpp src/window.cpp src/pages.cpp src/appearance_page.cpp src/background_page.cpp src/screensaver_page.cpp src/scheme_dialog.cpp
-  src/computer_pages.cpp src/shortcuts_page.cpp src/hardware_pages.cpp src/controllers_page.cpp src/system_pages.cpp
+  src/computer_pages.cpp src/shortcuts_page.cpp src/hardware_pages.cpp src/controllers_page.cpp src/overlay.cpp src/overlay_pages.cpp src/system_pages.cpp
   src/device_pages.cpp src/network_page.cpp src/network_dialogs.cpp src/taskbar_pages.cpp src/about_page.cpp
   src/display_map.cpp src/accounts_page.cpp src/account_dialogs.cpp src/former_pictures.cpp)

@@ -136,6 +136,16 @@ void test_home() {
   d.tap(PadKey::South);
   d.tap(PadKey::East);
   CHECK(d.said() == "+space -space +Escape -Escape ");
+  // The stick is a cross there, once for each time; held, it repeats.
+  const auto stick = [&](double to) { d.control.hear("a", PadMove{PadAxis::LeftY, to}, d.now); };
+  stick(0.9);
+  stick(0.5);
+  stick(0);
+  CHECK(d.said() == "+Down -Down " && !d.control.busy());
+  stick(-1);
+  d.wait(700);
+  stick(0);
+  CHECK(d.said().starts_with("+Up -Up +Up -Up "));
   d.tap(PadKey::Home);
   CHECK(d.said() == "overlay ");
   d.control.show_overlay(false);

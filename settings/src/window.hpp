@@ -21,6 +21,7 @@
 #include "answers.hpp"
 #include "apps.hpp"
 #include "batteries.hpp"
+#include "brightness.hpp"
 #include "camera.hpp"
 #include "command.hpp"
 #include "cursor_file.hpp"
@@ -32,7 +33,9 @@
 #include "pad_devices.hpp"
 #include "pad_settings.hpp"
 #include "pairing.hpp"
+#include "players.hpp"
 #include "portrait.hpp"
+#include "power.hpp"
 #include "settings_client.hpp"
 #include "saver_list.hpp"
 #include "side_list.hpp"
@@ -49,6 +52,7 @@ class N_Box;
 class N_Button;
 class N_Input;
 class N_Scroll;
+class N_Slider;
 
 namespace nexo {
 
@@ -58,17 +62,22 @@ struct FixedAddress;
 enum class Page {
   Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screenshots, Screensaver, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Controllers, Devices, Network, Bluetooth,
-  Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About
+  Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About,
+  Quick, Music, Session  // only in the overlay
 };
 
 class SettingsWindow : public N_Double_Window {
  public:
-  // `program` is how this program was started, to start it once more.
-  SettingsWindow(Page page, std::string program);
+  // `program` is how this program was started, to start it once more. `embedded`: only the
+  // pages, as a part of the overlay, which has its own way to choose one.
+  SettingsWindow(Page page, std::string program, bool embedded = false);
   ~SettingsWindow() override;
 
   void resize(int x, int y, int w, int h) override;
   int handle(int event) override;
+  void open(Page page) { show_page(page); }
+  void take_keyboard();  // for the first part of the page that wants it
+  std::vector<nde::Battery> batteries() const { return batteries_.all(); }
 
  private:
   void refresh();  // a source has changed
@@ -142,6 +151,12 @@ class SettingsWindow : public N_Double_Window {
   void save_pads();
   void hear_pad(const nde::PadInfo &pad, const nde::PadEvent &event);
   nde::PadKind kind_shown() const;  // whose letters the keys have
+
+  void fill_quick();  // these are in overlay_pages.cpp
+  void fill_music();
+  void show_played();
+  static void on_played(void *self);
+  void fill_session();
 
   void add_volume();
   void add_microphone();
@@ -244,6 +259,7 @@ class SettingsWindow : public N_Double_Window {
   int left() const;
   int room() const;     // the width for the parts
 
+  const bool embedded_;
   Page page_;           // these two first:
   bool ready_ = false;  // the sources below may already report while they are made
   nde::Network network_;
@@ -309,6 +325,15 @@ class SettingsWindow : public N_Double_Window {
   std::optional<KeyLines> keys_;
   std::string keys_for_;  // the action that gets the next keys that are pressed
 
+  // Only for the overlay.
+  std::unique_ptr<nde::Players> players_;
+  nde::Brightness brightness_;
+  nde::Power power_;
+  int leaving_ = -1;  // what of it is asked about
+  bool from_first_ = false;  // the page gets the keyboard at its first part, once it is filled
+  N_Slider *played_ = nullptr;  // on the page: how far it is
+  N_Box *played_text_ = nullptr;
+
   std::unique_ptr<nde::PadDevices> pad_devices_;  // while its page is open
   nde::PadSettings pads_;
   std::string profile_shown_;
@@ -342,6 +367,14 @@ class SettingsWindow : public N_Double_Window {
   int list_scrolled_ = 0;
   bool fill_later_ = false, scanned_ = false;
 };
+
+// The pages of the overlay, in order.
+struct Place {
+  Page page;
+  std::string label;
+  std::vector<std::string> icons;
+};
+std::vector<Place> overlay_places(bool with_music);
 
 // Who draws the windows frames, as it calls itself; "" if there is none.
 std::string window_manager_name();
