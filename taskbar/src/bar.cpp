@@ -162,6 +162,9 @@ Bar::Bar(std::function<void()> quit)
 Bar::~Bar() {
   the_bar = nullptr;
   Ntk::remove_handler(on_event);
+  // Hiding tells the buttons, which ask the sources: not after those are gone.
+  start_screen_.reset();
+  hide();
   Ntk::remove_timeout(on_tick, this);
   Ntk::remove_timeout(on_slide, this);
   Ntk::remove_timeout(on_watch, this);
