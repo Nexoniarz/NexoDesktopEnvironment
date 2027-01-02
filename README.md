@@ -256,6 +256,8 @@ ordinary D-Bus properties, with a signal for each change:
 | `WallpaperEvery`        | `u`  | Minutes until the next picture; 0: never       |
 | `WallpaperFolder`       | `s`  | Where that is from; empty: beside this picture |
 | `WallpaperShuffled`     | `b`  | In no order                                    |
+| `Theme`, `Accent`, `Corners` | `s` | `light`, `dark`, `oled`; `blue`, … or `#12ab34`; `square`, `soft`, `round` |
+| `Style`                 | `s`  | A theme of NTK by its id, or a palette (`colours-…`) |
 | `CursorTheme`           | `s`  | Folder name of the pointer's theme; empty: as before |
 | `CursorSize`            | `u`  | Its size in pixels, up to 256; 0: as before    |
 | `ScreenOffAfter`        | `u`  | Minutes without input until the screen goes dark; 0: never |
@@ -297,6 +299,10 @@ Programs of others get the look of the desktop as well:
 - Qt 5 and 6: colours for qt5ct, qt6ct and KDE's programs, also for those that have chosen a colour
   scheme of their own. `nexo-session` sets
   `QT_QPA_PLATFORMTHEME=qt5ct` if it isn't set; without one of these plugins Qt doesn't follow.
+
+Palettes, ready ones and the user's own, are theme files of NTK with nothing but colours
+(`~/.local/share/ntk/themes/colours-*.theme.json`), so all of this gets them as well. The settings
+make them from six colours, or read a colour scheme of KDE (`*.colors`).
 
 `GtkTheme`, `QtColours`, `IconTheme` and `CursorTheme` choose something else. The lines in the files of qt5ct, qt6ct
 and KDE are only borrowed: `~/.config/nexo/borrowed-lines` has what was there before, and it goes
