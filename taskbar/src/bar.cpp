@@ -127,7 +127,8 @@ Bar::Bar(std::function<void()> quit)
           },
           .shown = [this] {
             tasks_.fullscreen(static_cast<xcb_window_t>(n_xid(start_screen_.get())));
-          }});
+          },
+          .reload = [this] { load_apps(); }});
   sources_ = std::make_unique<Sources>([this] { sources_changed(); }, [this](const std::string &device, Bluetooth::Loss why) {
     if (bluetooth_watch_) bluetooth_watch_->lost(device, why);
   });

@@ -16,11 +16,13 @@
 #include "app_tile.hpp"
 #include "apps.hpp"
 #include "backdrop.hpp"
+#include "command.hpp"
 #include "settings.hpp"
 #include "tasks.hpp"
 
 class N_Box;
 class N_Button;
+class N_Input;
 class N_Scrollbar;
 class N_Search_Input;
 
@@ -41,6 +43,7 @@ class StartScreen : public N_Shell_Window {
     std::function<void(Menu &)> add_user;                  // the settings of the account, and the session
     std::function<IconPixels(int width, int height)> picture;  // of the screen as it is now
     std::function<void()> shown;                           // it is on the screen now
+    std::function<void()> reload;                          // reads the programs again
   };
 
   StartScreen(const Apps &apps, std::filesystem::path file, Host host);
@@ -78,6 +81,20 @@ class StartScreen : public N_Shell_Window {
   void show_view(View view);
   void press(const std::string &id, AppTile &tile);
   void set_goal(AppTile &tile, const Place &place) const;
+  int page_x(int page) const;  // where that column of tiles begins
+  int heads() const;           // the room for the names of groups: none without names
+  int rows() const;            // of tiles
+  void place_heads(const std::vector<Tile> &tiles, const std::vector<Place> &places);
+
+  // Groups and bookmarks: see start_groups.cpp.
+  void add_group_menu(Menu &menu, const std::string &id, const std::function<void()> &keep);
+  void group_menu(std::size_t group, const N_Widget &at);
+  void ask_group_name(std::size_t group);
+  void end_naming(bool take);
+  void bookmark_folder();
+  void bookmark_address();
+  void keep_bookmark(const std::string &name, const std::string &address);
+  void remove(const std::string &id);  // from the start screen
 
   // Changing the tiles with the mouse: see start_editing.cpp.
   void edit(bool on);
@@ -119,6 +136,10 @@ class StartScreen : public N_Shell_Window {
   std::unique_ptr<StylePicker> picker_;
   std::map<const N_Widget *, int> left_;  // of each child of the board, when not scrolled
   std::vector<AppTile *> tiles_;
+  std::vector<N_Button *> heads_;       // of the groups, by number
+  N_Input *name_ = nullptr;             // while the name of a group is written
+  std::size_t named_ = 0;
+  std::unique_ptr<Command> file_window_;
   bool editing_ = false, gliding_ = false;
   AppTile *held_ = nullptr;    // the button was pressed on it
   AppTile *picked_ = nullptr;  // goes with the pointer

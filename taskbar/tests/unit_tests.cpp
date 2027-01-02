@@ -12,6 +12,7 @@
 #include "apps.hpp"
 #include "launch.hpp"
 #include "place.hpp"
+#include "bookmarks.hpp"
 #include "settings.hpp"
 
 using namespace nde;
@@ -187,6 +188,49 @@ void test_settings(const fs::path &dir) {
   CHECK(odd.tiles[0] == (Tile{"my app.desktop", TileSize::Small, Hue::Red}));
 }
 
+void test_groups(const fs::path &dir) {
+  const fs::path file = dir / "groups/start.conf";
+  write(file, "tile=a.desktop\ngroup=Gry\ntile=b.desktop\ntile=c.desktop\ngroup=empty\n");
+  StartSettings start(file);
+  CHECK(start.load() && start.groups == std::vector<std::string>({"", "Gry"}));
+  CHECK(start.tiles[0].group == 0 && start.tiles[2].group == 1);
+  start.move("a.desktop", "b.desktop");  // alone in its group, which goes
+  start.tidy();
+  CHECK(start.groups == std::vector<std::string>({"Gry"}) && start.tiles.size() == 3);
+  start.put_into("b.desktop", 1);
+  start.groups[1] = "Praca";
+  CHECK(start.tiles[2].id == "b.desktop" && start.tiles[2].group == 1);
+  start.put_into("c.desktop", 9);  // there is no such one
+  start.put_into("none", 1);
+  CHECK(start.save());
+  StartSettings again(file);
+  CHECK(again.load() && again.groups == start.groups && again.tiles == start.tiles);
+  const std::vector<Place> places = place_tiles(start.tiles, 8);
+  CHECK(places[0].column < kGroupColumns && places[2].column == kGroupColumns && places[2].row == 0);
+  again.toggle("b.desktop");
+  CHECK(again.groups.size() == 1);
+  for (const char *id : {"a.desktop", "c.desktop"}) again.toggle(id);
+  CHECK(again.tiles.empty() && again.groups.size() == 1);
+}
+
+void test_bookmarks(const fs::path &dir) {
+  CHECK(bookmark_address(" nexo.org ") == "https://nexo.org");
+  CHECK(bookmark_address("localhost:631/a") == "https://localhost:631/a");
+  CHECK(bookmark_address("mailto:a@b.c") == "mailto:a@b.c" && bookmark_address("smb://nas/x") == "smb://nas/x");
+  for (const char *bad : {"", "  ", "a b", "x\"; rm", "$(x)", "-o:x", "http:", "a\nb"}) CHECK(bookmark_address(bad).empty());
+  CHECK(bookmark_entry("a\nExec=x", "file:///a%20b").find("\nExec=xdg-open \"file:///a%%20b\"\n") != std::string::npos);
+  CHECK(bookmark_entry("a\nExec=x", "file:///a").find("\nExec=x\n") == std::string::npos);
+  const fs::path folder = dir / "bookmarks";
+  const auto one = add_bookmark(folder, "One", "https://a"), two = add_bookmark(folder, "Two", "https://b");
+  CHECK(one && two && *one != *two && is_bookmark(*one) && fs::exists(folder / *two));
+  remove_bookmark(folder, *one);
+  CHECK(!fs::exists(folder / *one) && fs::exists(folder / *two));
+  write(dir / "program.desktop", "x");
+  remove_bookmark(dir, "program.desktop");
+  CHECK(fs::exists(dir / "program.desktop") && !is_bookmark("nexo-bookmark-/../x.desktop"));
+  CHECK(!add_bookmark("/proc/none", "a", "https://a"));
+}
+
 void test_colours() {
   const auto hue = [](std::vector<unsigned char> pixel, int count = 100) {
     std::vector<unsigned char> pixels(200 * pixel.size(), 255);  // white
@@ -280,6 +324,8 @@ int main() {
   test_apps(dir / "apps");
   test_settings(dir);
   test_places();
+  test_groups(dir);
+  test_bookmarks(dir);
   test_bar_places();
   test_colours();
   test_launch(dir);

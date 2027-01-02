@@ -4,6 +4,7 @@
 
 #include <NTK/N_Box.H>
 #include <NTK/N_Button.H>
+#include <NTK/N_Input.H>
 #include <NTK/N_Relief.H>
 #include <NTK/N_Scrollbar.H>
 #include <NTK/N_Search_Input.H>
@@ -16,6 +17,7 @@
 #include <memory>
 #include <utility>
 
+#include "bookmarks.hpp"
 #include "i18n.hpp"
 #include "icons.hpp"
 #include "look.hpp"
@@ -338,6 +340,8 @@ void StartScreen::fill() {
   }
   left_.clear();
   tiles_.clear();
+  heads_.clear();
+  name_ = nullptr;  // it was one of them
   board_width_ = 0;
   N_Group *before = N_Group::current();
   board_->begin();
@@ -397,7 +401,15 @@ void StartScreen::fill_tiles() {
   std::vector<Tile> tiles;  // those whose program is there
   std::ranges::copy_if(settings_.tiles, std::back_inserter(tiles),
                        [this](const Tile &t) { return app_of(t.id) != nullptr; });
-  const std::vector<Place> places = place_tiles(tiles, board_->h() / kUnit);
+  const std::vector<Place> places = place_tiles(tiles, rows());
+  for (std::size_t i = 0; i < settings_.groups.size(); ++i) {
+    auto *head = new QuietButton(backdrop_, kGroupColumns * kUnit - kGap, kHeading - kGap);
+    head->align(NTK_ALIGN_LEFT | NTK_ALIGN_INSIDE | NTK_ALIGN_CLIP);
+    head->labelfont(NTK_HELVETICA_BOLD);
+    head->on([this, i, head] { group_menu(i, *head); });
+    heads_.push_back(head);
+  }
+  place_heads(tiles, places);
   for (std::size_t i = 0; i < tiles.size(); ++i) {
     const Place &p = places[i];
     const bool desktop = tiles[i].id == StartSettings::kDesktop;
@@ -415,8 +427,34 @@ void StartScreen::fill_tiles() {
 }
 
 void StartScreen::set_goal(AppTile &tile, const Place &place) const {
-  tile.goal_x = kMargin + place.column * kUnit + place.column / kGroupColumns * kGroupGap;
-  tile.goal_y = board_->y() + place.row * kUnit;
+  tile.goal_x = page_x(place.column / kGroupColumns) + place.column % kGroupColumns * kUnit;
+  tile.goal_y = board_->y() + heads() + place.row * kUnit;
+}
+
+int StartScreen::page_x(int page) const { return kMargin + page * (kGroupColumns * kUnit + kGroupGap); }
+
+int StartScreen::heads() const {
+  return std::ranges::any_of(settings_.groups, [](const std::string &name) { return !name.empty(); }) ? kHeading : 0;
+}
+
+int StartScreen::rows() const { return (board_->h() - heads()) / kUnit; }
+
+// Each above the first of its tiles.
+void StartScreen::place_heads(const std::vector<Tile> &tiles, const std::vector<Place> &places) {
+  for (std::size_t i = 0; i < heads_.size(); ++i) {
+    N_Button *head = heads_[i];
+    const auto first = std::ranges::find(tiles, i, &Tile::group);
+    const std::string name = i < settings_.groups.size() ? settings_.groups[i] : "";
+    if (first == tiles.end() || name.empty()) {
+      head->hide();
+      left_[head] = 0;
+      continue;
+    }
+    head->copy_label(shortened(name, head->w() - 2 * kGap).c_str());
+    left_[head] = page_x(places[static_cast<std::size_t>(first - tiles.begin())].column / kGroupColumns);
+    head->position(left_[head] - offset_, board_->y());
+    head->show();
+  }
 }
 
 void StartScreen::add_heading(const std::string &text, int x, int y, int width) {
@@ -485,6 +523,16 @@ void StartScreen::draw() {
 }
 
 int StartScreen::handle(int event) {
+  if (name_) {
+    if (event == NTK_KEYBOARD && Ntk::event_key() == NTK_Escape) {
+      end_naming(false);
+      return 1;
+    }
+    if (event == NTK_PUSH && !Ntk::event_inside(name_)) {
+      end_naming(true);
+      return 1;  // the tiles are other ones now
+    }
+  }
   if (event == NTK_MOUSEWHEEL) {
     // There is only one direction to go, whichever the wheel turns.
     scroll_to(offset_ + (Ntk::event_dy() + Ntk::event_dx()) * kUnit);
@@ -536,7 +584,8 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
   Menu menu;
   const bool pinned = settings_.contains(id);
   menu.add(pinned ? _("Remove from Start") : _("Keep on Start"), pinned ? "list-remove-symbolic" : "list-add-symbolic", [&] {
-    settings_.toggle(id);
+    if (pinned) remove(id);
+    else settings_.toggle(id);
     keep();
   });
   if (pinned && view_ == View::Tiles) {
@@ -561,8 +610,9 @@ void StartScreen::open_context(const std::string &id, AppTile &tile) {
         keep();
       });
     menu.end();
+    add_group_menu(menu, id, keep);
   }
-  if (app != &desktop_) {
+  if (app != &desktop_ && !is_bookmark(id)) {
     menu.divider();
     host_.add_actions(*app, menu);
   }
@@ -601,6 +651,12 @@ void StartScreen::open_own_menu() {
     show_view(view_ == View::Tiles ? View::All : View::Tiles);
   });
   if (view_ == View::Tiles && !editing_) menu.add(_("Move the tiles"), "document-edit-symbolic", [this] { edit(true); });
+  if (view_ == View::Tiles && !editing_) {
+    menu.begin(_("New bookmark"), first_icon({"bookmark-new-symbolic", "list-add-symbolic"}, kMenuIcon));
+    menu.add(_("Of a folder…"), "folder-symbolic", [this] { bookmark_folder(); });
+    menu.add(_("Of an address…"), "web-browser-symbolic", [this] { bookmark_address(); });
+    menu.end();
+  }
   menu.add(_("Pattern and colour"), "preferences-color-symbolic", [this] { open_style(); });
   if (!settings_.contains(StartSettings::kDesktop))
     menu.add(_("Keep the desktop on Start"), "user-desktop-symbolic", [this] {

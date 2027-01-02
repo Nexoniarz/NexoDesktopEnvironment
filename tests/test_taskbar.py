@@ -626,7 +626,7 @@ def test_all_programs_and_escape(start):
 def test_unpin_and_resize_tiles(start):
     conf = start.tmp_path / "nexo/start.conf"
     start.click(64 + 70, 128 + 156 + 70, number=3)
-    choose(start, 0, 4)  # remove, size, the program, taskbar
+    choose(start, 0, 6)  # remove, size, colour, group, the program, taskbar
     wait_for(lambda: "two" not in conf.read_text(encoding="utf-8"), "the tile removed")
     wait_for(lambda: "00ff00" not in start.pixels(64, 128 + 156, 148, 148), "gone")
     assert start_open(start), "it stays for more"
@@ -649,11 +649,56 @@ def test_tiles_have_colours(start):
     assert "00b07a" in start.pixels(64, 128 + 156, 148, 148), "green, as the icon is"
     start.click(64 + 70, 128 + 70, number=3)
     x, y, w, h = still_menus(start, 1)[0]
-    start.click(x + w // 2, y + h * 5 // 10)  # remove, size, colour, the program, taskbar
+    start.click(x + w // 2, y + h * 5 // 12)  # remove, size, colour, group, the program, taskbar
     x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
     start.click(x2 + w2 // 2, y2 + h2 * 5 // 18)  # like its icon, none, blue...
     wait_for(lambda: "one.desktop wide blue" in conf.read_text(encoding="utf-8"), "blue saved")
     wait_for(lambda: "1d8cf0" in start.pixels(64, 128, 304, 148), "a blue tile")
+
+
+def test_groups_of_tiles(start):
+    conf = start.tmp_path / "nexo/start.conf"
+    start.click(64 + 70, 128 + 156 + 70, number=3)
+    x, y, w, h = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + h * 7 // 12)
+    x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
+    start.click(x2 + w2 // 2, y2 + h2 * 3 // 4)  # the only group, and a new one
+    wait_for(lambda: not menus(start), "the menus gone")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.type("Games")
+    start.type_key("Return")
+    wait_for(lambda: "group=Games\ntile=two.desktop" in conf.read_text(encoding="utf-8"), "the group saved")
+    second = 64 + 4 * 78 + 32  # a column of its own, below its name
+    wait_for(lambda: "00ff00" in start.pixels(second, 128 + 40, 148, 148), "the tile in it")
+    assert start_open(start)
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(second + 30, 128 + 16)
+    choose(start, 1, 2)  # rename it, join it with the one before
+    wait_for(lambda: "group=" not in conf.read_text(encoding="utf-8"), "one group again")
+    wait_for(lambda: "00ff00" in start.pixels(64, 128 + 156, 148, 148), "the tile where it was")
+
+
+def test_bookmark_of_an_address(start):
+    (start.tmp_path / "bin").mkdir(exist_ok=True)
+    start.click(900, 600, number=3)
+    x, y, w, _ = still_menus(start, 1)[0]
+    start.click(x + w // 2, y + 2 * 32 + 16)  # all programs, move the tiles, a new bookmark
+    x2, y2, w2, h2 = next(m for m in still_menus(start, 2) if m[0] != x)
+    start.click(x2 + w2 // 2, y2 + h2 * 3 // 4)
+    wait_for(lambda: not start_open(start), "it makes room")
+    wait_for(start.active, "the form")
+    start.settled_pixels(0, 0, *SCREEN)
+    start.type("nexo.test/a")
+    start.type_key("Return")
+    wait_for(lambda: order(start)[-1] == "nexo-bookmark-1.desktop medium", "the tile")
+    wait_for(lambda: start_open(start), "the start screen with it")
+    entry = Path(start.env["XDG_DATA_HOME"]) / "applications/nexo-bookmark-1.desktop"
+    text = entry.read_text(encoding="utf-8")
+    assert 'Exec=xdg-open "https://nexo.test/a"' in text and "Name=nexo.test/a" in text
+    start.settled_pixels(0, 0, *SCREEN)
+    start.click(64 + 156 + 70, 128 + 156 + 70, number=3)
+    choose(start, 0, 4)  # remove, size, colour, group
+    wait_for(lambda: not entry.exists(), "gone")
 
 
 def test_the_user_with_picture_and_menu(start):

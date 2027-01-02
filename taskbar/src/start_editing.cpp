@@ -45,7 +45,8 @@ void StartScreen::edit(bool on) {
 }
 
 void StartScreen::leave() {
-  if (editing_) edit(false);
+  if (name_) end_naming(false);
+  else if (editing_) edit(false);
   else close();
 }
 
@@ -85,7 +86,7 @@ bool StartScreen::edit_event(AppTile &tile, int event) {
 
 void StartScreen::use_sign(const std::string &id, AppTile::Sign sign) {
   if (sign == AppTile::Sign::Remove) {
-    settings_.toggle(id);
+    remove(id);
   } else if (Tile *tile = settings_.find(id)) {
     switch (tile->size) {
       case TileSize::Small: tile->size = TileSize::Medium; break;
@@ -142,6 +143,7 @@ void StartScreen::move_picked(const std::string &to) {
 void StartScreen::drop() {
   AppTile &tile = *std::exchange(picked_, nullptr);
   tile.lifted(false);
+  settings_.tidy();  // its old group may be empty now
   store();
   start_gliding();
 }
@@ -167,7 +169,9 @@ void StartScreen::place_again() {
     sorted.push_back(*it);
   }
   tiles_ = std::move(sorted);
-  const std::vector<Place> places = place_tiles(tiles, board_->h() / kTileUnit);
+  const std::vector<Place> places = place_tiles(tiles, rows());
+  place_heads(tiles, places);
+  redraw();
   board_width_ = 0;
   for (std::size_t i = 0; i < tiles_.size(); ++i) {
     set_goal(*tiles_[i], places[i]);

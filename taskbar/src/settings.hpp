@@ -36,6 +36,7 @@ struct Tile {
   std::string id;
   TileSize size = TileSize::Medium;
   std::optional<Hue> hue{};  // none chosen: one that goes with its icon
+  std::size_t group = 0;     // its number among the groups
   bool operator==(const Tile &) const = default;
 };
 
@@ -48,13 +49,18 @@ class StartSettings {
   bool contains(const std::string &id) const;
   void toggle(const std::string &id);
   void move(const std::string &id, const std::string &to);  // to the place of that one; if empty, to the end
+  // Groups of tiles with names. The first one has none unless the user gives it one, and is for
+  // all that wasn't put into another. One without tiles goes.
+  void put_into(const std::string &id, std::size_t group);  // one more than there are: a new one
+  void tidy();  // tiles in the order of their groups, and no group without any
   Tile *find(const std::string &id);  // nullptr if there is none
 
   // Not a program: it goes back to the desktop. Written like the others.
   static constexpr const char *kDesktop = "nexo:show.desktop";
   bool offer_desktop();  // puts it first, once; true if that has changed something
 
-  std::vector<Tile> tiles;
+  std::vector<Tile> tiles;  // those of a group stand together
+  std::vector<std::string> groups{""};
   Pattern pattern = Pattern::Ribbons;
   Hue background = Hue::Violet;
 
@@ -67,8 +73,8 @@ class StartSettings {
 struct Place {
   int column = 0, row = 0, width = 0, height = 0;
 };
-// Tiles fill groups four units wide from top to bottom, then the next group.
-// Each takes the first room that is large enough.
+// Tiles fill columns four units wide from top to bottom, then the next one.
+// Each takes the first room that is large enough. Another group begins a new one.
 constexpr int kGroupColumns = 4;
 std::vector<Place> place_tiles(const std::vector<Tile> &tiles, int rows);
 
