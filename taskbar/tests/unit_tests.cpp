@@ -270,6 +270,13 @@ void test_places() {
     }
   }
   CHECK(place_tiles({}, 4).empty());
+  // Small ones by four, whatever stands between them in their order.
+  const std::vector<Tile> mixed{{"a", TileSize::Small}, {"b", TileSize::Small}, {"c", TileSize::Medium}, {"d", TileSize::Small},
+                                {"e", TileSize::Small}, {"f", TileSize::Medium}, {"g", TileSize::Small}, {"h", TileSize::Small}};
+  const std::vector<Place> places = place_tiles(mixed, 8);
+  const auto at = [&](std::size_t i, int column, int row) { return places[i].column == column && places[i].row == row; };
+  CHECK(at(0, 0, 0) && at(1, 1, 0) && at(3, 0, 1) && at(4, 1, 1));
+  CHECK(at(2, 2, 0) && at(5, 0, 2) && at(6, 2, 2) && at(7, 3, 2));
 }
 
 void test_bar_places() {

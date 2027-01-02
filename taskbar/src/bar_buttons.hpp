@@ -9,10 +9,12 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "apps.hpp"
+#include "desks.hpp"
 #include "place.hpp"
 #include "quick_panel.hpp"
 #include "tasks.hpp"
@@ -45,6 +47,31 @@ class ClockButton : public N_Button {
  private:
   static constexpr int kLight = 8, kFromEdge = 4;
   bool light_ = false, standing_ = false;
+};
+
+// A dot for each workspace. The one in use is longer, those with windows are brighter.
+class WorkspaceDots : public N_Widget {
+ public:
+  explicit WorkspaceDots(std::function<void(std::size_t)> chosen);
+
+  void set(std::vector<Desk> desks);
+  void vertical(bool on) { vertical_ = on; }
+  int wanted_length() const;  // along the bar
+  bool useful() const { return desks_.size() > 1; }
+  int handle(int event) override;
+
+ protected:
+  void draw() override;
+
+ private:
+  static constexpr int kEach = 16, kEnds = 6, kDot = 6, kLong = 12;
+  std::optional<std::size_t> under_pointer() const;
+  void name_it();  // in the tooltip
+
+  std::function<void(std::size_t)> chosen_;
+  std::vector<Desk> desks_;
+  std::optional<std::size_t> over_;
+  bool vertical_ = false;
 };
 
 // Symbols one after the other, some with a text.

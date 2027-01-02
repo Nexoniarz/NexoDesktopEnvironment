@@ -313,6 +313,7 @@ ordinary D-Bus properties, with a signal for each change:
 | `TaskbarSeconds`        | `b`  | The clock shows seconds                        |
 | `StartMotion`           | `s`  | All programs come from `below`, the `side` or `nowhere` |
 | `StartWorkspaces`       | `b`  | Start shows the workspaces, to go there        |
+| `TaskbarWorkspaces`     | `b`  | A dot on the bar for each workspace            |
 | `StartFiles`, `StartStore` | `b` | The search on Start finds files; programs from Flatpak |
 | `StartLive`             | `b`  | Tiles show what is new: songs, notifications, the date |
 | `TaskbarMusic`          | `b`  | What plays is on the bar, to wind in           |

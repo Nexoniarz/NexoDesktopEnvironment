@@ -76,7 +76,8 @@ struct Place {
   int column = 0, row = 0, width = 0, height = 0;
 };
 // Tiles fill columns four units wide from top to bottom, then the next one.
-// Each takes the first room that is large enough. Another group begins a new one.
+// Each takes the first room that is large enough; small ones stand by four in the room of a
+// medium one. Another group begins a new column.
 constexpr int kGroupColumns = 4;
 std::vector<Place> place_tiles(const std::vector<Tile> &tiles, int rows);
 

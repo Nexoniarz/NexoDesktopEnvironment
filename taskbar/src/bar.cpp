@@ -100,6 +100,8 @@ Bar::Bar(std::function<void()> quit)
   prepare(music_button_);
   music_button_->on([this] { open_music(); });
   music_button_->hide();
+  dots_ = new WorkspaceDots([this](std::size_t number) { tasks_.go_to_workspace(number); });
+  dots_->hide();
   clock_ = new ClockButton(0, 0, 10, 10);
   prepare(clock_);
   clock_->labelsize(N_Relief::type(RELIEF_TYPE_LABEL).size);
@@ -209,11 +211,20 @@ void Bar::save_settings() const {
   if (!settings_.save()) Ntk::warning("cannot write the taskbar's configuration");
 }
 
+void Bar::look_at_desks() {
+  if (start_screen_) start_screen_->look_at_desks();
+  const bool wanted = !sources_ || !sources_->settings.available() || sources_->settings.on(kTaskbarWorkspaces);
+  dots_->set(wanted ? desks() : std::vector<Desk>());
+  if (dots_->useful() == (dots_->visible() != 0)) return;
+  if (dots_->useful()) dots_->show();
+  else dots_->hide();
+  arrange();
+  redraw();
+}
+
 void Bar::update() {
-  if (start_screen_) {
-    start_screen_->active_window(tasks_.active());
-    start_screen_->look_at_desks();
-  }
+  if (start_screen_) start_screen_->active_window(tasks_.active());
+  look_at_desks();
   if (menu_open_) {
     update_later_ = true;
     return;
@@ -313,6 +324,12 @@ void Bar::arrange() {
   }
   end -= tray_->wanted_length() + kBetween;
   tray_->arrange(end, across, thick, standing);
+  if (dots_->visible()) {  // not among the programs, which stay where the hand knows them
+    dots_->vertical(standing);
+    const int length = dots_->wanted_length();
+    end -= length + kBetween;
+    put(dots_, end, length);
+  }
 
   int at = kPad + edge + full + kBetween;
   const auto count = static_cast<int>(buttons_.size());
@@ -369,6 +386,7 @@ void Bar::follow_settings() {
     on_tick(this);
   }
   weather_.place(settings.text(kWeatherPlace));
+  look_at_desks();
 }
 
 void Bar::set_place(BarPlace place) {

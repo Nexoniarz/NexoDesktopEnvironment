@@ -3,16 +3,19 @@
 #include "bar_buttons.hpp"
 
 #include <NTK/N_Relief.H>
+#include <NTK/N_Theme.H>
 #include <NTK/Ntk.H>
 #include <NTK/n_draw.H>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 #include <utility>
 
 #include "i18n.hpp"
 #include "icons.hpp"
+#include "look.hpp"
 #include "text.hpp"
 #include "weather_view.hpp"
 
@@ -39,6 +42,71 @@ void ClockButton::draw() {
   if (!light_) return;
   n_color(N_Relief::color(RELIEF_DANGER));
   n_pie(standing_ ? x() + (w() - kLight) / 2 : x() + w() - kLight - kFromEdge, y() + kFromEdge, kLight, kLight, 0, 360);
+}
+
+WorkspaceDots::WorkspaceDots(std::function<void(std::size_t)> chosen) : N_Widget(0, 0, 10, 10), chosen_(std::move(chosen)) {}
+
+void WorkspaceDots::set(std::vector<Desk> desks) {
+  if (desks == desks_) return;
+  desks_ = std::move(desks);
+  if (over_ && *over_ >= desks_.size()) over_.reset();
+  name_it();
+  redraw();
+}
+
+int WorkspaceDots::wanted_length() const { return static_cast<int>(desks_.size()) * kEach + 2 * kEnds; }
+
+std::optional<std::size_t> WorkspaceDots::under_pointer() const {
+  if (!Ntk::event_inside(this) || desks_.empty()) return std::nullopt;
+  const int along = (vertical_ ? Ntk::event_y() - y() : Ntk::event_x() - x()) - kEnds;
+  return static_cast<std::size_t>(std::clamp(along / kEach, 0, static_cast<int>(desks_.size()) - 1));
+}
+
+void WorkspaceDots::name_it() {
+  if (!over_) return copy_tooltip(nullptr);
+  const std::string &name = desks_[*over_].name;
+  copy_tooltip((name.empty() ? format(_("Workspace %d"), static_cast<int>(*over_) + 1) : name).c_str());
+}
+
+int WorkspaceDots::handle(int event) {
+  switch (event) {
+    case NTK_ENTER:
+    case NTK_MOVE:
+    case NTK_LEAVE: {
+      const auto now = event == NTK_LEAVE ? std::nullopt : under_pointer();
+      if (now == over_) return 1;
+      over_ = now;
+      name_it();
+      redraw();
+      return 1;
+    }
+    case NTK_PUSH: return Ntk::event_button() == NTK_LEFT_MOUSE ? 1 : 0;  // others are for the bar's menu
+    case NTK_RELEASE:
+      if (const auto number = under_pointer()) chosen_(*number);
+      return 1;
+    case NTK_MOUSEWHEEL: {
+      const auto now = std::ranges::find(desks_, true, &Desk::current);
+      const int step = Ntk::event_dy() != 0 ? Ntk::event_dy() : Ntk::event_dx();
+      if (now == desks_.end() || step == 0) return 1;
+      const auto next = (now - desks_.begin()) + (step > 0 ? 1 : -1);
+      if (next >= 0 && next < std::ssize(desks_)) chosen_(static_cast<std::size_t>(next));  // no further at the ends
+      return 1;
+    }
+    default: return N_Widget::handle(event);
+  }
+}
+
+void WorkspaceDots::draw() {
+  for (std::size_t i = 0; i < desks_.size(); ++i) {
+    const Desk &desk = desks_[i];
+    const int middle = kEnds + static_cast<int>(i) * kEach + kEach / 2, along = desk.current ? kLong : kDot;
+    const int across = vertical_ ? kDot : along, high = vertical_ ? along : kDot;
+    const int left = vertical_ ? x() + (w() - across) / 2 : x() + middle - across / 2;
+    const int top = vertical_ ? y() + middle - high / 2 : y() + (h() - high) / 2;
+    const Relief_Role colour = desk.current ? RELIEF_ACCENT
+                               : over_ == i || !desk.windows.empty() ? RELIEF_TEXT_SECONDARY : RELIEF_TEXT_MUTED;
+    N_Theme::fill_rounded(left, top, across, high, corner_of(kDot), N_Relief::color(colour));
+  }
 }
 
 SignsButton::SignsButton() : N_Button(0, 0, 10, 10) {}

@@ -979,7 +979,7 @@ def test_all_programs_at_once(start):
 
 
 def test_workspaces_on_start(bar):
-    """They are shown with their windows, and a click goes there."""
+    """They are shown with their windows, and a click goes there. Start stays."""
     def current():
         return bar.prop(bar.root, "_NET_CURRENT_DESKTOP")[0]
     bar.window("one")
@@ -994,7 +994,48 @@ def test_workspaces_on_start(bar):
     assert "ff0000" not in bar.pixels(left + wide + 8, SCREEN[1] - 66, wide, 52), "not on the next one"
     bar.click(left + wide + 8 + wide // 2, SCREEN[1] - 40)
     wait_for(lambda: current() == 1, "the second workspace")
-    wait_for(lambda: not start_open(bar), "the start screen gone")
+    time.sleep(0.5)
+    assert start_open(bar), "it stays"
+    bar.click(left + wide // 2, SCREEN[1] - 40)
+    wait_for(lambda: current() == 0, "the first one again")
+    time.sleep(0.5)
+    assert start_open(bar)
+
+
+def dots(d):
+    """Where the dots for the workspaces are: the ends of each on the bar, from the left."""
+    from_x = SCREEN[0] // 2
+    row = [d.pixels(x, MIDDLE, 1, 1) for x in range(from_x, SCREEN[0])]
+    ground = d.pixels(from_x, MIDDLE - 12, 1, 1)
+    runs, start = [], None
+    for x, colour in enumerate(row, from_x):
+        if colour != ground and start is None:
+            start = x
+        elif colour == ground and start is not None:
+            runs.append((start, x))
+            start = None
+    return runs[:4]
+
+
+def test_workspaces_on_the_bar(bar):
+    """A dot for each: the one in use is longer. A click or the wheel goes there."""
+    def current():
+        return bar.prop(bar.root, "_NET_CURRENT_DESKTOP")[0]
+
+    def longest():
+        wide = [end - start for start, end in dots(bar)]
+        return wide.index(max(wide)) if len(set(wide)) == 2 else None
+    assert bar.prop(bar.root, "_NET_NUMBER_OF_DESKTOPS")[0] == 4
+    leave_the_bar(bar)
+    wait_for(lambda: longest() == 0, "the dots, and the first in use")
+    middle = lambda number: sum(dots(bar)[number]) // 2  # noqa: E731
+    bar.click(middle(2), MIDDLE)
+    wait_for(lambda: current() == 2 and longest() == 2, "the third workspace")
+    third = middle(2)
+    bar.click(third, MIDDLE, number=4)
+    wait_for(lambda: current() == 1 and longest() == 1, "the one before, with the wheel")
+    bar.click(third, MIDDLE, number=5)
+    wait_for(lambda: current() == 2, "the next one")
 
 
 def icon_width(d, colour, x, y, w, h):

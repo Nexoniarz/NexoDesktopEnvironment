@@ -2,7 +2,7 @@
 // Copyright 2026-2027 Nexoniarz
 //
 // The workspaces on the start screen, small, with the windows on them. A click
-// goes there.
+// goes there, and Start stays open.
 #pragma once
 
 #include <NTK/N_Group.H>

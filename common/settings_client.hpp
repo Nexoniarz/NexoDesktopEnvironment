@@ -49,6 +49,7 @@ constexpr const char *kTaskbarFloats = "TaskbarFloats";
 constexpr const char *kTaskbarEdge = "TaskbarEdge";      // bottom, top, left, right
 constexpr const char *kTaskbarSmall = "TaskbarSmall";
 constexpr const char *kTaskbarSeconds = "TaskbarSeconds";  // on its clock
+constexpr const char *kTaskbarWorkspaces = "TaskbarWorkspaces";  // a dot for each
 constexpr const char *kStartMotion = "StartMotion";  // all programs come from: below, side, nowhere
 constexpr const char *kStartWorkspaces = "StartWorkspaces";  // are shown there
 constexpr const char *kStartFiles = "StartFiles";  // its search finds the user's files

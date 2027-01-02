@@ -122,7 +122,8 @@ class Bar : public N_Shell_Window {
   void show_menu_at(Menu &menu, int along);
   void start(const App &app, const std::vector<std::string> &command);
   void start_id(const std::string &id);
-  std::vector<Desk> desks();  // for Start
+  std::vector<Desk> desks();  // for Start, and the dots
+  void look_at_desks();
   std::optional<LiveText> live(const App &app) const;  // the same
   void tick();
   static void on_tick(void *self);
@@ -143,6 +144,7 @@ class Bar : public N_Shell_Window {
   std::string hovered_, previews_of_;  // the keys of buttons, or nothing
   int preview_lingers_ = 0;
   N_Button *start_ = nullptr, *desktop_ = nullptr;
+  WorkspaceDots *dots_ = nullptr;
   ClockButton *clock_ = nullptr;
   StatusButton *status_ = nullptr;
   WeatherButton *weather_button_ = nullptr;

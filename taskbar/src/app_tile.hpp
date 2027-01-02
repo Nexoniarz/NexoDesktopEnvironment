@@ -66,6 +66,8 @@ class AppTile : public N_Button {
   void draw_signs() const;
   void draw_live(int sink) const;
   int text_height() const;
+  int sign_side() const;
+  int sign_edge() const;
   int sign_x() const;
   int remove_y() const;
   int resize_y() const;

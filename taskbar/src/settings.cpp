@@ -161,7 +161,7 @@ Tile *StartSettings::find(const std::string &id) {
 }
 
 std::vector<Place> place_tiles(const std::vector<Tile> &tiles, int rows) {
-  constexpr int kLargest = 4;
+  constexpr int kLargest = 4, kBlock = 2;  // the side of a large and of a medium one
   rows = std::max(rows, kLargest);
   std::vector<bool> taken;  // page by page, row by row
   const auto cell = [&](int page, int row, int column) {
@@ -176,33 +176,35 @@ std::vector<Place> place_tiles(const std::vector<Tile> &tiles, int rows) {
     Place p;
     p.width = tile.size == TileSize::Small ? 1 : tile.size == TileSize::Medium ? 2 : 4;
     p.height = tile.size == TileSize::Small ? 1 : tile.size == TileSize::Large ? 4 : 2;
-    // Only small ones fill single cells; others keep to the grid of medium ones.
-    const int step = std::min(p.width, 2);
+    const bool small = tile.size == TileSize::Small;
     const auto fits = [&](int page, int row, int column) {
+      if (row + p.height > rows) return false;
       for (int r = row; r < row + p.height; ++r)
         for (int c = column; c < column + p.width; ++c)
           if (cell(page, r, c)) return false;
       return true;
     };
-    bool placed = false;
     if (tile.group != group) {
       group = tile.group;
       first = last + 1;
     }
+    // All keep to the grid of medium ones. Small ones fill the place of one, four together, before
+    // they begin another.
+    const int inside = small ? kBlock * kBlock : 1;
+    bool placed = false;
     for (int page = first; !placed; ++page)
-      for (int row = 0; !placed && row + p.height <= rows; row += step)
-        for (int column = 0; !placed && column + p.width <= kGroupColumns; column += step) {
-          if (!fits(page, row, column)) continue;
-          for (int r = row; r < row + p.height; ++r)
-            for (int c = column; c < column + p.width; ++c) {
-              cell(page, r, c);
-              taken[static_cast<std::size_t>((page * rows + r) * kGroupColumns + c)] = true;
-            }
-          p.column = page * kGroupColumns + column;
-          p.row = row;
-          placed = true;
-          last = std::max(last, page);
-        }
+      for (int row = 0; !placed && row < rows; row += kBlock)
+        for (int column = 0; !placed && column + p.width <= kGroupColumns; column += kBlock)
+          for (int part = 0; !placed && part < inside; ++part) {
+            const int r = row + part / kBlock, c = column + part % kBlock;
+            if (!fits(page, r, c)) continue;
+            for (int y = r; y < r + p.height; ++y)
+              for (int x = c; x < c + p.width; ++x) taken[static_cast<std::size_t>((page * rows + y) * kGroupColumns + x)] = true;
+            p.column = page * kGroupColumns + c;
+            p.row = r;
+            placed = true;
+            last = std::max(last, page);
+          }
     out.push_back(p);
   }
   return out;

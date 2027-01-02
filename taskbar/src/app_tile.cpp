@@ -17,7 +17,7 @@ namespace nde {
 
 namespace {
 
-constexpr int kSign = 26, kSignEdge = 5, kSignIcon = 14;
+constexpr int kSignIcon = 14, kSmallSignIcon = 10;
 constexpr int kLip = 3;  // of a key, below its face
 constexpr int kInset = 12;  // of the name on a tile
 constexpr int kLineEdge = 10, kBesideIcon = 12;  // in a line of the list
@@ -115,14 +115,17 @@ void AppTile::lifted(bool on) {
   redraw();
 }
 
-int AppTile::sign_x() const { return x() + w() - kSignEdge - kSign; }
-int AppTile::remove_y() const { return y() + kSignEdge; }
-int AppTile::resize_y() const { return y() + h() - kLip - kSignEdge - kSign; }
+// Smaller on a small tile, where they would hide the icon.
+int AppTile::sign_side() const { return w() > kTileUnit ? 26 : 20; }
+int AppTile::sign_edge() const { return w() > kTileUnit ? 5 : 2; }
+int AppTile::sign_x() const { return x() + w() - sign_edge() - sign_side(); }
+int AppTile::remove_y() const { return y() + sign_edge(); }
+int AppTile::resize_y() const { return y() + h() - kLip - sign_edge() - sign_side(); }
 
 AppTile::Sign AppTile::sign_at(int px, int py) const {
-  if (px < sign_x() || px >= sign_x() + kSign) return Sign::Nowhere;
-  if (py >= remove_y() && py < remove_y() + kSign) return Sign::Remove;
-  if (py >= resize_y() && py < resize_y() + kSign) return Sign::Resize;
+  if (px < sign_x() || px >= sign_x() + sign_side()) return Sign::Nowhere;
+  if (py >= remove_y() && py < remove_y() + sign_side()) return Sign::Remove;
+  if (py >= resize_y() && py < resize_y() + sign_side()) return Sign::Resize;
   return Sign::Nowhere;
 }
 
@@ -159,7 +162,7 @@ void AppTile::draw() {
   if (lives) draw_live(sink);
   else if (icon_ && !picture_) icon_->draw(x() + (w() - icon_->w()) / 2, y() + (h() - text - icon_->h()) / 2 + sink);
   if (text > 0) {
-    const int room = w() - 2 * kInset - (editing_ ? kSign : 0);
+    const int room = w() - 2 * kInset - (editing_ ? sign_side() : 0);
     n_draw(shortened(name_, room).c_str(), x() + kInset, y() + h() - text - 8 + sink, room, text, kText, nullptr, 0);
   }
   if (editing_) draw_signs();
@@ -213,10 +216,11 @@ void AppTile::draw_picture(int sink) const {
 }
 
 void AppTile::draw_signs() const {
-  const auto sign = [this](int top, N_Color colour, std::initializer_list<const char *> names) {
-    N_Theme::fill_rounded(sign_x(), top, kSign, kSign, corner_of(kSign), colour);
-    if (N_Image *icon = first_icon(names, kSignIcon))
-      icon->draw(sign_x() + (kSign - icon->w()) / 2, top + (kSign - icon->h()) / 2);
+  const int side = sign_side(), small = w() > kTileUnit ? kSignIcon : kSmallSignIcon;
+  const auto sign = [this, side, small](int top, N_Color colour, std::initializer_list<const char *> names) {
+    N_Theme::fill_rounded(sign_x(), top, side, side, corner_of(side), colour);
+    if (N_Image *icon = first_icon(names, small))
+      icon->draw(sign_x() + (side - icon->w()) / 2, top + (side - icon->h()) / 2);
   };
   sign(remove_y(), N_Relief::rgb(RELIEF_PLANE), {"window-close-symbolic"});
   sign(resize_y(), N_Relief::rgb(RELIEF_PLANE), {"view-fullscreen-symbolic", "zoom-in-symbolic"});

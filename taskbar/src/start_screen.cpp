@@ -252,10 +252,7 @@ StartScreen::StartScreen(const Apps &apps, std::filesystem::path file, Host host
   });
 
   board_ = new Board;
-  desks_ = new DeskStrip(backdrop_, [this](std::size_t number) {
-    close();
-    host_.go_to_desk(number);
-  });
+  desks_ = new DeskStrip(backdrop_, [this](std::size_t number) { host_.go_to_desk(number); });
   bar_ = new ScrollLine(backdrop_);
   bar_->on([this] { scroll_to(static_cast<int>(bar_->value())); });
   end();
