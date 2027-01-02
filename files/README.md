@@ -25,7 +25,9 @@ The file manager of the Nexo Desktop Environment. Made by Nexoniarz.
 - Drives in the network: Windows and NAS (SMB), SFTP, FTP, WebDAV and NFS, added with a form, found
   in the whole network, or typed as an address such as `smb://nas/music`. Passwords are not kept.
 - Opens the terminal that the user has chosen in the settings.
-- Cut, copy and paste, and drag and drop, also with other file managers.
+- Cut, copy and paste, and drag and drop, also with other file managers. Files and folders are
+  dropped onto folders, the places and the trash at the left, the folders of the path, and tabs.
+  "Move to…" and "Copy to…" (Ctrl+Shift+X, Ctrl+Shift+C) ask for the folder.
 - Shows files for other programs, such as browsers after a download (`org.freedesktop.FileManager1`).
 - Follows the theme of the desktop, also while it runs.
 

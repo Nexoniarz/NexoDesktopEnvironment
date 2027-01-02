@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 10:11+0100\n"
+"POT-Creation-Date: 2027-01-02 10:57+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1419,7 +1419,9 @@ msgstr "Enter albo podwójne kliknięcie na nim"
 msgid ""
 "Draw over the part you want, or click on a window. Enter takes the whole "
 "screen, Escape nothing."
-msgstr "Zaznacz fragment, który chcesz, albo kliknij okno. Enter robi zrzut całego ekranu, Escape nie robi nic."
+msgstr ""
+"Zaznacz fragment, który chcesz, albo kliknij okno. Enter robi zrzut całego "
+"ekranu, Escape nie robi nic."
 
 #: screenshot/src/editor.cpp:51
 msgid "nexo-screenshot: the X server doesn't give a picture of the screen\n"
@@ -2370,7 +2372,7 @@ msgstr "Głośnik"
 msgid "%d%%, charging"
 msgstr "%d%%, ładuje się"
 
-#: common/tabs.cpp:94
+#: common/tabs.cpp:97
 msgid "New tab"
 msgstr "Nowa karta"
 
