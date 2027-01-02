@@ -210,9 +210,11 @@ Controllers for games (Xbox, PlayStation, Nintendo and others that the kernel kn
 - A keyboard on the screen for the mouse, a finger or a controller (the key at the top, or
   "On-screen keyboard" among the programs). It has the letters of the layout in use.
 - Home held for two and a half seconds brings the overlay: `nexo-settings --overlay`. It comes down
-  from the top edge over the game, with the time, the batteries, quick settings, what plays (to
-  wind in) and the way out, and then the same pages as the settings have. The cross or the left
-  stick goes about, the shoulder keys go to the next page, and Home sends it away.
+  from the top edge over the game, with the time, the batteries, and at the left three kinds of
+  pages: the settings, with the quick ones first; functions, which are what plays (to wind in),
+  programs to start by their kinds, the open windows and pictures of the screen; and others, which
+  are how busy the computer is and the way out. The cross or the left stick goes about, the shoulder
+  keys go to the next page, the triggers to the next kind, and Home sends it away.
 - While one is a mouse, games don't hear it, except for those that read it past the kernel's
   input devices. Otherwise nexo-pads only listens to Home. Keys aren't changed for games.
 - Playing counts as being there: no screensaver, no locked screen.
@@ -295,9 +297,9 @@ ordinary D-Bus properties, with a signal for each change:
 | `ScreensaverPictures`   | `s`  | The folder for `pictures`                      |
 | `ViewerGround`          | `s`  | Behind pictures in the viewer: `theme`, `light`, `dark`, `checks` |
 | `ScreenshotShow`        | `s`  | In a window to draw on: `usual` (Print alone), `always`, `never` |
+| `ScreenshotAdjust`      | `b`  | A part of the screen can be moved and resized before it is taken |
 | `ScreenshotDelay`       | `u`  | Seconds until the picture is taken, up to 60   |
 | `LockAfter`             | `u`  | Minutes without input until the screen is locked; 0: never |
-| `ScreenshotAdjust`      | `b`  | A part of the screen can be moved and resized before it is taken |
 | `LockOnSleep`           | `b`  | Locks the screen before the computer sleeps    |
 | `LockBackground`        | `s`  | Behind the time and the password: `desktop` (the wallpaper), `picture` or `colour` |
 | `LockPicture`           | `s`  | The file for `picture`                         |
@@ -311,9 +313,9 @@ ordinary D-Bus properties, with a signal for each change:
 | `DesktopIcons`          | `b`  | Files are shown on the desktop                 |
 | `TaskbarEdge`           | `s`  | `bottom`, `top`, `left`, `right`               |
 | `TaskbarSeconds`        | `b`  | The clock shows seconds                        |
+| `TaskbarWorkspaces`     | `b`  | A dot on the bar for each workspace            |
 | `StartMotion`           | `s`  | All programs come from `below`, the `side` or `nowhere` |
 | `StartWorkspaces`       | `b`  | Start shows the workspaces, to go there        |
-| `TaskbarWorkspaces`     | `b`  | A dot on the bar for each workspace            |
 | `StartFiles`, `StartStore` | `b` | The search on Start finds files; programs from Flatpak |
 | `StartLive`             | `b`  | Tiles show what is new: songs, notifications, the date |
 | `TaskbarMusic`          | `b`  | What plays is on the bar, to wind in           |

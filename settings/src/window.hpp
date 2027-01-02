@@ -58,12 +58,13 @@ namespace nexo {
 
 using nde::Facts;
 struct FixedAddress;
+struct Performance;
 
 enum class Page {
   Accounts, Appearance, Background, Taskbar, Weather, Windows, Notifications, Screenshots, Screensaver, Lock, Clipboard,
   Displays, NightLight, Sound, Mouse, Keyboard, Controllers, Devices, Network, Bluetooth,
   Shortcuts, Printers, Power, DateTime, DefaultApps, Startup, About,
-  Quick, Music, Session  // only in the overlay
+  Quick, Music, StartPrograms, OpenWindows, Pictures, Performance, Session  // only in the overlay
 };
 
 class SettingsWindow : public N_Double_Window {
@@ -77,6 +78,8 @@ class SettingsWindow : public N_Double_Window {
   int handle(int event) override;
   void open(Page page) { show_page(page); }
   void take_keyboard();  // for the first part of the page that wants it
+  // What the overlay does once a program was started from it: it is in the way then.
+  void on_leave(std::function<void()> leave) { leave_ = std::move(leave); }
   std::vector<nde::Battery> batteries() const { return batteries_.all(); }
 
  private:
@@ -157,6 +160,14 @@ class SettingsWindow : public N_Double_Window {
   void show_played();
   static void on_played(void *self);
   void fill_session();
+  void fill_start_programs();  // and these in overlay_functions.cpp
+  void fill_open_windows();
+  void fill_pictures();
+  void fill_performance();
+  void start_and_leave(const std::vector<std::string> &command);
+  void look_again();
+  void measure();
+  static void on_measure(void *self);
 
   void add_volume();
   void add_microphone();
@@ -330,6 +341,9 @@ class SettingsWindow : public N_Double_Window {
   nde::Brightness brightness_;
   nde::Power power_;
   int leaving_ = -1;  // what of it is asked about
+  std::function<void()> leave_;
+  std::string program_group_;  // the kind of programs that is shown; "" for the list of kinds
+  std::shared_ptr<Performance> performance_;  // while its page is open
   bool from_first_ = false;  // the page gets the keyboard at its first part, once it is filled
   N_Slider *played_ = nullptr;  // on the page: how far it is
   N_Box *played_text_ = nullptr;
@@ -374,7 +388,12 @@ struct Place {
   std::string label;
   std::vector<std::string> icons;
 };
-std::vector<Place> overlay_places(bool with_music);
+struct PlaceGroup {
+  std::string label;
+  std::vector<std::string> icons;
+  std::vector<Place> places;  // never empty
+};
+std::vector<PlaceGroup> overlay_groups(bool with_music);
 
 // Who draws the windows frames, as it calls itself; "" if there is none.
 std::string window_manager_name();

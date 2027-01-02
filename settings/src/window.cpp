@@ -110,6 +110,10 @@ std::string page_label(Page page) {
     case Page::About: return _("About");
     case Page::Quick: return _("Quick settings");
     case Page::Music: return _("Music");
+    case Page::StartPrograms: return _("Programs");
+    case Page::OpenWindows: return _("Open windows");
+    case Page::Pictures: return _("Screenshots");
+    case Page::Performance: return _("Performance");
     case Page::Session: return _("Leave");
   }
   return {};
@@ -122,17 +126,29 @@ Page page_by_name(std::string_view name) {
   return it == pages().end() ? pages().front().page : it->page;
 }
 
-std::vector<Place> overlay_places(bool with_music) {
-  std::vector<Place> out{{Page::Quick, page_label(Page::Quick), {"emblem-system-symbolic", "preferences-system-symbolic"}}};
-  if (with_music) out.push_back({Page::Music, page_label(Page::Music), {"folder-music-symbolic", "audio-x-generic-symbolic"}});
-  out.push_back({Page::Session, page_label(Page::Session), {"system-shutdown-symbolic"}});
+std::vector<PlaceGroup> overlay_groups(bool with_music) {
+  const auto place = [](Page page, std::vector<std::string> icons) { return Place{page, page_label(page), std::move(icons)}; };
+  PlaceGroup settings{_("Settings"), {"emblem-system-symbolic", "preferences-system-symbolic"},
+                      {place(Page::Quick, {"preferences-other-symbolic", "emblem-system-symbolic", "preferences-system-symbolic"})}};
   // First what a controller and a game have to do with.
   constexpr std::array kFirst{Page::Controllers, Page::Sound, Page::Displays, Page::Bluetooth, Page::Network};
-  const auto add = [&out](const PageInfo &info) { out.push_back({info.page, page_label(info.page), info.icons}); };
+  const auto add = [&](const PageInfo &info) { settings.places.push_back(place(info.page, info.icons)); };
   for (const Page page : kFirst) add(*std::ranges::find(pages(), page, &PageInfo::page));
   for (const PageInfo &info : pages())
-    if (std::ranges::find(kFirst, info.page) == kFirst.end()) add(info);
-  return out;
+    if (std::ranges::find(kFirst, info.page) == kFirst.end() && info.page != Page::About) add(info);
+
+  // TRANSLATORS: in the overlay: music, programs to start, open windows, pictures of the screen
+  PlaceGroup functions{_("Functions"), {"view-app-grid-symbolic", "applications-system-symbolic"}, {}};
+  if (with_music) functions.places.push_back(place(Page::Music, {"folder-music-symbolic", "audio-x-generic-symbolic"}));
+  functions.places.push_back(place(Page::StartPrograms, {"view-app-grid-symbolic", "application-x-executable-symbolic"}));
+  functions.places.push_back(place(Page::OpenWindows, {"focus-windows-symbolic", "preferences-system-windows-symbolic", "window-symbolic"}));
+  functions.places.push_back(place(Page::Pictures, {"camera-photo-symbolic"}));
+
+  PlaceGroup others{_("Other"), {"view-more-symbolic", "help-about-symbolic"}, {}};
+  others.places.push_back(place(Page::Performance, {"utilities-system-monitor-symbolic", "power-profile-performance-symbolic"}));
+  others.places.push_back(place(Page::About, {"help-about-symbolic", "dialog-information-symbolic"}));
+  others.places.push_back(place(Page::Session, {"system-shutdown-symbolic"}));
+  return {std::move(settings), std::move(functions), std::move(others)};
 }
 
 SettingsWindow::SettingsWindow(Page page, std::string program, bool embedded)
@@ -198,6 +214,7 @@ SettingsWindow::~SettingsWindow() {
   Ntk::remove_timeout(on_fill, this);
   Ntk::remove_timeout(on_second, this);
   Ntk::remove_timeout(on_played, this);
+  Ntk::remove_timeout(on_measure, this);
   // Closed without an answer: nobody may be able to see anything.
   if (seconds_left_ > 0) displays_.apply(before_);
 }
@@ -276,6 +293,7 @@ void SettingsWindow::show_page(Page page) {
   }
   page_ = page;
   leaving_ = -1;
+  program_group_.clear();
   pad_devices_.reset();  // the page opens them again
   themes_read_ = gallery_read_ = false;  // there may be more by now
   networks_.stop_asking();
@@ -335,6 +353,10 @@ void SettingsWindow::fill() {
     case Page::Quick: fill_quick(); break;
     case Page::Music: fill_music(); break;
     case Page::Session: fill_session(); break;
+    case Page::StartPrograms: fill_start_programs(); break;
+    case Page::OpenWindows: fill_open_windows(); break;
+    case Page::Pictures: fill_pictures(); break;
+    case Page::Performance: fill_performance(); break;
     case Page::Taskbar: fill_taskbar(); break;
     case Page::Weather: fill_weather(); break;
     case Page::Windows: fill_windows(); break;
@@ -350,6 +372,9 @@ void SettingsWindow::fill() {
     case Page::Controllers: fill_controllers(); break;
     case Page::Devices: fill_devices(); break;
   }
+  // So is the one at the end, or the last row would stand at the edge of the window.
+  new N_Box(page_group_->x(), y_, 1, kGap);
+  y_ += kGap;
   page_group_->end();
   N_Group::current(before);
   if (std::exchange(from_first_, false)) take_keyboard();

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 07:37+0100\n"
+"POT-Creation-Date: 2027-01-02 10:50+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,10 +28,14 @@ msgstr ""
 "Użycie: nexo-settings [OPCJA]\n"
 "Ustawienia środowiska Nexo Desktop Environment.\n"
 "\n"
-"  --page=STRONA  otwórz stronę: appearance, background, taskbar, weather, windows,\n"
-"                 notifications, clipboard, displays, night-light, sound, mouse, keyboard, controllers,\n"
-"                 devices, network, bluetooth, default-apps, startup lub about\n"
-"  --overlay      od górnej krawędzi ekranu, dla kontrolerów i klawiszy strzałek\n"
+"  --page=STRONA  otwórz stronę: appearance, background, taskbar, weather, "
+"windows,\n"
+"                 notifications, clipboard, displays, night-light, sound, "
+"mouse, keyboard, controllers,\n"
+"                 devices, network, bluetooth, default-apps, startup lub "
+"about\n"
+"  --overlay      od górnej krawędzi ekranu, dla kontrolerów i klawiszy "
+"strzałek\n"
 "  --version      pokaż wersję i zakończ\n"
 "  --help         pokaż tę pomoc i zakończ\n"
 
@@ -52,7 +56,7 @@ msgstr "Sprzęt"
 msgid "System"
 msgstr "System"
 
-#: src/window.cpp:84 src/accounts_page.cpp:160
+#: src/window.cpp:84 src/accounts_page.cpp:158
 msgid "Accounts"
 msgstr "Konta"
 
@@ -68,7 +72,7 @@ msgstr "Tło"
 msgid "Taskbar"
 msgstr "Pasek zadań"
 
-#: src/window.cpp:88 src/taskbar_pages.cpp:128 src/about_page.cpp:192
+#: src/window.cpp:88 src/taskbar_pages.cpp:129 src/about_page.cpp:192
 msgid "Weather"
 msgstr "Pogoda"
 
@@ -76,11 +80,11 @@ msgstr "Pogoda"
 msgid "Windows"
 msgstr "Okna"
 
-#: src/window.cpp:90 src/pages.cpp:233
+#: src/window.cpp:90 src/pages.cpp:243
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/window.cpp:91 src/system_pages.cpp:147
+#: src/window.cpp:91 src/window.cpp:115 src/system_pages.cpp:147
 msgid "Screenshots"
 msgstr "Zrzuty ekranu"
 
@@ -88,11 +92,11 @@ msgstr "Zrzuty ekranu"
 msgid "Screensaver"
 msgstr "Wygaszacz ekranu"
 
-#: src/window.cpp:93 src/pages.cpp:289
+#: src/window.cpp:93 src/pages.cpp:299
 msgid "Lock screen"
 msgstr "Ekran blokady"
 
-#: src/window.cpp:94 src/pages.cpp:278
+#: src/window.cpp:94 src/pages.cpp:288
 msgid "Clipboard"
 msgstr "Schowek"
 
@@ -100,7 +104,7 @@ msgstr "Schowek"
 msgid "Displays"
 msgstr "Ekrany"
 
-#: src/window.cpp:96 src/pages.cpp:218 src/pages.cpp:221
+#: src/window.cpp:96 src/pages.cpp:228 src/pages.cpp:231
 #: src/overlay_pages.cpp:47
 msgid "Night light"
 msgstr "Tryb nocny"
@@ -151,11 +155,11 @@ msgstr "Zasilanie"
 msgid "Date and time"
 msgstr "Data i czas"
 
-#: src/window.cpp:108 src/system_pages.cpp:169
+#: src/window.cpp:108 src/system_pages.cpp:170
 msgid "Default programs"
 msgstr "Domyślne programy"
 
-#: src/window.cpp:109 src/system_pages.cpp:215
+#: src/window.cpp:109 src/system_pages.cpp:216
 msgid "Startup"
 msgstr "Autostart"
 
@@ -171,56 +175,75 @@ msgstr "Szybkie ustawienia"
 msgid "Music"
 msgstr "Muzyka"
 
-#: src/window.cpp:113 src/overlay_pages.cpp:123
+#: src/window.cpp:113 src/pages.cpp:252 src/appearance_page.cpp:158
+#: src/screensaver_page.cpp:169 src/overlay_functions.cpp:96
+#: src/device_pages.cpp:218
+msgid "Programs"
+msgstr "Programy"
+
+#: src/window.cpp:114 src/overlay_functions.cpp:140
+msgid "Open windows"
+msgstr "Otwarte okna"
+
+#: src/window.cpp:116 src/overlay_functions.cpp:221
+msgid "Performance"
+msgstr "Wydajność"
+
+#: src/window.cpp:117 src/overlay_pages.cpp:123
 msgid "Leave"
 msgstr "Wyjście"
 
-#: src/window.cpp:158 src/overlay.cpp:148 src/overlay.cpp:185
+#: src/window.cpp:131 src/window.cpp:174 src/overlay.cpp:238
+#: src/overlay.cpp:275
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: src/window.cpp:192
+#. TRANSLATORS: in the overlay: music, programs to start, open windows, pictures of the screen
+#: src/window.cpp:141
+msgid "Functions"
+msgstr "Funkcje"
+
+#: src/window.cpp:147
+msgid "Other"
+msgstr "Inne"
+
+#: src/window.cpp:208
 msgid "The file manager can't be started."
 msgstr "Nie udało się uruchomić menedżera plików."
 
-#: src/pages.cpp:205
+#: src/pages.cpp:215
 msgid "The settings service, nexo-settingsd, doesn't answer. Is it installed?"
 msgstr "Usługa ustawień nexo-settingsd nie odpowiada. Czy jest zainstalowana?"
 
-#: src/pages.cpp:220
+#: src/pages.cpp:230
 msgid "Warmer colours in the evening are easier on the eyes."
 msgstr "Cieplejsze kolory wieczorem mniej męczą oczy."
 
-#: src/pages.cpp:223
+#: src/pages.cpp:233
 msgid "Warmth"
 msgstr "Ciepło"
 
 #. TRANSLATORS: the temperature of light, in kelvins
-#: src/pages.cpp:226
+#: src/pages.cpp:236
 #, c-format
 msgid "%d K"
 msgstr "%d K"
 
-#: src/pages.cpp:235 src/overlay_pages.cpp:48
+#: src/pages.cpp:245 src/overlay_pages.cpp:48
 msgid "Do not disturb"
 msgstr "Nie przeszkadzać"
 
-#: src/pages.cpp:236
+#: src/pages.cpp:246
 msgid "Only critical notifications are shown then, such as an empty battery."
 msgstr ""
 "Widać wtedy tylko krytyczne powiadomienia, na przykład o rozładowanej "
 "baterii."
 
-#: src/pages.cpp:242 src/appearance_page.cpp:158 src/screensaver_page.cpp:169
-#: src/device_pages.cpp:218
-msgid "Programs"
-msgstr "Programy"
-
-#: src/pages.cpp:261
+#: src/pages.cpp:271
 msgid "Programs will be here when they have sent a notification."
 msgstr "Programy pojawią się tu, gdy wyślą jakieś powiadomienie."
 
-#: src/pages.cpp:262
+#: src/pages.cpp:272
 msgid ""
 "Nothing at all is shown or kept from a program that is switched off, not "
 "even what is critical."
@@ -228,11 +251,11 @@ msgstr ""
 "Od wyłączonego programu nic się nie pokaże ani nie zostanie zachowane, nawet "
 "to, co krytyczne."
 
-#: src/pages.cpp:267 src/background_page.cpp:332 src/system_pages.cpp:153
+#: src/pages.cpp:277 src/background_page.cpp:332 src/system_pages.cpp:153
 msgid "Never"
 msgstr "Nigdy"
 
-#: src/pages.cpp:269
+#: src/pages.cpp:279
 #, c-format
 msgid "After %d minute"
 msgid_plural "After %d minutes"
@@ -240,20 +263,20 @@ msgstr[0] "Po %d minucie"
 msgstr[1] "Po %d minutach"
 msgstr[2] "Po %d minutach"
 
-#: src/pages.cpp:280
+#: src/pages.cpp:290
 msgid "Super+V shows what you have copied before, to use it again."
 msgstr ""
 "Super+V pokazuje to, co skopiowano wcześniej, żeby użyć tego jeszcze raz."
 
-#: src/pages.cpp:281
+#: src/pages.cpp:291
 msgid "Remember what was copied"
 msgstr "Pamiętaj, co skopiowano"
 
-#: src/pages.cpp:282
+#: src/pages.cpp:292
 msgid "Forget it"
 msgstr "Zapominaj"
 
-#: src/pages.cpp:283
+#: src/pages.cpp:293
 msgid ""
 "It is only in the memory: at the latest it is gone when you log out, and at "
 "once when you switch this off. What password managers copy is never "
@@ -262,56 +285,56 @@ msgstr ""
 "To jest tylko w pamięci: znika najpóźniej po wylogowaniu, a po wyłączeniu od "
 "razu. To, co kopiują menedżery haseł, nigdy nie jest zapamiętywane."
 
-#: src/pages.cpp:291
+#: src/pages.cpp:301
 msgid "The program nexo-lock, which is part of NexoLogin, isn't installed."
 msgstr ""
 "Program nexo-lock, który jest częścią NexoLogin, nie jest zainstalowany."
 
-#: src/pages.cpp:292
+#: src/pages.cpp:302
 msgid "Nobody gets at your programs then without your password."
 msgstr "Wtedy bez hasła nikt nie dostanie się do Twoich programów."
 
-#: src/pages.cpp:293
+#: src/pages.cpp:303
 msgid "Lock when nobody does anything"
 msgstr "Zablokuj, gdy nikt nic nie robi"
 
-#: src/pages.cpp:294
+#: src/pages.cpp:304
 msgid "Lock before the computer sleeps"
 msgstr "Zablokuj przed uśpieniem komputera"
 
-#: src/pages.cpp:295
+#: src/pages.cpp:305
 msgid "Lock now"
 msgstr "Zablokuj teraz"
 
-#: src/pages.cpp:296
+#: src/pages.cpp:306
 msgid "The screen can't be locked."
 msgstr "Nie udało się zablokować ekranu."
 
-#: src/pages.cpp:300
+#: src/pages.cpp:310
 msgid "Look of the lock screen and the login screen"
 msgstr "Wygląd ekranu blokady i ekranu logowania"
 
-#: src/pages.cpp:303
+#: src/pages.cpp:313
 msgid "Like the desktop"
 msgstr "Jak pulpit"
 
-#: src/pages.cpp:303
+#: src/pages.cpp:313
 msgid "Another picture"
 msgstr "Inny obraz"
 
-#: src/pages.cpp:303
+#: src/pages.cpp:313
 msgid "Only a colour"
 msgstr "Sam kolor"
 
-#: src/pages.cpp:324 src/background_page.cpp:126 src/accounts_page.cpp:199
+#: src/pages.cpp:334 src/background_page.cpp:126 src/accounts_page.cpp:197
 msgid "Choose a picture…"
 msgstr "Wybierz zdjęcie…"
 
-#: src/pages.cpp:329
+#: src/pages.cpp:339
 msgid "Blur it behind the password"
 msgstr "Rozmyj go za hasłem"
 
-#: src/pages.cpp:330
+#: src/pages.cpp:340
 msgid "The login screen shows it too, where everybody can see it"
 msgstr "Pokazuje go też ekran logowania, gdzie każdy może go zobaczyć"
 
@@ -423,8 +446,8 @@ msgstr "Moje kolory"
 msgid "Change…"
 msgstr "Zmień…"
 
-#: src/appearance_page.cpp:306 src/accounts_page.cpp:238
-#: src/accounts_page.cpp:271
+#: src/appearance_page.cpp:306 src/accounts_page.cpp:236
+#: src/accounts_page.cpp:269
 msgid "Remove"
 msgstr "Usuń"
 
@@ -611,7 +634,7 @@ msgstr "Moje obrazy"
 msgid "Of the system: %s"
 msgstr "Systemowe: %s"
 
-#: src/background_page.cpp:130 src/accounts_page.cpp:200
+#: src/background_page.cpp:130 src/accounts_page.cpp:198
 msgid "Without a picture"
 msgstr "Bez zdjęcia"
 
@@ -880,7 +903,7 @@ msgstr "Zrównoważony"
 msgid "Fast"
 msgstr "Szybko"
 
-#: src/computer_pages.cpp:98 src/accounts_page.cpp:170
+#: src/computer_pages.cpp:98 src/accounts_page.cpp:168
 msgid "The system refused to do that."
 msgstr "System na to nie pozwolił."
 
@@ -1010,7 +1033,7 @@ msgstr "Odśwież"
 msgid "Start screen"
 msgstr "Ekran startowy"
 
-#: src/shortcuts_page.cpp:38 src/system_pages.cpp:205
+#: src/shortcuts_page.cpp:38 src/system_pages.cpp:206
 msgid "Terminal"
 msgstr "Terminal"
 
@@ -1030,7 +1053,7 @@ msgstr "Historia schowka"
 msgid "Take a picture of the screen, and draw on it"
 msgstr "Zrób zrzut ekranu i rysuj po nim"
 
-#: src/shortcuts_page.cpp:43
+#: src/shortcuts_page.cpp:43 src/overlay_functions.cpp:201
 msgid "Picture of the screen"
 msgstr "Zrzut ekranu"
 
@@ -1521,34 +1544,38 @@ msgstr "Nie można zapisać ustawień."
 msgid "Pressed: %s"
 msgstr "Naciśnięto: %s"
 
-#: src/overlay.cpp:221
+#: src/overlay.cpp:315
+msgid "kinds"
+msgstr "kategorie"
+
+#: src/overlay.cpp:316
 msgid "pages"
 msgstr "strony"
 
-#: src/overlay.cpp:222
+#: src/overlay.cpp:317
 msgid "Space"
 msgstr "Spacja"
 
-#: src/overlay.cpp:222
+#: src/overlay.cpp:317
 msgid "choose"
 msgstr "wybierz"
 
-#: src/overlay.cpp:223
+#: src/overlay.cpp:318
 msgid "close"
 msgstr "zamknij"
 
-#: src/overlay.cpp:224
+#: src/overlay.cpp:319
 msgid "keyboard"
 msgstr "klawiatura"
 
 #. TRANSLATORS: the time in the overlay, for strftime(): "%H:%M" or such as "%I:%M %p"
-#: src/overlay.cpp:243
+#: src/overlay.cpp:360
 #, no-c-format
 msgid "%H:%M"
 msgstr "%H:%M"
 
 #. TRANSLATORS: the date in the overlay, for strftime(); %A is the weekday, %e the day and %B the month
-#: src/overlay.cpp:246
+#: src/overlay.cpp:363
 #, no-c-format
 msgid "%A, %B %e"
 msgstr "%A, %e %B"
@@ -1593,14 +1620,102 @@ msgstr "Odtwarzaj"
 msgid "The next one"
 msgstr "Następny"
 
-#: src/overlay_pages.cpp:133 src/device_pages.cpp:132 src/accounts_page.cpp:238
-#: src/accounts_page.cpp:271 src/accounts_page.cpp:363
+#: src/overlay_pages.cpp:133 src/device_pages.cpp:132 src/accounts_page.cpp:236
+#: src/accounts_page.cpp:269 src/accounts_page.cpp:361
 msgid "Cancel"
 msgstr "Anuluj"
 
 #: src/overlay_pages.cpp:144
 msgid "Nothing of that can be done here."
 msgstr "Nic z tego nie da się tu zrobić."
+
+#: src/overlay_functions.cpp:90
+#, c-format
+msgid "%s can't be started: %s"
+msgstr "Nie można uruchomić %s: %s"
+
+#: src/overlay_functions.cpp:99
+msgid "There are no programs."
+msgstr "Nie ma żadnych programów."
+
+#: src/overlay_functions.cpp:125
+msgid "All kinds"
+msgstr "Wszystkie rodzaje"
+
+#: src/overlay_functions.cpp:147 src/system_pages.cpp:137
+msgid "Workspaces"
+msgstr "Obszary robocze"
+
+#: src/overlay_functions.cpp:165
+msgid "No window is open."
+msgstr "Żadne okno nie jest otwarte."
+
+#: src/overlay_functions.cpp:181
+msgid "Close"
+msgstr "Zamknij"
+
+#: src/overlay_functions.cpp:213
+msgid "The whole screen"
+msgstr "Cały ekran"
+
+#: src/overlay_functions.cpp:214
+msgid "The window in use"
+msgstr "Używane okno"
+
+#: src/overlay_functions.cpp:215
+msgid "A part of the screen"
+msgstr "Fragment ekranu"
+
+#: src/overlay_functions.cpp:216
+msgid "The whole screen, to draw on it"
+msgstr "Cały ekran, żeby po nim rysować"
+
+#: src/overlay_functions.cpp:217
+msgid ""
+"For a part the mouse is needed: press Home twice after you close this, and "
+"the controller is one."
+msgstr "Do zaznaczenia fragmentu potrzebna jest mysz: po zamknięciu naciśnij dwa razy Home, a kontroler nią będzie."
+
+#: src/overlay_functions.cpp:225
+msgid "Measuring…"
+msgstr "Mierzenie…"
+
+#: src/overlay_functions.cpp:247 src/about_page.cpp:80
+msgid "Processor"
+msgstr "Procesor"
+
+#: src/overlay_functions.cpp:250 src/about_page.cpp:81
+msgid "Memory"
+msgstr "Pamięć"
+
+#: src/overlay_functions.cpp:255
+msgid "Its memory"
+msgstr "Jej pamięć"
+
+#: src/overlay_functions.cpp:257
+msgid "Disks"
+msgstr "Dyski"
+
+#: src/overlay_functions.cpp:263
+#, c-format
+msgid "%s a second"
+msgstr "%s na sekundę"
+
+#: src/overlay_functions.cpp:265
+msgid "Received"
+msgstr "Odebrane"
+
+#: src/overlay_functions.cpp:265
+msgid "Sent"
+msgstr "Wysłane"
+
+#: src/overlay_functions.cpp:265
+msgid "The computer is on for"
+msgstr "Komputer działa od"
+
+#: src/overlay_functions.cpp:268
+msgid "All processes…"
+msgstr "Wszystkie procesy…"
 
 #: src/system_pages.cpp:49
 msgid "Web"
@@ -1675,10 +1790,6 @@ msgstr "Widać je z zawartością"
 msgid "Only an outline follows"
 msgstr "Przesuwa się sama ramka"
 
-#: src/system_pages.cpp:137
-msgid "Workspaces"
-msgstr "Obszary robocze"
-
 #: src/system_pages.cpp:140
 msgid "Windows stick to edges that are this near"
 msgstr "Okna przyklejają się do krawędzi z odległości"
@@ -1704,15 +1815,19 @@ msgstr ""
 "Bez okna zrzut od razu trafia do folderu z obrazami i do schowka. Kliknięcie "
 "powiadomienia go otwiera."
 
-#: src/system_pages.cpp:163
+#: src/system_pages.cpp:162
+msgid "A part of the screen can be changed before it is taken"
+msgstr "Fragment ekranu można poprawić przed zrobieniem zrzutu"
+
+#: src/system_pages.cpp:164
 msgid "Wait before"
 msgstr "Opóźnienie"
 
-#: src/system_pages.cpp:164 src/taskbar_pages.cpp:92
+#: src/system_pages.cpp:165 src/taskbar_pages.cpp:93
 msgid "At once"
 msgstr "Od razu"
 
-#: src/system_pages.cpp:164
+#: src/system_pages.cpp:165
 #, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
@@ -1720,19 +1835,19 @@ msgstr[0] "%d sekunda"
 msgstr[1] "%d sekundy"
 msgstr[2] "%d sekund"
 
-#: src/system_pages.cpp:170
+#: src/system_pages.cpp:171
 msgid "What opens links and files."
 msgstr "Co otwiera odnośniki i pliki."
 
-#: src/system_pages.cpp:216
+#: src/system_pages.cpp:217
 msgid "What starts together with the desktop."
 msgstr "Co uruchamia się razem z pulpitem."
 
-#: src/system_pages.cpp:226
+#: src/system_pages.cpp:227
 msgid "Add a program"
 msgstr "Dodaj program"
 
-#: src/system_pages.cpp:237
+#: src/system_pages.cpp:238
 msgid "Nothing yet."
 msgstr "Na razie nic."
 
@@ -2192,10 +2307,14 @@ msgid "Seconds on the clock"
 msgstr "Sekundy na zegarze"
 
 #: src/taskbar_pages.cpp:85
+msgid "Dots for the workspaces"
+msgstr "Kropki obszarów roboczych"
+
+#: src/taskbar_pages.cpp:86
 msgid "Music and films that play"
 msgstr "Odtwarzana muzyka i filmy"
 
-#: src/taskbar_pages.cpp:86
+#: src/taskbar_pages.cpp:87
 msgid ""
 "A click shows the cover and the keys. Drawing along the title, or the wheel "
 "over it, winds."
@@ -2203,46 +2322,46 @@ msgstr ""
 "Kliknięcie pokazuje okładkę i przyciski. Przeciąganie po tytule lub kółko "
 "myszy nad nim przewija."
 
-#: src/taskbar_pages.cpp:88
+#: src/taskbar_pages.cpp:89
 msgid "All programs on Start come"
 msgstr "Lista wszystkich programów w Starcie pojawia się"
 
 #. TRANSLATORS: how the list of all programs comes on the start screen
-#: src/taskbar_pages.cpp:92
+#: src/taskbar_pages.cpp:93
 msgid "From below"
 msgstr "Od dołu"
 
-#: src/taskbar_pages.cpp:92
+#: src/taskbar_pages.cpp:93
 msgid "From the side"
 msgstr "Z boku"
 
-#: src/taskbar_pages.cpp:99
+#: src/taskbar_pages.cpp:100
 msgid "Workspaces on Start"
 msgstr "Obszary robocze w Starcie"
 
-#: src/taskbar_pages.cpp:100
+#: src/taskbar_pages.cpp:101
 msgid "Live tiles: what plays, notifications, the date and the weather"
 msgstr "Żywe kafelki: co gra, powiadomienia, data i pogoda"
 
-#: src/taskbar_pages.cpp:101
+#: src/taskbar_pages.cpp:102
 msgid "The search on Start also finds files"
 msgstr "Wyszukiwanie w Starcie znajduje też pliki"
 
-#: src/taskbar_pages.cpp:102
+#: src/taskbar_pages.cpp:103
 msgid "The search on Start also finds programs to install (Flatpak)"
 msgstr ""
 "Wyszukiwanie w Starcie znajduje też programy do zainstalowania (Flatpak)"
 
-#: src/taskbar_pages.cpp:133
+#: src/taskbar_pages.cpp:134
 #, c-format
 msgid "The taskbar shows the weather in: %s"
 msgstr "Pasek zadań pokazuje pogodę dla miejsca: %s"
 
-#: src/taskbar_pages.cpp:134
+#: src/taskbar_pages.cpp:135
 msgid "No weather"
 msgstr "Bez pogody"
 
-#: src/taskbar_pages.cpp:137
+#: src/taskbar_pages.cpp:138
 msgid ""
 "Choose a place, and the taskbar shows its weather. Until then nothing is "
 "asked from the internet."
@@ -2250,31 +2369,31 @@ msgstr ""
 "Wybierz miejsce, a pasek zadań pokaże jego pogodę. Do tego czasu nic nie "
 "jest pobierane z internetu."
 
-#: src/taskbar_pages.cpp:140
+#: src/taskbar_pages.cpp:141
 msgid "City, village or hamlet, or coordinates such as 49.75, 19.97"
 msgstr "Miasto, wieś albo przysiółek, lub współrzędne, np. 49.75, 19.97"
 
-#: src/taskbar_pages.cpp:143
+#: src/taskbar_pages.cpp:144
 msgid "Search"
 msgstr "Szukaj"
 
-#: src/taskbar_pages.cpp:146
+#: src/taskbar_pages.cpp:147
 msgid "Searching…"
 msgstr "Szukanie…"
 
-#: src/taskbar_pages.cpp:148
+#: src/taskbar_pages.cpp:149
 msgid "The search didn't work. Is there a connection to the internet?"
 msgstr "Szukanie się nie udało. Czy jest połączenie z internetem?"
 
-#: src/taskbar_pages.cpp:158
+#: src/taskbar_pages.cpp:159
 msgid "There is no such place."
 msgstr "Nie ma takiego miejsca."
 
-#: src/taskbar_pages.cpp:162
+#: src/taskbar_pages.cpp:163
 msgid "Temperature"
 msgstr "Temperatura"
 
-#: src/taskbar_pages.cpp:168
+#: src/taskbar_pages.cpp:169
 msgid ""
 "Forecasts: Open-Meteo.com. Places: © OpenStreetMap contributors, through "
 "Photon. They get what you search for and the rounded coordinates of the "
@@ -2322,14 +2441,6 @@ msgstr "Nazwa komputera"
 #: src/about_page.cpp:79
 msgid "Model"
 msgstr "Model"
-
-#: src/about_page.cpp:80
-msgid "Processor"
-msgstr "Procesor"
-
-#: src/about_page.cpp:81
-msgid "Memory"
-msgstr "Pamięć"
 
 #: src/about_page.cpp:90
 msgid "Graphics"
@@ -2447,61 +2558,61 @@ msgid "Read the license"
 msgstr "Przeczytaj licencję"
 
 #. TRANSLATORS: %s is the name to log in with
-#: src/accounts_page.cpp:112
+#: src/accounts_page.cpp:110
 #, c-format
 msgid "%s, administrator"
 msgstr "%s, administrator"
 
-#: src/accounts_page.cpp:112
+#: src/accounts_page.cpp:110
 #, c-format
 msgid "%s, standard account"
 msgstr "%s, konto standardowe"
 
-#: src/accounts_page.cpp:203
+#: src/accounts_page.cpp:201
 msgid "Change the name…"
 msgstr "Zmień nazwę…"
 
-#: src/accounts_page.cpp:207
+#: src/accounts_page.cpp:205
 msgid "Change the password…"
 msgstr "Zmień hasło…"
 
-#: src/accounts_page.cpp:233
+#: src/accounts_page.cpp:231
 msgid "Pictures you had before"
 msgstr "Wcześniejsze zdjęcia"
 
-#: src/accounts_page.cpp:238
+#: src/accounts_page.cpp:236
 msgid "Remove this picture from the list for good?"
 msgstr "Usunąć to zdjęcie z listy na zawsze?"
 
-#: src/accounts_page.cpp:245
+#: src/accounts_page.cpp:243
 msgid "From a file…"
 msgstr "Z pliku…"
 
-#: src/accounts_page.cpp:253
+#: src/accounts_page.cpp:251
 msgid "Your picture"
 msgstr "Twoje zdjęcie"
 
-#: src/accounts_page.cpp:260
+#: src/accounts_page.cpp:258
 msgid "This picture can't be used."
 msgstr "Nie można użyć tego obrazu."
 
-#: src/accounts_page.cpp:271
+#: src/accounts_page.cpp:269
 msgid "Remove your picture?"
 msgstr "Usunąć zdjęcie?"
 
-#: src/accounts_page.cpp:293
+#: src/accounts_page.cpp:291
 msgid "The password has been changed."
 msgstr "Hasło zostało zmienione."
 
-#: src/accounts_page.cpp:296
+#: src/accounts_page.cpp:294
 msgid "The password is still the old one."
 msgstr "Hasło pozostało bez zmian."
 
-#: src/accounts_page.cpp:307
+#: src/accounts_page.cpp:305
 msgid "Other people"
 msgstr "Inne osoby"
 
-#: src/accounts_page.cpp:308
+#: src/accounts_page.cpp:306
 msgid ""
 "To add and change people, this needs AccountsService (accounts-daemon), "
 "which isn't there."
@@ -2509,11 +2620,11 @@ msgstr ""
 "Do dodawania i zmieniania kont potrzebna jest usługa AccountsService "
 "(accounts-daemon), a tutaj jej nie ma."
 
-#: src/accounts_page.cpp:318
+#: src/accounts_page.cpp:316
 msgid "Add somebody…"
 msgstr "Dodaj osobę…"
 
-#: src/accounts_page.cpp:323
+#: src/accounts_page.cpp:321
 msgid ""
 "This is NixOS: accounts that are in its configuration become again what they "
 "are there when the system is rebuilt. Those that you add here stay, unless "
@@ -2523,19 +2634,19 @@ msgstr ""
 "znów będą takie, jak w niej. Te dodane tutaj zostają, chyba że "
 "users.mutableUsers jest wyłączone."
 
-#: src/accounts_page.cpp:327 src/account_dialogs.cpp:51
+#: src/accounts_page.cpp:325 src/account_dialogs.cpp:51
 msgid "Administrator"
 msgstr "Administrator"
 
-#: src/accounts_page.cpp:328
+#: src/accounts_page.cpp:326
 msgid "New password…"
 msgstr "Nowe hasło…"
 
-#: src/accounts_page.cpp:336
+#: src/accounts_page.cpp:334
 msgid "Remove…"
 msgstr "Usuń…"
 
-#: src/accounts_page.cpp:354
+#: src/accounts_page.cpp:352
 msgid ""
 "The account has no password yet, so nobody can log in with it. Give it a new "
 "one."
@@ -2543,16 +2654,16 @@ msgstr ""
 "To konto nie ma jeszcze hasła, więc nikt się na nie nie zaloguje. Nadaj mu "
 "nowe."
 
-#: src/accounts_page.cpp:361
+#: src/accounts_page.cpp:359
 #, c-format
 msgid "Remove %s? Files that are deleted can't be brought back."
 msgstr "Usunąć konto %s? Usuniętych plików nie da się odzyskać."
 
-#: src/accounts_page.cpp:363
+#: src/accounts_page.cpp:361
 msgid "Keep the files"
 msgstr "Zachowaj pliki"
 
-#: src/accounts_page.cpp:363
+#: src/accounts_page.cpp:361
 msgid "Delete the files"
 msgstr "Usuń pliki"
 

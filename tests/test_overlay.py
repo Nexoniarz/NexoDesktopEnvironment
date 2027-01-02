@@ -28,6 +28,7 @@ def desk(tmp_path):
     lock.write_text(f'#!/bin/sh\ntouch "{tmp_path}/locked"\n', encoding="utf-8")
     lock.chmod(lock.stat().st_mode | stat.S_IXUSR)
     d = Pads(tmp_path, env={"PATH": f"{programs}:{os.environ['PATH']}", "NTK_RELIEF_THEME": "oled"})
+    d.env.setdefault("NDE_PADS_SCRIPT", os.devnull)  # not the controllers of this computer
     d.players = []
     try:
         yield d
@@ -54,6 +55,13 @@ def open_it(d, *options):
     wait_for(lambda: overlay(d), "the overlay")
     wait_for(lambda: d.active() == overlay(d).id, "it has the keyboard")
     d.settled_pixels(0, 60, SCREEN[0], 300)
+
+
+def kind(d, number):
+    """Settings, functions and the rest, with the keys of the triggers."""
+    for _ in range(number):
+        d.keys("Control_L", "Next")
+        time.sleep(0.4)
 
 
 def test_comes_and_goes(desk):
@@ -83,9 +91,8 @@ def test_dialog_above_it(desk):
     """One that it opens is in front, and can be answered with the same keys."""
     desk.start_settings()
     open_it(desk)
-    for _ in range(3):  # the page Controllers
-        desk.keys("Next")
-        time.sleep(0.4)
+    desk.keys("Next")  # the page Controllers
+    time.sleep(0.4)
     for _ in range(3):
         desk.keys("Down")
     desk.keys("space")  # nexo-pads doesn't run
@@ -121,8 +128,7 @@ def test_music(desk):
     player = Player(desk.env["DBUS_SESSION_BUS_ADDRESS"])
     desk.players.append(player)
     open_it(desk)
-    desk.keys("Next")
-    time.sleep(0.5)
+    kind(desk, 1)
     desk.keys("Down")
     desk.keys("Right")
     wait_for(lambda: wound(player), "it winds")
@@ -132,16 +138,80 @@ def test_music(desk):
     wait_for(lambda: player.called("PlayPause") or player.called("Next"), "a key")
 
 
-def test_without_music(desk):
-    """Switched off, the page after the first one is the way out."""
+def test_program_without_music(desk):
+    """Music switched off, the first of the functions are the programs: their kinds, and then those of one."""
     desk.start_settings()
     desk.setting("OverlayMusic", ("b", False))
+    applications = desk.tmp_path / "data" / "applications"
+    applications.mkdir(parents=True)
+    for name, category in (("chess", "Game"), ("write", "Office")):
+        (applications / f"{name}.desktop").write_text(
+            f"[Desktop Entry]\nType=Application\nName={name}\nCategories={category};\nExec=touch {desk.tmp_path}/{name}\n", encoding="utf-8")
+    desk.env.update(XDG_DATA_HOME=str(desk.tmp_path / "data"), XDG_DATA_DIRS=str(desk.tmp_path / "none"))
     open_it(desk)
-    desk.keys("Next")
+    kind(desk, 1)
+    for key in ("Down", "Right", "space"):  # games, office
+        desk.keys(key)
     time.sleep(0.5)
+    for key in ("Down", "space"):  # past the way back
+        desk.keys(key)
+    wait_for((desk.tmp_path / "write").exists, "the program")
+    assert desk.program.wait(TIMEOUT) == 0, "the overlay isn't in its way"
+    assert not (desk.tmp_path / "chess").exists()
+
+
+def test_kinds_with_the_arrows(desk):
+    """They are left of the first page, and each keeps the page that was open."""
+    desk.start_settings()
+    open_it(desk)
+    place = (400, 170, 600, 250)
+    quick = desk.settled_pixels(*place) and desk.root.get_image(*place, X.ZPixmap, 0xFFFFFFFF).data
+
+    def shown():
+        desk.settled_pixels(*place)
+        return desk.root.get_image(*place, X.ZPixmap, 0xFFFFFFFF).data
+    desk.keys("Left")
+    desk.keys("Down")
+    assert shown() != quick, "the functions"
+    desk.keys("Up")
+    assert shown() == quick, "the settings again"
+    desk.keys("Right")
+    desk.keys("Right")
+    assert shown() != quick, "the next page"
+
+
+def test_open_windows(desk):
+    """One of them comes to the front, and the overlay goes."""
+    first, second = (desk.window(name) for name in ("one", "two"))
+    wait_for(lambda: desk.active() == second.id, "the second one")
+    desk.start_settings()
+    open_it(desk)
+    kind(desk, 1)
+    for _ in range(2):  # music, programs, windows
+        desk.keys("Next")
+        time.sleep(0.4)
+    for key in ("Down", "Down", "Down", "space"):  # the workspaces, the window in use, the other one
+        desk.keys(key)
+    wait_for(lambda: desk.active() == first.id, "the first one")
+    assert desk.program.wait(TIMEOUT) == 0
+
+
+def test_picture_of_the_screen(desk):
+    """Without the overlay in it."""
+    asked = desk.tmp_path / "asked"
+    program = desk.tmp_path / "bin" / "nexo-screenshot"
+    program.write_text(f'#!/bin/sh\necho "$@" > "{asked}"\n', encoding="utf-8")
+    program.chmod(program.stat().st_mode | stat.S_IXUSR)
+    open_it(desk)
+    kind(desk, 1)
+    for _ in range(3):
+        desk.keys("Next")
+        time.sleep(0.4)
     desk.keys("Down")
     desk.keys("space")
-    wait_for((desk.tmp_path / "locked").exists, "the first of it: lock")
+    wait_for(asked.exists, "the program for it")
+    assert desk.program.wait(TIMEOUT) == 0
+    assert asked.read_text(encoding="utf-8").split() == ["--screen", "--delay=1"]
 
 
 def test_log_out_asks(desk):
@@ -156,9 +226,10 @@ def test_log_out_asks(desk):
     desk.program = desk.start([sys.executable, str(session), os.environ["NEXO_SETTINGS"], "--overlay"])
     wait_for(lambda: overlay(desk), "the overlay")
     desk.settled_pixels(0, 60, SCREEN[0], 300)
-    for _ in range(2):
+    kind(desk, 2)
+    for _ in range(9):  # performance, about, the way out; there are no more
         desk.keys("Next")
-        time.sleep(0.4)
+        time.sleep(0.2)
     for _ in range(8):  # more than there are: the last of it is to log out
         desk.keys("Down")
     before = desk.settled_pixels(300, 170, 600, 200)
@@ -186,6 +257,12 @@ def test_with_a_controller(desk):
     desk.tell(f"move {PAD} ly 1", f"move {PAD} ly 0")
     desk.tap("south")
     wait_for(lambda: desk.setting("NightLight") is True, "the switch")
+    place = (400, 170, 600, 250)
+    quick = desk.settled_pixels(*place) and desk.pixels(*place)
+    desk.tap("right-trigger")
+    wait_for(lambda: desk.pixels(*place) != quick, "the functions")
+    desk.tap("left-trigger")
+    wait_for(lambda: desk.pixels(*place) == quick, "the settings again")
     desk.tap("north")
     wait_for(desk.keyboards, "the keyboard above it")
     desk.tap("east")

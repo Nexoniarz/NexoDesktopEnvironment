@@ -2,8 +2,8 @@
 // Copyright 2026-2027 Nexoniarz
 //
 // The settings from the couch: they come down from the top edge of the screen,
-// with a ribbon of pages instead of the list at the side. The pages are those of
-// the window; everything works with the arrows, Space, Escape and Page Up and Down,
+// with three kinds of pages at the left and a ribbon of those of one kind above them.
+// Most pages are those of the window; everything works with the arrows, Space, Escape and Page Up and Down,
 // which is what nexo-pads makes of a controller.
 #pragma once
 
@@ -34,16 +34,21 @@ class Overlay : public N_Shell_Window {
 
  private:
   class Ribbon;
+  class Kinds;
   class Fade;
   void open(std::size_t place);
+  void choose_kind(std::size_t kind, bool last = false);  // and its page that was open, or its last one
+  void go(int by);  // to the next page, also of the next kind
   void show_now();  // the time, and the batteries of controllers
   void move_to(int y);
   void step();
   static void on_step(void *self);
   static void on_second(void *self);
 
-  const std::vector<Place> places_;
+  const std::vector<PlaceGroup> groups_;
+  std::vector<std::size_t> opened_;  // the page of each kind
   N_Box *time_, *date_, *battery_, *hints_;
+  Kinds *kinds_;
   Ribbon *ribbon_;
   SettingsWindow *content_;
   std::unique_ptr<Fade> fade_;
