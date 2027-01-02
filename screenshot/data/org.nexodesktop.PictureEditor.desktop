@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Picture editor
+Name[pl]=Edytor obrazów
+Comment=Draw on pictures, cut them, and change their size and colours
+Comment[pl]=Rysuj na obrazach, przycinaj je i zmieniaj ich rozmiar i kolory
+Exec=nexo-screenshot --new %f
+Icon=org.nexodesktop.Screenshot
+Categories=Graphics;
+MimeType=image/png;image/jpeg;image/webp;image/gif;image/bmp;image/svg+xml;
+OnlyShowIn=NDE;

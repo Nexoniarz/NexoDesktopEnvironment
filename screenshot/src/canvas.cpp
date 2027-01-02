@@ -20,6 +20,7 @@ namespace {
 
 constexpr double kStep = 1.25;  // of the wheel
 constexpr int kSlip = 3;        // pixels that a click may move
+constexpr int kGrip = 5;        // pixels from the middle of a grip to its edge
 
 // The letters as the toolkit draws them, white on black.
 std::shared_ptr<const Mask> letters(const std::string &text, int size) {
@@ -66,13 +67,15 @@ Shape::Kind kind_of(Tool tool) {
     case Tool::Text: return Shape::Kind::Text;
     case Tool::Number: return Shape::Kind::Number;
     case Tool::Pixels: return Shape::Kind::Pixels;
+    case Tool::Blur: return Shape::Kind::Blur;
     default: return Shape::Kind::Pen;
   }
 }
 
 }  // namespace
 
-Canvas::Canvas(std::function<void()> changed) : N_Group(0, 0, 10, 10), changed_(std::move(changed)) {
+Canvas::Canvas(std::function<void()> changed, std::function<void(std::uint32_t)> picked)
+    : N_Group(0, 0, 10, 10), changed_(std::move(changed)), picked_(std::move(picked)) {
   input_ = new N_Input(0, 0, 10, 10);
   input_->hide();
   input_->when(NTK_WHEN_ENTER_KEY_ALWAYS);
@@ -84,6 +87,7 @@ Canvas::Canvas(std::function<void()> changed) : N_Group(0, 0, 10, 10), changed_(
 
 void Canvas::show_picture(Shot shot) {
   input_->hide();
+  writes_ = -1;
   drawing_ = std::make_unique<Drawing>(std::move(shot));
   all_changed();
 }
@@ -117,6 +121,18 @@ void Canvas::pen(std::uint32_t rgb, std::size_t width) {
   Shape shape = drawing_->shapes()[static_cast<std::size_t>(chosen_)];
   shape.rgb = rgb_;
   if (!shape.letters) shape.width = kWidths[width_];
+  else if (!shape.text.empty()) shape.letters = letters(shape.text, kLetterSizes[width_]);
+  drawing_->replace(static_cast<std::size_t>(chosen_), std::move(shape));
+  update(drawing_->picture().area());
+  changed_();
+}
+
+void Canvas::fill(bool filled) {
+  filled_ = filled;
+  if (chosen_ < 0) return;
+  Shape shape = drawing_->shapes()[static_cast<std::size_t>(chosen_)];
+  if ((shape.kind != Shape::Kind::Box && shape.kind != Shape::Kind::Ellipse) || shape.filled == filled) return;
+  shape.filled = filled;
   drawing_->replace(static_cast<std::size_t>(chosen_), std::move(shape));
   update(drawing_->picture().area());
   changed_();
@@ -223,6 +239,20 @@ void Canvas::frame(const Area &part) const {
   n_line_style(0);
 }
 
+void Canvas::draw_grips(const Shape &shape) const {
+  const double z = view_.zoom();
+  for (const Point &p : grips(shape)) {
+    const int left = x() + static_cast<int>(std::lround(view_.left() + p.x * z)) - kGrip, top = y() + static_cast<int>(std::lround(view_.top() + p.y * z)) - kGrip;
+    constexpr int kSide = 2 * kGrip + 1;
+    n_color(NTK_WHITE);
+    n_pie(left, top, kSide, kSide, 0, 360);
+    n_color(N_Relief::color(RELIEF_ACCENT));
+    n_line_style(NTK_SOLID, 2);
+    n_arc(left, top, kSide, kSide, 0, 360);
+    n_line_style(0);
+  }
+}
+
 void Canvas::draw() {
   if (damage() & ~NTK_DAMAGE_CHILD) {
     n_push_clip(x(), y(), w(), h());
@@ -230,8 +260,11 @@ void Canvas::draw() {
     image.scale(w(), h(), 0, 1);
     image.draw(x(), y());
     if (part_) frame(*part_);
-    if (draft_ && moves_) frame(nde::bounds(*draft_));
-    else if (chosen_ >= 0) frame(nde::bounds(drawing_->shapes()[static_cast<std::size_t>(chosen_)]));
+    const Shape *shape = draft_ && (moves_ || grip_ >= 0) ? &*draft_ : chosen_ >= 0 ? &drawing_->shapes()[static_cast<std::size_t>(chosen_)] : nullptr;
+    if (shape) {
+      frame(nde::bounds(*shape));
+      draw_grips(*shape);
+    }
     n_pop_clip();
   }
   draw_children();
@@ -245,10 +278,12 @@ Point Canvas::at_pointer() const {
 
 Shape Canvas::new_shape(Point at) const {
   Shape shape{kind_of(tool_), rgb_, static_cast<double>(kWidths[width_]), {at}};
+  shape.filled = filled_ && (tool_ == Tool::Box || tool_ == Tool::Ellipse);
   if (tool_ != Tool::Pen && tool_ != Tool::Marker && tool_ != Tool::Number) shape.points.push_back(at);
   if (tool_ == Tool::Number) {
     const auto before = std::ranges::count(drawing_->shapes(), Shape::Kind::Number, &Shape::kind);
-    shape.letters = letters(std::to_string(before + 1), kLetterSizes[width_]);
+    shape.text = std::to_string(before + 1);
+    shape.letters = letters(shape.text, kLetterSizes[width_]);
   }
   return shape;
 }
@@ -257,9 +292,17 @@ void Canvas::press() {
   finish_text();
   from_ = last_ = at_pointer();
   if (tool_ == Tool::Text) return;  // where it is let go
+  if (tool_ == Tool::Pick) return pick(from_);
   if (tool_ != Tool::Select) {
     draft_ = new_shape(from_);
     return update(drawing_->preview(&*draft_));
+  }
+  if (chosen_ >= 0 && Ntk::event_clicks() > 0 && drawing_->shapes()[static_cast<std::size_t>(chosen_)].kind == Shape::Kind::Text)
+    return edit_text(chosen_);
+  if (grip_ = grip_at(from_); grip_ >= 0) {
+    draft_ = drawing_->shapes()[static_cast<std::size_t>(chosen_)];
+    drawing_->lift(chosen_);
+    return update(drawing_->picture().area());
   }
   part_.reset();
   chosen_ = -1;
@@ -272,6 +315,31 @@ void Canvas::press() {
   redraw();
 }
 
+int Canvas::grip_at(Point at) const {
+  if (chosen_ < 0) return -1;
+  const std::vector<Point> all = grips(drawing_->shapes()[static_cast<std::size_t>(chosen_)]);
+  for (std::size_t i = 0; i < all.size(); ++i)
+    if (std::hypot(all[i].x - at.x, all[i].y - at.y) * view_.zoom() <= kGrip + kSlip) return static_cast<int>(i);
+  return -1;
+}
+
+void Canvas::pick(Point at) {
+  const Shot &picture = drawing_->picture();
+  const int px = static_cast<int>(std::floor(at.x)), py = static_cast<int>(std::floor(at.y));
+  if (px < 0 || py < 0 || px >= picture.w || py >= picture.h) return;
+  const unsigned char *from = picture.rgb.data() + (static_cast<std::size_t>(py) * static_cast<std::size_t>(picture.w) + static_cast<std::size_t>(px)) * 3;
+  picked_(static_cast<std::uint32_t>(from[0]) << 16 | static_cast<std::uint32_t>(from[1]) << 8 | from[2]);
+}
+
+// By the keyboard. Each step can be taken back, as all others.
+void Canvas::nudge(int dx, int dy) {
+  Shape shape = drawing_->shapes()[static_cast<std::size_t>(chosen_)];
+  for (Point &p : shape.points) p = {p.x + dx, p.y + dy};
+  drawing_->replace(static_cast<std::size_t>(chosen_), std::move(shape));
+  update(drawing_->picture().area());
+  changed_();
+}
+
 void Canvas::drag() {
   const Point now = at_pointer();
   const double dx = now.x - last_.x, dy = now.y - last_.y;
@@ -282,7 +350,13 @@ void Canvas::drag() {
     changed_();
     return redraw();
   }
-  if (tool_ == Tool::Select && chosen_ >= 0 && !moves_) {
+  if (grip_ >= 0 && draft_) {
+    pull(*draft_, static_cast<std::size_t>(grip_), now);
+    last_ = now;
+    drawing_->preview(&*draft_);
+    return update(drawing_->picture().area());  // the grips are larger than the shape
+  }
+  if (tool_ == Tool::Select && chosen_ >= 0 && !moves_ && !input_->visible()) {
     if (std::hypot(now.x - from_.x, now.y - from_.y) * view_.zoom() < kSlip) return;
     moves_ = true;
     draft_ = drawing_->shapes()[static_cast<std::size_t>(chosen_)];
@@ -315,7 +389,7 @@ void Canvas::release() {
   if (!draft_) return;
   Shape shape = std::move(*draft_);
   draft_.reset();
-  if (std::exchange(moves_, false)) {
+  if (const bool pulled = std::exchange(grip_, -1) >= 0; std::exchange(moves_, false) || pulled) {
     drawing_->replace(static_cast<std::size_t>(chosen_), std::move(shape));
   } else {
     // A click with one of these is a slip; with a pen it is a dot, and a number is placed so.
@@ -330,6 +404,7 @@ void Canvas::release() {
 void Canvas::begin_text(Point at) {
   constexpr int kLeastWidth = 120, kPad = 6, kMostSize = 60;
   text_at_ = at;
+  writes_ = -1;
   const int size = std::clamp(static_cast<int>(kLetterSizes[width_] * view_.zoom()), 10, kMostSize);
   const int high = size + 2 * kPad;
   const int left = std::clamp(Ntk::event_x(), x(), std::max(x() + w() - kLeastWidth, x()));
@@ -343,14 +418,44 @@ void Canvas::begin_text(Point at) {
   redraw();
 }
 
+// In its old place, with what it says now.
+void Canvas::edit_text(int index) {
+  const Shape shape = drawing_->shapes()[static_cast<std::size_t>(index)];
+  if (shape.text.empty()) return;  // the picture was turned since
+  begin_text(shape.points[0]);
+  writes_ = index;
+  input_->N_Widget::position(std::clamp(x() + static_cast<int>(view_.left() + shape.points[0].x * view_.zoom()), x(), std::max(x() + w() - 120, x())),
+                   std::clamp(y() + static_cast<int>(view_.top() + shape.points[0].y * view_.zoom()), y(), std::max(y() + h() - input_->h(), y())));
+  input_->size(x() + w() - input_->x(), input_->h());
+  input_->value(shape.text.c_str());
+  input_->insert_position(input_->size(), 0);
+  drawing_->lift(index);
+  update(drawing_->picture().area());
+}
+
 void Canvas::finish_text() {
   if (!input_->visible()) return;
   const std::string text = input_->value();
   input_->hide();
   take_focus();
   redraw();
-  if (text.find_first_not_of(' ') == std::string::npos) return;
-  drawing_->add({Shape::Kind::Text, rgb_, static_cast<double>(kWidths[width_]), {text_at_}, letters(text, kLetterSizes[width_])});
+  const int old = std::exchange(writes_, -1);
+  const bool empty = text.find_first_not_of(' ') == std::string::npos;
+  if (old < 0) {
+    if (empty) return;
+    drawing_->add({Shape::Kind::Text, rgb_, static_cast<double>(kWidths[width_]), {text_at_}, letters(text, kLetterSizes[width_]), text});
+  } else if (empty) {
+    chosen_ = -1;
+    drawing_->remove(static_cast<std::size_t>(old));
+  } else {
+    Shape shape = drawing_->shapes()[static_cast<std::size_t>(old)];
+    drawing_->lift(-1);
+    if (shape.text != text) {
+      shape.text = text;
+      shape.letters = letters(text, kLetterSizes[width_]);
+      drawing_->replace(static_cast<std::size_t>(old), std::move(shape));
+    }
+  }
   update(drawing_->picture().area());
   changed_();
 }
@@ -384,6 +489,7 @@ bool Canvas::escape() {
     take_focus();
   }
   draft_.reset();
+  grip_ = writes_ = -1;
   moves_ = drags_part_ = false;
   part_.reset();
   chosen_ = -1;
@@ -406,16 +512,60 @@ void Canvas::redo() {
   all_changed();
 }
 
-void Canvas::turn() {
+void Canvas::turn(int quarters) {
   finish_text();
-  drawing_->turn();
+  drawing_->turn(quarters);
   all_changed();
+}
+
+void Canvas::mirror(bool across) {
+  finish_text();
+  drawing_->mirror(across);
+  all_changed();
+}
+
+void Canvas::resize_picture(int w, int h) {
+  finish_text();
+  drawing_->resize(w, h);
+  all_changed();
+}
+
+void Canvas::try_change(const Change &change) {
+  finish_text();
+  if (change) {
+    Shot shot = drawing_->base();
+    change(shot, part_.value_or(shot.area()));
+    drawing_->try_base(std::move(shot));
+  } else {
+    drawing_->try_base(std::nullopt);
+  }
+  update(drawing_->picture().area());
+}
+
+void Canvas::change(const Change &change) {
+  finish_text();
+  Shot shot = drawing_->base();
+  change(shot, part_.value_or(shot.area()));
+  drawing_->change_base(std::move(shot));
+  update(drawing_->picture().area());
+  changed_();
 }
 
 int Canvas::handle(int event) {
   switch (event) {
     case NTK_FOCUS: case NTK_UNFOCUS: return 1;
     case NTK_ENTER: case NTK_MOVE: return 1;
+    case NTK_KEYBOARD: {
+      if (chosen_ < 0 || input_->visible() || draft_) break;
+      constexpr int kFar = 10;
+      const int step = Ntk::event_shift() ? kFar : 1, key = Ntk::event_key();
+      if (key == NTK_Left) nudge(-step, 0);
+      else if (key == NTK_Right) nudge(step, 0);
+      else if (key == NTK_Up) nudge(0, -step);
+      else if (key == NTK_Down) nudge(0, step);
+      else break;
+      return 1;
+    }
     case NTK_PUSH:
       if (input_->visible() && Ntk::event_inside(input_)) break;
       take_focus();

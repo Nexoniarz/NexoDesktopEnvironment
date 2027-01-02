@@ -22,13 +22,15 @@ namespace nde {
 
 class Canvas : public N_Group {
  public:
-  explicit Canvas(std::function<void()> changed);  // the drawing, what is chosen, or how large it is seen
+  // `changed`: the drawing, what is chosen, or how large it is seen. `picked`: a colour was taken from the picture.
+  Canvas(std::function<void()> changed, std::function<void(std::uint32_t rgb)> picked);
 
   void show_picture(Shot shot);
   Drawing &drawing() { return *drawing_; }
   void use(Tool tool);
   Tool tool() const { return tool_; }
   void pen(std::uint32_t rgb, std::size_t width);  // also for what is chosen
+  void fill(bool filled);                          // the same
 
   // The part that is chosen, in pixels of the picture.
   const std::optional<Area> &part() const { return part_; }
@@ -41,7 +43,14 @@ class Canvas : public N_Group {
 
   void undo();
   void redo();
-  void turn();
+  // Changes of the picture as a whole.
+  void turn(int quarters);
+  void mirror(bool across);
+  void resize_picture(int w, int h);
+  // Changes of the chosen part, or of all: only to see them, and then for good.
+  using Change = std::function<void(Shot &shot, const Area &area)>;
+  void try_change(const Change &change);  // empty: as it was
+  void change(const Change &change);
   double zoom() const { return view_.zoom() * scale(); }  // 1: a pixel is a pixel of the screen
   void zoom_by(double factor);
   void fit();
@@ -61,23 +70,32 @@ class Canvas : public N_Group {
   void drag();
   void release();
   void begin_text(Point at);
+  void edit_text(int index);
+  void nudge(int dx, int dy);
+  void pick(Point at);
+  int grip_at(Point at) const;  // of what is chosen; -1 for none
+  void draw_grips(const Shape &shape) const;
   void update(const Area &part);  // of the picture
   void all_changed();             // also its size
   void sample(int left, int top, int right, int bottom);
   void frame(const Area &part) const;
 
   std::function<void()> changed_;
+  std::function<void(std::uint32_t)> picked_;
   std::unique_ptr<Drawing> drawing_;
   nexo::View view_;
   Tool tool_ = Tool::Select;
   std::uint32_t rgb_ = kColours[0];
   std::size_t width_ = 1;
+  bool filled_ = false;
 
   std::optional<Shape> draft_;
   std::optional<Area> part_;
   int chosen_ = -1;  // of the shapes
   Point from_, last_;
   bool drags_view_ = false, drags_part_ = false, moves_ = false;
+  int grip_ = -1;     // that is being pulled
+  int writes_ = -1;   // the text that is written anew
   N_Input *input_;
   Point text_at_;
 

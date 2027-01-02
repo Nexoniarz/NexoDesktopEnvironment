@@ -41,6 +41,7 @@ struct Options {
   int delay = 0;  // seconds
   fs::path file;  // empty: a new one among the pictures
   bool edit = false;     // in a window, before it goes anywhere
+  bool empty = false;    // a white picture, and not one of the screen
   fs::path old;          // a picture that there is already
 };
 
@@ -63,7 +64,7 @@ int take(const Options &options) {
 }
 
 int edit(const Options &options) {
-  std::optional<nde::Shot> picture = options.old.empty() ? nde::shoot(options.what) : nde::read_picture(options.old);
+  std::optional<nde::Shot> picture = !options.old.empty() ? nde::read_picture(options.old) : options.empty ? nde::empty_picture() : nde::shoot(options.what);
   if (!picture) {
     if (!options.old.empty()) std::fprintf(stderr, _("nexo-screenshot: cannot read %s\n"), options.old.c_str());
     return 1;
@@ -78,7 +79,7 @@ int edit(const Options &options) {
 }
 
 void print_help() {
-  std::fputs(_("Usage: nexo-screenshot [OPTION]...\n"
+  std::fputs(_("Usage: nexo-screenshot [OPTION]... [FILE]\n"
                "Takes a picture of the screen, for a file and the clipboard. Without an\n"
                "option it is shown in a window first, to draw on it and to cut it.\n\n"
                "  --screen          the whole screen\n"
@@ -86,7 +87,8 @@ void print_help() {
                "  --window          the active window\n"
                "  --area            a part of the screen, chosen with the mouse\n"
                "  --edit            show it in the window also with other options\n"
-               "  --edit=FILE       draw on a picture that there is already\n"
+               "  --edit=FILE       draw on a picture that there is already; FILE alone does the same\n"
+               "  --new             draw on an empty picture, if there is no FILE\n"
                "  --delay=SECONDS   wait first, up to a minute\n"
                "  --output=FILE     write to FILE, not to a new one among the pictures\n"
                "  --version         show the version and exit\n"
@@ -114,6 +116,7 @@ int main(int argc, char **argv) {
     else if (arg == "--window") options.what = What::Window;
     else if (arg == "--area") options.what = What::Part;
     else if (arg == "--edit") options.edit = true;
+    else if (arg == "--new") options.edit = options.empty = true;
     else if (arg.starts_with(kEdit) && arg.size() > kEdit.size()) {
       options.edit = true;
       options.old = arg.substr(kEdit.size());
@@ -129,6 +132,9 @@ int main(int argc, char **argv) {
     } else if (arg == "--help") {
       print_help();
       return 0;
+    } else if (!arg.empty() && !arg.starts_with('-') && options.old.empty()) {
+      options.edit = true;
+      options.old = arg;
     } else {
       good = false;
     }

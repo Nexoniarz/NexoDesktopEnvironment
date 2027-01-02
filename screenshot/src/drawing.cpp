@@ -8,6 +8,8 @@
 #include <numbers>
 #include <utility>
 
+#include "effects.hpp"
+
 namespace nde {
 
 namespace {
@@ -67,6 +69,16 @@ std::vector<Segment> segments(const Shape &shape) {
 
 double radius(const Shape &shape) { return std::max(shape.width, 1.0) / 2 * (shape.kind == Shape::Kind::Marker ? kMarkerWidth : 1); }
 
+bool is_area(const Shape &shape) { return shape.kind == Shape::Kind::Pixels || shape.kind == Shape::Kind::Blur; }
+
+bool is_inside(const Shape &shape, Point p) {
+  const Point a = kept(shape.points.front()), b = kept(shape.points.back());
+  const double wide = std::abs(b.x - a.x) / 2, high = std::abs(b.y - a.y) / 2;
+  const double right = std::abs(p.x - (a.x + b.x) / 2), down = std::abs(p.y - (a.y + b.y) / 2);
+  if (shape.kind == Shape::Kind::Box) return right <= wide && down <= high;
+  return shape.kind == Shape::Kind::Ellipse && wide > 0 && high > 0 && std::hypot(right / wide, down / high) <= 1;
+}
+
 Area around(double left, double top, double right, double bottom) {
   const int x = static_cast<int>(std::floor(left)), y = static_cast<int>(std::floor(top));
   return {x, y, static_cast<int>(std::ceil(right)) - x + 1, static_cast<int>(std::ceil(bottom)) - y + 1};
@@ -110,6 +122,10 @@ void paint_lines(const Shape &shape, Shot &onto, const Area &area) {
         kept_cover = std::max(kept_cover, static_cast<unsigned char>(std::lround(now * kFull)));
       }
   }
+  if (shape.filled)
+    for (int y = area.y; y < area.y + area.h; ++y)
+      for (int x = area.x; x < area.x + area.w; ++x)
+        if (is_inside(shape, {x + kMiddle, y + kMiddle})) cover[at(x, y)] = static_cast<unsigned char>(kFull);
   const auto colour = parts(shape.rgb);
   const double strength = (shape.kind == Shape::Kind::Marker ? kMarkerStrength : 1) / kFull;
   for (int y = area.y; y < area.y + area.h; ++y)
@@ -161,6 +177,61 @@ void paint_pixels(const Shape &shape, Shot &onto) {
     }
 }
 
+// Like paint_pixels(), but softer. It is strong enough that text can't be read.
+void paint_blur(const Shape &shape, Shot &onto) {
+  const Area area = common(bounds(shape), onto.area());
+  constexpr int kLeast = 8, kMost = 40, kPart = 10;
+  blur(onto, area, std::clamp(std::min(area.w, area.h) / kPart, kLeast, kMost));
+}
+
+// One point, and the letters that it is the corner of, when the picture is turned or mirrored.
+struct Turn {
+  int w, h;  // of the picture before
+  Point operator()(Point p) const { return {h - p.y, p.x}; }
+};
+struct Mirror {
+  int w, h;
+  bool across;
+  Point operator()(Point p) const { return across ? Point{w - p.x, p.y} : Point{p.x, h - p.y}; }
+};
+
+Shape turned(Shape shape, const Turn &turn) {
+  for (Point &p : shape.points) p = turn(p);
+  if (shape.kind != Shape::Kind::Text || !shape.letters || shape.points.empty()) return shape;
+  const Mask &old = *shape.letters;
+  Mask mask{old.h, old.w, std::vector<unsigned char>(old.cover.size())};
+  for (int y = 0; y < old.h; ++y)
+    for (int x = 0; x < old.w; ++x)
+      mask.cover[static_cast<std::size_t>(x) * static_cast<std::size_t>(mask.w) + static_cast<std::size_t>(old.h - 1 - y)] =
+          old.cover[static_cast<std::size_t>(y) * static_cast<std::size_t>(old.w) + static_cast<std::size_t>(x)];
+  shape.points[0].x -= old.h;
+  shape.letters = std::make_shared<const Mask>(std::move(mask));
+  shape.text.clear();  // new letters would be upright
+  return shape;
+}
+
+Shape mirrored(Shape shape, const Mirror &mirror) {
+  for (Point &p : shape.points) p = mirror(p);
+  if (shape.kind == Shape::Kind::Text && shape.letters && !shape.points.empty())
+    (mirror.across ? shape.points[0].x : shape.points[0].y) -= mirror.across ? shape.letters->w : shape.letters->h;
+  return shape;
+}
+
+Shape resized(Shape shape, double right, double down) {
+  for (Point &p : shape.points) p = {p.x * right, p.y * down};
+  const double both = std::sqrt(right * down);
+  shape.width = std::max(shape.width * both, 1.0);
+  if (shape.letters && shape.letters->w > 0 && shape.letters->h > 0) {
+    const double wide = shape.kind == Shape::Kind::Number ? both : right, high = shape.kind == Shape::Kind::Number ? both : down;
+    const Mask &old = *shape.letters;
+    Mask mask{std::max(static_cast<int>(std::lround(old.w * wide)), 1), std::max(static_cast<int>(std::lround(old.h * high)), 1), {}};
+    mask.cover = resample(old.cover, old.w, old.h, 1, mask.w, mask.h);
+    shape.letters = std::make_shared<const Mask>(std::move(mask));
+    shape.text.clear();  // new letters would have another size
+  }
+  return shape;
+}
+
 }  // namespace
 
 Area bounds(const Shape &shape) {
@@ -171,7 +242,7 @@ Area bounds(const Shape &shape) {
     return {static_cast<int>(std::lround(a.x)), static_cast<int>(std::lround(a.y)), shape.letters->w, shape.letters->h};
   }
   if (shape.kind == Shape::Kind::Number) return around({a, a}, disc(shape) + 1);
-  if (shape.kind == Shape::Kind::Pixels) {
+  if (is_area(shape)) {
     const int x = static_cast<int>(std::floor(std::min(a.x, b.x))), y = static_cast<int>(std::floor(std::min(a.y, b.y)));
     return {x, y, static_cast<int>(std::ceil(std::max(a.x, b.x))) - x, static_cast<int>(std::ceil(std::max(a.y, b.y))) - y};
   }
@@ -181,10 +252,11 @@ Area bounds(const Shape &shape) {
 }
 
 bool hits(const Shape &shape, Point at, double reach) {
-  if (shape.kind == Shape::Kind::Text || shape.kind == Shape::Kind::Number || shape.kind == Shape::Kind::Pixels) {
+  if (shape.kind == Shape::Kind::Text || shape.kind == Shape::Kind::Number || is_area(shape)) {
     const Area b = bounds(shape);
     return at.x >= b.x && at.y >= b.y && at.x < b.x + b.w && at.y < b.y + b.h;
   }
+  if (shape.filled && !shape.points.empty() && is_inside(shape, at)) return true;
   return std::ranges::any_of(segments(shape), [&](const Segment &s) { return distance(at, s) <= radius(shape) + reach; });
 }
 
@@ -196,8 +268,31 @@ void paint(const Shape &shape, Shot &onto, const Area &only) {
       return paint_letters(*shape.letters, bounds(shape).x, bounds(shape).y, parts(shape.rgb), onto, area);
     case Shape::Kind::Number: return paint_number(shape, onto, area);
     case Shape::Kind::Pixels: return paint_pixels(shape, onto);
+    case Shape::Kind::Blur: return paint_blur(shape, onto);
     default: return paint_lines(shape, onto, area);
   }
+}
+
+std::vector<Point> grips(const Shape &shape) {
+  if (shape.points.size() < 2) return {};
+  const Point a = shape.points.front(), b = shape.points.back();
+  switch (shape.kind) {
+    case Shape::Kind::Line: case Shape::Kind::Arrow: return {a, b};
+    case Shape::Kind::Box: case Shape::Kind::Ellipse: case Shape::Kind::Pixels: case Shape::Kind::Blur: return {a, {b.x, a.y}, b, {a.x, b.y}};
+    default: return {};
+  }
+}
+
+void pull(Shape &shape, std::size_t grip, Point to) {
+  const std::size_t count = grips(shape).size();
+  if (grip >= count) return;
+  Point &a = shape.points.front(), &b = shape.points.back();
+  if (count == 2) {
+    (grip == 0 ? a : b) = to;
+    return;
+  }
+  (grip == 0 || grip == 3 ? a : b).x = to.x;  // clockwise from the first corner
+  (grip < 2 ? a : b).y = to.y;
 }
 
 // --- the drawing -------------------------------------------------------------------
@@ -208,7 +303,7 @@ Drawing::Drawing(Shot shot) {
 }
 
 void Drawing::rebuild() {
-  done_ = *now_.base;
+  done_ = tried_ ? *tried_ : *now_.base;
   for (std::size_t i = 0; i < now_.shapes.size(); ++i)
     if (static_cast<int>(i) != lifted_) paint(now_.shapes[i], done_, done_.area());
   shown_ = done_;
@@ -234,8 +329,9 @@ void Drawing::lift(int index) {
 }
 
 void Drawing::step(State next) {
-  constexpr std::size_t kMostSteps = 100, kMostBases = 6;  // each of these has a picture of its own, which are large
+  constexpr std::size_t kMostSteps = 100, kMostBases = 10;  // each of these has a picture of its own, which are large
   next.number = ++last_number_;
+  tried_.reset();
   undo_.push_back(std::exchange(now_, std::move(next)));
   redo_.clear();
   std::size_t bases = 0;
@@ -269,20 +365,55 @@ void Drawing::remove(std::size_t index) {
   step(std::move(next));
 }
 
-// What is drawn stays drawn, but can no longer be moved.
 void Drawing::crop(const Area &area) {
-  const Area part = common(area, done_.area());
-  if (part.empty() || (part.w == done_.w && part.h == done_.h)) return;
-  lift(-1);
-  step({std::make_shared<const Shot>(cut(done_, part)), {}, 0});
+  const Area part = common(area, now_.base->area());
+  if (part.empty() || (part.w == now_.base->w && part.h == now_.base->h)) return;
+  State next{std::make_shared<const Shot>(cut(*now_.base, part)), now_.shapes, 0};
+  for (Shape &shape : next.shapes)
+    for (Point &p : shape.points) p = {p.x - part.x, p.y - part.y};
+  std::erase_if(next.shapes, [&part](const Shape &shape) { return common(bounds(shape), {0, 0, part.w, part.h}).empty(); });
+  step(std::move(next));
 }
 
-void Drawing::turn() {
-  lift(-1);
-  Shot out{done_.h, done_.w, std::vector<unsigned char>(done_.rgb.size())};
-  for (int y = 0; y < done_.h; ++y)
-    for (int x = 0; x < done_.w; ++x) std::copy_n(pixel(done_, x, y), 3, pixel(out, done_.h - 1 - y, x));
-  step({std::make_shared<const Shot>(std::move(out)), {}, 0});
+void Drawing::turn(int quarters) {
+  State next = now_;
+  for (int i = 0; i < quarters; ++i) {
+    const Turn turn{next.base->w, next.base->h};
+    for (Shape &shape : next.shapes) shape = turned(std::move(shape), turn);
+    next.base = std::make_shared<const Shot>(nde::turned(*next.base));
+  }
+  step(std::move(next));
+}
+
+void Drawing::mirror(bool across) {
+  State next = now_;
+  const Mirror mirror{next.base->w, next.base->h, across};
+  for (Shape &shape : next.shapes) shape = mirrored(std::move(shape), mirror);
+  next.base = std::make_shared<const Shot>(nde::mirrored(*next.base, across));
+  step(std::move(next));
+}
+
+void Drawing::resize(int w, int h) {
+  const Shot &old = *now_.base;
+  if (w <= 0 || h <= 0 || old.area().empty() || (w == old.w && h == old.h)) return;
+  State next = now_;
+  const double right = static_cast<double>(w) / old.w, down = static_cast<double>(h) / old.h;
+  for (Shape &shape : next.shapes) shape = resized(std::move(shape), right, down);
+  next.base = std::make_shared<const Shot>(nde::resized(old, w, h));
+  step(std::move(next));
+}
+
+void Drawing::change_base(Shot base) {
+  if (base.w != now_.base->w || base.h != now_.base->h) return;
+  State next = now_;
+  next.base = std::make_shared<const Shot>(std::move(base));
+  step(std::move(next));
+}
+
+void Drawing::try_base(std::optional<Shot> base) {
+  if (base && (base->w != now_.base->w || base->h != now_.base->h)) return;
+  tried_ = std::move(base);
+  rebuild();
 }
 
 void Drawing::undo() {
@@ -290,6 +421,7 @@ void Drawing::undo() {
   redo_.push_back(std::exchange(now_, std::move(undo_.back())));
   undo_.pop_back();
   lifted_ = -1;
+  tried_.reset();
   rebuild();
 }
 

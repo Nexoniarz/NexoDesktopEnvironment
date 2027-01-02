@@ -5,6 +5,7 @@
 #include <limits>
 
 #include "drawing.hpp"
+#include "effects.hpp"
 
 namespace {
 
@@ -110,13 +111,110 @@ void test_extremes() {
   const double huge = std::numeric_limits<double>::max();
   Drawing d(plain(3, 2));
   for (const auto kind : {Shape::Kind::Pen, Shape::Kind::Marker, Shape::Kind::Line, Shape::Kind::Arrow, Shape::Kind::Box, Shape::Kind::Ellipse,
-                          Shape::Kind::Text, Shape::Kind::Number, Shape::Kind::Pixels}) {
+                          Shape::Kind::Text, Shape::Kind::Number, Shape::Kind::Pixels, Shape::Kind::Blur}) {
     d.add({kind, kRed, 0, {}});
     d.add({kind, kRed, 1000, {{0, 0}}});
     d.add({kind, kRed, 2, {{-huge, -huge}, {huge, huge}}});
     d.add({kind, kRed, 2, {{1, 1}, {1, 1}}});
   }
   CHECK(d.picture().rgb.size() == 18);
+  d.turn();
+  d.mirror(true);
+  d.resize(7, 1);
+  CHECK(d.picture().rgb.size() == 21);
+  for (const int nothing : {0, -1}) d.resize(nothing, 5);
+  CHECK(d.picture().w == 7);
+}
+
+void test_shapes_follow_the_picture() {
+  Drawing d(plain(40, 30));
+  d.add({Shape::Kind::Box, kRed, 2, {{10, 5}, {20, 15}}, {}, {}, true});
+  CHECK(at(d.picture(), 15, 10) == kRed && hits(d.shapes()[0], {15, 10}, 0));
+  const auto mask = std::make_shared<Mask>(Mask{2, 1, {255, 0}});
+  d.add({Shape::Kind::Text, 0x00FF00, 2, {{30, 20}}, mask, "a"});
+  d.turn();
+  CHECK(d.picture().w == 30 && at(d.picture(), 30 - 10, 15) == kRed);
+  CHECK(at(d.picture(), 9, 30) == 0x00FF00 && at(d.picture(), 9, 31) == 0 && d.shapes()[1].text.empty());
+  d.turn(3);
+  CHECK(d.picture().w == 40 && at(d.picture(), 15, 10) == kRed && at(d.picture(), 30, 20) == 0x00FF00 && at(d.picture(), 31, 20) == 0);
+  d.mirror(true);
+  CHECK(at(d.picture(), 25, 10) == kRed && at(d.picture(), 8, 20) == 0x00FF00);  // the letters as before
+  d.mirror(false);
+  CHECK(at(d.picture(), 25, 20) == kRed && at(d.picture(), 8, 9) == 0x00FF00);
+  d.undo();
+  d.undo();
+  d.resize(80, 60);
+  CHECK(d.picture().w == 80 && at(d.picture(), 30, 20) == kRed && at(d.picture(), 50, 20) == 0);
+  d.undo();
+  d.crop({12, 0, 10, 30});
+  CHECK(d.shapes().size() == 1 && at(d.picture(), 3, 10) == kRed);
+  d.remove(0);
+  CHECK(at(d.picture(), 3, 10) == 0);  // it was still a shape
+}
+
+void test_grips() {
+  Shape box{Shape::Kind::Box, kRed, 2, {{10, 10}, {20, 20}}};
+  CHECK(grips(box).size() == 4);
+  pull(box, 1, {30, 5});
+  CHECK(box.points[0].x == 10 && box.points[0].y == 5 && box.points[1].x == 30 && box.points[1].y == 20);
+  pull(box, 3, {0, 40});
+  CHECK(box.points[0].x == 0 && box.points[0].y == 5 && box.points[1].y == 40);
+  Shape line{Shape::Kind::Arrow, kRed, 2, {{1, 1}, {2, 2}}};
+  pull(line, 1, {9, 9});
+  pull(line, 2, {5, 5});
+  CHECK(line.points[0].x == 1 && line.points[1].x == 9);
+  CHECK(nde::grips({Shape::Kind::Text, kRed, 2, {{1, 1}}}).empty());
+}
+
+void test_effects() {
+  using nde::Adjustment, nde::Effect;
+  Shot shot = plain(4, 1, 100);
+  shot.rgb[0] = 200;
+  Shot one = shot;
+  apply(one, {0, 0, 1, 1}, Effect::Grey);
+  CHECK(one.rgb[0] == one.rgb[1] && one.rgb[1] == one.rgb[2] && one.rgb[0] == 130);
+  one = shot;
+  apply(one, {1, 0, 1, 1}, Effect::Invert);
+  CHECK(at(one, 1, 0) == 0x9B9B9B && at(one, 0, 0) == at(shot, 0, 0) && at(one, 2, 0) == 0x646464);
+  for (const Effect effect : nde::kEffects) {  // also of nothing
+    one = shot;
+    apply(one, {9, 9, 5, 5}, effect);
+    CHECK(one.rgb == shot.rgb);
+    Shot none;
+    apply(none, {0, 0, 5, 5}, effect);
+  }
+  one = plain(5, 5, 90);
+  apply(one, one.area(), Effect::Sharpen);
+  blur(one, one.area(), 3);
+  CHECK(at(one, 2, 2) == 0x5A5A5A);  // what is even stays so
+  one = shot;
+  adjust(one, one.area(), {});
+  CHECK(one.rgb == shot.rgb);
+  adjust(one, one.area(), Adjustment{.brightness = 100});
+  CHECK(one.rgb[3] > 220);
+  one = shot;
+  adjust(one, one.area(), Adjustment{.saturation = -100});
+  CHECK(one.rgb[0] == one.rgb[1]);
+  // Of half black and half white, a quarter of the size is grey, and no pixel is lost.
+  Shot halves = plain(8, 8);
+  for (std::size_t i = 0; i < halves.rgb.size(); ++i) halves.rgb[i] = i / 3 % 2 ? 255 : 0;
+  const Shot small = resized(halves, 2, 2);
+  CHECK(small.w == 2 && small.rgb.size() == 12 && small.rgb[0] > 100 && small.rgb[0] < 155);
+  CHECK(resized(shot, 4, 1).rgb == shot.rgb && resized(shot, 0, 1).rgb.empty() && resized(Shot{}, 3, 3).rgb.empty());
+}
+
+void test_trying() {
+  Drawing d(plain(4, 4));
+  d.add({Shape::Kind::Line, kRed, 1, {{0, 0.5}, {3, 0.5}}});
+  const auto state = d.state();
+  d.try_base(plain(4, 4, 50));
+  CHECK(at(d.picture(), 2, 3) == 0x323232 && at(d.picture(), 1, 0) == kRed && d.state() == state);
+  d.try_base(std::nullopt);
+  CHECK(at(d.picture(), 2, 3) == 0);
+  d.change_base(plain(4, 4, 50));
+  CHECK(at(d.picture(), 2, 3) == 0x323232 && d.state() != state);
+  d.undo();
+  CHECK(at(d.picture(), 2, 3) == 0 && d.state() == state);
 }
 
 }  // namespace
@@ -128,6 +226,10 @@ int main() {
   test_letters();
   test_steps();
   test_extremes();
+  test_shapes_follow_the_picture();
+  test_grips();
+  test_effects();
+  test_trying();
   if (failures == 0) std::puts("all good");
   return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

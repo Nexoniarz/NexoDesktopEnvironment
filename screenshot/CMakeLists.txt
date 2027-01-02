@@ -2,7 +2,7 @@
 # Copyright 2026 Nexoniarz
 
 # Neither display nor toolkit in here, so the unit tests need none.
-add_library(screenshot_logic STATIC src/shot.cpp src/drawing.cpp)
+add_library(screenshot_logic STATIC src/shot.cpp src/effects.cpp src/drawing.cpp)
 target_include_directories(screenshot_logic PUBLIC src)
 
 pkg_check_modules(XTEST REQUIRED IMPORTED_TARGET xcb-xtest)
@@ -12,7 +12,7 @@ target_link_libraries(nexo-screenshot PRIVATE screenshot_logic nexo_pictures nde
 target_compile_definitions(nexo-screenshot PRIVATE
   NDE_VERSION="${NDE_VERSION}" NDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 install(TARGETS nexo-screenshot)
-install(FILES data/org.nexodesktop.Screenshot.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/org.nexodesktop.Screenshot.desktop data/org.nexodesktop.PictureEditor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 nde_precompile(toolkit nexo-screenshot)
 
 if(BUILD_TESTING)

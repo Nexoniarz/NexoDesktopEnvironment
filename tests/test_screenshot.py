@@ -10,6 +10,7 @@ import zlib
 from pathlib import Path
 
 import pytest
+from test_taskbar import menus, still_menus
 from conftest import SCREEN, TIMEOUT, Desktop, wait_for
 from Xlib import XK, X, Xatom
 from Xlib.ext import xtest
@@ -298,6 +299,86 @@ def test_choose_a_part(desk):
     editor.size = (40, 50)
     wait_for(lambda: editor.colour(30, 10) == RED, "it is cut")
     assert editor.copied()[:2] == (40, 50)
+
+
+def picture_menu(e, number):
+    """Chooses a line of the menu for the whole picture, which has eleven."""
+    d = e.desk
+    place = d.root.translate_coords(e.window, 0, 0)
+    d.click(abs(place.x) + 328, abs(place.y) + BAR // 2)
+    x, y, _, h = still_menus(d, 1)[0]
+    d.click(x + 40, y + int(h * (number + 0.5) / 11))
+    wait_for(lambda: not menus(d), "the menu is gone")
+    d.settled_pixels(0, 0, *SCREEN)
+
+
+def test_change_the_size_of_a_shape(desk):
+    e = Editor(desk)
+    plain = e.colour(100, 60)
+    desk.type_key("6")
+    e.drag((40, 40), (80, 70))
+    desk.type_key("1")
+    desk.click(*e.at(60, 40))
+    e.drag((80, 70), (90, 80), (160, 120))
+    assert e.colour(100, 120) == RED and e.colour(60, 70) == plain, "its corner was pulled"
+    desk.type_key("Down", shift=True)
+    desk.settled_pixels(0, 0, *SCREEN)
+    assert e.colour(100, 130) == RED and e.colour(100, 120) == plain, "moved by a key"
+
+
+def test_shapes_after_the_picture_is_cut(desk):
+    """They can still be removed, and what was below them is there."""
+    e = Editor(desk)
+    desk.type_key("4")
+    e.drag((50, 100), (250, 100))
+    desk.type_key("1")
+    e.drag((20, 20), (150, 150), (280, 180))
+    desk.type_key("Return")
+    desk.settled_pixels(0, 0, *SCREEN)
+    e.size = (260, 160)
+    assert e.colour(130, 80) == RED
+    desk.click(*e.at(130, 80))
+    desk.type_key("Delete")
+    desk.settled_pixels(0, 0, *SCREEN)
+    assert e.colour(130, 80) != RED
+
+
+def test_take_a_colour(desk):
+    e = Editor(desk)
+    plain = e.colour(10, 10)
+    desk.type_key("6")
+    e.drag((40, 40), (80, 70))
+    desk.type_key("i")
+    desk.click(*e.at(10, 10))
+    e.drag((40, 40), (80, 70))  # with the tool from before, in the colour of the picture
+    assert e.colour(60, 40) == plain
+
+
+def test_changes_of_the_whole_picture(desk):
+    e = Editor(desk)
+    plain = e.colour(10, 10)
+    picture_menu(e, 6)
+    grey = e.colour(10, 10)
+    assert grey != plain and len({grey[i:i + 2] for i in (0, 2, 4)}) == 1
+    desk.keys("Control_L", "z")
+    desk.settled_pixels(0, 0, *SCREEN)
+    picture_menu(e, 5)
+    own = e.window.id
+    wait_for(lambda: desk.active() not in (own, None, 0), "the sliders")
+    for _ in range(5):
+        desk.type_key("Right")
+    wait_for(lambda: e.colour(290, 190) not in (plain, grey), "one sees it at once")
+    desk.type_key("Escape")
+    wait_for(lambda: desk.active() == own, "closed")
+    wait_for(lambda: e.colour(290, 190) == plain, "as it was")
+    picture_menu(e, 4)
+    wait_for(lambda: desk.active() not in (own, None, 0), "the size")
+    desk.keys("Control_L", "a")
+    desk.type("150")
+    desk.type_key("Return")
+    wait_for(lambda: desk.active() == own, "closed")
+    desk.settled_pixels(0, 0, *SCREEN)
+    assert e.copied()[:2] == (150, 100), "the height goes with it"
 
 
 def test_text(desk):

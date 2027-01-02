@@ -89,6 +89,12 @@ bool write_picture(const fs::path &file, const std::string &png) {
 }
 
 // What can be seen through is white, as on paper.
+Shot empty_picture() {
+  constexpr int kWide = 1280, kHigh = 720;
+  constexpr unsigned char kWhite = 255;
+  return {kWide, kHigh, std::vector<unsigned char>(static_cast<std::size_t>(kWide) * kHigh * 3, kWhite)};
+}
+
 std::optional<Shot> read_picture(const fs::path &file) {
   const std::unique_ptr<N_RGB_Image> image = nexo::Picture::first(file);
   if (!image || image->data_w() <= 0 || image->data_h() <= 0 || image->d() < 1) return std::nullopt;

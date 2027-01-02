@@ -47,6 +47,13 @@ class Editor : public N_Double_Window {
   void tell();
   void choose_tool(Tool tool);
   void choose_pen(std::uint32_t rgb, std::size_t width);
+  void choose_fill(bool filled);
+  void choose_any_colour();
+  void picture_menu();
+  void ask_size();
+  void ask_colours();
+  void open();
+  void open_file(const std::filesystem::path &file);
   void copy();
   bool save();
   void save_as();
@@ -64,10 +71,13 @@ class Editor : public N_Double_Window {
   std::array<ToolKey *, kTools> tools_{};
   std::array<ColourKey *, kColours.size()> colours_{};
   std::array<WidthKey *, kWidths.size()> widths_{};
-  N_Button *take_, *undo_, *redo_, *turn_, *crop_, *copy_, *save_, *more_;
+  ColourKey *own_ = nullptr, *any_ = nullptr;  // the colour that isn't among them, and the key to choose one
+  FillKey *fill_ = nullptr;
+  N_Button *take_, *undo_, *redo_, *turn_, *picture_, *crop_, *copy_, *save_, *more_;
   N_Box *text_ = nullptr;
   std::uint32_t rgb_ = kColours[0];
   std::size_t width_ = 1;
+  Tool tool_ = Tool::Select, before_ = Tool::Select;  // before_: the one to go back to after a colour was taken
 
   std::filesystem::path file_;
   std::uint64_t kept_ = 0;  // the state that was copied or saved

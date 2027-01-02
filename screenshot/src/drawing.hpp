@@ -27,18 +27,24 @@ struct Mask {
 
 // In the pixels of the picture.
 struct Shape {
-  enum class Kind { Pen, Marker, Line, Arrow, Box, Ellipse, Text, Number, Pixels };
+  enum class Kind { Pen, Marker, Line, Arrow, Box, Ellipse, Text, Number, Pixels, Blur };
   Kind kind = Kind::Pen;
   std::uint32_t rgb = 0;
   double width = 4;
   // Of a pen and marker the way; of the others two corners or ends; of a text its upper left corner, of a number its middle.
   std::vector<Point> points;
   std::shared_ptr<const Mask> letters{};  // of a text or number
+  std::string text{};   // that the letters are of, as long as they can be written anew
+  bool filled = false;  // a box or ellipse
 };
 
 Area bounds(const Shape &shape);                          // all pixels that it can change
 bool hits(const Shape &shape, Point at, double reach);    // whether a click there means it
 void paint(const Shape &shape, Shot &onto, const Area &only);
+
+// Where one takes a shape to change its size: the ends of a line, or the corners of a box. Others have none.
+std::vector<Point> grips(const Shape &shape);
+void pull(Shape &shape, std::size_t grip, Point to);
 
 class Drawing {
  public:
@@ -55,8 +61,16 @@ class Drawing {
   void add(Shape shape);
   void replace(std::size_t index, Shape shape);
   void remove(std::size_t index);
+  // All of these also move the shapes, which can still be changed then.
   void crop(const Area &area);  // nothing happens if there is nothing in it
-  void turn();                  // a quarter to the right
+  void turn(int quarters = 1);  // to the right
+  void mirror(bool across);     // left and right; else top and bottom. Letters stay readable
+  void resize(int w, int h);
+
+  // The picture below the shapes.
+  const Shot &base() const { return *now_.base; }
+  void change_base(Shot base);           // of the same size
+  void try_base(std::optional<Shot> base);  // only shows it, until the next step or nothing
 
   bool can_undo() const { return !undo_.empty(); }
   bool can_redo() const { return !redo_.empty(); }
@@ -75,6 +89,7 @@ class Drawing {
   void rebuild();
 
   State now_;
+  std::optional<Shot> tried_;
   std::vector<State> undo_, redo_;
   std::uint64_t last_number_ = 0;
   int lifted_ = -1;
