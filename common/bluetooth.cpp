@@ -44,7 +44,7 @@ void Bluetooth::look_soon() {  // the caller may be a button that `changed_` rep
 void Bluetooth::on_look(void *self) { static_cast<Bluetooth *>(self)->look(); }
 
 void Bluetooth::look() {
-  Seen now{available(), on(), searching(), devices(), strangers()};
+  Seen now{available(), on(), searching(), visible(), name(), devices(), strangers()};
   if (seen_ == now) return;
   seen_ = std::move(now);
   changed_();
@@ -61,6 +61,33 @@ bool Bluetooth::on() const {
   return p && get<bool>(*p, "Powered");
 }
 
+std::string Bluetooth::name() const {
+  const Properties *p = tree_.find(adapter(), kAdapter);
+  return p ? get<std::string>(*p, "Alias") : std::string();
+}
+
+bool Bluetooth::visible() const {
+  const Properties *p = tree_.find(adapter(), kAdapter);
+  return p && get<bool>(*p, "Discoverable");
+}
+
+void Bluetooth::rename(const std::string &name) {
+  if (tree_.bus()) tree_.bus()->send(set_property(kService, adapter(), kAdapter, "Alias", name));
+}
+
+void Bluetooth::set_visible(bool visible) {
+  if (tree_.bus()) tree_.bus()->send(set_property(kService, adapter(), kAdapter, "Discoverable", visible));
+}
+
+template <class T> void Bluetooth::set_device(const std::string &device, const char *name, const T &value) {
+  if (tree_.bus()) tree_.bus()->send(set_property(kService, device, kDevice, name, value));
+}
+
+void Bluetooth::rename_device(const std::string &device, const std::string &name) { set_device(device, "Alias", name); }
+void Bluetooth::set_trusted(const std::string &device, bool trusted) { set_device(device, "Trusted", trusted); }
+void Bluetooth::set_blocked(const std::string &device, bool blocked) { set_device(device, "Blocked", blocked); }
+void Bluetooth::set_wakes(const std::string &device, bool wakes) { set_device(device, "WakeAllowed", wakes); }
+
 std::vector<BluetoothDevice> Bluetooth::all(bool paired) const {
   std::vector<BluetoothDevice> out;
   for (const auto &[path, interfaces] : tree_.all()) {
@@ -72,6 +99,10 @@ std::vector<BluetoothDevice> Bluetooth::all(bool paired) const {
                            .connected = get<bool>(*p, "Connected")};
     device.connecting = !device.connected && attempts_.contains(path);
     device.weak = paired && get<std::int64_t>(*p, kStrength) < kWeak;
+    device.address = get<std::string>(*p, "Address");
+    device.trusted = get<bool>(*p, "Trusted");
+    device.blocked = get<bool>(*p, "Blocked");
+    if (p->contains("WakeAllowed")) device.wakes = get<bool>(*p, "WakeAllowed");
     if (const Properties *battery = tree_.find(path, kBattery))
       device.battery = static_cast<int>(get<std::int64_t>(*battery, "Percentage", -1));
     out.push_back(std::move(device));

@@ -214,7 +214,7 @@ void VpnRows::start(const Vpn &vpn) {
 std::vector<ListRow> device_rows(Bluetooth &bluetooth, bool can_forget) {
   std::vector<ListRow> out;
   for (const BluetoothDevice &d : bluetooth.devices()) {
-    ListRow row{.name = printable(d.name), .state = d.connected ? _("Connected") : d.connecting ? _("Connecting… Is it on?") : _("Not connected"),
+    ListRow row{.name = printable(d.name), .state = d.blocked ? _("Blocked") : d.connected ? _("Connected") : d.connecting ? _("Connecting… Is it on?") : _("Not connected"),
                 .icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon + "-symbolic", .lit = d.connected,
                 .press = [&bluetooth, d] { bluetooth.connect(d.path, !d.connected && !d.connecting); }, .password = {}, .spare_icon = d.icon.empty() ? "bluetooth-symbolic" : d.icon};
     // TRANSLATORS: the battery of a device; "%d%%" is a number and a percent sign
@@ -285,7 +285,17 @@ void add_list(int x, int y, int w, int h, const std::vector<ListRow> &rows, cons
       forget->copy_tooltip(row.forget_hint.empty() ? _("Forget") : row.forget_hint.c_str());
       forget->on(row.forget);
     }
-    auto *key = new RowKey(x, below, width - (row.forget ? kForget + 4 : 0), row.name, row.state,
+    int taken = row.forget ? kForget + 4 : 0;  // at the end of the line
+    if (row.more) {
+      auto *more = new N_Button(x + width - taken - kForget, below + (kRowHeight - 4 - kForget) / 2, kForget, kForget);
+      N_Relief::style(more, RELIEF_STYLE_QUIET);
+      if (N_Image *icon = first_icon({"emblem-system-symbolic", "preferences-system-symbolic"}, kIcon - 4)) more->image(icon);
+      else more->label("…");
+      more->copy_tooltip(_("Options"));
+      more->on(row.more);
+      taken += kForget + 4;
+    }
+    auto *key = new RowKey(x, below, width - taken, row.name, row.state,
                            first_icon({row.icon.c_str(), row.spare_icon.c_str()}, kIcon), row.lit);
     if (!row.hint.empty()) key->copy_tooltip(row.hint.c_str());
     key->on(row.press);

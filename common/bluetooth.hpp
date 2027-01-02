@@ -21,6 +21,10 @@ struct BluetoothDevice {
   int battery = -1;  // percent, if it says
   bool connecting = false;  // we are trying to
   bool weak = false;        // its signal, as far as a search has heard it
+  std::string address{};
+  bool trusted = false;     // it may connect by itself
+  bool blocked = false;     // it may not connect at all
+  std::optional<bool> wakes{};  // the computer from sleep; not every device can
   bool operator==(const BluetoothDevice &) const = default;
 };
 
@@ -42,6 +46,17 @@ class Bluetooth {
   bool searching() const;
   const std::string &failed() const { return failed_; }  // the path of the last one that didn't work
 
+  // What others see of this computer.
+  std::string name() const;
+  bool visible() const;
+  void rename(const std::string &name);  // empty: the name of the computer again
+  void set_visible(bool visible);        // BlueZ ends it after some minutes, three unless it is told otherwise
+
+  void rename_device(const std::string &device, const std::string &name);  // only here; empty: its own name again
+  void set_trusted(const std::string &device, bool trusted);
+  void set_blocked(const std::string &device, bool blocked);
+  void set_wakes(const std::string &device, bool wakes);
+
   void set_on(bool on);
   // Looks for the device too if it doesn't answer at once, and tries again when
   // it is there. From then on it may connect by itself.
@@ -54,7 +69,8 @@ class Bluetooth {
   // What a search changes all the time, such as how strong the signals are, is
   // left out: nobody has to hear about that.
   struct Seen {
-    bool available = false, on = false, searching = false;
+    bool available = false, on = false, searching = false, visible = false;
+    std::string name{};
     std::vector<BluetoothDevice> devices, strangers;
     bool operator==(const Seen &) const = default;
   };
@@ -64,6 +80,7 @@ class Bluetooth {
     int seconds = 0;
   };
   void look();
+  template <class T> void set_device(const std::string &device, const char *name, const T &value);
   void look_soon();
   void attempt(const std::string &device);
   void ask(const std::string &device);

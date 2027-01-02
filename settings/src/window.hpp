@@ -135,6 +135,8 @@ class SettingsWindow : public N_Double_Window {
   void add_microphone();
   void add_programs();
   void add_pairing();
+  void add_device_options(const nde::BluetoothDevice &device);
+  void add_bluetooth_self();  // what others see of this computer
   void add_wifi();  // these are in network_page.cpp
   void add_vpns();
   void add_cards();
@@ -294,7 +296,9 @@ class SettingsWindow : public N_Double_Window {
   std::optional<KeyLines> keys_;
   std::string keys_for_;  // the action that gets the next keys that are pressed
 
-  Typing place_typed_, code_typed_, time_typed_, command_typed_;
+  Typing place_typed_, code_typed_, time_typed_, command_typed_, device_name_typed_;
+  std::optional<Typing> own_name_typed_;  // for Bluetooth; empty until it was asked for
+  std::string device_open_;               // the path of the one whose options are shown
   nde::Download search_;
   bool searching_ = false;
   // Of the last search; none: it didn't work.

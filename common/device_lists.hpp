@@ -31,6 +31,7 @@ struct ListRow {
   std::function<void()> press;
   std::function<void(const std::string &)> password;  // set: asks for one, below it
   std::function<void()> forget = nullptr;  // set: there is a key for that at its end
+  std::function<void()> more = nullptr;    // set: a key beside that one for its options
   std::string forget_hint = {};  // instead of "Forget"
   std::string hint = {};         // all of it, where the line is too short
   std::string spare_icon = "network-wireless-symbolic";

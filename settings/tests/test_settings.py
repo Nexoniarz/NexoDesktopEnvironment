@@ -321,6 +321,27 @@ def test_forgetting_a_device(desk):
     wait_for(lambda: bluez.called("RemoveDevice") == [(ADAPTER, (ADAPTER + "/dev_1",))], "forgotten")
 
 
+def test_options_of_a_device(desk):
+    bluez, device = service(desk, BlueZ), ADAPTER + "/dev_1"
+    bluez.objects[ADAPTER]["org.bluez.Adapter1"].update(Powered=("b", True), Alias=("s", "computer"))
+    open_page(desk, "bluetooth")
+    click(desk, LEFT + room(desk) - 6 - 16 - 20 - 44, TOP + 48 + 32)
+    rest(desk)
+    name = TOP + 48 + 80 + TEXT + 18
+    click(desk, LEFT + 60, name)
+    desk.keys("Control_L", "a")
+    for letter in "mine":
+        desk.type_key(letter)
+    desk.type_key("Return")
+    wait_for(lambda: bluez.objects[device][DEVICE]["Alias"] == ("s", "mine"), "its name here")
+    rest(desk)
+    click(desk, LEFT + 20, name + 48)
+    wait_for(lambda: bluez.objects[device][DEVICE].get("Trusted") == ("b", True), "it may connect by itself")
+    rest(desk)
+    click(desk, LEFT + 20, name + 2 * 48)
+    wait_for(lambda: bluez.objects[device][DEVICE].get("Blocked") == ("b", True), "blocked")
+
+
 def test_cable(desk):
     nm = service(desk, NetworkManager, points=(), saved=(), cable=True)
     open_page(desk, "network")

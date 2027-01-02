@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nde\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:34+0100\n"
+"POT-Creation-Date: 2027-01-02 05:36+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1541,6 +1541,10 @@ msgid "Secured"
 msgstr "Zabezpieczona"
 
 #: common/device_lists.cpp:217
+msgid "Blocked"
+msgstr "Zablokowane"
+
+#: common/device_lists.cpp:217
 msgid "Connecting… Is it on?"
 msgstr "Łączenie… Czy urządzenie jest włączone?"
 
@@ -1561,6 +1565,10 @@ msgstr "Połącz"
 #: common/device_lists.cpp:285
 msgid "Forget"
 msgstr "Zapomnij"
+
+#: common/device_lists.cpp:294
+msgid "Options"
+msgstr "Opcje"
 
 #: taskbar/src/power.cpp:67
 msgid "Lock"

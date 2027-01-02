@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nexo-settings\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 05:33+0100\n"
+"POT-Creation-Date: 2027-01-02 05:36+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -103,7 +103,7 @@ msgstr "Ekrany"
 msgid "Night light"
 msgstr "Tryb nocny"
 
-#: src/window.cpp:95 src/device_pages.cpp:99 src/about_page.cpp:191
+#: src/window.cpp:95 src/device_pages.cpp:140 src/about_page.cpp:191
 msgid "Sound"
 msgstr "Dźwięk"
 
@@ -123,7 +123,7 @@ msgstr "Urządzenia"
 msgid "Network"
 msgstr "Sieć"
 
-#: src/window.cpp:100 src/device_pages.cpp:33 src/device_pages.cpp:35
+#: src/window.cpp:100 src/device_pages.cpp:34 src/device_pages.cpp:36
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
@@ -192,7 +192,7 @@ msgstr ""
 "baterii."
 
 #: src/pages.cpp:242 src/appearance_page.cpp:157 src/screensaver_page.cpp:169
-#: src/device_pages.cpp:177
+#: src/device_pages.cpp:218
 msgid "Programs"
 msgstr "Programy"
 
@@ -836,7 +836,7 @@ msgid "This system has no timedatectl, so the clock can't be set here."
 msgstr "Ten system nie ma timedatectl, więc nie da się tu ustawić zegara."
 
 #: src/computer_pages.cpp:167 src/computer_pages.cpp:240
-#: src/shortcuts_page.cpp:176 src/device_pages.cpp:72
+#: src/shortcuts_page.cpp:176 src/device_pages.cpp:113
 msgid "One moment…"
 msgstr "Chwileczkę…"
 
@@ -1441,131 +1441,178 @@ msgstr "Dodaj program"
 msgid "Nothing yet."
 msgstr "Na razie nic."
 
-#: src/device_pages.cpp:34
+#: src/device_pages.cpp:35
 msgid "There is no Bluetooth adapter."
 msgstr "Nie ma adaptera Bluetooth."
 
-#: src/device_pages.cpp:41
+#: src/device_pages.cpp:50
 msgid "No paired devices"
 msgstr "Brak sparowanych urządzeń"
 
-#: src/device_pages.cpp:45
+#: src/device_pages.cpp:56
 msgid "New devices"
 msgstr "Nowe urządzenia"
 
-#: src/device_pages.cpp:49
+#: src/device_pages.cpp:60
 msgid "Couldn't pair. Is it ready for that?"
 msgstr "Nie udało się sparować. Czy urządzenie jest na to gotowe?"
 
-#: src/device_pages.cpp:49
+#: src/device_pages.cpp:60
 msgid "Press to pair"
 msgstr "Naciśnij, aby sparować"
 
-#: src/device_pages.cpp:58
+#: src/device_pages.cpp:69
 msgid "Searching… The device has to be on, and visible to others."
 msgstr "Szukanie… Urządzenie musi być włączone i widoczne dla innych."
 
-#: src/device_pages.cpp:59
+#: src/device_pages.cpp:70
 msgid "Stop searching"
 msgstr "Zakończ szukanie"
 
-#: src/device_pages.cpp:59
+#: src/device_pages.cpp:70
 msgid "Search for devices"
 msgstr "Szukaj urządzeń"
 
-#: src/device_pages.cpp:69
+#: src/device_pages.cpp:78
+#, c-format
+msgid "Options of %s"
+msgstr "Opcje urządzenia %s"
+
+#: src/device_pages.cpp:81 src/device_pages.cpp:101
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: src/device_pages.cpp:83
+msgid "Connects by itself when it is near"
+msgstr "Łączy się samo, gdy jest w pobliżu"
+
+#: src/device_pages.cpp:85
+msgid "Wakes the computer from sleep"
+msgstr "Wybudza komputer"
+
+#: src/device_pages.cpp:86
+msgid "Blocked: it can't connect"
+msgstr "Zablokowane: nie może się połączyć"
+
+#: src/device_pages.cpp:87 src/network_dialogs.cpp:139
+msgid "Address"
+msgstr "Adres"
+
+#. TRANSLATORS: a number and a percent sign
+#: src/device_pages.cpp:89
+msgid "Battery"
+msgstr "Bateria"
+
+#: src/device_pages.cpp:89
+#, c-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#: src/device_pages.cpp:92
+msgid "Sound settings"
+msgstr "Ustawienia dźwięku"
+
+#: src/device_pages.cpp:97
+msgid "This computer"
+msgstr "Ten komputer"
+
+#: src/device_pages.cpp:103
+msgid "Visible to other devices, for some minutes"
+msgstr "Widoczny dla innych urządzeń, przez kilka minut"
+
+#: src/device_pages.cpp:110
 #, c-format
 msgid "Pairing with %s"
 msgstr "Parowanie z: %s"
 
-#: src/device_pages.cpp:74
+#: src/device_pages.cpp:115
 #, c-format
 msgid "Does the device show the code %s too?"
 msgstr "Czy urządzenie też pokazuje kod %s?"
 
-#: src/device_pages.cpp:75
+#: src/device_pages.cpp:116
 msgid "Yes, the same"
 msgstr "Tak, ten sam"
 
-#: src/device_pages.cpp:79
+#: src/device_pages.cpp:120
 #, c-format
 msgid "Type %s on the device, and then Enter."
 msgstr "Wpisz na urządzeniu %s, a potem Enter."
 
-#: src/device_pages.cpp:82
+#: src/device_pages.cpp:123
 msgid "Type the code of the device. Old ones often have 0000 or 1234."
 msgstr "Wpisz kod urządzenia. Stare mają często 0000 albo 1234."
 
-#: src/device_pages.cpp:86
+#: src/device_pages.cpp:127
 msgid "Pair"
 msgstr "Sparuj"
 
-#: src/device_pages.cpp:91 src/accounts_page.cpp:232 src/accounts_page.cpp:323
+#: src/device_pages.cpp:132 src/accounts_page.cpp:232 src/accounts_page.cpp:323
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: src/device_pages.cpp:103
+#: src/device_pages.cpp:144
 msgid "Sounds of the desktop"
 msgstr "Dźwięki pulpitu"
 
-#: src/device_pages.cpp:104
+#: src/device_pages.cpp:145
 msgid "Sounds for notifications, devices and the volume"
 msgstr "Dźwięki powiadomień, urządzeń i głośności"
 
-#: src/device_pages.cpp:105
+#: src/device_pages.cpp:146
 msgid "A click when something is pressed"
 msgstr "Kliknięcie przy naciskaniu"
 
-#: src/device_pages.cpp:128
+#: src/device_pages.cpp:169
 msgid "There is no sound output."
 msgstr "Nie ma wyjścia dźwięku."
 
-#: src/device_pages.cpp:130
+#: src/device_pages.cpp:171
 msgid "Output"
 msgstr "Wyjście"
 
 #. TRANSLATORS: the socket or part that a sound card plays through, such as headphones
-#: src/device_pages.cpp:138
+#: src/device_pages.cpp:179
 msgid "Plays through"
 msgstr "Gra przez"
 
-#: src/device_pages.cpp:142
+#: src/device_pages.cpp:183
 msgid "Volume"
 msgstr "Głośność"
 
-#: src/device_pages.cpp:144 src/device_pages.cpp:192
+#: src/device_pages.cpp:185 src/device_pages.cpp:233
 msgid "Mute"
 msgstr "Wycisz"
 
-#: src/device_pages.cpp:149
+#: src/device_pages.cpp:190
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: src/device_pages.cpp:150
+#: src/device_pages.cpp:191
 msgid "There is no microphone."
 msgstr "Nie ma mikrofonu."
 
-#: src/device_pages.cpp:152
+#: src/device_pages.cpp:193
 msgid "Input"
 msgstr "Wejście"
 
-#: src/device_pages.cpp:157
+#: src/device_pages.cpp:198
 msgid "Loudness"
 msgstr "Czułość"
 
-#: src/device_pages.cpp:159
+#: src/device_pages.cpp:200
 msgid "Mute the microphone"
 msgstr "Wycisz mikrofon"
 
-#: src/device_pages.cpp:165
+#: src/device_pages.cpp:206
 msgid "Sound cards"
 msgstr "Karty dźwiękowe"
 
-#: src/device_pages.cpp:179
+#: src/device_pages.cpp:220
 msgid "No program plays anything."
 msgstr "Żaden program nic nie odtwarza."
 
-#: src/device_pages.cpp:192
+#: src/device_pages.cpp:233
 msgid "Let it be heard"
 msgstr "Wyłącz wyciszenie"
 
@@ -1765,10 +1812,6 @@ msgstr "Hasło przechowuje NetworkManager."
 #: src/network_dialogs.cpp:123
 msgid "Connect"
 msgstr "Połącz"
-
-#: src/network_dialogs.cpp:139
-msgid "Address"
-msgstr "Adres"
 
 #: src/network_dialogs.cpp:140
 msgid "From the network"

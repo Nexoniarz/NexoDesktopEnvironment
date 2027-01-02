@@ -24,6 +24,7 @@ namespace {
 
 constexpr int kKey = 36, kLine = 22, kGap = 12;
 constexpr int kKeyWidth = 170;  // of add_key()
+constexpr int kLongestName = 248;  // bytes, in Bluetooth
 
 std::string percent_text(int percent) { return std::to_string(percent) + "%"; }
 
@@ -38,7 +39,17 @@ void SettingsWindow::fill_bluetooth() {
     nde::add_list(left(), y_, room(), height, rows, nothing, 0);
     y_ += height + kGap;
   };
-  add(nde::device_rows(bluetooth_, true), _("No paired devices"));
+  const std::vector<nde::BluetoothDevice> devices = bluetooth_.devices();
+  std::vector<nde::ListRow> known = nde::device_rows(bluetooth_, true);  // one for each of them
+  for (std::size_t i = 0; i < std::min(known.size(), devices.size()); ++i)
+    known[i].more = [this, d = devices[i]] {
+      device_open_ = device_open_ == d.path ? std::string() : d.path;
+      device_name_typed_ = {d.name, static_cast<int>(d.name.size())};
+      refresh();
+    };
+  add(known, _("No paired devices"));
+  for (const nde::BluetoothDevice &d : devices)
+    if (d.path == device_open_) add_device_options(d);
   if (!bluetooth_.on()) return;
   if (!pairing_.device().empty()) return add_pairing();
 
@@ -60,6 +71,36 @@ void SettingsWindow::fill_bluetooth() {
     bluetooth_.search(!searching);
   });
   y_ += kKey + kGap;
+  add_bluetooth_self();
+}
+
+void SettingsWindow::add_device_options(const nde::BluetoothDevice &d) {
+  add_heading(nde::format(_("Options of %s"), nde::printable(d.name)));
+  const auto rename = [this, path = d.path] { bluetooth_.rename_device(path, device_name_typed_.text); };
+  add_field(device_name_typed_, room() - kKeyWidth - kGap, rename)->maximum_size(kLongestName);
+  add_key(_("Rename"), left() + room() - kKeyWidth)->on(rename);
+  y_ += kKey + kGap;
+  add_switch(_("Connects by itself when it is near"), d.trusted, [this, path = d.path](bool on) { bluetooth_.set_trusted(path, on); });
+  if (d.wakes)
+    add_switch(_("Wakes the computer from sleep"), *d.wakes, [this, path = d.path](bool on) { bluetooth_.set_wakes(path, on); });
+  add_switch(_("Blocked: it can't connect"), d.blocked, [this, path = d.path](bool on) { bluetooth_.set_blocked(path, on); });
+  Facts facts{{_("Address"), d.address}};
+  // TRANSLATORS: a number and a percent sign
+  if (d.battery >= 0) facts.push_back({_("Battery"), nde::format(_("%d%%"), d.battery)});
+  add_facts(facts);
+  if (!d.icon.starts_with("audio")) return;
+  add_key(_("Sound settings"), left())->on([this] { show_page(Page::Sound); });
+  y_ += kKey + kGap;
+}
+
+void SettingsWindow::add_bluetooth_self() {
+  add_heading(_("This computer"));
+  if (!own_name_typed_) own_name_typed_ = Typing{bluetooth_.name(), 0};
+  const auto rename = [this] { bluetooth_.rename(own_name_typed_->text); };
+  add_field(*own_name_typed_, room() - kKeyWidth - kGap, rename)->maximum_size(kLongestName);
+  add_key(_("Rename"), left() + room() - kKeyWidth)->on(rename);
+  y_ += kKey + kGap;
+  add_switch(_("Visible to other devices, for some minutes"), bluetooth_.visible(), [this](bool on) { bluetooth_.set_visible(on); });
 }
 
 void SettingsWindow::add_pairing() {
